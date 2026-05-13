@@ -1,0 +1,42 @@
+# EditorConfig is awesome: https://EditorConfig.org
+
+# Top-most EditorConfig file
+root = true
+
+# Basic setup for all files
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# For TypeScript and JavaScript files
+[*.ts]
+indent_style = space
+indent_size = 4
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.js]
+indent_style = space
+indent_size = 4
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# For JSON files
+[*.json]
+indent_style = space
+indent_size = 4
+
+# For markdown files
+[*.md]
+max_line_length = 80
+trim_trailing_whitespace = false
+
+# For package.json specifically
+[package.json]
+indent_size = 4

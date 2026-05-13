@@ -1,0 +1,20 @@
+#!/bin/sh
+
+TARGET_BRANCH="developer"
+
+echo "🔍 Checking if your branch is up to date with origin/$TARGET_BRANCH..."
+
+# Fetch latest changes from remote developer branch
+git fetch origin $TARGET_BRANCH
+
+# Check if remote commit is ancestor of local HEAD
+if ! git merge-base --is-ancestor origin/$TARGET_BRANCH HEAD; then
+  echo "❌ Push aborted: Your branch is not up to date with origin/$TARGET_BRANCH."
+  echo "🔄 Please run: git pull origin $TARGET_BRANCH"
+  echo "🚀 Message from frkSarkar: Stay synced, stay strong!"
+  exit 1
+fi
+
+echo "✅ Your branch is up to date with origin/$TARGET_BRANCH."
+echo "💡 Great job, team! Let's build amazing things together!"
+exit 0
