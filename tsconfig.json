@@ -3,7 +3,18 @@
     "compilerOptions": {
         // File Layout
         // "rootDir": "./src",
-        // "outDir": "./dist",
+        "outDir": "./dist",
+        "moduleResolution": "NodeNext",
+        "baseUrl": ".",
+        "paths": {
+            "@/*": ["src/*"],
+            "@config/*": ["src/app/config/*"],
+            "@modules/*": ["src/app/modules/*"],
+            "@middleware/*": ["src/app/middleware/*"],
+            "@utils/*": ["src/app/utils/*"],
+            "@types/*": ["src/types/*"],
+            "@lib/*": ["src/lib/*"]
+        },
 
         // Environment Settings
         // See also https://aka.ms/tsconfig/module
@@ -41,6 +52,7 @@
         "isolatedModules": true,
         "noUncheckedSideEffectImports": true,
         "moduleDetection": "force",
-        "skipLibCheck": true
+        "skipLibCheck": true,
+        "ignoreDeprecations": "6.0"
     }
 }

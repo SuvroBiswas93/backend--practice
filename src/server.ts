@@ -1,18 +1,7 @@
-import { env } from "process";
-import winston from "winston";
-import winstonDailyRotateFile from "winston-daily-rotate-file";
+import { env } from "@config/env.config.ts";
 import app from "./app.ts";
-
-winston.add(
-    new winstonDailyRotateFile({
-        filename: "application-%DATE%.log",
-        datePattern: "YYYY-MM-DD",
-        zippedArchive: true,
-        maxSize: "20m",
-        maxFiles: "14d",
-    }),
-);
+import logger from "./app/config/winston.config.ts";
 
 app.listen(env.PORT, () => {
-    winston.info(`Server running on http://localhost:${process.env.PORT}`);
+    logger.info(`🚀 Server running on http://localhost:${process.env.PORT}`);
 });
