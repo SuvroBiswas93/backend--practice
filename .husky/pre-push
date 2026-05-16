@@ -1,10 +1,10 @@
 #!/bin/sh
 
-TARGET_BRANCH="developer"
+TARGET_BRANCH="development"
 
 echo "🔍 Checking if your branch is up to date with origin/$TARGET_BRANCH..."
 
-# Fetch latest changes from remote developer branch
+# Fetch latest changes from remote development branch
 git fetch origin $TARGET_BRANCH
 
 # Check if remote commit is ancestor of local HEAD
