@@ -4,7 +4,8 @@
         // File Layout
         // "rootDir": "./src",
         "outDir": "./dist",
-        "moduleResolution": "NodeNext",
+        // "moduleResolution": "nodenext",
+        // "rewriteRelativeImportExtensions": true,
         "baseUrl": ".",
         "paths": {
             "@/*": ["src/*"],
@@ -18,7 +19,7 @@
 
         // Environment Settings
         // See also https://aka.ms/tsconfig/module
-        "module": "nodenext",
+        "module": "esnext",
         "target": "esnext",
         // "types": ["node"],
         // For nodejs:
@@ -33,9 +34,6 @@
 
         // Stricter Typechecking Options
         "noUncheckedIndexedAccess": true,
-        "exactOptionalPropertyTypes": true,
-        "allowImportingTsExtensions": true,
-        "noEmit": true,
 
         // Style Options
         // "noImplicitReturns": true,

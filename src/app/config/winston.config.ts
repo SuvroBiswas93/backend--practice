@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 import winston from "winston";
 import DailyRotateFile from "winston-daily-rotate-file";
-import { env } from "./env.config.ts";
+import { env } from "./env.config";
 
 const logDir = path.resolve(process.cwd(), "logger");
 if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });

@@ -22,6 +22,20 @@
 - Mixed casing (`User_controller.js`)
 - Version numbers or dates in filenames (`script_v2_final.js`)
 
+## Import file
+
+when importing files, use the following convention
+
+| file             | path                  |
+| ---------------- | --------------------- |
+| **@/**           | src/\*                |
+| **@lib/**        | src/lib/\*            |
+| **@types/**      | src/types/\*          |
+| **@utils/**      | src/app/utils/\*      |
+| **@config/**     | src/app/config/\*     |
+| **@modules/**    | src/app/modules/\*    |
+| **@middleware/** | src/app/middleware/\* |
+
 ## 📂 Final Project Structure
 
     HOTEL-BUILDER-BACKEND/

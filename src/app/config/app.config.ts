@@ -2,7 +2,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
-import { httpLogger } from "./winston.config.ts";
+import { httpLogger } from "./winston.config";
 
 export function defineConfig(app: express.Application) {
     app.use(helmet());

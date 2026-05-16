@@ -1,5 +1,4 @@
-import authRouter from "@modules/auth/auth.routes.ts";
-import userRouter from "@modules/user/user.routes.ts";
+import authRouter from "@modules/auth/auth.routes";
 import express from "express";
 
 const router: express.Router = express.Router();
@@ -8,10 +7,6 @@ const routes = [
     {
         path: "/auth",
         route: authRouter,
-    },
-    {
-        path: "/user",
-        route: userRouter,
     },
 ];
 

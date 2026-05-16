@@ -1,6 +1,6 @@
 import path from "path";
 import swaggerJsdoc from "swagger-jsdoc";
-import { env } from "./env.config.ts";
+import { env } from "./env.config";
 
 const options: swaggerJsdoc.Options = {
     definition: {
