@@ -69,25 +69,6 @@ Hotel Builder Backend is a full-featured backend solution designed for hotel man
     pnpm run test
     ```
 
-# Project Structure
-
-    ├── src/
-    │   ├── config/          # Configuration files
-    │   ├── controllers/     # Request handlers
-    │   ├── emails/          # Email templates
-    │   ├── jobs/            # Background job queues
-    │   ├── middleware/      # Express middleware
-    │   ├── models/          # Data models
-    │   ├── routes/          # API route definitions
-    │   ├── services/        # Business logic
-    │   ├── types/           # TypeScript type definitions
-    │   ├── utils/           # Utility functions
-    │   └── validators/      # Request validation schemas
-    ├── scripts/             # Utility scripts
-    ├── tests/               # Test files
-    ├── package.json
-    └── tsconfig.json
-
 ### Environment Variables
 
 The application requires several environment variables to function properly. Check the .env file for required variables.
