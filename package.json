@@ -30,6 +30,7 @@
         "axios": "^1.16.1",
         "bcrypt": "^6.0.0",
         "bull": "^4.16.5",
+        "change-case": "^5.4.4",
         "compression": "^1.8.1",
         "cookie-parser": "^1.4.7",
         "cors": "^2.8.6",
