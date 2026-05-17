@@ -1,9 +1,8 @@
 import path from 'node:path';
 
 import { supabase } from '@config/supabase.config';
+import { TEMPLATE_BUCKET } from './template.constants';
 
-
-const templatesBucket = 'templates';
 
 // Upload new template
 export const uploadNewTemplate = async (
@@ -18,7 +17,7 @@ export const uploadNewTemplate = async (
 
     const destinationPath = `${templateName}/${originalName}`;
 
-    const { data, error } = await supabase.storage.from(templatesBucket).upload(destinationPath, fileBuffer, {
+    const { data, error } = await supabase.storage.from(TEMPLATE_BUCKET).upload(destinationPath, fileBuffer, {
         contentType: mimeType,
         upsert: false,
     });
@@ -27,7 +26,7 @@ export const uploadNewTemplate = async (
         throw new Error(`Supabase Storage Error: ${error.message}`);
     }
 
-    const { data: urlData } = supabase.storage.from(templatesBucket).getPublicUrl(destinationPath);
+    const { data: urlData } = supabase.storage.from(TEMPLATE_BUCKET).getPublicUrl(destinationPath);
 
     return {
         templateName,

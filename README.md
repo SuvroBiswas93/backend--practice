@@ -36,8 +36,9 @@ Hotel Builder Backend is a full-featured backend solution designed for hotel man
 - **File Upload**: Multer
 
 ## Modules Documentation
+See the module documentation for specific modules here.
 
-
+[Template Module](@/docs/template/template.md)
 
 ## Installation
 

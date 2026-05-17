@@ -1,6 +1,6 @@
 import multer from 'multer';
+import { ALLOWED_TEMPLATE_MIME_TYPES, TEMPLATE_UPLOAD_MAX_SIZE } from '../modules/template/template.constants';
 
-import { ALLOWED_TEMPLATE_MIME_TYPES, TEMPLATE_UPLOAD_MAX_SIZE } from '@modules/template/template.validation';
 
 const storage = multer.memoryStorage();
 

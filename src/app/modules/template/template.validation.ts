@@ -1,16 +1,6 @@
 import { z } from 'zod';
+import { ALLOWED_TEMPLATE_MIME_TYPES, TEMPLATE_UPLOAD_MAX_SIZE } from './template.constants';
 
-export const ALLOWED_TEMPLATE_MIME_TYPES = [
-  'application/zip',
-  'application/x-zip-compressed',
-  'application/json',
-  'text/html',
-  'image/png',
-  'image/jpeg',
-  'image/webp',
-] as const;
-
-export const TEMPLATE_UPLOAD_MAX_SIZE = 10 * 1024 * 1024;
 
 export const templateUploadBodySchema = z.object({
   templateName: z
