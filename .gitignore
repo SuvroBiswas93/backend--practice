@@ -50,6 +50,9 @@ Thumbs.db
 jest-cache/
 jest-results.json
 
+# Agent instructions (team-specific, not for repo)
+AGENTS.md
+
 # Misc
 *.tgz
 *.zip
