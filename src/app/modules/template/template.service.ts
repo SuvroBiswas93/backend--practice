@@ -1,66 +1,70 @@
-import e from "express";
-import type { Template } from "./template.validation";
-import { supabase } from "@config/supabase.config";
+import path from 'node:path';
+
+import { supabase } from '@config/supabase.config';
+
+
+const templatesBucket = 'templates';
 
 // Upload new template
-
-export const uploadNewTemplate = async (fileBuffer: Buffer, mimeType: string, originalName: string, templateName: string) => {
-    if(!fileBuffer || !mimeType || !originalName || !templateName) {
-        throw new Error("Error: Cant get all data");
+export const uploadNewTemplate = async (
+    fileBuffer: Buffer,
+    mimeType: string,
+    originalName: string,
+    templateName: string
+) => {
+    if (!fileBuffer || !mimeType || !originalName || !templateName) {
+        throw new Error('Error: Cant get all data');
     }
 
-    const folderId = templateName;
-    const destinationPath = `${folderId}/${originalName}`
+    const destinationPath = `${templateName}/${originalName}`;
 
+    const { data, error } = await supabase.storage.from(templatesBucket).upload(destinationPath, fileBuffer, {
+        contentType: mimeType,
+        upsert: false,
+    });
 
-    const { data, error } = await supabase.storage
-                            .from('templates')
-                            .upload(destinationPath, fileBuffer, {
-                                contentType: mimeType,
-                                upsert: true,
-                            })
-    if(error) {
-        throw new Error(`Supabase Storage Error: ${error.message}`)
+    if (error) {
+        throw new Error(`Supabase Storage Error: ${error.message}`);
     }
 
-    const { data: urlData } = supabase.storage
-        .from("templates")
-        .getPublicUrl(destinationPath);
-
+    const { data: urlData } = supabase.storage.from(templatesBucket).getPublicUrl(destinationPath);
 
     return {
+        templateName,
+        originalName,
         bucketPath: data.path,
         publicUrl: urlData.publicUrl,
-    }
-}
+        mimeType,
+    };
+};
 
+// export const getAllTemplates = async (): Promise<StorageTemplateItem[]> => {
+//     const { data, error } = await supabase.storage.from(templatesBucket).list('', {
+//         limit: 100,
+//         sortBy: { column: 'name', order: 'asc' },
+//     });
 
+//     if (error) {
+//         throw new Error(`Supabase Storage Error: ${error.message}`);
+//     }
 
+//     return (data ?? []) as StorageTemplateItem[];
+// };
 
-export const getAllTemplates = async (): Promise<Template[]> => {
-    const test_data: Template[] = [
-        {
-            id: 1,
-            name: "template_1"
-        },
-        {
-            id: 2,
-            name: "template_2"
-        },
-    ]
-    return test_data;
-}
+// export const getTemplateByID = async (templateId: string): Promise<StorageTemplateItem[]> => {
+//     const folderId = normalizeTemplateFolder(templateId);
 
+//     const { data, error } = await supabase.storage.from(templatesBucket).list(folderId, {
+//         limit: 100,
+//         sortBy: { column: 'name', order: 'asc' },
+//     });
 
+//     if (error) {
+//         throw new Error(`Supabase Storage Error: ${error.message}`);
+//     }
 
-export const getTemplateByID = async (template_id: number): Promise<Template> => {
-    // filter by template_id
-    const test_data: Template = {
-                                    id: 1,
-                                    name: "template_1"
-                                }
-    return test_data;
-}
+//     return (data ?? []) as StorageTemplateItem[];
+// };
 
 
 
