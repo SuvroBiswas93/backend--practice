@@ -1,11 +1,11 @@
-import authRouter from "@modules/auth/auth.routes";
-import express from "express";
+import authRouter from '@modules/auth/auth.routes';
+import express from 'express';
 
 const router: express.Router = express.Router();
 
 const routes = [
     {
-        path: "/auth",
+        path: '/auth',
         route: authRouter,
     },
 ];

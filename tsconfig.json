@@ -14,13 +14,14 @@
             "@middleware/*": ["src/app/middleware/*"],
             "@utils/*": ["src/app/utils/*"],
             "@types/*": ["src/types/*"],
-            "@lib/*": ["src/lib/*"]
+            "@lib/*": ["src/lib/*"],
+            "@db": ["src/lib/prisma.ts"]
         },
 
         // Environment Settings
         // See also https://aka.ms/tsconfig/module
         "module": "esnext",
-        "target": "esnext",
+        "target": "ES2023",
         // "types": ["node"],
         // For nodejs:
         "lib": ["esnext"],
@@ -31,6 +32,7 @@
         "sourceMap": true,
         "declaration": true,
         "declarationMap": true,
+        "esModuleInterop": true,
 
         // Stricter Typechecking Options
         "noUncheckedIndexedAccess": true,
