@@ -42,6 +42,10 @@ export const envSchema = z.object({
     BCRYPT_SALT_ROUNDS: z.coerce.number().default(12),
     RATE_LIMIT_WINDOW_MS: z.coerce.number().default(900000),
     RATE_LIMIT_MAX_REQUESTS: z.coerce.number().default(100),
+
+    // Supbase 
+    SUPABASE_ANON_KEY: z.jwt(),
+    SUPABASE_PROJECT_URL: z.url().trim()
 });
 
 const _env = envSchema.safeParse(process.env);

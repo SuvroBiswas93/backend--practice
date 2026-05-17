@@ -1,13 +1,18 @@
 import authRouter from "@modules/auth/auth.routes";
+import templateRouter from "@modules/template/template.routes";
 import express from "express";
 
 const router: express.Router = express.Router();
 
 const routes = [
     {
-        path: "/auth",
+        path: '/auth',
         route: authRouter,
     },
+    {
+        path: '/template',
+        route: templateRouter,
+    }
 ];
 
 routes.forEach((route) => {
