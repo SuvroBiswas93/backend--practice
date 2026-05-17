@@ -1,15 +1,15 @@
-import authRouter from "@modules/auth/auth.routes";
-import roomRouter from "@modules/room/room.routes";
-import express from "express";
+import authRouter from '@modules/auth/auth.routes';
+import roomRouter from '@modules/room/room.routes';
+import express from 'express';
 const router: express.Router = express.Router();
 
 const routes = [
     {
-        path: "/auth",
+        path: '/auth',
         route: authRouter,
     },
     {
-        path: "/rooms",
+        path: '/rooms',
         route: roomRouter,
     },
 ];
