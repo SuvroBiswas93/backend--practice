@@ -13,7 +13,7 @@ router.get("/", (req: Request, res: Response, next: NextFunction) => {res.json({
 router.get("/:id", (req: Request, res: Response, next: NextFunction) => {});
 
 // create new template
-router.post("/", upload.single("template_file"), handleTemplateUpload);
+router.post("/", upload.single("templateFile"), handleTemplateUpload);
 
 
 

@@ -1,10 +1,15 @@
 import type { Request, Response } from "express"
 import { uploadNewTemplate } from "./template.service";
+import { snakeCase } from 'change-case'
 
-// Handle template upload 
+
+// Handle template upload
 export const handleTemplateUpload = async (req: Request, res: Response) => {
     try {
         const file = req.file;
+        const { templateName } = req.body;
+
+        const structurizedTemplateName = snakeCase(templateName);
 
         if(!file) {
             return res.status(400).json({ error: "No file was sent through the req" });
@@ -13,7 +18,8 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
         const uploadResult = await uploadNewTemplate(
             file.buffer,
             file.mimetype,
-            file.originalname
+            file.originalname,
+            structurizedTemplateName
         )
 
         return res.status(201).json({
