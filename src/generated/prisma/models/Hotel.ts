@@ -368,6 +368,7 @@ export type HotelWhereInput = {
   staffMembers?: Prisma.StaffMemberListRelationFilter
   coupons?: Prisma.CouponCodeListRelationFilter
   analytics?: Prisma.XOR<Prisma.HotelAnalyticsNullableScalarRelationFilter, Prisma.HotelAnalyticsWhereInput> | null
+  events?: Prisma.EventListRelationFilter
 }
 
 export type HotelOrderByWithRelationInput = {
@@ -406,6 +407,7 @@ export type HotelOrderByWithRelationInput = {
   staffMembers?: Prisma.StaffMemberOrderByRelationAggregateInput
   coupons?: Prisma.CouponCodeOrderByRelationAggregateInput
   analytics?: Prisma.HotelAnalyticsOrderByWithRelationInput
+  events?: Prisma.EventOrderByRelationAggregateInput
 }
 
 export type HotelWhereUniqueInput = Prisma.AtLeast<{
@@ -447,6 +449,7 @@ export type HotelWhereUniqueInput = Prisma.AtLeast<{
   staffMembers?: Prisma.StaffMemberListRelationFilter
   coupons?: Prisma.CouponCodeListRelationFilter
   analytics?: Prisma.XOR<Prisma.HotelAnalyticsNullableScalarRelationFilter, Prisma.HotelAnalyticsWhereInput> | null
+  events?: Prisma.EventListRelationFilter
 }, "id" | "slug" | "customDomain">
 
 export type HotelOrderByWithAggregationInput = {
@@ -554,6 +557,7 @@ export type HotelCreateInput = {
   staffMembers?: Prisma.StaffMemberCreateNestedManyWithoutHotelInput
   coupons?: Prisma.CouponCodeCreateNestedManyWithoutHotelInput
   analytics?: Prisma.HotelAnalyticsCreateNestedOneWithoutHotelInput
+  events?: Prisma.EventCreateNestedManyWithoutHotelInput
 }
 
 export type HotelUncheckedCreateInput = {
@@ -591,6 +595,7 @@ export type HotelUncheckedCreateInput = {
   staffMembers?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutHotelInput
   coupons?: Prisma.CouponCodeUncheckedCreateNestedManyWithoutHotelInput
   analytics?: Prisma.HotelAnalyticsUncheckedCreateNestedOneWithoutHotelInput
+  events?: Prisma.EventUncheckedCreateNestedManyWithoutHotelInput
 }
 
 export type HotelUpdateInput = {
@@ -628,6 +633,7 @@ export type HotelUpdateInput = {
   staffMembers?: Prisma.StaffMemberUpdateManyWithoutHotelNestedInput
   coupons?: Prisma.CouponCodeUpdateManyWithoutHotelNestedInput
   analytics?: Prisma.HotelAnalyticsUpdateOneWithoutHotelNestedInput
+  events?: Prisma.EventUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelUncheckedUpdateInput = {
@@ -665,6 +671,7 @@ export type HotelUncheckedUpdateInput = {
   staffMembers?: Prisma.StaffMemberUncheckedUpdateManyWithoutHotelNestedInput
   coupons?: Prisma.CouponCodeUncheckedUpdateManyWithoutHotelNestedInput
   analytics?: Prisma.HotelAnalyticsUncheckedUpdateOneWithoutHotelNestedInput
+  events?: Prisma.EventUncheckedUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelCreateManyInput = {
@@ -955,6 +962,20 @@ export type HotelUpdateOneRequiredWithoutBookingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.HotelUpdateToOneWithWhereWithoutBookingsInput, Prisma.HotelUpdateWithoutBookingsInput>, Prisma.HotelUncheckedUpdateWithoutBookingsInput>
 }
 
+export type HotelCreateNestedOneWithoutEventsInput = {
+  create?: Prisma.XOR<Prisma.HotelCreateWithoutEventsInput, Prisma.HotelUncheckedCreateWithoutEventsInput>
+  connectOrCreate?: Prisma.HotelCreateOrConnectWithoutEventsInput
+  connect?: Prisma.HotelWhereUniqueInput
+}
+
+export type HotelUpdateOneRequiredWithoutEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.HotelCreateWithoutEventsInput, Prisma.HotelUncheckedCreateWithoutEventsInput>
+  connectOrCreate?: Prisma.HotelCreateOrConnectWithoutEventsInput
+  upsert?: Prisma.HotelUpsertWithoutEventsInput
+  connect?: Prisma.HotelWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.HotelUpdateToOneWithWhereWithoutEventsInput, Prisma.HotelUpdateWithoutEventsInput>, Prisma.HotelUncheckedUpdateWithoutEventsInput>
+}
+
 export type HotelCreateNestedOneWithoutCouponsInput = {
   create?: Prisma.XOR<Prisma.HotelCreateWithoutCouponsInput, Prisma.HotelUncheckedCreateWithoutCouponsInput>
   connectOrCreate?: Prisma.HotelCreateOrConnectWithoutCouponsInput
@@ -1017,6 +1038,7 @@ export type HotelCreateWithoutOwnerInput = {
   staffMembers?: Prisma.StaffMemberCreateNestedManyWithoutHotelInput
   coupons?: Prisma.CouponCodeCreateNestedManyWithoutHotelInput
   analytics?: Prisma.HotelAnalyticsCreateNestedOneWithoutHotelInput
+  events?: Prisma.EventCreateNestedManyWithoutHotelInput
 }
 
 export type HotelUncheckedCreateWithoutOwnerInput = {
@@ -1053,6 +1075,7 @@ export type HotelUncheckedCreateWithoutOwnerInput = {
   staffMembers?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutHotelInput
   coupons?: Prisma.CouponCodeUncheckedCreateNestedManyWithoutHotelInput
   analytics?: Prisma.HotelAnalyticsUncheckedCreateNestedOneWithoutHotelInput
+  events?: Prisma.EventUncheckedCreateNestedManyWithoutHotelInput
 }
 
 export type HotelCreateOrConnectWithoutOwnerInput = {
@@ -1150,6 +1173,7 @@ export type HotelCreateWithoutStaffMembersInput = {
   bookings?: Prisma.BookingCreateNestedManyWithoutHotelInput
   coupons?: Prisma.CouponCodeCreateNestedManyWithoutHotelInput
   analytics?: Prisma.HotelAnalyticsCreateNestedOneWithoutHotelInput
+  events?: Prisma.EventCreateNestedManyWithoutHotelInput
 }
 
 export type HotelUncheckedCreateWithoutStaffMembersInput = {
@@ -1186,6 +1210,7 @@ export type HotelUncheckedCreateWithoutStaffMembersInput = {
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutHotelInput
   coupons?: Prisma.CouponCodeUncheckedCreateNestedManyWithoutHotelInput
   analytics?: Prisma.HotelAnalyticsUncheckedCreateNestedOneWithoutHotelInput
+  events?: Prisma.EventUncheckedCreateNestedManyWithoutHotelInput
 }
 
 export type HotelCreateOrConnectWithoutStaffMembersInput = {
@@ -1238,6 +1263,7 @@ export type HotelUpdateWithoutStaffMembersInput = {
   bookings?: Prisma.BookingUpdateManyWithoutHotelNestedInput
   coupons?: Prisma.CouponCodeUpdateManyWithoutHotelNestedInput
   analytics?: Prisma.HotelAnalyticsUpdateOneWithoutHotelNestedInput
+  events?: Prisma.EventUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelUncheckedUpdateWithoutStaffMembersInput = {
@@ -1274,6 +1300,7 @@ export type HotelUncheckedUpdateWithoutStaffMembersInput = {
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutHotelNestedInput
   coupons?: Prisma.CouponCodeUncheckedUpdateManyWithoutHotelNestedInput
   analytics?: Prisma.HotelAnalyticsUncheckedUpdateOneWithoutHotelNestedInput
+  events?: Prisma.EventUncheckedUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelCreateWithoutRoomsInput = {
@@ -1310,6 +1337,7 @@ export type HotelCreateWithoutRoomsInput = {
   staffMembers?: Prisma.StaffMemberCreateNestedManyWithoutHotelInput
   coupons?: Prisma.CouponCodeCreateNestedManyWithoutHotelInput
   analytics?: Prisma.HotelAnalyticsCreateNestedOneWithoutHotelInput
+  events?: Prisma.EventCreateNestedManyWithoutHotelInput
 }
 
 export type HotelUncheckedCreateWithoutRoomsInput = {
@@ -1346,6 +1374,7 @@ export type HotelUncheckedCreateWithoutRoomsInput = {
   staffMembers?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutHotelInput
   coupons?: Prisma.CouponCodeUncheckedCreateNestedManyWithoutHotelInput
   analytics?: Prisma.HotelAnalyticsUncheckedCreateNestedOneWithoutHotelInput
+  events?: Prisma.EventUncheckedCreateNestedManyWithoutHotelInput
 }
 
 export type HotelCreateOrConnectWithoutRoomsInput = {
@@ -1398,6 +1427,7 @@ export type HotelUpdateWithoutRoomsInput = {
   staffMembers?: Prisma.StaffMemberUpdateManyWithoutHotelNestedInput
   coupons?: Prisma.CouponCodeUpdateManyWithoutHotelNestedInput
   analytics?: Prisma.HotelAnalyticsUpdateOneWithoutHotelNestedInput
+  events?: Prisma.EventUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelUncheckedUpdateWithoutRoomsInput = {
@@ -1434,6 +1464,7 @@ export type HotelUncheckedUpdateWithoutRoomsInput = {
   staffMembers?: Prisma.StaffMemberUncheckedUpdateManyWithoutHotelNestedInput
   coupons?: Prisma.CouponCodeUncheckedUpdateManyWithoutHotelNestedInput
   analytics?: Prisma.HotelAnalyticsUncheckedUpdateOneWithoutHotelNestedInput
+  events?: Prisma.EventUncheckedUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelCreateWithoutBookingsInput = {
@@ -1470,6 +1501,7 @@ export type HotelCreateWithoutBookingsInput = {
   staffMembers?: Prisma.StaffMemberCreateNestedManyWithoutHotelInput
   coupons?: Prisma.CouponCodeCreateNestedManyWithoutHotelInput
   analytics?: Prisma.HotelAnalyticsCreateNestedOneWithoutHotelInput
+  events?: Prisma.EventCreateNestedManyWithoutHotelInput
 }
 
 export type HotelUncheckedCreateWithoutBookingsInput = {
@@ -1506,6 +1538,7 @@ export type HotelUncheckedCreateWithoutBookingsInput = {
   staffMembers?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutHotelInput
   coupons?: Prisma.CouponCodeUncheckedCreateNestedManyWithoutHotelInput
   analytics?: Prisma.HotelAnalyticsUncheckedCreateNestedOneWithoutHotelInput
+  events?: Prisma.EventUncheckedCreateNestedManyWithoutHotelInput
 }
 
 export type HotelCreateOrConnectWithoutBookingsInput = {
@@ -1558,6 +1591,7 @@ export type HotelUpdateWithoutBookingsInput = {
   staffMembers?: Prisma.StaffMemberUpdateManyWithoutHotelNestedInput
   coupons?: Prisma.CouponCodeUpdateManyWithoutHotelNestedInput
   analytics?: Prisma.HotelAnalyticsUpdateOneWithoutHotelNestedInput
+  events?: Prisma.EventUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelUncheckedUpdateWithoutBookingsInput = {
@@ -1591,6 +1625,171 @@ export type HotelUncheckedUpdateWithoutBookingsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rooms?: Prisma.RoomUncheckedUpdateManyWithoutHotelNestedInput
+  staffMembers?: Prisma.StaffMemberUncheckedUpdateManyWithoutHotelNestedInput
+  coupons?: Prisma.CouponCodeUncheckedUpdateManyWithoutHotelNestedInput
+  analytics?: Prisma.HotelAnalyticsUncheckedUpdateOneWithoutHotelNestedInput
+  events?: Prisma.EventUncheckedUpdateManyWithoutHotelNestedInput
+}
+
+export type HotelCreateWithoutEventsInput = {
+  id?: string
+  slug: string
+  name: string
+  description?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  postalCode?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  logoUrl?: string | null
+  faviconUrl?: string | null
+  primaryColor?: string | null
+  secondaryColor?: string | null
+  fontFamily?: string | null
+  themeConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  pagesConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  seoConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  published?: boolean
+  publishedAt?: Date | string | null
+  customDomain?: string | null
+  domainVerified?: boolean
+  vercelDomainId?: string | null
+  planTier?: $Enums.PlanTier
+  planExpiresAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedHotelsInput
+  rooms?: Prisma.RoomCreateNestedManyWithoutHotelInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutHotelInput
+  staffMembers?: Prisma.StaffMemberCreateNestedManyWithoutHotelInput
+  coupons?: Prisma.CouponCodeCreateNestedManyWithoutHotelInput
+  analytics?: Prisma.HotelAnalyticsCreateNestedOneWithoutHotelInput
+}
+
+export type HotelUncheckedCreateWithoutEventsInput = {
+  id?: string
+  slug: string
+  name: string
+  description?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string | null
+  postalCode?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  logoUrl?: string | null
+  faviconUrl?: string | null
+  primaryColor?: string | null
+  secondaryColor?: string | null
+  fontFamily?: string | null
+  themeConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  pagesConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  seoConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  published?: boolean
+  publishedAt?: Date | string | null
+  customDomain?: string | null
+  domainVerified?: boolean
+  vercelDomainId?: string | null
+  planTier?: $Enums.PlanTier
+  planExpiresAt?: Date | string | null
+  ownerId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  rooms?: Prisma.RoomUncheckedCreateNestedManyWithoutHotelInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutHotelInput
+  staffMembers?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutHotelInput
+  coupons?: Prisma.CouponCodeUncheckedCreateNestedManyWithoutHotelInput
+  analytics?: Prisma.HotelAnalyticsUncheckedCreateNestedOneWithoutHotelInput
+}
+
+export type HotelCreateOrConnectWithoutEventsInput = {
+  where: Prisma.HotelWhereUniqueInput
+  create: Prisma.XOR<Prisma.HotelCreateWithoutEventsInput, Prisma.HotelUncheckedCreateWithoutEventsInput>
+}
+
+export type HotelUpsertWithoutEventsInput = {
+  update: Prisma.XOR<Prisma.HotelUpdateWithoutEventsInput, Prisma.HotelUncheckedUpdateWithoutEventsInput>
+  create: Prisma.XOR<Prisma.HotelCreateWithoutEventsInput, Prisma.HotelUncheckedCreateWithoutEventsInput>
+  where?: Prisma.HotelWhereInput
+}
+
+export type HotelUpdateToOneWithWhereWithoutEventsInput = {
+  where?: Prisma.HotelWhereInput
+  data: Prisma.XOR<Prisma.HotelUpdateWithoutEventsInput, Prisma.HotelUncheckedUpdateWithoutEventsInput>
+}
+
+export type HotelUpdateWithoutEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  faviconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fontFamily?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  themeConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  pagesConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  seoConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  domainVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vercelDomainId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planTier?: Prisma.EnumPlanTierFieldUpdateOperationsInput | $Enums.PlanTier
+  planExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedHotelsNestedInput
+  rooms?: Prisma.RoomUpdateManyWithoutHotelNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutHotelNestedInput
+  staffMembers?: Prisma.StaffMemberUpdateManyWithoutHotelNestedInput
+  coupons?: Prisma.CouponCodeUpdateManyWithoutHotelNestedInput
+  analytics?: Prisma.HotelAnalyticsUpdateOneWithoutHotelNestedInput
+}
+
+export type HotelUncheckedUpdateWithoutEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  faviconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secondaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fontFamily?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  themeConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  pagesConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  seoConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  domainVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vercelDomainId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planTier?: Prisma.EnumPlanTierFieldUpdateOperationsInput | $Enums.PlanTier
+  planExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rooms?: Prisma.RoomUncheckedUpdateManyWithoutHotelNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutHotelNestedInput
   staffMembers?: Prisma.StaffMemberUncheckedUpdateManyWithoutHotelNestedInput
   coupons?: Prisma.CouponCodeUncheckedUpdateManyWithoutHotelNestedInput
   analytics?: Prisma.HotelAnalyticsUncheckedUpdateOneWithoutHotelNestedInput
@@ -1630,6 +1829,7 @@ export type HotelCreateWithoutCouponsInput = {
   bookings?: Prisma.BookingCreateNestedManyWithoutHotelInput
   staffMembers?: Prisma.StaffMemberCreateNestedManyWithoutHotelInput
   analytics?: Prisma.HotelAnalyticsCreateNestedOneWithoutHotelInput
+  events?: Prisma.EventCreateNestedManyWithoutHotelInput
 }
 
 export type HotelUncheckedCreateWithoutCouponsInput = {
@@ -1666,6 +1866,7 @@ export type HotelUncheckedCreateWithoutCouponsInput = {
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutHotelInput
   staffMembers?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutHotelInput
   analytics?: Prisma.HotelAnalyticsUncheckedCreateNestedOneWithoutHotelInput
+  events?: Prisma.EventUncheckedCreateNestedManyWithoutHotelInput
 }
 
 export type HotelCreateOrConnectWithoutCouponsInput = {
@@ -1718,6 +1919,7 @@ export type HotelUpdateWithoutCouponsInput = {
   bookings?: Prisma.BookingUpdateManyWithoutHotelNestedInput
   staffMembers?: Prisma.StaffMemberUpdateManyWithoutHotelNestedInput
   analytics?: Prisma.HotelAnalyticsUpdateOneWithoutHotelNestedInput
+  events?: Prisma.EventUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelUncheckedUpdateWithoutCouponsInput = {
@@ -1754,6 +1956,7 @@ export type HotelUncheckedUpdateWithoutCouponsInput = {
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutHotelNestedInput
   staffMembers?: Prisma.StaffMemberUncheckedUpdateManyWithoutHotelNestedInput
   analytics?: Prisma.HotelAnalyticsUncheckedUpdateOneWithoutHotelNestedInput
+  events?: Prisma.EventUncheckedUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelCreateWithoutAnalyticsInput = {
@@ -1790,6 +1993,7 @@ export type HotelCreateWithoutAnalyticsInput = {
   bookings?: Prisma.BookingCreateNestedManyWithoutHotelInput
   staffMembers?: Prisma.StaffMemberCreateNestedManyWithoutHotelInput
   coupons?: Prisma.CouponCodeCreateNestedManyWithoutHotelInput
+  events?: Prisma.EventCreateNestedManyWithoutHotelInput
 }
 
 export type HotelUncheckedCreateWithoutAnalyticsInput = {
@@ -1826,6 +2030,7 @@ export type HotelUncheckedCreateWithoutAnalyticsInput = {
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutHotelInput
   staffMembers?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutHotelInput
   coupons?: Prisma.CouponCodeUncheckedCreateNestedManyWithoutHotelInput
+  events?: Prisma.EventUncheckedCreateNestedManyWithoutHotelInput
 }
 
 export type HotelCreateOrConnectWithoutAnalyticsInput = {
@@ -1878,6 +2083,7 @@ export type HotelUpdateWithoutAnalyticsInput = {
   bookings?: Prisma.BookingUpdateManyWithoutHotelNestedInput
   staffMembers?: Prisma.StaffMemberUpdateManyWithoutHotelNestedInput
   coupons?: Prisma.CouponCodeUpdateManyWithoutHotelNestedInput
+  events?: Prisma.EventUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelUncheckedUpdateWithoutAnalyticsInput = {
@@ -1914,6 +2120,7 @@ export type HotelUncheckedUpdateWithoutAnalyticsInput = {
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutHotelNestedInput
   staffMembers?: Prisma.StaffMemberUncheckedUpdateManyWithoutHotelNestedInput
   coupons?: Prisma.CouponCodeUncheckedUpdateManyWithoutHotelNestedInput
+  events?: Prisma.EventUncheckedUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelCreateManyOwnerInput = {
@@ -1981,6 +2188,7 @@ export type HotelUpdateWithoutOwnerInput = {
   staffMembers?: Prisma.StaffMemberUpdateManyWithoutHotelNestedInput
   coupons?: Prisma.CouponCodeUpdateManyWithoutHotelNestedInput
   analytics?: Prisma.HotelAnalyticsUpdateOneWithoutHotelNestedInput
+  events?: Prisma.EventUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelUncheckedUpdateWithoutOwnerInput = {
@@ -2017,6 +2225,7 @@ export type HotelUncheckedUpdateWithoutOwnerInput = {
   staffMembers?: Prisma.StaffMemberUncheckedUpdateManyWithoutHotelNestedInput
   coupons?: Prisma.CouponCodeUncheckedUpdateManyWithoutHotelNestedInput
   analytics?: Prisma.HotelAnalyticsUncheckedUpdateOneWithoutHotelNestedInput
+  events?: Prisma.EventUncheckedUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelUncheckedUpdateManyWithoutOwnerInput = {
@@ -2060,6 +2269,7 @@ export type HotelCountOutputType = {
   bookings: number
   staffMembers: number
   coupons: number
+  events: number
 }
 
 export type HotelCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2067,6 +2277,7 @@ export type HotelCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   bookings?: boolean | HotelCountOutputTypeCountBookingsArgs
   staffMembers?: boolean | HotelCountOutputTypeCountStaffMembersArgs
   coupons?: boolean | HotelCountOutputTypeCountCouponsArgs
+  events?: boolean | HotelCountOutputTypeCountEventsArgs
 }
 
 /**
@@ -2107,6 +2318,13 @@ export type HotelCountOutputTypeCountCouponsArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.CouponCodeWhereInput
 }
 
+/**
+ * HotelCountOutputType without action
+ */
+export type HotelCountOutputTypeCountEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EventWhereInput
+}
+
 
 export type HotelSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2144,6 +2362,7 @@ export type HotelSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   staffMembers?: boolean | Prisma.Hotel$staffMembersArgs<ExtArgs>
   coupons?: boolean | Prisma.Hotel$couponsArgs<ExtArgs>
   analytics?: boolean | Prisma.Hotel$analyticsArgs<ExtArgs>
+  events?: boolean | Prisma.Hotel$eventsArgs<ExtArgs>
   _count?: boolean | Prisma.HotelCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["hotel"]>
 
@@ -2253,6 +2472,7 @@ export type HotelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   staffMembers?: boolean | Prisma.Hotel$staffMembersArgs<ExtArgs>
   coupons?: boolean | Prisma.Hotel$couponsArgs<ExtArgs>
   analytics?: boolean | Prisma.Hotel$analyticsArgs<ExtArgs>
+  events?: boolean | Prisma.Hotel$eventsArgs<ExtArgs>
   _count?: boolean | Prisma.HotelCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type HotelIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2271,6 +2491,7 @@ export type $HotelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     staffMembers: Prisma.$StaffMemberPayload<ExtArgs>[]
     coupons: Prisma.$CouponCodePayload<ExtArgs>[]
     analytics: Prisma.$HotelAnalyticsPayload<ExtArgs> | null
+    events: Prisma.$EventPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2702,6 +2923,7 @@ export interface Prisma__HotelClient<T, Null = never, ExtArgs extends runtime.Ty
   staffMembers<T extends Prisma.Hotel$staffMembersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Hotel$staffMembersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   coupons<T extends Prisma.Hotel$couponsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Hotel$couponsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CouponCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   analytics<T extends Prisma.Hotel$analyticsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Hotel$analyticsArgs<ExtArgs>>): Prisma.Prisma__HotelAnalyticsClient<runtime.Types.Result.GetResult<Prisma.$HotelAnalyticsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  events<T extends Prisma.Hotel$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Hotel$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3273,6 +3495,30 @@ export type Hotel$analyticsArgs<ExtArgs extends runtime.Types.Extensions.Interna
    */
   include?: Prisma.HotelAnalyticsInclude<ExtArgs> | null
   where?: Prisma.HotelAnalyticsWhereInput
+}
+
+/**
+ * Hotel.events
+ */
+export type Hotel$eventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Event
+   */
+  select?: Prisma.EventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Event
+   */
+  omit?: Prisma.EventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EventInclude<ExtArgs> | null
+  where?: Prisma.EventWhereInput
+  orderBy?: Prisma.EventOrderByWithRelationInput | Prisma.EventOrderByWithRelationInput[]
+  cursor?: Prisma.EventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EventScalarFieldEnum | Prisma.EventScalarFieldEnum[]
 }
 
 /**

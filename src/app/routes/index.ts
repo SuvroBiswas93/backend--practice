@@ -1,5 +1,7 @@
 import authRouter from '@modules/auth/auth.routes';
+import eventRouter from '@modules/event/event.routes';
 import roomRouter from '@modules/room/room.routes';
+import templateRouter from '@modules/template/template.routes';
 import express from 'express';
 const router: express.Router = express.Router();
 
@@ -11,6 +13,14 @@ const routes = [
     {
         path: '/rooms',
         route: roomRouter,
+    },
+    {
+        path: '/events',
+        route: eventRouter,
+    },
+    {
+        path: '/templates',
+        route: templateRouter,
     },
 ];
 

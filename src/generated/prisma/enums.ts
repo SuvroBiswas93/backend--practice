@@ -64,6 +64,33 @@ export const PaymentStatus = {
 export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus]
 
 
+export const EventType = {
+  WEDDING: 'WEDDING',
+  CORPORATE: 'CORPORATE',
+  CONCERT: 'CONCERT',
+  BIRTHDAY: 'BIRTHDAY',
+  CONFERENCE: 'CONFERENCE',
+  POOL_PARTY: 'POOL_PARTY',
+  LIVE_EVENT: 'LIVE_EVENT',
+  OTHER: 'OTHER'
+} as const
+
+export type EventType = (typeof EventType)[keyof typeof EventType]
+
+
+export const EventStatus = {
+  DRAFT: 'DRAFT',
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
+  APPROVED: 'APPROVED',
+  SCHEDULED: 'SCHEDULED',
+  LIVE: 'LIVE',
+  COMPLETED: 'COMPLETED',
+  ARCHIVED: 'ARCHIVED'
+} as const
+
+export type EventStatus = (typeof EventStatus)[keyof typeof EventStatus]
+
+
 export const SubscriptionStatus = {
   ACTIVE: 'ACTIVE',
   CANCELLED: 'CANCELLED',
