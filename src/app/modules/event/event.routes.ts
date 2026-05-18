@@ -1,15 +1,5 @@
 import express, { type Router } from 'express';
-import {
-    approveEvent,
-    archiveEvent,
-    createEvent,
-    deleteEvent,
-    getEventBySlug,
-    getEvents,
-    getLiveEvents,
-    publishEvent,
-    updateEvent,
-} from './event.controller';
+import { approveEvent, archiveEvent, createEvent, deleteEvent, getEventBySlug, getEvents, getLiveEvents, publishEvent, updateEvent } from './event.controller';
 
 const router: Router = express.Router();
 

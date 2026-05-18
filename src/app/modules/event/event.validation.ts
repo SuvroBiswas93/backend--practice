@@ -42,15 +42,16 @@ export const createEventSchema = eventBodySchema.refine((data) => data.endDate >
     message: 'End date must be after start date',
 });
 
-export const updateEventSchema = eventBodySchema
-    .partial()
-    .refine((data) => {
+export const updateEventSchema = eventBodySchema.partial().refine(
+    (data) => {
         if (!data.startDate || !data.endDate) return true;
         return data.endDate > data.startDate;
-    }, {
+    },
+    {
         path: ['endDate'],
         message: 'End date must be after start date',
-    });
+    },
+);
 
 export const eventListQuerySchema = z.object({
     hotelId: z.string().trim().uuid('Hotel id must be a valid UUID').optional(),

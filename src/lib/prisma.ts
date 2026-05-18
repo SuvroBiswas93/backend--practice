@@ -1,11 +1,26 @@
 import { env } from '@config/env.config.js';
-import { PrismaClient } from '../generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../generated/prisma/client.js';
 
-const globalForPrisma = global as unknown as { prisma: PrismaClient };
-if (!env) throw new Error('DATABASE_URL is not defined in environment variables');
-const adapter = new PrismaPg({ connectionString: env.DATABASE_URL });
+if (!env || !env.DATABASE_URL) {
+    throw new Error('❌ DATABASE_URL is not defined in environment variables');
+}
 
-export const prisma = globalForPrisma.prisma || new PrismaClient({ adapter });
+declare global {
+    var prisma: PrismaClient | undefined;
+}
 
-if (env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
+let prismaClient: PrismaClient;
+
+if (process.env.NODE_ENV === 'production') {
+    const adapter = new PrismaPg({ connectionString: env.DATABASE_URL });
+    prismaClient = new PrismaClient({ adapter });
+} else {
+    if (!global.prisma) {
+        const adapter = new PrismaPg({ connectionString: env.DATABASE_URL });
+        global.prisma = new PrismaClient({ adapter });
+    }
+    prismaClient = global.prisma;
+}
+
+export const prisma = prismaClient;

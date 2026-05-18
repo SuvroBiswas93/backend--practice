@@ -1,7 +1,8 @@
+import { globalErrorHandler, notFoundHandler } from '@/app/middleware/errorMiddleware';
+import { defineConfig } from '@config/app.config';
+import { env } from '@config/env.config';
 import type { Request, Response } from 'express';
 import express from 'express';
-import { defineConfig } from './app/config/app.config';
-import { globalErrorHandler, notFoundHandler } from './app/middleware/error.middleware';
 import router from './app/routes';
 
 const app: express.Application = express();
@@ -19,7 +20,7 @@ app.get('/', (req: Request, res: Response) => {
         status: 'running',
         uptime: process.uptime(),
         timestamp: new Date().toISOString(),
-        environment: process.env.NODE_ENV,
+        environment: env.NODE_ENV,
     });
 });
 
