@@ -111,7 +111,7 @@ model Session {
     @@index([expiresAt])
 }
 
-// ==================== HOTEL & STAFF MODELS ====================
+// ==================== HOTEL & STAFF MODELS ======================
 
 enum PlanTier {
     STARTER
