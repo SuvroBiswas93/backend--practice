@@ -70,6 +70,7 @@ model User {
     ownedHotels      Hotel[]       @relation("HotelOwner")
     staffAssignments StaffMember[]
     sessions         Session[]
+    createdEvents    Event[]       @relation("EventCreator")
 
     // Subscription
     stripeCustomerId String?        @unique
@@ -167,6 +168,7 @@ model Hotel {
     staffMembers StaffMember[]
     coupons      CouponCode[]
     analytics    HotelAnalytics?
+    events       Event[]
 
     // Timestamps
     createdAt DateTime @default(now())
@@ -373,6 +375,68 @@ model Availability {
 
     @@unique([roomId, date])
     @@index([roomId, date])
+}
+
+// ==================== EVENT MODELS ====================
+
+enum EventType {
+    WEDDING
+    CORPORATE
+    CONCERT
+    BIRTHDAY
+    CONFERENCE
+    POOL_PARTY
+    LIVE_EVENT
+    OTHER
+}
+
+enum EventStatus {
+    DRAFT
+    PENDING_APPROVAL
+    APPROVED
+    SCHEDULED
+    LIVE
+    COMPLETED
+    ARCHIVED
+}
+
+model Event {
+    id String @id @default(uuid())
+
+    hotelId String
+    hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+    hallId String?
+
+    title       String
+    slug        String
+    type        EventType
+    description String?    @db.Text
+    eventStatus EventStatus @default(DRAFT)
+
+    startDate DateTime
+    endDate   DateTime
+
+    capacity    Int
+    bookedSeats Int @default(0)
+
+    ticketPrice Decimal @db.Decimal(10, 2)
+
+    thumbnail     String?
+    gallery       String[]
+    organizerInfo Json?    @default("{}")
+
+    createdBy String?
+    creator   User?   @relation("EventCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([hotelId, slug])
+    @@index([hotelId])
+    @@index([hotelId, hallId, startDate, endDate])
+    @@index([eventStatus])
+    @@index([startDate])
 }
 
 // ==================== SUBSCRIPTION MODELS ====================
