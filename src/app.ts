@@ -1,4 +1,4 @@
-import express from "express";
+import express, { type Request, type Response } from "express";
 import { defineConfig } from "./app/config/app.config";
 import { globalErrorHandler, notFoundHandler } from "./app/middleware/error.middleware";
 import router from "./app/routes/index";
@@ -9,7 +9,7 @@ defineConfig(app);
 
 app.use("/api/v1", router);
 
-app.get("/", (req:Request, res:Response) => {
+app.get("/", (req: Request, res: Response) => {
     res.status(200).json({
         success: true,
         message: "🚀 Welcome to Hotel Builder API",

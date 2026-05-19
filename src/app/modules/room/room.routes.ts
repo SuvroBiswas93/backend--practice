@@ -10,7 +10,7 @@ import {
     toggleRoomActive,
 } from './room.controller.js';
 
-const router = Router();
+const router: Router = Router();
 
 router.post('/', createRoom);
 router.get('/', getAllRooms);

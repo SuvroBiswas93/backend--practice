@@ -12,18 +12,18 @@ import {
 import { mockRoomsDb } from './data/dummy';
 
 
- //Create Room
- 
-export async function createRoom(hotelId: string,  data: CreateRoomInput): Promise<Room> {
+//Create Room
+
+export async function createRoom(hotelId: string, data: CreateRoomInput): Promise<Room> {
 
     const slug = data.name
         .toLowerCase()
         .trim()
         .replace(/[^a-z0-9]+/g, '-');
-        
-        /** 
-         *Converts room name into URL-safe text. ex : "Ocean Deluxe Room" >>"ocean-deluxe-room"
-         */
+
+    /**
+     *Converts room name into URL-safe text. ex : "Ocean Deluxe Room" >>"ocean-deluxe-room"
+     */
 
     const now = new Date().toISOString();
 
