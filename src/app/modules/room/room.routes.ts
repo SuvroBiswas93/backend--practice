@@ -2,13 +2,7 @@
 
 import { Router } from 'express';
 
-import {
-    createRoom,
-    getAllRooms,
-    getRoomById,
-    updateRoom,
-    toggleRoomActive,
-} from './room.controller.js';
+import { createRoom, getAllRooms, getRoomById, updateRoom, toggleRoomActive } from './room.controller.js';
 
 const router: Router = Router();
 
