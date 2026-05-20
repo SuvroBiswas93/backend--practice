@@ -34,7 +34,7 @@ build/
 *.tsbuildinfo
 
 # IDE / Editor settings
-.vscode/
+.vscode/settings.json
 .idea/
 *.swp
 *.swo

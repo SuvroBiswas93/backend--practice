@@ -2,7 +2,7 @@ import { type Room, BedType, Status } from "../room.interface";
 
 export let mockRoomsDb: Room[] = [
   {
-    id: 'room-101',
+    id: '91a70f53-b451-4328-b57f-967281b4a383',
     hotelId: 'mock-hotel-123',
     name: 'Deluxe Ocean View',
     slug: 'deluxe-ocean-view',
@@ -27,6 +27,7 @@ export let mockRoomsDb: Room[] = [
     checkOutTime: null,
 
     bedType: BedType.KING,
+    bedCount: 1,
 
     amenities: ['WiFi', 'Air Con', 'Sea View'],
     photos: ['https://placehold.co/600x400/png'],
@@ -41,7 +42,7 @@ export let mockRoomsDb: Room[] = [
   },
 
   {
-    id: 'room-102',
+    id: 'a7c90526-e937-42a7-9a13-1a5f437aa694',
     hotelId: 'mock-hotel-123',
     name: 'Standard Twin',
     slug: 'standard-twin',
@@ -66,6 +67,7 @@ export let mockRoomsDb: Room[] = [
     checkOutTime: null,
 
     bedType: BedType.TWIN,
+    bedCount: 2,
 
     amenities: ['WiFi', 'TV'],
     photos: [],

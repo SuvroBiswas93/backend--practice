@@ -1,10 +1,11 @@
 import type { Request, Response } from 'express';
 import express from 'express';
 import swaggerUi from 'swagger-ui-express';
-import { defineConfig } from './app/config/app.config';
-import { swaggerSpec, swaggerUiOptions } from './app/config/swagger.config';
-import { globalErrorHandler, notFoundHandler } from './app/middleware/error.middleware';
-import router from './app/routes';
+import { defineConfig } from '@config/app.config';
+import { swaggerSpec, swaggerUiOptions } from '@config/swagger.config';
+import { globalErrorHandler, notFoundHandler } from '@middleware/errorMiddleware';
+import router from '@/app/routes';
+
 
 const app: express.Application = express();
 

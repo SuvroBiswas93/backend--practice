@@ -58,6 +58,11 @@ export type Booking = Prisma.BookingModel
  */
 export type Availability = Prisma.AvailabilityModel
 /**
+ * Model Event
+ * 
+ */
+export type Event = Prisma.EventModel
+/**
  * Model Subscription
  * 
  */
