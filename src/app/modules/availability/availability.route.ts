@@ -1,5 +1,5 @@
 import { Router, type IRouter } from 'express';
-import { availabilityController } from './availability.controller.js';
+import { availabilityController } from './availability.controller';
 
 /**
  * Availability Routes

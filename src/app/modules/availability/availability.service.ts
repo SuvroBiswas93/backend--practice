@@ -28,7 +28,7 @@ import type {
     BlockDatesInput,
     UnblockDatesInput,
     SetDatePriceInput,
-} from './availability.interface.js';
+} from './availability.interface';
 
 import {
     NotFoundError,

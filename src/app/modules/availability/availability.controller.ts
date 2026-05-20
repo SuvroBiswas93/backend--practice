@@ -2,8 +2,8 @@ import type { Request, Response, NextFunction } from 'express';
 
 import { StatusCodes } from 'http-status-codes';
 
-import { successResponse } from '@utils/successResponse.js';
-import { availabilityService } from './availability.service.js';
+import { successResponse } from '@utils/successResponse';
+import { availabilityService } from './availability.service';
 
 import {
     searchAvailabilitySchema,
@@ -13,7 +13,7 @@ import {
     blockDatesSchema,
     unblockDatesSchema,
     setDatePriceSchema,
-} from './availability.validation.js';
+} from './availability.validation';
 
 // ─── AvailabilityController Class ─────────────────────────────────────────────
 
