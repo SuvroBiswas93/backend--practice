@@ -101,3 +101,18 @@ export type HotelAnalytics = Prisma.HotelAnalyticsModel
  * 
  */
 export type AuditLog = Prisma.AuditLogModel
+/**
+ * Model RoomAvailability
+ * 
+ */
+export type RoomAvailability = Prisma.RoomAvailabilityModel
+/**
+ * Model RatePlan
+ * 
+ */
+export type RatePlan = Prisma.RatePlanModel
+/**
+ * Model Payment
+ * 
+ */
+export type Payment = Prisma.PaymentModel

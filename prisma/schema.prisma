@@ -206,6 +206,13 @@ model StaffMember {
 
 // ==================== ROOM MODELS ====================
 
+enum HousekeepingStatus {
+    CLEAN
+    DIRTY
+    INSPECTED
+    OUT_OF_SERVICE
+}
+
 model Room {
     id      String @id @default(uuid())
     hotelId String
@@ -241,11 +248,17 @@ model Room {
     isActive  Boolean @default(true)
     sortOrder Int     @default(0)
 
+    // Housekeeping & Soft Delete
+    housekeepingStatus HousekeepingStatus @default(CLEAN)
+    deletedAt          DateTime?
+
     // Availability
-    availabilityBlocks Availability[]
+    availabilityBlocks Availability[] // Deprecated in favor of dailyAvailability
+    dailyAvailability  RoomAvailability[]
 
     // Relations
-    bookings Booking[]
+    bookings  Booking[]
+    ratePlans RatePlan[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -253,6 +266,7 @@ model Room {
     @@unique([hotelId, slug])
     @@index([hotelId])
     @@index([isActive])
+    @@index([deletedAt])
 }
 
 model RoomPhoto {
@@ -346,6 +360,10 @@ model Booking {
     // Source
     source String? @default("website") // website, direct, ota
 
+    // Housekeeping & Ledger Relations
+    deletedAt DateTime?
+    payments  Payment[]
+
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
@@ -354,6 +372,7 @@ model Booking {
     @@index([checkIn, checkOut])
     @@index([status])
     @@index([guestEmail])
+    @@index([deletedAt])
 }
 
 // ==================== AVAILABILITY MODELS ====================
@@ -450,12 +469,14 @@ model CouponCode {
     applicableRoomIds String[] // Empty = all rooms
 
     isActive Boolean @default(true)
+    deletedAt DateTime?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
     @@unique([hotelId, code])
     @@index([hotelId])
+    @@index([deletedAt])
 }
 
 // ==================== ANALYTICS MODELS ====================
@@ -514,3 +535,58 @@ model AuditLog {
     @@index([entity])
     @@index([createdAt])
 }
+
+// ==================== ENTERPRISE HMS / PMS EXTENSIONS ====================
+
+enum PaymentType {
+    CHARGE
+    REFUND
+    ADJUSTMENT
+}
+
+model RoomAvailability {
+    id             String   @id @default(uuid())
+    roomId         String
+    room           Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+    date           DateTime
+    availableCount Int      @default(1)
+    bookedCount    Int      @default(0)
+    blockedCount   Int      @default(0)
+    priceOverride  Decimal? @db.Decimal(10, 2)
+    isBlocked      Boolean  @default(false)
+    reason         String?
+
+    @@unique([roomId, date])
+    @@index([roomId, date])
+}
+
+model RatePlan {
+    id          String   @id @default(uuid())
+    roomId      String
+    room        Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+    name        String   // "Room Only", "Bed & Breakfast", etc.
+    description String?
+    priceFactor Decimal  @default(1.0) @db.Decimal(3, 2) // e.g. 1.20 for +20% price
+    isActive    Boolean  @default(true)
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    @@index([roomId])
+}
+
+model Payment {
+    id            String        @id @default(uuid())
+    bookingId     String
+    booking       Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+    amount        Decimal       @db.Decimal(10, 2)
+    currency      String        @default("BDT")
+    method        String        // STRIPE, CASH, SSLCOMMERZ, BKASH
+    type          PaymentType   @default(CHARGE)
+    transactionId String?       @unique
+    status        PaymentStatus @default(PENDING)
+    createdAt     DateTime      @default(now())
+    updatedAt     DateTime      @updatedAt
+
+    @@index([bookingId])
+}
+

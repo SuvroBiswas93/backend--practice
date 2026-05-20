@@ -1,4 +1,5 @@
 import authRouter from '@modules/auth/auth.routes';
+import availabilityRouter from '@modules/availability/availability.route';
 import roomRouter from '@modules/room/room.routes';
 import express from 'express';
 const router: express.Router = express.Router();
@@ -11,6 +12,10 @@ const routes = [
     {
         path: '/rooms',
         route: roomRouter,
+    },
+    {
+        path: '/hotels/:hotelId/availability',
+        route: availabilityRouter,
     },
 ];
 

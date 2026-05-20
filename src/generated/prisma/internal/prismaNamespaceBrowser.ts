@@ -62,7 +62,10 @@ export const ModelName = {
   Subscription: 'Subscription',
   CouponCode: 'CouponCode',
   HotelAnalytics: 'HotelAnalytics',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  RoomAvailability: 'RoomAvailability',
+  RatePlan: 'RatePlan',
+  Payment: 'Payment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -203,6 +206,8 @@ export const RoomScalarFieldEnum = {
   amenities: 'amenities',
   isActive: 'isActive',
   sortOrder: 'sortOrder',
+  housekeepingStatus: 'housekeepingStatus',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -256,6 +261,7 @@ export const BookingScalarFieldEnum = {
   commissionAmount: 'commissionAmount',
   commissionRate: 'commissionRate',
   source: 'source',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -316,6 +322,7 @@ export const CouponCodeScalarFieldEnum = {
   minAmount: 'minAmount',
   applicableRoomIds: 'applicableRoomIds',
   isActive: 'isActive',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -359,6 +366,51 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const RoomAvailabilityScalarFieldEnum = {
+  id: 'id',
+  roomId: 'roomId',
+  date: 'date',
+  availableCount: 'availableCount',
+  bookedCount: 'bookedCount',
+  blockedCount: 'blockedCount',
+  priceOverride: 'priceOverride',
+  isBlocked: 'isBlocked',
+  reason: 'reason'
+} as const
+
+export type RoomAvailabilityScalarFieldEnum = (typeof RoomAvailabilityScalarFieldEnum)[keyof typeof RoomAvailabilityScalarFieldEnum]
+
+
+export const RatePlanScalarFieldEnum = {
+  id: 'id',
+  roomId: 'roomId',
+  name: 'name',
+  description: 'description',
+  priceFactor: 'priceFactor',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RatePlanScalarFieldEnum = (typeof RatePlanScalarFieldEnum)[keyof typeof RatePlanScalarFieldEnum]
+
+
+export const PaymentScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  amount: 'amount',
+  currency: 'currency',
+  method: 'method',
+  type: 'type',
+  transactionId: 'transactionId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
 
 
 export const SortOrder = {
