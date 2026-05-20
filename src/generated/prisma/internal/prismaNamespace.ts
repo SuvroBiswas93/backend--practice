@@ -389,7 +389,6 @@ export const ModelName = {
   Hotel: 'Hotel',
   StaffMember: 'StaffMember',
   Room: 'Room',
-  RoomPhoto: 'RoomPhoto',
   Booking: 'Booking',
   Availability: 'Availability',
   Event: 'Event',
@@ -397,6 +396,9 @@ export const ModelName = {
   CouponCode: 'CouponCode',
   HotelAnalytics: 'HotelAnalytics',
   AuditLog: 'AuditLog',
+  RoomAvailability: 'RoomAvailability',
+  RatePlan: 'RatePlan',
+  Payment: 'Payment',
   Templates: 'Templates'
 } as const
 
@@ -413,7 +415,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "hotel" | "staffMember" | "room" | "roomPhoto" | "booking" | "availability" | "event" | "subscription" | "couponCode" | "hotelAnalytics" | "auditLog" | "templates"
+    modelProps: "user" | "session" | "hotel" | "staffMember" | "room" | "booking" | "availability" | "event" | "subscription" | "couponCode" | "hotelAnalytics" | "auditLog" | "roomAvailability" | "ratePlan" | "payment" | "templates"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -784,80 +786,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.RoomCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.RoomCountAggregateOutputType> | number
-        }
-      }
-    }
-    RoomPhoto: {
-      payload: Prisma.$RoomPhotoPayload<ExtArgs>
-      fields: Prisma.RoomPhotoFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.RoomPhotoFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.RoomPhotoFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>
-        }
-        findFirst: {
-          args: Prisma.RoomPhotoFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.RoomPhotoFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>
-        }
-        findMany: {
-          args: Prisma.RoomPhotoFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>[]
-        }
-        create: {
-          args: Prisma.RoomPhotoCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>
-        }
-        createMany: {
-          args: Prisma.RoomPhotoCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.RoomPhotoCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>[]
-        }
-        delete: {
-          args: Prisma.RoomPhotoDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>
-        }
-        update: {
-          args: Prisma.RoomPhotoUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>
-        }
-        deleteMany: {
-          args: Prisma.RoomPhotoDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.RoomPhotoUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.RoomPhotoUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>[]
-        }
-        upsert: {
-          args: Prisma.RoomPhotoUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>
-        }
-        aggregate: {
-          args: Prisma.RoomPhotoAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateRoomPhoto>
-        }
-        groupBy: {
-          args: Prisma.RoomPhotoGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.RoomPhotoGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.RoomPhotoCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.RoomPhotoCountAggregateOutputType> | number
         }
       }
     }
@@ -1379,6 +1307,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RoomAvailability: {
+      payload: Prisma.$RoomAvailabilityPayload<ExtArgs>
+      fields: Prisma.RoomAvailabilityFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RoomAvailabilityFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomAvailabilityPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RoomAvailabilityFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomAvailabilityPayload>
+        }
+        findFirst: {
+          args: Prisma.RoomAvailabilityFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomAvailabilityPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RoomAvailabilityFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomAvailabilityPayload>
+        }
+        findMany: {
+          args: Prisma.RoomAvailabilityFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomAvailabilityPayload>[]
+        }
+        create: {
+          args: Prisma.RoomAvailabilityCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomAvailabilityPayload>
+        }
+        createMany: {
+          args: Prisma.RoomAvailabilityCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RoomAvailabilityCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomAvailabilityPayload>[]
+        }
+        delete: {
+          args: Prisma.RoomAvailabilityDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomAvailabilityPayload>
+        }
+        update: {
+          args: Prisma.RoomAvailabilityUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomAvailabilityPayload>
+        }
+        deleteMany: {
+          args: Prisma.RoomAvailabilityDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RoomAvailabilityUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RoomAvailabilityUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomAvailabilityPayload>[]
+        }
+        upsert: {
+          args: Prisma.RoomAvailabilityUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomAvailabilityPayload>
+        }
+        aggregate: {
+          args: Prisma.RoomAvailabilityAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRoomAvailability>
+        }
+        groupBy: {
+          args: Prisma.RoomAvailabilityGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RoomAvailabilityGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RoomAvailabilityCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RoomAvailabilityCountAggregateOutputType> | number
+        }
+      }
+    }
+    RatePlan: {
+      payload: Prisma.$RatePlanPayload<ExtArgs>
+      fields: Prisma.RatePlanFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RatePlanFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatePlanPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RatePlanFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatePlanPayload>
+        }
+        findFirst: {
+          args: Prisma.RatePlanFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatePlanPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RatePlanFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatePlanPayload>
+        }
+        findMany: {
+          args: Prisma.RatePlanFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatePlanPayload>[]
+        }
+        create: {
+          args: Prisma.RatePlanCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatePlanPayload>
+        }
+        createMany: {
+          args: Prisma.RatePlanCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RatePlanCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatePlanPayload>[]
+        }
+        delete: {
+          args: Prisma.RatePlanDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatePlanPayload>
+        }
+        update: {
+          args: Prisma.RatePlanUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatePlanPayload>
+        }
+        deleteMany: {
+          args: Prisma.RatePlanDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RatePlanUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RatePlanUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatePlanPayload>[]
+        }
+        upsert: {
+          args: Prisma.RatePlanUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RatePlanPayload>
+        }
+        aggregate: {
+          args: Prisma.RatePlanAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRatePlan>
+        }
+        groupBy: {
+          args: Prisma.RatePlanGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RatePlanGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RatePlanCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RatePlanCountAggregateOutputType> | number
+        }
+      }
+    }
+    Payment: {
+      payload: Prisma.$PaymentPayload<ExtArgs>
+      fields: Prisma.PaymentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PaymentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PaymentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>
+        }
+        findFirst: {
+          args: Prisma.PaymentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PaymentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>
+        }
+        findMany: {
+          args: Prisma.PaymentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>[]
+        }
+        create: {
+          args: Prisma.PaymentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>
+        }
+        createMany: {
+          args: Prisma.PaymentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PaymentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>[]
+        }
+        delete: {
+          args: Prisma.PaymentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>
+        }
+        update: {
+          args: Prisma.PaymentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>
+        }
+        deleteMany: {
+          args: Prisma.PaymentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PaymentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PaymentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>[]
+        }
+        upsert: {
+          args: Prisma.PaymentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentPayload>
+        }
+        aggregate: {
+          args: Prisma.PaymentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePayment>
+        }
+        groupBy: {
+          args: Prisma.PaymentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PaymentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentCountAggregateOutputType> | number
+        }
+      }
+    }
     Templates: {
       payload: Prisma.$TemplatesPayload<ExtArgs>
       fields: Prisma.TemplatesFieldRefs
@@ -1611,27 +1761,22 @@ export const RoomScalarFieldEnum = {
   sizeSqm: 'sizeSqm',
   bedType: 'bedType',
   bedCount: 'bedCount',
+  minStay: 'minStay',
+  maxStay: 'maxStay',
+  checkInTime: 'checkInTime',
+  checkOutTime: 'checkOutTime',
+  photos: 'photos',
   amenities: 'amenities',
   isActive: 'isActive',
+  status: 'status',
   sortOrder: 'sortOrder',
+  housekeepingStatus: 'housekeepingStatus',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type RoomScalarFieldEnum = (typeof RoomScalarFieldEnum)[keyof typeof RoomScalarFieldEnum]
-
-
-export const RoomPhotoScalarFieldEnum = {
-  id: 'id',
-  roomId: 'roomId',
-  url: 'url',
-  thumbnailUrl: 'thumbnailUrl',
-  caption: 'caption',
-  sortOrder: 'sortOrder',
-  createdAt: 'createdAt'
-} as const
-
-export type RoomPhotoScalarFieldEnum = (typeof RoomPhotoScalarFieldEnum)[keyof typeof RoomPhotoScalarFieldEnum]
 
 
 export const BookingScalarFieldEnum = {
@@ -1667,6 +1812,7 @@ export const BookingScalarFieldEnum = {
   commissionAmount: 'commissionAmount',
   commissionRate: 'commissionRate',
   source: 'source',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1752,6 +1898,7 @@ export const CouponCodeScalarFieldEnum = {
   minAmount: 'minAmount',
   applicableRoomIds: 'applicableRoomIds',
   isActive: 'isActive',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1795,6 +1942,51 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const RoomAvailabilityScalarFieldEnum = {
+  id: 'id',
+  roomId: 'roomId',
+  date: 'date',
+  availableCount: 'availableCount',
+  bookedCount: 'bookedCount',
+  blockedCount: 'blockedCount',
+  priceOverride: 'priceOverride',
+  isBlocked: 'isBlocked',
+  reason: 'reason'
+} as const
+
+export type RoomAvailabilityScalarFieldEnum = (typeof RoomAvailabilityScalarFieldEnum)[keyof typeof RoomAvailabilityScalarFieldEnum]
+
+
+export const RatePlanScalarFieldEnum = {
+  id: 'id',
+  roomId: 'roomId',
+  name: 'name',
+  description: 'description',
+  priceFactor: 'priceFactor',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RatePlanScalarFieldEnum = (typeof RatePlanScalarFieldEnum)[keyof typeof RatePlanScalarFieldEnum]
+
+
+export const PaymentScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  amount: 'amount',
+  currency: 'currency',
+  method: 'method',
+  type: 'type',
+  transactionId: 'transactionId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
 
 
 export const TemplatesScalarFieldEnum = {
@@ -1987,6 +2179,48 @@ export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMo
 
 
 /**
+ * Reference to a field of type 'RoomBedType'
+ */
+export type EnumRoomBedTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RoomBedType'>
+    
+
+
+/**
+ * Reference to a field of type 'RoomBedType[]'
+ */
+export type ListEnumRoomBedTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RoomBedType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'RoomStatus'
+ */
+export type EnumRoomStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RoomStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'RoomStatus[]'
+ */
+export type ListEnumRoomStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RoomStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'HousekeepingStatus'
+ */
+export type EnumHousekeepingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HousekeepingStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'HousekeepingStatus[]'
+ */
+export type ListEnumHousekeepingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HousekeepingStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'BookingStatus'
  */
 export type EnumBookingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingStatus'>
@@ -2053,6 +2287,20 @@ export type EnumSubscriptionStatusFieldRefInput<$PrismaModel> = FieldRefInputTyp
  * Reference to a field of type 'SubscriptionStatus[]'
  */
 export type ListEnumSubscriptionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SubscriptionStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentType'
+ */
+export type EnumPaymentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentType'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentType[]'
+ */
+export type ListEnumPaymentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentType[]'>
     
 
 
@@ -2184,7 +2432,6 @@ export type GlobalOmitConfig = {
   hotel?: Prisma.HotelOmit
   staffMember?: Prisma.StaffMemberOmit
   room?: Prisma.RoomOmit
-  roomPhoto?: Prisma.RoomPhotoOmit
   booking?: Prisma.BookingOmit
   availability?: Prisma.AvailabilityOmit
   event?: Prisma.EventOmit
@@ -2192,6 +2439,9 @@ export type GlobalOmitConfig = {
   couponCode?: Prisma.CouponCodeOmit
   hotelAnalytics?: Prisma.HotelAnalyticsOmit
   auditLog?: Prisma.AuditLogOmit
+  roomAvailability?: Prisma.RoomAvailabilityOmit
+  ratePlan?: Prisma.RatePlanOmit
+  payment?: Prisma.PaymentOmit
   templates?: Prisma.TemplatesOmit
 }
 

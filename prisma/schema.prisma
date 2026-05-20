@@ -208,6 +208,29 @@ model StaffMember {
 
 // ==================== ROOM MODELS ====================
 
+enum HousekeepingStatus {
+    CLEAN
+    DIRTY
+    INSPECTED
+    OUT_OF_SERVICE
+}
+
+enum RoomBedType {
+    SINGLE
+    DOUBLE
+    QUEEN
+    KING
+    TWIN
+    FAMILY
+    SUITE
+}
+
+enum RoomStatus {
+
+    ACTIVE
+    INACTIVE
+}
+
 model Room {
     id      String @id @default(uuid())
     hotelId String
@@ -229,25 +252,38 @@ model Room {
     maxChildren Int @default(0)
 
     // Details
-    sizeSqm  Int?
-    bedType  String? // "King", "Queen", "Twin", etc.
-    bedCount Int     @default(1)
+    sizeSqm     Int?
+    bedType     RoomBedType?
+    bedCount    Int         @default(1)
 
-    // Photos
-    photos RoomPhoto[]
+    // Stay settings
+    minStay     Int         @default(1)
+    maxStay     Int         @default(30)
+    checkInTime String?
+    checkOutTime String?
+
+    // Photos (array of URLs)
+    photos String[]
 
     // Amenities
     amenities String[] // Array of amenity IDs/names
 
     // Status
-    isActive  Boolean @default(true)
-    sortOrder Int     @default(0)
+    isActive  Boolean    @default(true)
+    status    RoomStatus @default(ACTIVE)
+    sortOrder Int        @default(0)
+
+    // Housekeeping & Soft Delete
+    housekeepingStatus HousekeepingStatus @default(CLEAN)
+    deletedAt          DateTime?
 
     // Availability
-    availabilityBlocks Availability[]
+    availabilityBlocks Availability[] // Deprecated in favor of dailyAvailability
+    dailyAvailability  RoomAvailability[]
 
     // Relations
-    bookings Booking[]
+    bookings  Booking[]
+    ratePlans RatePlan[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -255,22 +291,9 @@ model Room {
     @@unique([hotelId, slug])
     @@index([hotelId])
     @@index([isActive])
+    @@index([deletedAt])
 }
 
-model RoomPhoto {
-    id     String @id @default(uuid())
-    roomId String
-    room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
-
-    url          String
-    thumbnailUrl String?
-    caption      String?
-    sortOrder    Int     @default(0)
-
-    createdAt DateTime @default(now())
-
-    @@index([roomId])
-}
 
 // ==================== BOOKING MODELS ====================
 
@@ -348,6 +371,10 @@ model Booking {
     // Source
     source String? @default("website") // website, direct, ota
 
+    // Housekeeping & Ledger Relations
+    deletedAt DateTime?
+    payments  Payment[]
+
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
@@ -356,6 +383,7 @@ model Booking {
     @@index([checkIn, checkOut])
     @@index([status])
     @@index([guestEmail])
+    @@index([deletedAt])
 }
 
 // ==================== AVAILABILITY MODELS ====================
@@ -411,7 +439,7 @@ model Event {
     title       String
     slug        String
     type        EventType
-    description String?     @db.Text
+    description String?    @db.Text
     eventStatus EventStatus @default(DRAFT)
 
     startDate DateTime
@@ -514,12 +542,14 @@ model CouponCode {
     applicableRoomIds String[] // Empty = all rooms
 
     isActive Boolean @default(true)
+    deletedAt DateTime?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
     @@unique([hotelId, code])
     @@index([hotelId])
+    @@index([deletedAt])
 }
 
 // ==================== ANALYTICS MODELS ====================
@@ -577,6 +607,60 @@ model AuditLog {
     @@index([action])
     @@index([entity])
     @@index([createdAt])
+}
+
+// ==================== ENTERPRISE HMS / PMS EXTENSIONS ====================
+
+enum PaymentType {
+    CHARGE
+    REFUND
+    ADJUSTMENT
+}
+
+model RoomAvailability {
+    id             String   @id @default(uuid())
+    roomId         String
+    room           Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+    date           DateTime
+    availableCount Int      @default(1)
+    bookedCount    Int      @default(0)
+    blockedCount   Int      @default(0)
+    priceOverride  Decimal? @db.Decimal(10, 2)
+    isBlocked      Boolean  @default(false)
+    reason         String?
+
+    @@unique([roomId, date])
+    @@index([roomId, date])
+}
+
+model RatePlan {
+    id          String   @id @default(uuid())
+    roomId      String
+    room        Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+    name        String   // "Room Only", "Bed & Breakfast", etc.
+    description String?
+    priceFactor Decimal  @default(1.0) @db.Decimal(3, 2) // e.g. 1.20 for +20% price
+    isActive    Boolean  @default(true)
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    @@index([roomId])
+}
+
+model Payment {
+    id            String        @id @default(uuid())
+    bookingId     String
+    booking       Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+    amount        Decimal       @db.Decimal(10, 2)
+    currency      String        @default("BDT")
+    method        String        // STRIPE, CASH, SSLCOMMERZ, BKASH
+    type          PaymentType   @default(CHARGE)
+    transactionId String?       @unique
+    status        PaymentStatus @default(PENDING)
+    createdAt     DateTime      @default(now())
+    updatedAt     DateTime      @updatedAt
+
+    @@index([bookingId])
 }
 
 model Templates {

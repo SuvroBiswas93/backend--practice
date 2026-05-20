@@ -1,13 +1,18 @@
-import { globalErrorHandler, notFoundHandler } from '@/app/middleware/errorMiddleware';
-import { defineConfig } from '@config/app.config';
-import { env } from '@config/env.config';
 import type { Request, Response } from 'express';
 import express from 'express';
-import router from './app/routes';
+import swaggerUi from 'swagger-ui-express';
+import { defineConfig } from '@config/app.config';
+import { swaggerSpec, swaggerUiOptions } from '@config/swagger.config';
+import { globalErrorHandler, notFoundHandler } from '@middleware/errorMiddleware';
+import router from '@/app/routes';
+
 
 const app: express.Application = express();
 
 defineConfig(app);
+
+// Swagger Documentation
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, swaggerUiOptions));
 
 app.use('/api/v1', router);
 
@@ -20,7 +25,7 @@ app.get('/', (req: Request, res: Response) => {
         status: 'running',
         uptime: process.uptime(),
         timestamp: new Date().toISOString(),
-        environment: env.NODE_ENV,
+        environment: process.env.NODE_ENV,
     });
 });
 

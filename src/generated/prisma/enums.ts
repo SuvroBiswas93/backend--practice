@@ -40,6 +40,16 @@ export const PlanTier = {
 export type PlanTier = (typeof PlanTier)[keyof typeof PlanTier]
 
 
+export const HousekeepingStatus = {
+  CLEAN: 'CLEAN',
+  DIRTY: 'DIRTY',
+  INSPECTED: 'INSPECTED',
+  OUT_OF_SERVICE: 'OUT_OF_SERVICE'
+} as const
+
+export type HousekeepingStatus = (typeof HousekeepingStatus)[keyof typeof HousekeepingStatus]
+
+
 export const BookingStatus = {
   PENDING: 'PENDING',
   CONFIRMED: 'CONFIRMED',
@@ -101,3 +111,12 @@ export const SubscriptionStatus = {
 } as const
 
 export type SubscriptionStatus = (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus]
+
+
+export const PaymentType = {
+  CHARGE: 'CHARGE',
+  REFUND: 'REFUND',
+  ADJUSTMENT: 'ADJUSTMENT'
+} as const
+
+export type PaymentType = (typeof PaymentType)[keyof typeof PaymentType]

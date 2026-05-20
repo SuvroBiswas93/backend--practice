@@ -59,6 +59,7 @@ export type CouponCodeMinAggregateOutputType = {
   minNights: number | null
   minAmount: runtime.Decimal | null
   isActive: boolean | null
+  deletedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -78,6 +79,7 @@ export type CouponCodeMaxAggregateOutputType = {
   minNights: number | null
   minAmount: runtime.Decimal | null
   isActive: boolean | null
+  deletedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -98,6 +100,7 @@ export type CouponCodeCountAggregateOutputType = {
   minAmount: number
   applicableRoomIds: number
   isActive: number
+  deletedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -137,6 +140,7 @@ export type CouponCodeMinAggregateInputType = {
   minNights?: true
   minAmount?: true
   isActive?: true
+  deletedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -156,6 +160,7 @@ export type CouponCodeMaxAggregateInputType = {
   minNights?: true
   minAmount?: true
   isActive?: true
+  deletedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -176,6 +181,7 @@ export type CouponCodeCountAggregateInputType = {
   minAmount?: true
   applicableRoomIds?: true
   isActive?: true
+  deletedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -283,6 +289,7 @@ export type CouponCodeGroupByOutputType = {
   minAmount: runtime.Decimal | null
   applicableRoomIds: string[]
   isActive: boolean
+  deletedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: CouponCodeCountAggregateOutputType | null
@@ -326,6 +333,7 @@ export type CouponCodeWhereInput = {
   minAmount?: Prisma.DecimalNullableFilter<"CouponCode"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.StringNullableListFilter<"CouponCode">
   isActive?: Prisma.BoolFilter<"CouponCode"> | boolean
+  deletedAt?: Prisma.DateTimeNullableFilter<"CouponCode"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CouponCode"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CouponCode"> | Date | string
   hotel?: Prisma.XOR<Prisma.HotelScalarRelationFilter, Prisma.HotelWhereInput>
@@ -347,6 +355,7 @@ export type CouponCodeOrderByWithRelationInput = {
   minAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   applicableRoomIds?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   hotel?: Prisma.HotelOrderByWithRelationInput
@@ -372,6 +381,7 @@ export type CouponCodeWhereUniqueInput = Prisma.AtLeast<{
   minAmount?: Prisma.DecimalNullableFilter<"CouponCode"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.StringNullableListFilter<"CouponCode">
   isActive?: Prisma.BoolFilter<"CouponCode"> | boolean
+  deletedAt?: Prisma.DateTimeNullableFilter<"CouponCode"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CouponCode"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CouponCode"> | Date | string
   hotel?: Prisma.XOR<Prisma.HotelScalarRelationFilter, Prisma.HotelWhereInput>
@@ -393,6 +403,7 @@ export type CouponCodeOrderByWithAggregationInput = {
   minAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   applicableRoomIds?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CouponCodeCountOrderByAggregateInput
@@ -421,6 +432,7 @@ export type CouponCodeScalarWhereWithAggregatesInput = {
   minAmount?: Prisma.DecimalNullableWithAggregatesFilter<"CouponCode"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.StringNullableListFilter<"CouponCode">
   isActive?: Prisma.BoolWithAggregatesFilter<"CouponCode"> | boolean
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CouponCode"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CouponCode"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CouponCode"> | Date | string
 }
@@ -440,6 +452,7 @@ export type CouponCodeCreateInput = {
   minAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.CouponCodeCreateapplicableRoomIdsInput | string[]
   isActive?: boolean
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hotel: Prisma.HotelCreateNestedOneWithoutCouponsInput
@@ -461,6 +474,7 @@ export type CouponCodeUncheckedCreateInput = {
   minAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.CouponCodeCreateapplicableRoomIdsInput | string[]
   isActive?: boolean
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -480,6 +494,7 @@ export type CouponCodeUpdateInput = {
   minAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.CouponCodeUpdateapplicableRoomIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotel?: Prisma.HotelUpdateOneRequiredWithoutCouponsNestedInput
@@ -501,6 +516,7 @@ export type CouponCodeUncheckedUpdateInput = {
   minAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.CouponCodeUpdateapplicableRoomIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -521,6 +537,7 @@ export type CouponCodeCreateManyInput = {
   minAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.CouponCodeCreateapplicableRoomIdsInput | string[]
   isActive?: boolean
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -540,6 +557,7 @@ export type CouponCodeUpdateManyMutationInput = {
   minAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.CouponCodeUpdateapplicableRoomIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -560,6 +578,7 @@ export type CouponCodeUncheckedUpdateManyInput = {
   minAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.CouponCodeUpdateapplicableRoomIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -595,6 +614,7 @@ export type CouponCodeCountOrderByAggregateInput = {
   minAmount?: Prisma.SortOrder
   applicableRoomIds?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -623,6 +643,7 @@ export type CouponCodeMaxOrderByAggregateInput = {
   minNights?: Prisma.SortOrder
   minAmount?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -642,6 +663,7 @@ export type CouponCodeMinOrderByAggregateInput = {
   minNights?: Prisma.SortOrder
   minAmount?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -721,6 +743,7 @@ export type CouponCodeCreateWithoutHotelInput = {
   minAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.CouponCodeCreateapplicableRoomIdsInput | string[]
   isActive?: boolean
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -740,6 +763,7 @@ export type CouponCodeUncheckedCreateWithoutHotelInput = {
   minAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.CouponCodeCreateapplicableRoomIdsInput | string[]
   isActive?: boolean
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -789,6 +813,7 @@ export type CouponCodeScalarWhereInput = {
   minAmount?: Prisma.DecimalNullableFilter<"CouponCode"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.StringNullableListFilter<"CouponCode">
   isActive?: Prisma.BoolFilter<"CouponCode"> | boolean
+  deletedAt?: Prisma.DateTimeNullableFilter<"CouponCode"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CouponCode"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CouponCode"> | Date | string
 }
@@ -808,6 +833,7 @@ export type CouponCodeCreateManyHotelInput = {
   minAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.CouponCodeCreateapplicableRoomIdsInput | string[]
   isActive?: boolean
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -827,6 +853,7 @@ export type CouponCodeUpdateWithoutHotelInput = {
   minAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.CouponCodeUpdateapplicableRoomIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -846,6 +873,7 @@ export type CouponCodeUncheckedUpdateWithoutHotelInput = {
   minAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.CouponCodeUpdateapplicableRoomIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -865,6 +893,7 @@ export type CouponCodeUncheckedUpdateManyWithoutHotelInput = {
   minAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   applicableRoomIds?: Prisma.CouponCodeUpdateapplicableRoomIdsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -887,6 +916,7 @@ export type CouponCodeSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   minAmount?: boolean
   applicableRoomIds?: boolean
   isActive?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   hotel?: boolean | Prisma.HotelDefaultArgs<ExtArgs>
@@ -908,6 +938,7 @@ export type CouponCodeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   minAmount?: boolean
   applicableRoomIds?: boolean
   isActive?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   hotel?: boolean | Prisma.HotelDefaultArgs<ExtArgs>
@@ -929,6 +960,7 @@ export type CouponCodeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   minAmount?: boolean
   applicableRoomIds?: boolean
   isActive?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   hotel?: boolean | Prisma.HotelDefaultArgs<ExtArgs>
@@ -950,11 +982,12 @@ export type CouponCodeSelectScalar = {
   minAmount?: boolean
   applicableRoomIds?: boolean
   isActive?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CouponCodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "hotelId" | "code" | "description" | "discountType" | "discountValue" | "maxUses" | "currentUses" | "maxUsesPerCustomer" | "startDate" | "endDate" | "minNights" | "minAmount" | "applicableRoomIds" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["couponCode"]>
+export type CouponCodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "hotelId" | "code" | "description" | "discountType" | "discountValue" | "maxUses" | "currentUses" | "maxUsesPerCustomer" | "startDate" | "endDate" | "minNights" | "minAmount" | "applicableRoomIds" | "isActive" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["couponCode"]>
 export type CouponCodeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   hotel?: boolean | Prisma.HotelDefaultArgs<ExtArgs>
 }
@@ -986,6 +1019,7 @@ export type $CouponCodePayload<ExtArgs extends runtime.Types.Extensions.Internal
     minAmount: runtime.Decimal | null
     applicableRoomIds: string[]
     isActive: boolean
+    deletedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["couponCode"]>
@@ -1427,6 +1461,7 @@ export interface CouponCodeFieldRefs {
   readonly minAmount: Prisma.FieldRef<"CouponCode", 'Decimal'>
   readonly applicableRoomIds: Prisma.FieldRef<"CouponCode", 'String[]'>
   readonly isActive: Prisma.FieldRef<"CouponCode", 'Boolean'>
+  readonly deletedAt: Prisma.FieldRef<"CouponCode", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"CouponCode", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CouponCode", 'DateTime'>
 }
