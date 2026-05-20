@@ -5,13 +5,14 @@ import {
     createRoomSchema,
     updateRoomSchema,
     roomIdParamsSchema,
+    toggleRoomStatusSchema,
 } from './room.validation.js';
 import {
     createRoomHandler,
     getAllRoomsHandler,
     getRoomByIdHandler,
     updateRoomHandler,
-    toggleRoomActiveHandler,
+    toggleRoomStatusHandler,
 } from './room.controller.js';
 
 const router: Router = Router();
@@ -33,11 +34,13 @@ router.put(
     updateRoomHandler,
 );
 
-// PATCH /api/v1/rooms/:id/active — Toggle room active/inactive status
+
+// PATCH /api/v1/rooms/:id/status — Update room status (ACTIVE/INACTIVE)
 router.patch(
-    '/:id/active',
+    '/:id/status',
     validateRequest(roomIdParamsSchema, 'params'),
-    toggleRoomActiveHandler,
+    validateRequest(toggleRoomStatusSchema),
+    toggleRoomStatusHandler,
 );
 
 export default router;

@@ -1,12 +1,12 @@
 
 import type { Request, Response } from 'express';
-import type { CreateRoomInput, UpdateRoomInput } from './room.interface';
+import { type CreateRoomInput, type UpdateRoomInput, Status } from './room.interface';
 import {
     createRoom,
     getRoomsForList,
     getRoomById,
     updateRoom,
-    toggleRoomActive,
+    toggleRoomStatus,
 } from './room.service';
 import logger from '@config/winston.config';
 
@@ -108,22 +108,24 @@ export const updateRoomHandler = async (req: Request, res: Response) => {
     }
 };
 
-// PATCH /api/v1/rooms/:id/active — Toggles the isActive flag (activate/deactivate)
-export const toggleRoomActiveHandler = async (req: Request, res: Response) => {
+
+
+// PATCH /api/v1/rooms/:id/status — Updates the room status (ACTIVE/INACTIVE)
+export const toggleRoomStatusHandler = async (req: Request, res: Response) => {
     try {
         const hotelId = getHotelId(req);
 
         const { id } = req.params;
-        const { isActive } = req.body;
+        const { status } = req.body;
 
-        const room = await toggleRoomActive(hotelId, id as string, isActive);
+        const room = await toggleRoomStatus(hotelId, id as string, status as Status);
 
         res.status(200).json({
             success: true,
             data: room,
         });
     } catch (error: any) {
-        logger.error('Failed to toggle room active status', error);
+        logger.error('Failed to toggle room status', error);
         res.status(400).json({
             success: false,
             message: error.message,

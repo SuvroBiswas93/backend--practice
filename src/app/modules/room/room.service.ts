@@ -64,7 +64,7 @@ export async function createRoom(hotelId: string, data: CreateRoomInput): Promis
     };
 
     // TODO: Replace with prisma.room.create() once DB client is wired
-    // mockRoomsDb.push(newRoom);
+    mockRoomsDb.push(newRoom);
     return newRoom;
 }
 
@@ -127,7 +127,7 @@ export async function getRoomById(
 export async function updateRoom(
     hotelId: string,
     roomId: string,
-    data: UpdateRoomInput
+    data: UpdateRoomInput & { status?: Status }
 ): Promise<Room> {
 
     const roomIndex = mockRoomsDb.findIndex(
@@ -199,16 +199,29 @@ export async function updateRoom(
     return updatedRoom;
 }
 
-export async function toggleRoomActive(
+// export async function toggleRoomActive(
+//     hotelId: string,
+//     roomId: string,
+//     isActive: boolean
+// ): Promise<Room> {
+
+//     return updateRoom(
+//         hotelId,
+//         roomId,
+//         { isActive }
+//     );
+// }
+
+export async function toggleRoomStatus(
     hotelId: string,
     roomId: string,
-    isActive: boolean
+    status: Status
 ): Promise<Room> {
 
     return updateRoom(
         hotelId,
         roomId,
-        { isActive }
+        { status }
     );
 }
 

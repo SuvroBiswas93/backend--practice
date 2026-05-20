@@ -30,3 +30,8 @@ export const updateRoomSchema = createRoomSchema.partial();
 export const roomIdParamsSchema = z.object({
     id: z.string().uuid('Invalid room ID format'),
 });
+
+// Validates the request body for toggling room status
+export const toggleRoomStatusSchema = z.object({
+    status: z.enum(['ACTIVE', 'INACTIVE']),
+});
