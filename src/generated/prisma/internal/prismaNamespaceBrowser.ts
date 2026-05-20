@@ -63,7 +63,8 @@ export const ModelName = {
   Subscription: 'Subscription',
   CouponCode: 'CouponCode',
   HotelAnalytics: 'HotelAnalytics',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  Templates: 'Templates'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -387,6 +388,22 @@ export const AuditLogScalarFieldEnum = {
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
+export const TemplatesScalarFieldEnum = {
+  id: 'id',
+  templateName: 'templateName',
+  templateVersion: 'templateVersion',
+  storagePath: 'storagePath',
+  config: 'config',
+  status: 'status',
+  deletedAt: 'deletedAt',
+  hardPurgeAt: 'hardPurgeAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TemplatesScalarFieldEnum = (typeof TemplatesScalarFieldEnum)[keyof typeof TemplatesScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -401,6 +418,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

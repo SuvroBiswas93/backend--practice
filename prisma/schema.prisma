@@ -411,7 +411,7 @@ model Event {
     title       String
     slug        String
     type        EventType
-    description String?    @db.Text
+    description String?     @db.Text
     eventStatus EventStatus @default(DRAFT)
 
     startDate DateTime
@@ -577,4 +577,17 @@ model AuditLog {
     @@index([action])
     @@index([entity])
     @@index([createdAt])
+}
+
+model Templates {
+    id              String    @id @default(uuid())
+    templateName    String
+    templateVersion String
+    storagePath     String
+    config          Json
+    status          String
+    deletedAt       DateTime?
+    hardPurgeAt     DateTime?
+    createdAt       DateTime  @default(now())
+    updatedAt       DateTime  @updatedAt
 }

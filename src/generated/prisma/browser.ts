@@ -82,3 +82,8 @@ export type HotelAnalytics = Prisma.HotelAnalyticsModel
  * 
  */
 export type AuditLog = Prisma.AuditLogModel
+/**
+ * Model Templates
+ * 
+ */
+export type Templates = Prisma.TemplatesModel

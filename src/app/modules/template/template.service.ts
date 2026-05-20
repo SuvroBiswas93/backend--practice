@@ -1,7 +1,9 @@
 import path from 'node:path';
 
 import { supabase } from '@config/supabase.config';
-import { TEMPLATE_BUCKET } from './template.constants';
+import { prisma } from '@lib/prisma';
+import { Prisma } from '../../../generated/prisma/client.js';
+import { TEMPLATE_BUCKET, TEMPLATE_STATUS } from './template.constants';
 
 
 // Upload new template
@@ -36,6 +38,30 @@ export const uploadNewTemplate = async (
         mimeType,
     };
 };
+
+type STATUS = typeof TEMPLATE_STATUS[number]
+
+export const createNewTemplate = async (
+    templateName: string,
+    templateVersion: string,
+    storagePath: string,
+    config: Record<string, unknown>,
+    status: STATUS
+) => {
+    if (!templateName || !templateVersion || !storagePath || !status) {
+        throw new Error('Error: Cannot get all template data');
+    }
+
+    return prisma.templates.create({
+        data: {
+            templateName,
+            templateVersion,
+            storagePath,
+            config: config as Prisma.InputJsonValue,
+            status,
+        },
+    });
+}
 
 // export const getAllTemplates = async (): Promise<StorageTemplateItem[]> => {
 //     const { data, error } = await supabase.storage.from(templatesBucket).list('', {

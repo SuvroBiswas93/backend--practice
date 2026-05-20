@@ -396,7 +396,8 @@ export const ModelName = {
   Subscription: 'Subscription',
   CouponCode: 'CouponCode',
   HotelAnalytics: 'HotelAnalytics',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  Templates: 'Templates'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -412,7 +413,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "hotel" | "staffMember" | "room" | "roomPhoto" | "booking" | "availability" | "event" | "subscription" | "couponCode" | "hotelAnalytics" | "auditLog"
+    modelProps: "user" | "session" | "hotel" | "staffMember" | "room" | "roomPhoto" | "booking" | "availability" | "event" | "subscription" | "couponCode" | "hotelAnalytics" | "auditLog" | "templates"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1378,6 +1379,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Templates: {
+      payload: Prisma.$TemplatesPayload<ExtArgs>
+      fields: Prisma.TemplatesFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TemplatesFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemplatesPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TemplatesFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemplatesPayload>
+        }
+        findFirst: {
+          args: Prisma.TemplatesFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemplatesPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TemplatesFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemplatesPayload>
+        }
+        findMany: {
+          args: Prisma.TemplatesFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemplatesPayload>[]
+        }
+        create: {
+          args: Prisma.TemplatesCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemplatesPayload>
+        }
+        createMany: {
+          args: Prisma.TemplatesCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TemplatesCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemplatesPayload>[]
+        }
+        delete: {
+          args: Prisma.TemplatesDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemplatesPayload>
+        }
+        update: {
+          args: Prisma.TemplatesUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemplatesPayload>
+        }
+        deleteMany: {
+          args: Prisma.TemplatesDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TemplatesUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TemplatesUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemplatesPayload>[]
+        }
+        upsert: {
+          args: Prisma.TemplatesUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemplatesPayload>
+        }
+        aggregate: {
+          args: Prisma.TemplatesAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTemplates>
+        }
+        groupBy: {
+          args: Prisma.TemplatesGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TemplatesGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TemplatesCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TemplatesCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1722,6 +1797,22 @@ export const AuditLogScalarFieldEnum = {
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
+export const TemplatesScalarFieldEnum = {
+  id: 'id',
+  templateName: 'templateName',
+  templateVersion: 'templateVersion',
+  storagePath: 'storagePath',
+  config: 'config',
+  status: 'status',
+  deletedAt: 'deletedAt',
+  hardPurgeAt: 'hardPurgeAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TemplatesScalarFieldEnum = (typeof TemplatesScalarFieldEnum)[keyof typeof TemplatesScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1736,6 +1827,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -2094,6 +2192,7 @@ export type GlobalOmitConfig = {
   couponCode?: Prisma.CouponCodeOmit
   hotelAnalytics?: Prisma.HotelAnalyticsOmit
   auditLog?: Prisma.AuditLogOmit
+  templates?: Prisma.TemplatesOmit
 }
 
 /* Types for Logging */
