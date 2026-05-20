@@ -27,6 +27,7 @@ export let mockRoomsDb: Room[] = [
     checkOutTime: null,
 
     bedType: BedType.KING,
+    bedCount: 1,
 
     amenities: ['WiFi', 'Air Con', 'Sea View'],
     photos: ['https://placehold.co/600x400/png'],
@@ -66,6 +67,7 @@ export let mockRoomsDb: Room[] = [
     checkOutTime: null,
 
     bedType: BedType.TWIN,
+    bedCount: 2,
 
     amenities: ['WiFi', 'TV'],
     photos: [],

@@ -1,3 +1,6 @@
+// room.service.ts — Business logic for room CRUD operations
+// Currently uses an in-memory mock database. Will be migrated to Prisma/PostgreSQL.
+
 import * as crypto from 'crypto';
 
 import {
@@ -11,81 +14,61 @@ import {
 
 import { mockRoomsDb } from './data/dummy';
 
-
-//Create Room
-
+// Creates a new room with generated slug, UUID, and default values
 export async function createRoom(hotelId: string, data: CreateRoomInput): Promise<Room> {
 
+    // Convert room name to URL-safe slug: "Ocean Deluxe Room" → "ocean-deluxe-room"
     const slug = data.name
         .toLowerCase()
         .trim()
         .replace(/[^a-z0-9]+/g, '-');
 
-    /**
-     *Converts room name into URL-safe text. ex : "Ocean Deluxe Room" >>"ocean-deluxe-room"
-     */
-
     const now = new Date().toISOString();
 
     const newRoom: Room = {
         id: crypto.randomUUID(),
-
         hotelId,
-
         slug,
-
         name: data.name,
 
         description: data.description ?? null,
-
         shortDescription: data.shortDescription ?? null,
 
         pricePerNight: data.pricePerNight,
-
         cleaningFee: data.cleaningFee ?? null,
-
         serviceFee: data.serviceFee ?? null,
 
         maxGuests: data.maxGuests,
-
         maxAdults: data.maxAdults,
-
         maxChildren: data.maxChildren,
 
-        minStay: 1,
-
+        minStay: 1,             // Hardcoded default until per-room config is supported
         maxStay: 30,
 
         sizeSqm: data.sizeSqm ?? null,
-
-        checkInTime: null,
-
+        checkInTime: null,      // TODO: read from hotel-level defaults
         checkOutTime: null,
 
         bedType: data.bedType ?? BedType.KING,
+        bedCount: data.bedCount ?? 1,
 
         amenities: data.amenities ?? [],
-
         photos: data.photos ?? [],
 
         isActive: true,
-
         status: Status.ACTIVE,
-
-        sortOrder: mockRoomsDb.length,
+        sortOrder: mockRoomsDb.length,  // Append at the end of existing rooms
 
         createdAt: now,
-
         updatedAt: now,
     };
 
+    // TODO: Replace with prisma.room.create() once DB client is wired
     // mockRoomsDb.push(newRoom);
     return newRoom;
 }
 
-/**
- * Get All Active Rooms For List
- */
+// Returns only active rooms, mapped to a lightweight list shape, sorted by sortOrder
 export async function getRoomsForList(
     hotelId: string
 ): Promise<RoomListItem[]> {
@@ -124,9 +107,7 @@ export async function getRoomsForList(
         );
 }
 
-/**
- * Get Single Room By ID
- */
+// Finds a single room by composite key (hotelId + roomId)
 export async function getRoomById(
     hotelId: string,
     roomId: string
@@ -141,9 +122,8 @@ export async function getRoomById(
     return room ?? null;
 }
 
-/**
- * Update Room
- */
+// Updates a room
+
 export async function updateRoom(
     hotelId: string,
     roomId: string,
@@ -166,7 +146,6 @@ export async function updateRoom(
 
     const updatedRoom: Room = {
         ...currentRoom,
-
         ...data,
 
         name: data.name ?? currentRoom.name,
@@ -208,9 +187,6 @@ export async function updateRoom(
         updatedAt: new Date().toISOString(),
     };
 
-    /**
-     * Update slug if room name changed
-     */
     if (data.name) {
         updatedRoom.slug = data.name
             .toLowerCase()
@@ -223,9 +199,6 @@ export async function updateRoom(
     return updatedRoom;
 }
 
-/**
- * Toggle Active Status
- */
 export async function toggleRoomActive(
     hotelId: string,
     roomId: string,
@@ -239,13 +212,5 @@ export async function toggleRoomActive(
     );
 }
 
-/**
- * Optional grouped export
- */
-export const roomService = {
-    createRoom,
-    getRoomsForList,
-    getRoomById,
-    updateRoom,
-    toggleRoomActive,
-};
+
+

@@ -1,18 +1,26 @@
-import type { Request, Response } from 'express';
-import { roomService } from './room.service';
-import type { CreateRoomInput, UpdateRoomInput } from './room.interface';
 
-//helper function
-const gethotelId = (req: Request): string => {
+import type { Request, Response } from 'express';
+import type { CreateRoomInput, UpdateRoomInput } from './room.interface';
+import {
+    createRoom,
+    getRoomsForList,
+    getRoomById,
+    updateRoom,
+    toggleRoomActive,
+} from './room.service';
+import logger from '@config/winston.config';
+
+// Extracts hotelId from the authenticated user's JWT payload.
+// Falls back to 'mock-hotel-123' until auth middleware is wired.
+const getHotelId = (req: Request): string => {
     return (req as any).user?.hotelId || 'mock-hotel-123';
 };
 
-//create room
-
-export const createRoom = async (req: Request, res: Response) => {
+// POST /api/v1/rooms — Creates a new room with validated body data
+export const createRoomHandler = async (req: Request, res: Response) => {
     try {
-        const hotelId = gethotelId(req);
-        const room = await roomService.createRoom(hotelId, req.body as CreateRoomInput);
+        const hotelId = getHotelId(req);
+        const room = await createRoom(hotelId, req.body as CreateRoomInput);
 
         res.status(201).json({
             success: true,
@@ -20,7 +28,7 @@ export const createRoom = async (req: Request, res: Response) => {
             data: room,
         });
     } catch (error) {
-        console.log('error', error);
+        logger.error('Failed to create room', error);
         res.status(400).json({
             success: false,
             message: 'Failed to create room',
@@ -29,12 +37,11 @@ export const createRoom = async (req: Request, res: Response) => {
     }
 };
 
-//get all rooms
-
-export const getAllRooms = async (req: Request, res: Response) => {
+// GET /api/v1/rooms — Returns an array of active rooms for the hotel
+export const getAllRoomsHandler = async (req: Request, res: Response) => {
     try {
-        const hotelId = gethotelId(req);
-        const rooms = await roomService.getRoomsForList(hotelId);
+        const hotelId = getHotelId(req);
+        const rooms = await getRoomsForList(hotelId);
 
         res.status(200).json({
             success: true,
@@ -42,7 +49,7 @@ export const getAllRooms = async (req: Request, res: Response) => {
             data: rooms,
         });
     } catch (error) {
-        console.log('error', error);
+        logger.error('Failed to fetch rooms', error);
         res.status(400).json({
             success: false,
             message: 'Failed to fetch rooms',
@@ -51,13 +58,12 @@ export const getAllRooms = async (req: Request, res: Response) => {
     }
 };
 
-// get room by id
-
-export const getRoomById = async (req: Request, res: Response) => {
+// GET /api/v1/rooms/:id — Returns a single room or 404 if not found
+export const getRoomByIdHandler = async (req: Request, res: Response) => {
     try {
-        const hotelId = gethotelId(req);
+        const hotelId = getHotelId(req);
         const { id } = req.params;
-        const room = await roomService.getRoomById(hotelId, id as string);
+        const room = await getRoomById(hotelId, id as string);
 
         if (!room) {
             return res.status(404).json({
@@ -72,7 +78,7 @@ export const getRoomById = async (req: Request, res: Response) => {
             data: room,
         });
     } catch (error) {
-        console.log('error', error);
+        logger.error('Failed to fetch room', error);
         res.status(400).json({
             success: false,
             message: 'Failed to fetch room',
@@ -80,20 +86,21 @@ export const getRoomById = async (req: Request, res: Response) => {
         });
     }
 };
-//update room
 
-export const updateRoom = async (req: Request, res: Response) => {
+// PUT /api/v1/rooms/:id — Full or partial update of a room's fields
+export const updateRoomHandler = async (req: Request, res: Response) => {
     try {
-        const hotelId = gethotelId(req);
+        const hotelId = getHotelId(req);
         const { id } = req.params;
 
-        const room = await roomService.updateRoom(hotelId, id as string, req.body as UpdateRoomInput);
+        const room = await updateRoom(hotelId, id as string, req.body as UpdateRoomInput);
 
         res.status(200).json({
             success: true,
             data: room,
         });
     } catch (error: any) {
+        logger.error('Failed to update room', error);
         res.status(400).json({
             success: false,
             message: error.message,
@@ -101,21 +108,22 @@ export const updateRoom = async (req: Request, res: Response) => {
     }
 };
 
-// TOGGLE ROOM ACTIVE
-export const toggleRoomActive = async (req: Request, res: Response) => {
+// PATCH /api/v1/rooms/:id/active — Toggles the isActive flag (activate/deactivate)
+export const toggleRoomActiveHandler = async (req: Request, res: Response) => {
     try {
-        const hotelId = gethotelId(req);
+        const hotelId = getHotelId(req);
 
         const { id } = req.params;
         const { isActive } = req.body;
 
-        const room = await roomService.toggleRoomActive(hotelId, id as string, isActive);
+        const room = await toggleRoomActive(hotelId, id as string, isActive);
 
         res.status(200).json({
             success: true,
             data: room,
         });
     } catch (error: any) {
+        logger.error('Failed to toggle room active status', error);
         res.status(400).json({
             success: false,
             message: error.message,

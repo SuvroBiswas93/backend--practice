@@ -208,6 +208,22 @@ model StaffMember {
 
 // ==================== ROOM MODELS ====================
 
+enum RoomBedType {
+    SINGLE
+    DOUBLE
+    QUEEN
+    KING
+    TWIN
+    FAMILY
+    SUITE
+}
+
+enum RoomStatus {
+
+    ACTIVE
+    INACTIVE
+}
+
 model Room {
     id      String @id @default(uuid())
     hotelId String
@@ -229,19 +245,26 @@ model Room {
     maxChildren Int @default(0)
 
     // Details
-    sizeSqm  Int?
-    bedType  String? // "King", "Queen", "Twin", etc.
-    bedCount Int     @default(1)
+    sizeSqm     Int?
+    bedType     RoomBedType?
+    bedCount    Int         @default(1)
 
-    // Photos
-    photos RoomPhoto[]
+    // Stay settings
+    minStay     Int         @default(1)
+    maxStay     Int         @default(30)
+    checkInTime String?
+    checkOutTime String?
+
+    // Photos (array of URLs)
+    photos String[]
 
     // Amenities
     amenities String[] // Array of amenity IDs/names
 
     // Status
-    isActive  Boolean @default(true)
-    sortOrder Int     @default(0)
+    isActive  Boolean    @default(true)
+    status    RoomStatus @default(ACTIVE)
+    sortOrder Int        @default(0)
 
     // Availability
     availabilityBlocks Availability[]
@@ -257,20 +280,6 @@ model Room {
     @@index([isActive])
 }
 
-model RoomPhoto {
-    id     String @id @default(uuid())
-    roomId String
-    room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
-
-    url          String
-    thumbnailUrl String?
-    caption      String?
-    sortOrder    Int     @default(0)
-
-    createdAt DateTime @default(now())
-
-    @@index([roomId])
-}
 
 // ==================== BOOKING MODELS ====================
 
