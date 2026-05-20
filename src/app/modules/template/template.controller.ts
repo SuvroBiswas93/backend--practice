@@ -55,7 +55,7 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
         const newTemplateResult = await createNewTemplate(
             bodyResult.data.templateData.templateName,
             bodyResult.data.templateData.templateVersion,
-            uploadResult.bucketPath,
+            uploadResult.publicUrl,
             {},
             bodyResult.data.templateData.status
         );
