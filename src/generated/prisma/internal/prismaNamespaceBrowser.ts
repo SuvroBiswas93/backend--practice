@@ -59,6 +59,7 @@ export const ModelName = {
   RoomPhoto: 'RoomPhoto',
   Booking: 'Booking',
   Availability: 'Availability',
+  EventHall: 'EventHall',
   Event: 'Event',
   Subscription: 'Subscription',
   CouponCode: 'CouponCode',
@@ -275,6 +276,24 @@ export const AvailabilityScalarFieldEnum = {
 } as const
 
 export type AvailabilityScalarFieldEnum = (typeof AvailabilityScalarFieldEnum)[keyof typeof AvailabilityScalarFieldEnum]
+
+
+export const EventHallScalarFieldEnum = {
+  id: 'id',
+  hotelId: 'hotelId',
+  name: 'name',
+  slug: 'slug',
+  capacity: 'capacity',
+  supportedEventTypes: 'supportedEventTypes',
+  facilities: 'facilities',
+  images: 'images',
+  pricing: 'pricing',
+  availabilityStatus: 'availabilityStatus',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EventHallScalarFieldEnum = (typeof EventHallScalarFieldEnum)[keyof typeof EventHallScalarFieldEnum]
 
 
 export const EventScalarFieldEnum = {

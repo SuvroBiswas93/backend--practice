@@ -169,6 +169,7 @@ model Hotel {
     coupons      CouponCode[]
     analytics    HotelAnalytics?
     events       Event[]
+    eventHalls   EventHall[]
 
     // Timestamps
     createdAt DateTime @default(now())
@@ -400,6 +401,37 @@ enum EventStatus {
     ARCHIVED
 }
 
+enum EventHallAvailabilityStatus {
+    AVAILABLE
+    MAINTENANCE
+    CLOSED
+}
+
+model EventHall {
+    id String @id @default(uuid())
+
+    hotelId String
+    hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+    name                String
+    slug                String
+    capacity            Int
+    supportedEventTypes EventType[]
+    facilities          String[]
+    images              String[]
+    pricing             Json?                       @default("{}")
+    availabilityStatus  EventHallAvailabilityStatus @default(AVAILABLE)
+
+    events Event[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([hotelId, slug])
+    @@index([hotelId])
+    @@index([availabilityStatus])
+}
+
 model Event {
     id String @id @default(uuid())
 
@@ -407,6 +439,7 @@ model Event {
     hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
 
     hallId String?
+    hall   EventHall? @relation(fields: [hallId], references: [id], onDelete: SetNull)
 
     title       String
     slug        String

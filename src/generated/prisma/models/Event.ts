@@ -329,6 +329,7 @@ export type EventWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   hotel?: Prisma.XOR<Prisma.HotelScalarRelationFilter, Prisma.HotelWhereInput>
+  hall?: Prisma.XOR<Prisma.EventHallNullableScalarRelationFilter, Prisma.EventHallWhereInput> | null
   creator?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
@@ -353,6 +354,7 @@ export type EventOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   hotel?: Prisma.HotelOrderByWithRelationInput
+  hall?: Prisma.EventHallOrderByWithRelationInput
   creator?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -381,6 +383,7 @@ export type EventWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   hotel?: Prisma.XOR<Prisma.HotelScalarRelationFilter, Prisma.HotelWhereInput>
+  hall?: Prisma.XOR<Prisma.EventHallNullableScalarRelationFilter, Prisma.EventHallWhereInput> | null
   creator?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "hotelId_slug">
 
@@ -438,7 +441,6 @@ export type EventScalarWhereWithAggregatesInput = {
 
 export type EventCreateInput = {
   id?: string
-  hallId?: string | null
   title: string
   slug: string
   type: $Enums.EventType
@@ -455,6 +457,7 @@ export type EventCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   hotel: Prisma.HotelCreateNestedOneWithoutEventsInput
+  hall?: Prisma.EventHallCreateNestedOneWithoutEventsInput
   creator?: Prisma.UserCreateNestedOneWithoutCreatedEventsInput
 }
 
@@ -482,7 +485,6 @@ export type EventUncheckedCreateInput = {
 
 export type EventUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  hallId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
@@ -499,6 +501,7 @@ export type EventUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotel?: Prisma.HotelUpdateOneRequiredWithoutEventsNestedInput
+  hall?: Prisma.EventHallUpdateOneWithoutEventsNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreatedEventsNestedInput
 }
 
@@ -548,7 +551,6 @@ export type EventCreateManyInput = {
 
 export type EventUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  hallId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
@@ -761,6 +763,48 @@ export type EventUncheckedUpdateManyWithoutHotelNestedInput = {
   deleteMany?: Prisma.EventScalarWhereInput | Prisma.EventScalarWhereInput[]
 }
 
+export type EventCreateNestedManyWithoutHallInput = {
+  create?: Prisma.XOR<Prisma.EventCreateWithoutHallInput, Prisma.EventUncheckedCreateWithoutHallInput> | Prisma.EventCreateWithoutHallInput[] | Prisma.EventUncheckedCreateWithoutHallInput[]
+  connectOrCreate?: Prisma.EventCreateOrConnectWithoutHallInput | Prisma.EventCreateOrConnectWithoutHallInput[]
+  createMany?: Prisma.EventCreateManyHallInputEnvelope
+  connect?: Prisma.EventWhereUniqueInput | Prisma.EventWhereUniqueInput[]
+}
+
+export type EventUncheckedCreateNestedManyWithoutHallInput = {
+  create?: Prisma.XOR<Prisma.EventCreateWithoutHallInput, Prisma.EventUncheckedCreateWithoutHallInput> | Prisma.EventCreateWithoutHallInput[] | Prisma.EventUncheckedCreateWithoutHallInput[]
+  connectOrCreate?: Prisma.EventCreateOrConnectWithoutHallInput | Prisma.EventCreateOrConnectWithoutHallInput[]
+  createMany?: Prisma.EventCreateManyHallInputEnvelope
+  connect?: Prisma.EventWhereUniqueInput | Prisma.EventWhereUniqueInput[]
+}
+
+export type EventUpdateManyWithoutHallNestedInput = {
+  create?: Prisma.XOR<Prisma.EventCreateWithoutHallInput, Prisma.EventUncheckedCreateWithoutHallInput> | Prisma.EventCreateWithoutHallInput[] | Prisma.EventUncheckedCreateWithoutHallInput[]
+  connectOrCreate?: Prisma.EventCreateOrConnectWithoutHallInput | Prisma.EventCreateOrConnectWithoutHallInput[]
+  upsert?: Prisma.EventUpsertWithWhereUniqueWithoutHallInput | Prisma.EventUpsertWithWhereUniqueWithoutHallInput[]
+  createMany?: Prisma.EventCreateManyHallInputEnvelope
+  set?: Prisma.EventWhereUniqueInput | Prisma.EventWhereUniqueInput[]
+  disconnect?: Prisma.EventWhereUniqueInput | Prisma.EventWhereUniqueInput[]
+  delete?: Prisma.EventWhereUniqueInput | Prisma.EventWhereUniqueInput[]
+  connect?: Prisma.EventWhereUniqueInput | Prisma.EventWhereUniqueInput[]
+  update?: Prisma.EventUpdateWithWhereUniqueWithoutHallInput | Prisma.EventUpdateWithWhereUniqueWithoutHallInput[]
+  updateMany?: Prisma.EventUpdateManyWithWhereWithoutHallInput | Prisma.EventUpdateManyWithWhereWithoutHallInput[]
+  deleteMany?: Prisma.EventScalarWhereInput | Prisma.EventScalarWhereInput[]
+}
+
+export type EventUncheckedUpdateManyWithoutHallNestedInput = {
+  create?: Prisma.XOR<Prisma.EventCreateWithoutHallInput, Prisma.EventUncheckedCreateWithoutHallInput> | Prisma.EventCreateWithoutHallInput[] | Prisma.EventUncheckedCreateWithoutHallInput[]
+  connectOrCreate?: Prisma.EventCreateOrConnectWithoutHallInput | Prisma.EventCreateOrConnectWithoutHallInput[]
+  upsert?: Prisma.EventUpsertWithWhereUniqueWithoutHallInput | Prisma.EventUpsertWithWhereUniqueWithoutHallInput[]
+  createMany?: Prisma.EventCreateManyHallInputEnvelope
+  set?: Prisma.EventWhereUniqueInput | Prisma.EventWhereUniqueInput[]
+  disconnect?: Prisma.EventWhereUniqueInput | Prisma.EventWhereUniqueInput[]
+  delete?: Prisma.EventWhereUniqueInput | Prisma.EventWhereUniqueInput[]
+  connect?: Prisma.EventWhereUniqueInput | Prisma.EventWhereUniqueInput[]
+  update?: Prisma.EventUpdateWithWhereUniqueWithoutHallInput | Prisma.EventUpdateWithWhereUniqueWithoutHallInput[]
+  updateMany?: Prisma.EventUpdateManyWithWhereWithoutHallInput | Prisma.EventUpdateManyWithWhereWithoutHallInput[]
+  deleteMany?: Prisma.EventScalarWhereInput | Prisma.EventScalarWhereInput[]
+}
+
 export type EventCreategalleryInput = {
   set: string[]
 }
@@ -780,7 +824,6 @@ export type EventUpdategalleryInput = {
 
 export type EventCreateWithoutCreatorInput = {
   id?: string
-  hallId?: string | null
   title: string
   slug: string
   type: $Enums.EventType
@@ -797,6 +840,7 @@ export type EventCreateWithoutCreatorInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   hotel: Prisma.HotelCreateNestedOneWithoutEventsInput
+  hall?: Prisma.EventHallCreateNestedOneWithoutEventsInput
 }
 
 export type EventUncheckedCreateWithoutCreatorInput = {
@@ -873,7 +917,6 @@ export type EventScalarWhereInput = {
 
 export type EventCreateWithoutHotelInput = {
   id?: string
-  hallId?: string | null
   title: string
   slug: string
   type: $Enums.EventType
@@ -889,6 +932,7 @@ export type EventCreateWithoutHotelInput = {
   organizerInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  hall?: Prisma.EventHallCreateNestedOneWithoutEventsInput
   creator?: Prisma.UserCreateNestedOneWithoutCreatedEventsInput
 }
 
@@ -939,6 +983,74 @@ export type EventUpdateManyWithWhereWithoutHotelInput = {
   data: Prisma.XOR<Prisma.EventUpdateManyMutationInput, Prisma.EventUncheckedUpdateManyWithoutHotelInput>
 }
 
+export type EventCreateWithoutHallInput = {
+  id?: string
+  title: string
+  slug: string
+  type: $Enums.EventType
+  description?: string | null
+  eventStatus?: $Enums.EventStatus
+  startDate: Date | string
+  endDate: Date | string
+  capacity: number
+  bookedSeats?: number
+  ticketPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  thumbnail?: string | null
+  gallery?: Prisma.EventCreategalleryInput | string[]
+  organizerInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hotel: Prisma.HotelCreateNestedOneWithoutEventsInput
+  creator?: Prisma.UserCreateNestedOneWithoutCreatedEventsInput
+}
+
+export type EventUncheckedCreateWithoutHallInput = {
+  id?: string
+  hotelId: string
+  title: string
+  slug: string
+  type: $Enums.EventType
+  description?: string | null
+  eventStatus?: $Enums.EventStatus
+  startDate: Date | string
+  endDate: Date | string
+  capacity: number
+  bookedSeats?: number
+  ticketPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  thumbnail?: string | null
+  gallery?: Prisma.EventCreategalleryInput | string[]
+  organizerInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdBy?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EventCreateOrConnectWithoutHallInput = {
+  where: Prisma.EventWhereUniqueInput
+  create: Prisma.XOR<Prisma.EventCreateWithoutHallInput, Prisma.EventUncheckedCreateWithoutHallInput>
+}
+
+export type EventCreateManyHallInputEnvelope = {
+  data: Prisma.EventCreateManyHallInput | Prisma.EventCreateManyHallInput[]
+  skipDuplicates?: boolean
+}
+
+export type EventUpsertWithWhereUniqueWithoutHallInput = {
+  where: Prisma.EventWhereUniqueInput
+  update: Prisma.XOR<Prisma.EventUpdateWithoutHallInput, Prisma.EventUncheckedUpdateWithoutHallInput>
+  create: Prisma.XOR<Prisma.EventCreateWithoutHallInput, Prisma.EventUncheckedCreateWithoutHallInput>
+}
+
+export type EventUpdateWithWhereUniqueWithoutHallInput = {
+  where: Prisma.EventWhereUniqueInput
+  data: Prisma.XOR<Prisma.EventUpdateWithoutHallInput, Prisma.EventUncheckedUpdateWithoutHallInput>
+}
+
+export type EventUpdateManyWithWhereWithoutHallInput = {
+  where: Prisma.EventScalarWhereInput
+  data: Prisma.XOR<Prisma.EventUpdateManyMutationInput, Prisma.EventUncheckedUpdateManyWithoutHallInput>
+}
+
 export type EventCreateManyCreatorInput = {
   id?: string
   hotelId: string
@@ -962,7 +1074,6 @@ export type EventCreateManyCreatorInput = {
 
 export type EventUpdateWithoutCreatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  hallId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
@@ -979,6 +1090,7 @@ export type EventUpdateWithoutCreatorInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotel?: Prisma.HotelUpdateOneRequiredWithoutEventsNestedInput
+  hall?: Prisma.EventHallUpdateOneWithoutEventsNestedInput
 }
 
 export type EventUncheckedUpdateWithoutCreatorInput = {
@@ -1046,7 +1158,6 @@ export type EventCreateManyHotelInput = {
 
 export type EventUpdateWithoutHotelInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  hallId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
@@ -1062,6 +1173,7 @@ export type EventUpdateWithoutHotelInput = {
   organizerInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hall?: Prisma.EventHallUpdateOneWithoutEventsNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreatedEventsNestedInput
 }
 
@@ -1107,6 +1219,90 @@ export type EventUncheckedUpdateManyWithoutHotelInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type EventCreateManyHallInput = {
+  id?: string
+  hotelId: string
+  title: string
+  slug: string
+  type: $Enums.EventType
+  description?: string | null
+  eventStatus?: $Enums.EventStatus
+  startDate: Date | string
+  endDate: Date | string
+  capacity: number
+  bookedSeats?: number
+  ticketPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  thumbnail?: string | null
+  gallery?: Prisma.EventCreategalleryInput | string[]
+  organizerInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdBy?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EventUpdateWithoutHallInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventStatus?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  bookedSeats?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gallery?: Prisma.EventUpdategalleryInput | string[]
+  organizerInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hotel?: Prisma.HotelUpdateOneRequiredWithoutEventsNestedInput
+  creator?: Prisma.UserUpdateOneWithoutCreatedEventsNestedInput
+}
+
+export type EventUncheckedUpdateWithoutHallInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  hotelId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventStatus?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  bookedSeats?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gallery?: Prisma.EventUpdategalleryInput | string[]
+  organizerInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EventUncheckedUpdateManyWithoutHallInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  hotelId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventStatus?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  bookedSeats?: Prisma.IntFieldUpdateOperationsInput | number
+  ticketPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gallery?: Prisma.EventUpdategalleryInput | string[]
+  organizerInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 
 
 export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1130,6 +1326,7 @@ export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   createdAt?: boolean
   updatedAt?: boolean
   hotel?: boolean | Prisma.HotelDefaultArgs<ExtArgs>
+  hall?: boolean | Prisma.Event$hallArgs<ExtArgs>
   creator?: boolean | Prisma.Event$creatorArgs<ExtArgs>
 }, ExtArgs["result"]["event"]>
 
@@ -1154,6 +1351,7 @@ export type EventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   createdAt?: boolean
   updatedAt?: boolean
   hotel?: boolean | Prisma.HotelDefaultArgs<ExtArgs>
+  hall?: boolean | Prisma.Event$hallArgs<ExtArgs>
   creator?: boolean | Prisma.Event$creatorArgs<ExtArgs>
 }, ExtArgs["result"]["event"]>
 
@@ -1178,6 +1376,7 @@ export type EventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   createdAt?: boolean
   updatedAt?: boolean
   hotel?: boolean | Prisma.HotelDefaultArgs<ExtArgs>
+  hall?: boolean | Prisma.Event$hallArgs<ExtArgs>
   creator?: boolean | Prisma.Event$creatorArgs<ExtArgs>
 }, ExtArgs["result"]["event"]>
 
@@ -1206,14 +1405,17 @@ export type EventSelectScalar = {
 export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "hotelId" | "hallId" | "title" | "slug" | "type" | "description" | "eventStatus" | "startDate" | "endDate" | "capacity" | "bookedSeats" | "ticketPrice" | "thumbnail" | "gallery" | "organizerInfo" | "createdBy" | "createdAt" | "updatedAt", ExtArgs["result"]["event"]>
 export type EventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   hotel?: boolean | Prisma.HotelDefaultArgs<ExtArgs>
+  hall?: boolean | Prisma.Event$hallArgs<ExtArgs>
   creator?: boolean | Prisma.Event$creatorArgs<ExtArgs>
 }
 export type EventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   hotel?: boolean | Prisma.HotelDefaultArgs<ExtArgs>
+  hall?: boolean | Prisma.Event$hallArgs<ExtArgs>
   creator?: boolean | Prisma.Event$creatorArgs<ExtArgs>
 }
 export type EventIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   hotel?: boolean | Prisma.HotelDefaultArgs<ExtArgs>
+  hall?: boolean | Prisma.Event$hallArgs<ExtArgs>
   creator?: boolean | Prisma.Event$creatorArgs<ExtArgs>
 }
 
@@ -1221,6 +1423,7 @@ export type $EventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name: "Event"
   objects: {
     hotel: Prisma.$HotelPayload<ExtArgs>
+    hall: Prisma.$EventHallPayload<ExtArgs> | null
     creator: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1638,6 +1841,7 @@ readonly fields: EventFieldRefs;
 export interface Prisma__EventClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   hotel<T extends Prisma.HotelDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HotelDefaultArgs<ExtArgs>>): Prisma.Prisma__HotelClient<runtime.Types.Result.GetResult<Prisma.$HotelPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  hall<T extends Prisma.Event$hallArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$hallArgs<ExtArgs>>): Prisma.Prisma__EventHallClient<runtime.Types.Result.GetResult<Prisma.$EventHallPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   creator<T extends Prisma.Event$creatorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$creatorArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2085,6 +2289,25 @@ export type EventDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Limit how many Events to delete.
    */
   limit?: number
+}
+
+/**
+ * Event.hall
+ */
+export type Event$hallArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EventHall
+   */
+  select?: Prisma.EventHallSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EventHall
+   */
+  omit?: Prisma.EventHallOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EventHallInclude<ExtArgs> | null
+  where?: Prisma.EventHallWhereInput
 }
 
 /**

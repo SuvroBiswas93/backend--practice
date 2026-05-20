@@ -392,6 +392,7 @@ export const ModelName = {
   RoomPhoto: 'RoomPhoto',
   Booking: 'Booking',
   Availability: 'Availability',
+  EventHall: 'EventHall',
   Event: 'Event',
   Subscription: 'Subscription',
   CouponCode: 'CouponCode',
@@ -412,7 +413,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "hotel" | "staffMember" | "room" | "roomPhoto" | "booking" | "availability" | "event" | "subscription" | "couponCode" | "hotelAnalytics" | "auditLog"
+    modelProps: "user" | "session" | "hotel" | "staffMember" | "room" | "roomPhoto" | "booking" | "availability" | "eventHall" | "event" | "subscription" | "couponCode" | "hotelAnalytics" | "auditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1005,6 +1006,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AvailabilityCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AvailabilityCountAggregateOutputType> | number
+        }
+      }
+    }
+    EventHall: {
+      payload: Prisma.$EventHallPayload<ExtArgs>
+      fields: Prisma.EventHallFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EventHallFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventHallPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EventHallFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventHallPayload>
+        }
+        findFirst: {
+          args: Prisma.EventHallFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventHallPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EventHallFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventHallPayload>
+        }
+        findMany: {
+          args: Prisma.EventHallFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventHallPayload>[]
+        }
+        create: {
+          args: Prisma.EventHallCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventHallPayload>
+        }
+        createMany: {
+          args: Prisma.EventHallCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EventHallCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventHallPayload>[]
+        }
+        delete: {
+          args: Prisma.EventHallDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventHallPayload>
+        }
+        update: {
+          args: Prisma.EventHallUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventHallPayload>
+        }
+        deleteMany: {
+          args: Prisma.EventHallDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EventHallUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EventHallUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventHallPayload>[]
+        }
+        upsert: {
+          args: Prisma.EventHallUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventHallPayload>
+        }
+        aggregate: {
+          args: Prisma.EventHallAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEventHall>
+        }
+        groupBy: {
+          args: Prisma.EventHallGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventHallGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EventHallCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventHallCountAggregateOutputType> | number
         }
       }
     }
@@ -1612,6 +1687,24 @@ export const AvailabilityScalarFieldEnum = {
 export type AvailabilityScalarFieldEnum = (typeof AvailabilityScalarFieldEnum)[keyof typeof AvailabilityScalarFieldEnum]
 
 
+export const EventHallScalarFieldEnum = {
+  id: 'id',
+  hotelId: 'hotelId',
+  name: 'name',
+  slug: 'slug',
+  capacity: 'capacity',
+  supportedEventTypes: 'supportedEventTypes',
+  facilities: 'facilities',
+  images: 'images',
+  pricing: 'pricing',
+  availabilityStatus: 'availabilityStatus',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EventHallScalarFieldEnum = (typeof EventHallScalarFieldEnum)[keyof typeof EventHallScalarFieldEnum]
+
+
 export const EventScalarFieldEnum = {
   id: 'id',
   hotelId: 'hotelId',
@@ -1917,6 +2010,13 @@ export type ListEnumPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'EventType[]'
+ */
+export type ListEnumEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EventType[]'>
+    
+
+
+/**
  * Reference to a field of type 'EventType'
  */
 export type EnumEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EventType'>
@@ -1924,9 +2024,16 @@ export type EnumEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Prisma
 
 
 /**
- * Reference to a field of type 'EventType[]'
+ * Reference to a field of type 'EventHallAvailabilityStatus'
  */
-export type ListEnumEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EventType[]'>
+export type EnumEventHallAvailabilityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EventHallAvailabilityStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'EventHallAvailabilityStatus[]'
+ */
+export type ListEnumEventHallAvailabilityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EventHallAvailabilityStatus[]'>
     
 
 
@@ -2089,6 +2196,7 @@ export type GlobalOmitConfig = {
   roomPhoto?: Prisma.RoomPhotoOmit
   booking?: Prisma.BookingOmit
   availability?: Prisma.AvailabilityOmit
+  eventHall?: Prisma.EventHallOmit
   event?: Prisma.EventOmit
   subscription?: Prisma.SubscriptionOmit
   couponCode?: Prisma.CouponCodeOmit

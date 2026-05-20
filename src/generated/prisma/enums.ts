@@ -91,6 +91,15 @@ export const EventStatus = {
 export type EventStatus = (typeof EventStatus)[keyof typeof EventStatus]
 
 
+export const EventHallAvailabilityStatus = {
+  AVAILABLE: 'AVAILABLE',
+  MAINTENANCE: 'MAINTENANCE',
+  CLOSED: 'CLOSED'
+} as const
+
+export type EventHallAvailabilityStatus = (typeof EventHallAvailabilityStatus)[keyof typeof EventHallAvailabilityStatus]
+
+
 export const SubscriptionStatus = {
   ACTIVE: 'ACTIVE',
   CANCELLED: 'CANCELLED',
