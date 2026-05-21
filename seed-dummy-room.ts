@@ -44,20 +44,14 @@ async function main() {
 
             // Details
             sizeSqm: 65,
-            bedType: 'KING', // from RoomBedType enum
+            bedType: 'KING',
             bedCount: 1,
 
-            // Stay settings
-            minStay: 1,
-            maxStay: 14,
-            checkInTime: '14:00',
-            checkOutTime: '11:00',
-
-            // Photos (array of URLs)
+            // Photos (string array of URLs)
             photos: [
                 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80',
                 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80',
-                'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=800&q=80'
+                'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=800&q=80',
             ],
 
             // Amenities
@@ -65,12 +59,7 @@ async function main() {
 
             // Status
             isActive: true,
-            status: 'ACTIVE', // from RoomStatus enum
-            sortOrder: 1,
-
-            // Housekeeping & Soft Delete
-            housekeepingStatus: 'CLEAN', // from HousekeepingStatus enum
-            // deletedAt is omitted
+            sortOrder: 1
         }
     });
     console.log(`\nSuccessfully created dummy Room!`);

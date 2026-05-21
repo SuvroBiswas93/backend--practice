@@ -30,8 +30,13 @@ export const validateRequest = <T extends ZodObject>(schema: T, location: Valida
                     errorSources: formattedErrors,
                 });
             }
+  Object.defineProperty(req, location, {
+                value: result.data,
+                writable: true,
+                enumerable: true,
+                configurable: true,
+            });
 
-            (req as Request & { [key: string]: unknown })[location] = result.data;
             next();
         } catch (error) {
             next(error);

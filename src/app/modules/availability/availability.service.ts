@@ -48,9 +48,9 @@ class AvailabilityService {
     /**
      * Calculates total nights between checkIn and checkOut.
      */
-    private _calcNights(checkIn: Date, checkOut: Date): number {
+    private _calcNights(checkIn: Date | string, checkOut: Date | string): number {
         return Math.round(
-            (checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24),
+            (new Date(checkOut).getTime() - new Date(checkIn).getTime()) / (1000 * 60 * 60 * 24),
         );
     }
 
@@ -188,13 +188,25 @@ class AvailabilityService {
                 requestedRooms,
             };
 
-            const photos: RoomPhotoItem[] = room.photos.map((url, index) => ({
-                id: `${room.id}-photo-${index}`,
-                url,
-                thumbnailUrl: null,
-                caption: null,
-                sortOrder: index,
-            }));
+            const rawPhotos = Array.isArray(room.photos) ? room.photos : [];
+            const photos: RoomPhotoItem[] = rawPhotos.map((photo: any, index: number) => {
+                if (typeof photo === 'string') {
+                    return {
+                        id: `photo-${index}`,
+                        url: photo,
+                        thumbnailUrl: null,
+                        caption: null,
+                        sortOrder: index,
+                    };
+                }
+                return {
+                    id: photo?.id || `photo-${index}`,
+                    url: photo?.url || '',
+                    thumbnailUrl: photo?.thumbnailUrl || null,
+                    caption: photo?.caption || null,
+                    sortOrder: photo?.sortOrder || index,
+                };
+            });
 
             return {
                 id: room.id,

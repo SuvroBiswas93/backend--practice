@@ -1,18 +1,24 @@
 import { Router, type IRouter } from 'express';
 import { availabilityController } from './availability.controller';
 import { validateRequest } from '@/app/middleware/zodValidation';
-import { searchAvailabilitySchema } from './availability.validation';
+import {
+    searchAvailabilitySchema,
+    calendarQuerySchema,
+    roomAvailabilityQuerySchema,
+    roomIdParamSchema,
+    blockDatesSchema,
+    unblockDatesSchema,
+    setDatePriceSchema,
+    searchAvailabilityPSchema,
+} from './availability.validation';
 
 /**
  * Availability Routes
  *
- * All middleware (auth, roles, rate-limiting, validation pipes) are left
- * as TODO stubs — implement them when ready.
- *
  * Base: /api/v1/hotels/:hotelId/availability
  *
  * Public:
- *   POST   /search                    — search available rooms
+ *   GET    /search                    — search available rooms
  *   GET    /:roomId/daily             — per-day availability for date picker
  *   GET    /:roomId/check             — quick availability boolean check
  *
@@ -28,23 +34,38 @@ const router: IRouter = Router({ mergeParams: true }); // mergeParams = inherit 
 // ─── Public Routes ─────────────────────────────────────────────────────────────
 
 /**
- * POST /search
- * Body: { checkIn, checkOut, adults, children, rooms, promoCode? }
+ * GET /search?checkIn=2026-06-01&checkOut=2026-06-05&adults=2&children=2&rooms=1
+ * Example above matches the seeded 'Luxury Ocean View Suite' capacity.
  * TODO: add searchLimiter (rate limit) middleware
  */
-router.post('/search', validateRequest(searchAvailabilitySchema), availabilityController.search);
+router.get(
+    '/search',
+    validateRequest(searchAvailabilityPSchema, 'params'),
+    validateRequest(searchAvailabilitySchema, 'query'),
+    availabilityController.search,
+);
 
 /**
- * GET /:roomId/daily?checkIn=...&checkOut=...
+ * GET /:roomId/daily?checkIn=2026-06-01&checkOut=2026-06-05
  * For room detail page date picker (shows blocked/booked days).
  */
-router.get('/:roomId/daily', availabilityController.getRoomDailyAvailability);
+router.get(
+    '/:roomId/daily',
+    validateRequest(roomIdParamSchema, 'params'),
+    validateRequest(roomAvailabilityQuerySchema, 'query'),
+    availabilityController.getRoomDailyAvailability,
+);
 
 /**
- * GET /:roomId/check?checkIn=...&checkOut=...
+ * GET /:roomId/check?checkIn=2026-06-01&checkOut=2026-06-05
  * Quick availability check — returns { isAvailable, blockedDates, bookedDates }.
  */
-router.get('/:roomId/check', availabilityController.checkRoomAvailability);
+router.get(
+    '/:roomId/check',
+    validateRequest(roomIdParamSchema, 'params'),
+    validateRequest(roomAvailabilityQuerySchema, 'query'),
+    availabilityController.checkRoomAvailability,
+);
 
 // ─── Staff / Admin Routes ──────────────────────────────────────────────────────
 // TODO: add authenticate + requireRoles('OWNER', 'ADMIN', 'MANAGER', 'RECEPTIONIST') middleware
@@ -53,29 +74,43 @@ router.get('/:roomId/check', availabilityController.checkRoomAvailability);
  * GET /calendar?year=2026&month=5&roomId=...
  * Hotel dashboard calendar — full month occupancy view.
  */
-router.get('/calendar', availabilityController.getCalendar);
+router.get(
+    '/calendar',
+    validateRequest(calendarQuerySchema, 'query'),
+    availabilityController.getCalendar,
+);
 
 /**
  * POST /block
  * Body: { roomId, dates[], reason?, blockedBy? }
- * Block specific dates (maintenance, stop-sell, etc.).
  * TODO: requireRoles('OWNER', 'ADMIN', 'MANAGER')
  */
-router.post('/block', availabilityController.blockDates);
+router.post(
+    '/block',
+    validateRequest(blockDatesSchema),
+    availabilityController.blockDates,
+);
 
 /**
  * POST /unblock
  * Body: { roomId, dates[] }
  * TODO: requireRoles('OWNER', 'ADMIN', 'MANAGER')
  */
-router.post('/unblock', availabilityController.unblockDates);
+router.post(
+    '/unblock',
+    validateRequest(unblockDatesSchema),
+    availabilityController.unblockDates,
+);
 
 /**
  * PATCH /price
  * Body: { roomId, date, priceOverride }
- * Set or clear a per-date price override.
  * TODO: requireRoles('OWNER', 'ADMIN', 'MANAGER')
  */
-router.patch('/price', availabilityController.setDatePrice);
+router.patch(
+    '/price',
+    validateRequest(setDatePriceSchema),
+    availabilityController.setDatePrice,
+);
 
 export default router;

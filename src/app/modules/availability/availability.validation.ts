@@ -17,17 +17,12 @@ export type BookingStatus = z.infer<typeof BookingStatusEnum>;
 
 export const searchAvailabilitySchema = z
     .object({
-        checkIn: z
-            .string()
-            .datetime({ offset: true, message: 'checkIn must be a valid ISO datetime string' })
-            .transform((v) => new Date(v))
+        checkIn: z.coerce
+            .date()
             .refine((d) => d >= new Date(new Date().setHours(0, 0, 0, 0)), {
                 message: 'Check-in date cannot be in the past',
             }),
-        checkOut: z
-            .string()
-            .datetime({ offset: true, message: 'checkOut must be a valid ISO datetime string' })
-            .transform((v) => new Date(v)),
+        checkOut: z.coerce.date(),
         adults: z.coerce.number().int().min(1, 'At least 1 adult required').max(20).default(1),
         children: z.coerce.number().int().min(0).max(20).default(0),
         rooms: z.coerce
@@ -137,8 +132,8 @@ export type SetDatePriceDto = z.infer<typeof setDatePriceSchema>;
 
 export const checkAvailabilitySchema = z
     .object({
-        hotelId: z.string().uuid(),
-        roomId: z.string().uuid(),
+        hotelId: z.uuid(),
+        roomId: z.uuid(),
         checkIn: z.coerce.date(),
         checkOut: z.coerce.date(),
         requestedRooms: z.number().int().min(1).default(1),
@@ -147,5 +142,9 @@ export const checkAvailabilitySchema = z
         message: 'checkOut must be after checkIn',
         path: ['checkOut'],
     });
+ export   const searchAvailabilityPSchema = z.object({
+   hotelId: z.uuid(),
+
+ })
 
 export type CheckAvailabilityDto = z.infer<typeof checkAvailabilitySchema>;
