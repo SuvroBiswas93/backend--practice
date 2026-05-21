@@ -1,4 +1,5 @@
 import { prisma } from '../src/lib/prisma';
+import { faker } from '@faker-js/faker';
 import {
     EventHallAvailabilityStatus,
     EventStatus,
@@ -23,11 +24,10 @@ const addHours = (date: Date, hours: number) => {
 const main = async () => {
     const now = new Date();
 
-    console.log('Seeding event and event hall dependent data...');
+    console.log('🌱 Starting database seeding with faker...');
 
     /**
-     * Dependency 1: User
-     * Hotel needs an ownerId, and Event can use createdBy.
+     * Dependency 1: Create multiple users with faker
      */
     const owner = await prisma.user.upsert({
         where: { email: 'event.owner@hotelbuilder.test' },
@@ -52,22 +52,55 @@ const main = async () => {
         },
     });
 
+    // Create admin user
+    const admin = await prisma.user.upsert({
+        where: { email: 'admin@hotelbuilder.test' },
+        update: { firstName: faker.person.firstName(), lastName: faker.person.lastName() },
+        create: {
+            email: 'admin@hotelbuilder.test',
+            firstName: faker.person.firstName(),
+            lastName: faker.person.lastName(),
+            role: UserRole.ADMIN,
+            status: UserStatus.ACTIVE,
+            emailVerified: true,
+            emailVerifiedAt: now,
+            provider: 'email',
+        },
+    });
+
+    // Create staff users
+    const staffUsers = await Promise.all(
+        Array.from({ length: 3 }).map(() =>
+            prisma.user.create({
+                data: {
+                    email: faker.internet.email(),
+                    firstName: faker.person.firstName(),
+                    lastName: faker.person.lastName(),
+                    role: UserRole.STAFF,
+                    status: UserStatus.ACTIVE,
+                    emailVerified: true,
+                    emailVerifiedAt: now,
+                    provider: 'email',
+                },
+            })
+        )
+    );
+
     /**
-     * Dependency 2: Hotel
-     * EventHall and Event both need hotelId.
+     * Dependency 2: Hotel with faker data
      */
     const hotel = await prisma.hotel.upsert({
         where: { slug: 'grand-palace-demo-hotel' },
         update: {
             name: 'Grand Palace Demo Hotel',
-            description: 'Seed hotel used for event hall and event module data.',
-            address: '123 Lake View Road',
+            description: faker.company.catchPhrase(),
+            address: faker.location.streetAddress(),
             city: 'Dhaka',
             country: 'Bangladesh',
-            postalCode: '1212',
-            phone: '+8801700000000',
-            email: 'hello@grandpalace.test',
-            website: 'https://grandpalace.test',
+            postalCode: faker.location.zipCode('####'),
+            phone: faker.phone.number('+88017########'),
+            email: faker.internet.email(),
+            website: faker.internet.url(),
             published: true,
             publishedAt: now,
             planTier: PlanTier.PRO,
@@ -76,14 +109,14 @@ const main = async () => {
         create: {
             slug: 'grand-palace-demo-hotel',
             name: 'Grand Palace Demo Hotel',
-            description: 'Seed hotel used for event hall and event module data.',
-            address: '123 Lake View Road',
+            description: faker.company.catchPhrase(),
+            address: faker.location.streetAddress(),
             city: 'Dhaka',
             country: 'Bangladesh',
-            postalCode: '1212',
-            phone: '+8801700000000',
-            email: 'hello@grandpalace.test',
-            website: 'https://grandpalace.test',
+            postalCode: faker.location.zipCode('####'),
+            phone: faker.phone.number('+88017########'),
+            email: faker.internet.email(),
+            website: faker.internet.url(),
             published: true,
             publishedAt: now,
             planTier: PlanTier.PRO,
@@ -92,215 +125,140 @@ const main = async () => {
     });
 
     /**
-     * Dependency 3: Event halls
-     * Events can optionally use hallId, so halls are created before events.
+     * Dependency 3: Event halls with varied faker data
      */
-    const grandBallroom = await prisma.eventHall.upsert({
-        where: {
-            hotelId_slug: {
-                hotelId: hotel.id,
-                slug: 'grand-ballroom',
-            },
-        },
-        update: {
-            name: 'Grand Ballroom',
-            capacity: 450,
-            supportedEventTypes: [EventType.WEDDING, EventType.CONFERENCE, EventType.CORPORATE],
-            facilities: ['Stage', 'LED wall', 'Sound system', 'Banquet seating', 'VIP lounge'],
-            images: [
-                'https://images.unsplash.com/photo-1519167758481-83f550bb49b3',
-                'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3',
-            ],
-            pricing: {
-                basePrice: 2500,
-                hourlyPrice: 350,
-                perDayPrice: 6000,
-            },
-            availabilityStatus: EventHallAvailabilityStatus.AVAILABLE,
-        },
-        create: {
-            hotelId: hotel.id,
-            name: 'Grand Ballroom',
-            slug: 'grand-ballroom',
-            capacity: 450,
-            supportedEventTypes: [EventType.WEDDING, EventType.CONFERENCE, EventType.CORPORATE],
-            facilities: ['Stage', 'LED wall', 'Sound system', 'Banquet seating', 'VIP lounge'],
-            images: [
-                'https://images.unsplash.com/photo-1519167758481-83f550bb49b3',
-                'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3',
-            ],
-            pricing: {
-                basePrice: 2500,
-                hourlyPrice: 350,
-                perDayPrice: 6000,
-            },
-            availabilityStatus: EventHallAvailabilityStatus.AVAILABLE,
-        },
-    });
-
-    const skyDeck = await prisma.eventHall.upsert({
-        where: {
-            hotelId_slug: {
-                hotelId: hotel.id,
-                slug: 'sky-deck',
-            },
-        },
-        update: {
-            name: 'Sky Deck',
-            capacity: 180,
-            supportedEventTypes: [EventType.BIRTHDAY, EventType.POOL_PARTY, EventType.LIVE_EVENT],
-            facilities: ['Open air deck', 'Pool access', 'DJ booth', 'Outdoor lighting'],
-            images: [
-                'https://images.unsplash.com/photo-1505236858219-8359eb29e329',
-                'https://images.unsplash.com/photo-1566073771259-6a8506099945',
-            ],
-            pricing: {
-                basePrice: 1200,
-                hourlyPrice: 180,
-                perDayPrice: 3200,
-            },
-            availabilityStatus: EventHallAvailabilityStatus.AVAILABLE,
-        },
-        create: {
-            hotelId: hotel.id,
-            name: 'Sky Deck',
-            slug: 'sky-deck',
-            capacity: 180,
-            supportedEventTypes: [EventType.BIRTHDAY, EventType.POOL_PARTY, EventType.LIVE_EVENT],
-            facilities: ['Open air deck', 'Pool access', 'DJ booth', 'Outdoor lighting'],
-            images: [
-                'https://images.unsplash.com/photo-1505236858219-8359eb29e329',
-                'https://images.unsplash.com/photo-1566073771259-6a8506099945',
-            ],
-            pricing: {
-                basePrice: 1200,
-                hourlyPrice: 180,
-                perDayPrice: 3200,
-            },
-            availabilityStatus: EventHallAvailabilityStatus.AVAILABLE,
-        },
-    });
+    const hallNames = ['Grand Ballroom', 'Sky Deck', 'Crystal Garden', 'Emerald Suite', 'Diamond Hall'];
+    const hallSlugs = ['grand-ballroom', 'sky-deck', 'crystal-garden', 'emerald-suite', 'diamond-hall'];
+    const eventHalls = await Promise.all(
+        hallNames.map((name, index) =>
+            prisma.eventHall.upsert({
+                where: {
+                    hotelId_slug: {
+                        hotelId: hotel.id,
+                        slug: hallSlugs[index],
+                    },
+                },
+                update: {
+                    name,
+                    capacity: faker.number.int({ min: 100, max: 500 }),
+                    supportedEventTypes: [
+                        EventType.WEDDING,
+                        EventType.CONFERENCE,
+                        EventType.CORPORATE,
+                        EventType.BIRTHDAY,
+                    ],
+                    facilities: [
+                        faker.company.buzzPhrase(),
+                        faker.company.buzzPhrase(),
+                        faker.company.buzzPhrase(),
+                    ],
+                    pricing: {
+                        basePrice: faker.number.int({ min: 1000, max: 5000 }),
+                        hourlyPrice: faker.number.int({ min: 100, max: 500 }),
+                        perDayPrice: faker.number.int({ min: 3000, max: 10000 }),
+                    },
+                    availabilityStatus: EventHallAvailabilityStatus.AVAILABLE,
+                },
+                create: {
+                    hotelId: hotel.id,
+                    name,
+                    slug: hallSlugs[index],
+                    capacity: faker.number.int({ min: 100, max: 500 }),
+                    supportedEventTypes: [
+                        EventType.WEDDING,
+                        EventType.CONFERENCE,
+                        EventType.CORPORATE,
+                        EventType.BIRTHDAY,
+                    ],
+                    facilities: [
+                        faker.company.buzzPhrase(),
+                        faker.company.buzzPhrase(),
+                        faker.company.buzzPhrase(),
+                    ],
+                    pricing: {
+                        basePrice: faker.number.int({ min: 1000, max: 5000 }),
+                        hourlyPrice: faker.number.int({ min: 100, max: 500 }),
+                        perDayPrice: faker.number.int({ min: 3000, max: 10000 }),
+                    },
+                    availabilityStatus: EventHallAvailabilityStatus.AVAILABLE,
+                },
+            })
+        )
+    );
 
     /**
-     * Dependency 4: Events
-     * Events need hotelId and can reference eventHall.id and user.id.
+     * Dependency 4: Multiple events with faker data
      */
-    await prisma.event.upsert({
-        where: {
-            hotelId_slug: {
-                hotelId: hotel.id,
-                slug: 'spring-wedding-expo',
-            },
-        },
-        update: {
-            hallId: grandBallroom.id,
-            title: 'Spring Wedding Expo',
-            type: EventType.WEDDING,
-            description: 'A premium wedding showcase with decorators, caterers, and planning vendors.',
-            eventStatus: EventStatus.SCHEDULED,
-            startDate: addDays(now, 14),
-            endDate: addDays(now, 15),
-            capacity: 300,
-            ticketPrice: 45,
-            thumbnail: 'https://images.unsplash.com/photo-1519741497674-611481863552',
-            gallery: [
-                'https://images.unsplash.com/photo-1469371670807-013ccf25f16a',
-                'https://images.unsplash.com/photo-1519225421980-715cb0215aed',
-            ],
-            organizerInfo: {
-                name: 'Grand Palace Events Team',
-                phone: '+8801711111111',
-                email: 'events@grandpalace.test',
-            },
-            createdBy: owner.id,
-        },
-        create: {
-            hotelId: hotel.id,
-            hallId: grandBallroom.id,
-            title: 'Spring Wedding Expo',
-            slug: 'spring-wedding-expo',
-            type: EventType.WEDDING,
-            description: 'A premium wedding showcase with decorators, caterers, and planning vendors.',
-            eventStatus: EventStatus.SCHEDULED,
-            startDate: addDays(now, 14),
-            endDate: addDays(now, 15),
-            capacity: 300,
-            ticketPrice: 45,
-            thumbnail: 'https://images.unsplash.com/photo-1519741497674-611481863552',
-            gallery: [
-                'https://images.unsplash.com/photo-1469371670807-013ccf25f16a',
-                'https://images.unsplash.com/photo-1519225421980-715cb0215aed',
-            ],
-            organizerInfo: {
-                name: 'Grand Palace Events Team',
-                phone: '+8801711111111',
-                email: 'events@grandpalace.test',
-            },
-            createdBy: owner.id,
-        },
-    });
+    const eventTitles = [
+        'Spring Wedding Expo',
+        'Rooftop Live Night',
+        'Corporate Conference 2026',
+        'Birthday Bash Celebration',
+        'Product Launch Event',
+    ];
+    const eventSlugs = [
+        'spring-wedding-expo',
+        'rooftop-live-night',
+        'corporate-conference-2026',
+        'birthday-bash',
+        'product-launch-2026',
+    ];
 
-    await prisma.event.upsert({
-        where: {
-            hotelId_slug: {
-                hotelId: hotel.id,
-                slug: 'rooftop-live-night',
-            },
-        },
-        update: {
-            hallId: skyDeck.id,
-            title: 'Rooftop Live Night',
-            type: EventType.LIVE_EVENT,
-            description: 'Live music, poolside dining, and a rooftop city view experience.',
-            eventStatus: EventStatus.APPROVED,
-            startDate: addDays(now, 21),
-            endDate: addHours(addDays(now, 21), 4),
-            capacity: 150,
-            ticketPrice: 25,
-            thumbnail: 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4',
-            gallery: [
-                'https://images.unsplash.com/photo-1492684223066-81342ee5ff30',
-                'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7',
-            ],
-            organizerInfo: {
-                name: 'Sky Deck Operations',
-                phone: '+8801722222222',
-                email: 'skydeck@grandpalace.test',
-            },
-            createdBy: owner.id,
-        },
-        create: {
-            hotelId: hotel.id,
-            hallId: skyDeck.id,
-            title: 'Rooftop Live Night',
-            slug: 'rooftop-live-night',
-            type: EventType.LIVE_EVENT,
-            description: 'Live music, poolside dining, and a rooftop city view experience.',
-            eventStatus: EventStatus.APPROVED,
-            startDate: addDays(now, 21),
-            endDate: addHours(addDays(now, 21), 4),
-            capacity: 150,
-            ticketPrice: 25,
-            thumbnail: 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4',
-            gallery: [
-                'https://images.unsplash.com/photo-1492684223066-81342ee5ff30',
-                'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7',
-            ],
-            organizerInfo: {
-                name: 'Sky Deck Operations',
-                phone: '+8801722222222',
-                email: 'skydeck@grandpalace.test',
-            },
-            createdBy: owner.id,
-        },
-    });
+    await Promise.all(
+        eventTitles.map((title, index) =>
+            prisma.event.upsert({
+                where: {
+                    hotelId_slug: {
+                        hotelId: hotel.id,
+                        slug: eventSlugs[index],
+                    },
+                },
+                update: {
+                    hallId: eventHalls[index % eventHalls.length].id,
+                    title,
+                    type: Object.values(EventType)[index % Object.values(EventType).length],
+                    description: faker.lorem.paragraphs(2),
+                    eventStatus: Object.values(EventStatus)[index % Object.values(EventStatus).length],
+                    startDate: addDays(now, faker.number.int({ min: 5, max: 30 })),
+                    endDate: addDays(now, faker.number.int({ min: 31, max: 45 })),
+                    capacity: faker.number.int({ min: 50, max: 400 }),
+                    ticketPrice: faker.number.int({ min: 10, max: 100 }),
+                    organizerInfo: {
+                        name: faker.person.fullName(),
+                        phone: faker.phone.number('+88017########'),
+                        email: faker.internet.email(),
+                    },
+                    createdBy: owner.id,
+                },
+                create: {
+                    hotelId: hotel.id,
+                    hallId: eventHalls[index % eventHalls.length].id,
+                    title,
+                    slug: eventSlugs[index],
+                    type: Object.values(EventType)[index % Object.values(EventType).length],
+                    description: faker.lorem.paragraphs(2),
+                    eventStatus: Object.values(EventStatus)[index % Object.values(EventStatus).length],
+                    startDate: addDays(now, faker.number.int({ min: 5, max: 30 })),
+                    endDate: addDays(now, faker.number.int({ min: 31, max: 45 })),
+                    capacity: faker.number.int({ min: 50, max: 400 }),
+                    ticketPrice: faker.number.int({ min: 10, max: 100 }),
+                    organizerInfo: {
+                        name: faker.person.fullName(),
+                        phone: faker.phone.number('+88017########'),
+                        email: faker.internet.email(),
+                    },
+                    createdBy: owner.id,
+                },
+            })
+        )
+    );
 
-    console.log('Seed completed successfully.');
+    console.log('✅ Seed completed successfully!');
     console.table({
-        user: owner.email,
+        users: `${1 + 1 + staffUsers.length} total (1 owner, 1 admin, ${staffUsers.length} staff)`,
         hotel: hotel.slug,
-        eventHalls: 'grand-ballroom, sky-deck',
-        events: 'spring-wedding-expo, rooftop-live-night',
+        eventHalls: `${eventHalls.length} halls created`,
+        events: `${eventTitles.length} events created`,
     });
 };
 
@@ -312,3 +270,4 @@ main()
     .finally(async () => {
         await prisma.$disconnect();
     });
+

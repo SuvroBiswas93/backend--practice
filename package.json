@@ -11,7 +11,6 @@
         "build": "pnpm generate && tsc",
         "migrate:dev": "pnpm tsx node_modules/prisma/build/index.js migrate dev",
         "drop:dev": "pnpm tsx node_modules/prisma/build/index.js migrate reset --force",
-        "migrate:deploy": "pnpm tsx node_modules/prisma/build/index.js migrate deploy --name main",
         "generate": "pnpm tsx node_modules/prisma/build/index.js generate"
     },
     "keywords": [],
@@ -63,6 +62,7 @@
         "zod": "^4.4.3"
     },
     "devDependencies": {
+        "@faker-js/faker": "^10.4.0",
         "@types/bcrypt": "^6.0.0",
         "@types/compression": "^1.8.1",
         "@types/cookie-parser": "^1.4.10",
