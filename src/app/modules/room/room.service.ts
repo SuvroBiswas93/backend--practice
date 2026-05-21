@@ -82,7 +82,6 @@ export async function createRoom(hotelId: string, data: CreateRoomInput): Promis
 
 export async function getRoomsForList(hotelId: string): Promise<RoomListItem[]> {
     const rooms = await prisma.room.findMany({
-        where: { hotelId, isActive: true },
         orderBy: { sortOrder: 'asc' },
         select: {
             id: true,
@@ -142,4 +141,39 @@ export async function updateRoom(hotelId: string, roomId: string, data: UpdateRo
 
 export async function toggleRoomStatus(hotelId: string, roomId: string, status: RoomStatus): Promise<Room> {
     return updateRoom(hotelId, roomId, { status });
+}
+
+let devHotelId: string | null = null;
+const DEV_HOTEL_SLUG = 'dev-hotel';
+const DEV_OWNER_EMAIL = 'dev@hotel.com';
+
+export async function ensureDevHotel(): Promise<string> {
+    if (devHotelId) return devHotelId;
+
+    let hotel = await prisma.hotel.findUnique({ where: { slug: DEV_HOTEL_SLUG } });
+    if (!hotel) {
+        const owner = await prisma.user.upsert({
+            where: { email: DEV_OWNER_EMAIL },
+            update: {},
+            create: {
+                email: DEV_OWNER_EMAIL,
+                role: 'OWNER',
+                status: 'ACTIVE',
+                emailVerified: true,
+            },
+        });
+
+        hotel = await prisma.hotel.upsert({
+            where: { slug: DEV_HOTEL_SLUG },
+            update: { ownerId: owner.id },
+            create: {
+                slug: DEV_HOTEL_SLUG,
+                name: 'Dev Hotel',
+                ownerId: owner.id,
+            },
+        });
+    }
+
+    devHotelId = hotel.id;
+    return hotel.id;
 }

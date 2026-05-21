@@ -7,19 +7,25 @@ import {
     getRoomById,
     updateRoom,
     toggleRoomStatus,
+    ensureDevHotel,
 } from './room.service';
 import logger from '@config/winston.config';
 
-// Extracts hotelId from the authenticated user's JWT payload.
-// Falls back to 'mock-hotel-123' until auth middleware is wired.
-const getHotelId = (req: Request): string => {
-    return (req as any).user?.hotelId || '00000000-0000-0000-0000-000000000000';
-};
+let devHotelId: string | null = null;
+
+async function getHotelId(req: Request): Promise<string> {
+    const fromUser = (req as any).user?.hotelId;
+    if (fromUser) return fromUser;
+    if (!devHotelId) {
+        devHotelId = await ensureDevHotel();
+    }
+    return devHotelId;
+}
 
 // POST /api/v1/rooms — Creates a new room with validated body data
 export const createRoomHandler = async (req: Request, res: Response) => {
     try {
-        const hotelId = getHotelId(req);
+        const hotelId = await getHotelId(req);
         const room = await createRoom(hotelId, req.body as CreateRoomInput);
 
         res.status(201).json({
@@ -40,7 +46,7 @@ export const createRoomHandler = async (req: Request, res: Response) => {
 // GET /api/v1/rooms — Returns an array of active rooms for the hotel
 export const getAllRoomsHandler = async (req: Request, res: Response) => {
     try {
-        const hotelId = getHotelId(req);
+        const hotelId = await getHotelId(req);
         const rooms = await getRoomsForList(hotelId);
 
         res.status(200).json({
@@ -61,7 +67,7 @@ export const getAllRoomsHandler = async (req: Request, res: Response) => {
 // GET /api/v1/rooms/:id — Returns a single room or 404 if not found
 export const getRoomByIdHandler = async (req: Request, res: Response) => {
     try {
-        const hotelId = getHotelId(req);
+        const hotelId = await getHotelId(req);
         const { id } = req.params;
         const room = await getRoomById(hotelId, id as string);
 
@@ -90,7 +96,7 @@ export const getRoomByIdHandler = async (req: Request, res: Response) => {
 // PUT /api/v1/rooms/:id — Full or partial update of a room's fields
 export const updateRoomHandler = async (req: Request, res: Response) => {
     try {
-        const hotelId = getHotelId(req);
+        const hotelId = await getHotelId(req);
         const { id } = req.params;
 
         const room = await updateRoom(hotelId, id as string, req.body as UpdateRoomInput);
@@ -108,12 +114,10 @@ export const updateRoomHandler = async (req: Request, res: Response) => {
     }
 };
 
-
-
 // PATCH /api/v1/rooms/:id/status — Updates the room status (ACTIVE/INACTIVE)
 export const toggleRoomStatusHandler = async (req: Request, res: Response) => {
     try {
-        const hotelId = getHotelId(req);
+        const hotelId = await getHotelId(req);
 
         const { id } = req.params;
         const { status } = req.body;
