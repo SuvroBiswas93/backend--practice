@@ -11,6 +11,8 @@ const app: express.Application = express();
 
 defineConfig(app);
 
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, swaggerUiOptions));
+
 app.use('/api/v1', router);
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, swaggerUiOptions));
