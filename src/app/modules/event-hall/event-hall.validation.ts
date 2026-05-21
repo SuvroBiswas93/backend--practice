@@ -42,6 +42,10 @@ export const eventHallListQuerySchema = z.object({
     eventType: z.enum(EventType).optional(),
 });
 
+export const eventHallSlugQuerySchema = z.object({
+    hotelId: z.string().trim().uuid('Hotel id must be a valid UUID').optional(),
+});
+
 export const eventHallAvailabilityQuerySchema = z
     .object({
         startDate: dateSchema,
@@ -55,4 +59,5 @@ export const eventHallAvailabilityQuerySchema = z
 export type CreateEventHallBody = z.infer<typeof createEventHallSchema>;
 export type UpdateEventHallBody = z.infer<typeof updateEventHallSchema>;
 export type EventHallListQueryParams = z.infer<typeof eventHallListQuerySchema>;
+export type EventHallSlugQueryParams = z.infer<typeof eventHallSlugQuerySchema>;
 export type EventHallAvailabilityQueryParams = z.infer<typeof eventHallAvailabilityQuerySchema>;
