@@ -443,6 +443,23 @@ export type EnumPaymentStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumPaymentStatusFilter<$PrismaModel>
 }
 
+export type EnumEventHallAvailabilityStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventHallAvailabilityStatus | Prisma.EnumEventHallAvailabilityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EventHallAvailabilityStatus[] | Prisma.ListEnumEventHallAvailabilityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EventHallAvailabilityStatus[] | Prisma.ListEnumEventHallAvailabilityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEventHallAvailabilityStatusFilter<$PrismaModel> | $Enums.EventHallAvailabilityStatus
+}
+
+export type EnumEventHallAvailabilityStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventHallAvailabilityStatus | Prisma.EnumEventHallAvailabilityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EventHallAvailabilityStatus[] | Prisma.ListEnumEventHallAvailabilityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EventHallAvailabilityStatus[] | Prisma.ListEnumEventHallAvailabilityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEventHallAvailabilityStatusWithAggregatesFilter<$PrismaModel> | $Enums.EventHallAvailabilityStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEventHallAvailabilityStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEventHallAvailabilityStatusFilter<$PrismaModel>
+}
+
 export type EnumEventTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.EventType | Prisma.EnumEventTypeFieldRefInput<$PrismaModel>
   in?: $Enums.EventType[] | Prisma.ListEnumEventTypeFieldRefInput<$PrismaModel>
@@ -924,6 +941,23 @@ export type NestedEnumPaymentStatusWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPaymentStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPaymentStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumEventHallAvailabilityStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventHallAvailabilityStatus | Prisma.EnumEventHallAvailabilityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EventHallAvailabilityStatus[] | Prisma.ListEnumEventHallAvailabilityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EventHallAvailabilityStatus[] | Prisma.ListEnumEventHallAvailabilityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEventHallAvailabilityStatusFilter<$PrismaModel> | $Enums.EventHallAvailabilityStatus
+}
+
+export type NestedEnumEventHallAvailabilityStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventHallAvailabilityStatus | Prisma.EnumEventHallAvailabilityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EventHallAvailabilityStatus[] | Prisma.ListEnumEventHallAvailabilityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EventHallAvailabilityStatus[] | Prisma.ListEnumEventHallAvailabilityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEventHallAvailabilityStatusWithAggregatesFilter<$PrismaModel> | $Enums.EventHallAvailabilityStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEventHallAvailabilityStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEventHallAvailabilityStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumEventTypeFilter<$PrismaModel = never> = {

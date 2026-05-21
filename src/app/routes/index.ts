@@ -24,6 +24,10 @@ const routes = [
         route: eventRouter,
     },
     {
+        path: '/event-halls',
+        route: eventHallRouter,
+    },
+    {
         path: '/templates',
         route: templateRouter,
     },
