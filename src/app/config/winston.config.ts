@@ -14,7 +14,7 @@ const logger = winston.createLogger({
     format: winston.format.combine(
         winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
         winston.format.errors({ stack: true }),
-        winston.format.printf(({ timestamp, level, message, ...meta }) => {
+        winston.format.printf(({ timestamp, level, message, ...meta }: any) => {
             const metaStr = Object.keys(meta).length ? JSON.stringify(meta) : "";
             return `${timestamp} [${level.toUpperCase()}]: ${message} ${metaStr}`;
         }),
@@ -24,7 +24,7 @@ const logger = winston.createLogger({
         new winston.transports.Console({
             format: winston.format.combine(
                 winston.format.colorize(),
-                winston.format.printf(({ timestamp, level, message }) => `- ${timestamp} [${level}]: ${message}`),
+                winston.format.printf(({ timestamp, level, message }: any) => `- ${timestamp} [${level}]: ${message}`),
             ),
         }),
         new DailyRotateFile({
