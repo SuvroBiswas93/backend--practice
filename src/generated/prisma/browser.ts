@@ -43,11 +43,6 @@ export type StaffMember = Prisma.StaffMemberModel
  */
 export type Room = Prisma.RoomModel
 /**
- * Model RoomPhoto
- * 
- */
-export type RoomPhoto = Prisma.RoomPhotoModel
-/**
  * Model Booking
  * 
  */

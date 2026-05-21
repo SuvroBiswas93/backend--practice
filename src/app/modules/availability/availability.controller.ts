@@ -26,10 +26,10 @@ class AvailabilityController {
     async search(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
             const hotelId = (req.params['hotelId'] ?? (req as any).tenantId) as string;
-            const input = searchAvailabilitySchema.parse(req.body);
+            const input = req.body;
 
             const result = await availabilityService.searchAvailableRooms(hotelId, input);
-            successResponse(res, StatusCodes.OK, 'Available rooms fetched successfully', result);
+            successResponse(res, { statusCode: StatusCodes.OK, message: 'Available rooms fetched successfully', data: result });
         } catch (err) {
             next(err);
         }
@@ -46,7 +46,7 @@ class AvailabilityController {
             const query = calendarQuerySchema.parse(req.query);
 
             const result = await availabilityService.getCalendar(hotelId, query);
-            successResponse(res, StatusCodes.OK, 'Calendar data fetched successfully', result);
+            successResponse(res, { statusCode: StatusCodes.OK, message: 'Calendar data fetched successfully', data: result });
         } catch (err) {
             next(err);
         }
@@ -71,7 +71,7 @@ class AvailabilityController {
                 roomId,
                 query,
             );
-            successResponse(res, StatusCodes.OK, 'Room availability fetched successfully', result);
+            successResponse(res, { statusCode: StatusCodes.OK, message: 'Room availability fetched successfully', data: result });
         } catch (err) {
             next(err);
         }
@@ -95,7 +95,7 @@ class AvailabilityController {
                 query.checkIn,
                 query.checkOut,
             );
-            successResponse(res, StatusCodes.OK, 'Availability check completed', result);
+            successResponse(res, { statusCode: StatusCodes.OK, message: 'Availability check completed', data: result });
         } catch (err) {
             next(err);
         }
@@ -120,7 +120,7 @@ class AvailabilityController {
                 reason: body.reason,
             });
 
-            successResponse(res, StatusCodes.OK, `${count} date(s) blocked successfully`, { count });
+            successResponse(res, { statusCode: StatusCodes.OK, message: `${count} date(s) blocked successfully`, data: { count } });
         } catch (err) {
             next(err);
         }
@@ -141,7 +141,7 @@ class AvailabilityController {
                 dates: body.dates,
             });
 
-            successResponse(res, StatusCodes.OK, `${count} date(s) unblocked successfully`, { count });
+            successResponse(res, { statusCode: StatusCodes.OK, message: `${count} date(s) unblocked successfully`, data: { count } });
         } catch (err) {
             next(err);
         }
@@ -163,7 +163,7 @@ class AvailabilityController {
                 priceOverride: body.priceOverride,
             });
 
-            successResponse(res, StatusCodes.OK, 'Price override updated successfully');
+            successResponse(res, { statusCode: StatusCodes.OK, message: 'Price override updated successfully' });
         } catch (err) {
             next(err);
         }

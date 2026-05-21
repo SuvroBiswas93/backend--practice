@@ -56,7 +56,6 @@ export const ModelName = {
   Hotel: 'Hotel',
   StaffMember: 'StaffMember',
   Room: 'Room',
-  RoomPhoto: 'RoomPhoto',
   Booking: 'Booking',
   Availability: 'Availability',
   Event: 'Event',
@@ -204,8 +203,14 @@ export const RoomScalarFieldEnum = {
   sizeSqm: 'sizeSqm',
   bedType: 'bedType',
   bedCount: 'bedCount',
+  minStay: 'minStay',
+  maxStay: 'maxStay',
+  checkInTime: 'checkInTime',
+  checkOutTime: 'checkOutTime',
+  photos: 'photos',
   amenities: 'amenities',
   isActive: 'isActive',
+  status: 'status',
   sortOrder: 'sortOrder',
   housekeepingStatus: 'housekeepingStatus',
   deletedAt: 'deletedAt',
@@ -214,19 +219,6 @@ export const RoomScalarFieldEnum = {
 } as const
 
 export type RoomScalarFieldEnum = (typeof RoomScalarFieldEnum)[keyof typeof RoomScalarFieldEnum]
-
-
-export const RoomPhotoScalarFieldEnum = {
-  id: 'id',
-  roomId: 'roomId',
-  url: 'url',
-  thumbnailUrl: 'thumbnailUrl',
-  caption: 'caption',
-  sortOrder: 'sortOrder',
-  createdAt: 'createdAt'
-} as const
-
-export type RoomPhotoScalarFieldEnum = (typeof RoomPhotoScalarFieldEnum)[keyof typeof RoomPhotoScalarFieldEnum]
 
 
 export const BookingScalarFieldEnum = {

@@ -1,5 +1,7 @@
 import { Router, type IRouter } from 'express';
 import { availabilityController } from './availability.controller';
+import { validateRequest } from '@/app/middleware/zodValidation';
+import { searchAvailabilitySchema } from './availability.validation';
 
 /**
  * Availability Routes
@@ -30,7 +32,7 @@ const router: IRouter = Router({ mergeParams: true }); // mergeParams = inherit 
  * Body: { checkIn, checkOut, adults, children, rooms, promoCode? }
  * TODO: add searchLimiter (rate limit) middleware
  */
-router.post('/search', availabilityController.search);
+router.post('/search', validateRequest(searchAvailabilitySchema), availabilityController.search);
 
 /**
  * GET /:roomId/daily?checkIn=...&checkOut=...

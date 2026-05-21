@@ -50,6 +50,27 @@ export const HousekeepingStatus = {
 export type HousekeepingStatus = (typeof HousekeepingStatus)[keyof typeof HousekeepingStatus]
 
 
+export const RoomBedType = {
+  SINGLE: 'SINGLE',
+  DOUBLE: 'DOUBLE',
+  QUEEN: 'QUEEN',
+  KING: 'KING',
+  TWIN: 'TWIN',
+  FAMILY: 'FAMILY',
+  SUITE: 'SUITE'
+} as const
+
+export type RoomBedType = (typeof RoomBedType)[keyof typeof RoomBedType]
+
+
+export const RoomStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE'
+} as const
+
+export type RoomStatus = (typeof RoomStatus)[keyof typeof RoomStatus]
+
+
 export const BookingStatus = {
   PENDING: 'PENDING',
   CONFIRMED: 'CONFIRMED',

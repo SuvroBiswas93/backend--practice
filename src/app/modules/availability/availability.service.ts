@@ -121,7 +121,6 @@ class AvailabilityService {
                 maxChildren: { gte: children },
             },
             include: {
-                photos: { orderBy: { sortOrder: 'asc' } },
                 availabilityBlocks: {
                     where: {
                         date: { gte: checkIn, lt: checkOut },
@@ -189,12 +188,12 @@ class AvailabilityService {
                 requestedRooms,
             };
 
-            const photos: RoomPhotoItem[] = room.photos.map((p) => ({
-                id: p.id,
-                url: p.url,
-                thumbnailUrl: p.thumbnailUrl ?? null,
-                caption: p.caption ?? null,
-                sortOrder: p.sortOrder,
+            const photos: RoomPhotoItem[] = room.photos.map((url, index) => ({
+                id: `${room.id}-photo-${index}`,
+                url,
+                thumbnailUrl: null,
+                caption: null,
+                sortOrder: index,
             }));
 
             return {
