@@ -9,7 +9,6 @@ const router: Router = express.Router();
 // router.get('/', handleGetAllTemplates);
 // router.get('/:id', handleGetTemplateByID);
 router.post('/', upload.single('templateFile'), handleTemplateUpload);
-router.post('/', upload.single('templateFile'), handleTemplateUpdate);
 
 export default router;
 

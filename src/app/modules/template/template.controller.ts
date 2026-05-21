@@ -28,8 +28,9 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
         }
 
         const fileResult = templateFileSchema.safeParse({
-            originalname: file.originalname,
-            mimetype: file.mimetype,
+            fileBuffer: file.buffer,
+            originalName: file.originalname,
+            mimeType: file.mimetype,
             size: file.size,
         });
 
@@ -44,20 +45,22 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
 
         const structurizedTemplateName = snakeCase(bodyResult.data.templateData.templateName);
 
+        const { originalName, mimeType, fileBuffer } = fileResult.data;
+
         const uploadResult = await uploadNewTemplate({
-            fileBuffer: file.buffer,
-            mimeType: file.mimetype,
-            originalName: file.originalname,
+            fileBuffer,
+            mimeType,
+            originalName,
             templateName: structurizedTemplateName
         });
 
-        const newTemplateResult = await createNewTemplate(
-            bodyResult.data.templateData.templateName,
-            bodyResult.data.templateData.templateVersion,
-            uploadResult.publicUrl,
-            {},
-            bodyResult.data.templateData.status
-        );
+        const newTemplateResult = await createNewTemplate({
+            templateName: structurizedTemplateName,
+            templateVersion: bodyResult.data.templateData.templateVersion,
+            storagePath: uploadResult.publicUrl,
+            config: {},
+            status: bodyResult.data.templateData.status
+        });
 
         return res.status(201).json({
             success: true,

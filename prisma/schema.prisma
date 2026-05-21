@@ -666,7 +666,7 @@ model Payment {
 model Templates {
     id              String    @id @default(uuid())
     templateName    String
-    templateVersion String
+    templateVersion Json
     storagePath     String
     config          Json
     status          String
