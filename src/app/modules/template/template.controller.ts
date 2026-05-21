@@ -19,7 +19,6 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
             });
         }
 
-
         // Parsing File
         if (!file) {
             return res.status(400).json({
@@ -45,12 +44,12 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
 
         const structurizedTemplateName = snakeCase(bodyResult.data.templateData.templateName);
 
-        const uploadResult = await uploadNewTemplate(
-            file.buffer,
-            file.mimetype,
-            file.originalname,
-            structurizedTemplateName
-        );
+        const uploadResult = await uploadNewTemplate({
+            fileBuffer: file.buffer,
+            mimeType: file.mimetype,
+            originalName: file.originalname,
+            templateName: structurizedTemplateName
+        });
 
         const newTemplateResult = await createNewTemplate(
             bodyResult.data.templateData.templateName,
@@ -75,6 +74,10 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
         });
     }
 };
+
+export const handleTemplateUpdate = async (req: Request, res: Response) => {
+
+}
 
 // export const handleGetAllTemplates = async (_req: Request, res: Response) => {
 //     try {

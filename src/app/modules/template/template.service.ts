@@ -4,15 +4,14 @@ import { supabase } from '@config/supabase.config';
 import { prisma } from '@lib/prisma';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { TEMPLATE_BUCKET, TEMPLATE_STATUS } from './template.constants';
+import type { Template, TemplateData, TemplateFile } from './template.interface';
 
 
 // Upload new template
-export const uploadNewTemplate = async (
-    fileBuffer: Buffer,
-    mimeType: string,
-    originalName: string,
-    templateName: string
-) => {
+export const uploadNewTemplate = async (templateFile: TemplateFile) => {
+
+    const { fileBuffer, mimeType, originalName, templateName } = templateFile;
+
     if (!fileBuffer || !mimeType || !originalName || !templateName) {
         throw new Error('Error: Cant get all data');
     }
@@ -39,16 +38,13 @@ export const uploadNewTemplate = async (
     };
 };
 
-type STATUS = typeof TEMPLATE_STATUS[number]
 
-export const createNewTemplate = async (
-    templateName: string,
-    templateVersion: string,
-    storagePath: string,
-    config: Record<string, unknown>,
-    status: STATUS
-) => {
-    if (!templateName || !templateVersion || !storagePath || !status) {
+
+export const createNewTemplate = async (templateData: TemplateData) => {
+
+    const { templateName, templateVersion, storagePath, config, status } = templateData;
+
+    if (!templateName || !templateVersion || !storagePath || !status || !config) {
         throw new Error('Error: Cannot get all template data');
     }
 
@@ -63,6 +59,9 @@ export const createNewTemplate = async (
     });
 }
 
+export const updateTemplate = async (template: Template) => {
+    const { templateFile, templateData } = template;
+}
 // export const getAllTemplates = async (): Promise<StorageTemplateItem[]> => {
 //     const { data, error } = await supabase.storage.from(templatesBucket).list('', {
 //         limit: 100,
