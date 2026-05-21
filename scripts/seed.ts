@@ -69,14 +69,15 @@ const main = async () => {
     });
 
     // Create staff users
+    const staffRoles = [UserRole.MANAGER, UserRole.RECEPTIONIST, UserRole.VIEWER] as const;
     const staffUsers = await Promise.all(
-        Array.from({ length: 3 }).map(() =>
+        Array.from({ length: 3 }).map((_, index) =>
             prisma.user.create({
                 data: {
                     email: faker.internet.email(),
                     firstName: faker.person.firstName(),
                     lastName: faker.person.lastName(),
-                    role: UserRole.STAFF,
+                    role: staffRoles[index] ?? UserRole.VIEWER,
                     status: UserStatus.ACTIVE,
                     emailVerified: true,
                     emailVerifiedAt: now,
@@ -135,7 +136,7 @@ const main = async () => {
                 where: {
                     hotelId_slug: {
                         hotelId: hotel.id,
-                        slug: hallSlugs[index],
+                        slug: hallSlugs[index]!,
                     },
                 },
                 update: {
@@ -162,7 +163,7 @@ const main = async () => {
                 create: {
                     hotelId: hotel.id,
                     name,
-                    slug: hallSlugs[index],
+                    slug: hallSlugs[index]!,
                     capacity: faker.number.int({ min: 100, max: 500 }),
                     supportedEventTypes: [
                         EventType.WEDDING,
@@ -210,13 +211,13 @@ const main = async () => {
                 where: {
                     hotelId_slug: {
                         hotelId: hotel.id,
-                        slug: eventSlugs[index],
+                        slug: eventSlugs[index]!,
                     },
                 },
                 update: {
                     hallId: eventHalls[index % eventHalls.length]!.id,
                     title,
-                    type: Object.values(EventType)[index % Object.values(EventType).length],
+                    type: Object.values(EventType)[index % Object.values(EventType).length]!,
                     description: faker.lorem.paragraphs(2),
                     eventStatus: Object.values(EventStatus)[index % Object.values(EventStatus).length],
                     startDate: addDays(now, faker.number.int({ min: 5, max: 30 })),
@@ -234,8 +235,8 @@ const main = async () => {
                     hotelId: hotel.id,
                     hallId: eventHalls[index % eventHalls.length]!.id,
                     title,
-                    slug: eventSlugs[index],
-                    type: Object.values(EventType)[index % Object.values(EventType).length],
+                    slug: eventSlugs[index]!,
+                    type: Object.values(EventType)[index % Object.values(EventType).length]!,
                     description: faker.lorem.paragraphs(2),
                     eventStatus: Object.values(EventStatus)[index % Object.values(EventStatus).length],
                     startDate: addDays(now, faker.number.int({ min: 5, max: 30 })),
