@@ -310,6 +310,20 @@ export type IntNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
 }
 
+export type EnumRoomBedTypeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoomBedType | Prisma.EnumRoomBedTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RoomBedType[] | Prisma.ListEnumRoomBedTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RoomBedType[] | Prisma.ListEnumRoomBedTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRoomBedTypeNullableFilter<$PrismaModel> | $Enums.RoomBedType | null
+}
+
+export type EnumRoomStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoomStatus | Prisma.EnumRoomStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.RoomStatus[] | Prisma.ListEnumRoomStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RoomStatus[] | Prisma.ListEnumRoomStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRoomStatusFilter<$PrismaModel> | $Enums.RoomStatus
+}
+
 export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
   equals?: runtime.Decimal | runtime.DecimalJsLike | number | string | Prisma.DecimalFieldRefInput<$PrismaModel>
   in?: runtime.Decimal[] | runtime.DecimalJsLike[] | number[] | string[] | Prisma.ListDecimalFieldRefInput<$PrismaModel>
@@ -356,6 +370,26 @@ export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
+}
+
+export type EnumRoomBedTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoomBedType | Prisma.EnumRoomBedTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RoomBedType[] | Prisma.ListEnumRoomBedTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RoomBedType[] | Prisma.ListEnumRoomBedTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRoomBedTypeNullableWithAggregatesFilter<$PrismaModel> | $Enums.RoomBedType | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRoomBedTypeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRoomBedTypeNullableFilter<$PrismaModel>
+}
+
+export type EnumRoomStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoomStatus | Prisma.EnumRoomStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.RoomStatus[] | Prisma.ListEnumRoomStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RoomStatus[] | Prisma.ListEnumRoomStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRoomStatusWithAggregatesFilter<$PrismaModel> | $Enums.RoomStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRoomStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRoomStatusFilter<$PrismaModel>
 }
 
 export type EnumBookingStatusFilter<$PrismaModel = never> = {
@@ -731,6 +765,20 @@ export type NestedDecimalNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedDecimalNullableFilter<$PrismaModel> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
+export type NestedEnumRoomBedTypeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoomBedType | Prisma.EnumRoomBedTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RoomBedType[] | Prisma.ListEnumRoomBedTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RoomBedType[] | Prisma.ListEnumRoomBedTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRoomBedTypeNullableFilter<$PrismaModel> | $Enums.RoomBedType | null
+}
+
+export type NestedEnumRoomStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoomStatus | Prisma.EnumRoomStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.RoomStatus[] | Prisma.ListEnumRoomStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RoomStatus[] | Prisma.ListEnumRoomStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRoomStatusFilter<$PrismaModel> | $Enums.RoomStatus
+}
+
 export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
   equals?: runtime.Decimal | runtime.DecimalJsLike | number | string | Prisma.DecimalFieldRefInput<$PrismaModel>
   in?: runtime.Decimal[] | runtime.DecimalJsLike[] | number[] | string[] | Prisma.ListDecimalFieldRefInput<$PrismaModel>
@@ -788,6 +836,26 @@ export type NestedFloatNullableFilter<$PrismaModel = never> = {
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+}
+
+export type NestedEnumRoomBedTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoomBedType | Prisma.EnumRoomBedTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RoomBedType[] | Prisma.ListEnumRoomBedTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RoomBedType[] | Prisma.ListEnumRoomBedTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRoomBedTypeNullableWithAggregatesFilter<$PrismaModel> | $Enums.RoomBedType | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRoomBedTypeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRoomBedTypeNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumRoomStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoomStatus | Prisma.EnumRoomStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.RoomStatus[] | Prisma.ListEnumRoomStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RoomStatus[] | Prisma.ListEnumRoomStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRoomStatusWithAggregatesFilter<$PrismaModel> | $Enums.RoomStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRoomStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRoomStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumBookingStatusFilter<$PrismaModel = never> = {

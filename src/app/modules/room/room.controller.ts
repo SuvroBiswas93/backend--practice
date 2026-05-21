@@ -1,6 +1,6 @@
 
 import type { Request, Response } from 'express';
-import { type CreateRoomInput, type UpdateRoomInput, Status } from './room.interface';
+import { RoomStatus, type CreateRoomInput, type UpdateRoomInput } from './room.interface';
 import {
     createRoom,
     getRoomsForList,
@@ -13,7 +13,7 @@ import logger from '@config/winston.config';
 // Extracts hotelId from the authenticated user's JWT payload.
 // Falls back to 'mock-hotel-123' until auth middleware is wired.
 const getHotelId = (req: Request): string => {
-    return (req as any).user?.hotelId || 'mock-hotel-123';
+    return (req as any).user?.hotelId || '00000000-0000-0000-0000-000000000000';
 };
 
 // POST /api/v1/rooms — Creates a new room with validated body data
@@ -118,7 +118,7 @@ export const toggleRoomStatusHandler = async (req: Request, res: Response) => {
         const { id } = req.params;
         const { status } = req.body;
 
-        const room = await toggleRoomStatus(hotelId, id as string, status as Status);
+        const room = await toggleRoomStatus(hotelId, id as string, status as RoomStatus);
 
         res.status(200).json({
             success: true,

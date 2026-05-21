@@ -40,6 +40,27 @@ export const PlanTier = {
 export type PlanTier = (typeof PlanTier)[keyof typeof PlanTier]
 
 
+export const RoomBedType = {
+  SINGLE: 'SINGLE',
+  DOUBLE: 'DOUBLE',
+  QUEEN: 'QUEEN',
+  KING: 'KING',
+  TWIN: 'TWIN',
+  FAMILY: 'FAMILY',
+  SUITE: 'SUITE'
+} as const
+
+export type RoomBedType = (typeof RoomBedType)[keyof typeof RoomBedType]
+
+
+export const RoomStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE'
+} as const
+
+export type RoomStatus = (typeof RoomStatus)[keyof typeof RoomStatus]
+
+
 export const BookingStatus = {
   PENDING: 'PENDING',
   CONFIRMED: 'CONFIRMED',

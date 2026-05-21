@@ -389,7 +389,6 @@ export const ModelName = {
   Hotel: 'Hotel',
   StaffMember: 'StaffMember',
   Room: 'Room',
-  RoomPhoto: 'RoomPhoto',
   Booking: 'Booking',
   Availability: 'Availability',
   EventHall: 'EventHall',
@@ -413,7 +412,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "hotel" | "staffMember" | "room" | "roomPhoto" | "booking" | "availability" | "eventHall" | "event" | "subscription" | "couponCode" | "hotelAnalytics" | "auditLog"
+    modelProps: "user" | "session" | "hotel" | "staffMember" | "room" | "booking" | "availability" | "eventHall" | "event" | "subscription" | "couponCode" | "hotelAnalytics" | "auditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -784,80 +783,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.RoomCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.RoomCountAggregateOutputType> | number
-        }
-      }
-    }
-    RoomPhoto: {
-      payload: Prisma.$RoomPhotoPayload<ExtArgs>
-      fields: Prisma.RoomPhotoFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.RoomPhotoFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.RoomPhotoFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>
-        }
-        findFirst: {
-          args: Prisma.RoomPhotoFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.RoomPhotoFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>
-        }
-        findMany: {
-          args: Prisma.RoomPhotoFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>[]
-        }
-        create: {
-          args: Prisma.RoomPhotoCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>
-        }
-        createMany: {
-          args: Prisma.RoomPhotoCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.RoomPhotoCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>[]
-        }
-        delete: {
-          args: Prisma.RoomPhotoDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>
-        }
-        update: {
-          args: Prisma.RoomPhotoUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>
-        }
-        deleteMany: {
-          args: Prisma.RoomPhotoDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.RoomPhotoUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.RoomPhotoUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>[]
-        }
-        upsert: {
-          args: Prisma.RoomPhotoUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoomPhotoPayload>
-        }
-        aggregate: {
-          args: Prisma.RoomPhotoAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateRoomPhoto>
-        }
-        groupBy: {
-          args: Prisma.RoomPhotoGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.RoomPhotoGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.RoomPhotoCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.RoomPhotoCountAggregateOutputType> | number
         }
       }
     }
@@ -1611,27 +1536,20 @@ export const RoomScalarFieldEnum = {
   sizeSqm: 'sizeSqm',
   bedType: 'bedType',
   bedCount: 'bedCount',
+  minStay: 'minStay',
+  maxStay: 'maxStay',
+  checkInTime: 'checkInTime',
+  checkOutTime: 'checkOutTime',
+  photos: 'photos',
   amenities: 'amenities',
   isActive: 'isActive',
+  status: 'status',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type RoomScalarFieldEnum = (typeof RoomScalarFieldEnum)[keyof typeof RoomScalarFieldEnum]
-
-
-export const RoomPhotoScalarFieldEnum = {
-  id: 'id',
-  roomId: 'roomId',
-  url: 'url',
-  thumbnailUrl: 'thumbnailUrl',
-  caption: 'caption',
-  sortOrder: 'sortOrder',
-  createdAt: 'createdAt'
-} as const
-
-export type RoomPhotoScalarFieldEnum = (typeof RoomPhotoScalarFieldEnum)[keyof typeof RoomPhotoScalarFieldEnum]
 
 
 export const BookingScalarFieldEnum = {
@@ -1982,6 +1900,34 @@ export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMo
 
 
 /**
+ * Reference to a field of type 'RoomBedType'
+ */
+export type EnumRoomBedTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RoomBedType'>
+    
+
+
+/**
+ * Reference to a field of type 'RoomBedType[]'
+ */
+export type ListEnumRoomBedTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RoomBedType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'RoomStatus'
+ */
+export type EnumRoomStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RoomStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'RoomStatus[]'
+ */
+export type ListEnumRoomStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RoomStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'BookingStatus'
  */
 export type EnumBookingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingStatus'>
@@ -2193,7 +2139,6 @@ export type GlobalOmitConfig = {
   hotel?: Prisma.HotelOmit
   staffMember?: Prisma.StaffMemberOmit
   room?: Prisma.RoomOmit
-  roomPhoto?: Prisma.RoomPhotoOmit
   booking?: Prisma.BookingOmit
   availability?: Prisma.AvailabilityOmit
   eventHall?: Prisma.EventHallOmit

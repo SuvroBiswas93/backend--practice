@@ -35,6 +35,8 @@ export type RoomAvgAggregateOutputType = {
   maxChildren: number | null
   sizeSqm: number | null
   bedCount: number | null
+  minStay: number | null
+  maxStay: number | null
   sortOrder: number | null
 }
 
@@ -47,6 +49,8 @@ export type RoomSumAggregateOutputType = {
   maxChildren: number | null
   sizeSqm: number | null
   bedCount: number | null
+  minStay: number | null
+  maxStay: number | null
   sortOrder: number | null
 }
 
@@ -64,9 +68,14 @@ export type RoomMinAggregateOutputType = {
   maxAdults: number | null
   maxChildren: number | null
   sizeSqm: number | null
-  bedType: string | null
+  bedType: $Enums.RoomBedType | null
   bedCount: number | null
+  minStay: number | null
+  maxStay: number | null
+  checkInTime: string | null
+  checkOutTime: string | null
   isActive: boolean | null
+  status: $Enums.RoomStatus | null
   sortOrder: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -86,9 +95,14 @@ export type RoomMaxAggregateOutputType = {
   maxAdults: number | null
   maxChildren: number | null
   sizeSqm: number | null
-  bedType: string | null
+  bedType: $Enums.RoomBedType | null
   bedCount: number | null
+  minStay: number | null
+  maxStay: number | null
+  checkInTime: string | null
+  checkOutTime: string | null
   isActive: boolean | null
+  status: $Enums.RoomStatus | null
   sortOrder: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -110,8 +124,14 @@ export type RoomCountAggregateOutputType = {
   sizeSqm: number
   bedType: number
   bedCount: number
+  minStay: number
+  maxStay: number
+  checkInTime: number
+  checkOutTime: number
+  photos: number
   amenities: number
   isActive: number
+  status: number
   sortOrder: number
   createdAt: number
   updatedAt: number
@@ -128,6 +148,8 @@ export type RoomAvgAggregateInputType = {
   maxChildren?: true
   sizeSqm?: true
   bedCount?: true
+  minStay?: true
+  maxStay?: true
   sortOrder?: true
 }
 
@@ -140,6 +162,8 @@ export type RoomSumAggregateInputType = {
   maxChildren?: true
   sizeSqm?: true
   bedCount?: true
+  minStay?: true
+  maxStay?: true
   sortOrder?: true
 }
 
@@ -159,7 +183,12 @@ export type RoomMinAggregateInputType = {
   sizeSqm?: true
   bedType?: true
   bedCount?: true
+  minStay?: true
+  maxStay?: true
+  checkInTime?: true
+  checkOutTime?: true
   isActive?: true
+  status?: true
   sortOrder?: true
   createdAt?: true
   updatedAt?: true
@@ -181,7 +210,12 @@ export type RoomMaxAggregateInputType = {
   sizeSqm?: true
   bedType?: true
   bedCount?: true
+  minStay?: true
+  maxStay?: true
+  checkInTime?: true
+  checkOutTime?: true
   isActive?: true
+  status?: true
   sortOrder?: true
   createdAt?: true
   updatedAt?: true
@@ -203,8 +237,14 @@ export type RoomCountAggregateInputType = {
   sizeSqm?: true
   bedType?: true
   bedCount?: true
+  minStay?: true
+  maxStay?: true
+  checkInTime?: true
+  checkOutTime?: true
+  photos?: true
   amenities?: true
   isActive?: true
+  status?: true
   sortOrder?: true
   createdAt?: true
   updatedAt?: true
@@ -311,10 +351,16 @@ export type RoomGroupByOutputType = {
   maxAdults: number
   maxChildren: number
   sizeSqm: number | null
-  bedType: string | null
+  bedType: $Enums.RoomBedType | null
   bedCount: number
+  minStay: number
+  maxStay: number
+  checkInTime: string | null
+  checkOutTime: string | null
+  photos: string[]
   amenities: string[]
   isActive: boolean
+  status: $Enums.RoomStatus
   sortOrder: number
   createdAt: Date
   updatedAt: Date
@@ -357,15 +403,20 @@ export type RoomWhereInput = {
   maxAdults?: Prisma.IntFilter<"Room"> | number
   maxChildren?: Prisma.IntFilter<"Room"> | number
   sizeSqm?: Prisma.IntNullableFilter<"Room"> | number | null
-  bedType?: Prisma.StringNullableFilter<"Room"> | string | null
+  bedType?: Prisma.EnumRoomBedTypeNullableFilter<"Room"> | $Enums.RoomBedType | null
   bedCount?: Prisma.IntFilter<"Room"> | number
+  minStay?: Prisma.IntFilter<"Room"> | number
+  maxStay?: Prisma.IntFilter<"Room"> | number
+  checkInTime?: Prisma.StringNullableFilter<"Room"> | string | null
+  checkOutTime?: Prisma.StringNullableFilter<"Room"> | string | null
+  photos?: Prisma.StringNullableListFilter<"Room">
   amenities?: Prisma.StringNullableListFilter<"Room">
   isActive?: Prisma.BoolFilter<"Room"> | boolean
+  status?: Prisma.EnumRoomStatusFilter<"Room"> | $Enums.RoomStatus
   sortOrder?: Prisma.IntFilter<"Room"> | number
   createdAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   hotel?: Prisma.XOR<Prisma.HotelScalarRelationFilter, Prisma.HotelWhereInput>
-  photos?: Prisma.RoomPhotoListRelationFilter
   availabilityBlocks?: Prisma.AvailabilityListRelationFilter
   bookings?: Prisma.BookingListRelationFilter
 }
@@ -386,13 +437,18 @@ export type RoomOrderByWithRelationInput = {
   sizeSqm?: Prisma.SortOrderInput | Prisma.SortOrder
   bedType?: Prisma.SortOrderInput | Prisma.SortOrder
   bedCount?: Prisma.SortOrder
+  minStay?: Prisma.SortOrder
+  maxStay?: Prisma.SortOrder
+  checkInTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkOutTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  photos?: Prisma.SortOrder
   amenities?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   hotel?: Prisma.HotelOrderByWithRelationInput
-  photos?: Prisma.RoomPhotoOrderByRelationAggregateInput
   availabilityBlocks?: Prisma.AvailabilityOrderByRelationAggregateInput
   bookings?: Prisma.BookingOrderByRelationAggregateInput
 }
@@ -415,15 +471,20 @@ export type RoomWhereUniqueInput = Prisma.AtLeast<{
   maxAdults?: Prisma.IntFilter<"Room"> | number
   maxChildren?: Prisma.IntFilter<"Room"> | number
   sizeSqm?: Prisma.IntNullableFilter<"Room"> | number | null
-  bedType?: Prisma.StringNullableFilter<"Room"> | string | null
+  bedType?: Prisma.EnumRoomBedTypeNullableFilter<"Room"> | $Enums.RoomBedType | null
   bedCount?: Prisma.IntFilter<"Room"> | number
+  minStay?: Prisma.IntFilter<"Room"> | number
+  maxStay?: Prisma.IntFilter<"Room"> | number
+  checkInTime?: Prisma.StringNullableFilter<"Room"> | string | null
+  checkOutTime?: Prisma.StringNullableFilter<"Room"> | string | null
+  photos?: Prisma.StringNullableListFilter<"Room">
   amenities?: Prisma.StringNullableListFilter<"Room">
   isActive?: Prisma.BoolFilter<"Room"> | boolean
+  status?: Prisma.EnumRoomStatusFilter<"Room"> | $Enums.RoomStatus
   sortOrder?: Prisma.IntFilter<"Room"> | number
   createdAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   hotel?: Prisma.XOR<Prisma.HotelScalarRelationFilter, Prisma.HotelWhereInput>
-  photos?: Prisma.RoomPhotoListRelationFilter
   availabilityBlocks?: Prisma.AvailabilityListRelationFilter
   bookings?: Prisma.BookingListRelationFilter
 }, "id" | "hotelId_slug">
@@ -444,8 +505,14 @@ export type RoomOrderByWithAggregationInput = {
   sizeSqm?: Prisma.SortOrderInput | Prisma.SortOrder
   bedType?: Prisma.SortOrderInput | Prisma.SortOrder
   bedCount?: Prisma.SortOrder
+  minStay?: Prisma.SortOrder
+  maxStay?: Prisma.SortOrder
+  checkInTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkOutTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  photos?: Prisma.SortOrder
   amenities?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -473,10 +540,16 @@ export type RoomScalarWhereWithAggregatesInput = {
   maxAdults?: Prisma.IntWithAggregatesFilter<"Room"> | number
   maxChildren?: Prisma.IntWithAggregatesFilter<"Room"> | number
   sizeSqm?: Prisma.IntNullableWithAggregatesFilter<"Room"> | number | null
-  bedType?: Prisma.StringNullableWithAggregatesFilter<"Room"> | string | null
+  bedType?: Prisma.EnumRoomBedTypeNullableWithAggregatesFilter<"Room"> | $Enums.RoomBedType | null
   bedCount?: Prisma.IntWithAggregatesFilter<"Room"> | number
+  minStay?: Prisma.IntWithAggregatesFilter<"Room"> | number
+  maxStay?: Prisma.IntWithAggregatesFilter<"Room"> | number
+  checkInTime?: Prisma.StringNullableWithAggregatesFilter<"Room"> | string | null
+  checkOutTime?: Prisma.StringNullableWithAggregatesFilter<"Room"> | string | null
+  photos?: Prisma.StringNullableListFilter<"Room">
   amenities?: Prisma.StringNullableListFilter<"Room">
   isActive?: Prisma.BoolWithAggregatesFilter<"Room"> | boolean
+  status?: Prisma.EnumRoomStatusWithAggregatesFilter<"Room"> | $Enums.RoomStatus
   sortOrder?: Prisma.IntWithAggregatesFilter<"Room"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Room"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Room"> | Date | string
@@ -495,15 +568,20 @@ export type RoomCreateInput = {
   maxAdults?: number
   maxChildren?: number
   sizeSqm?: number | null
-  bedType?: string | null
+  bedType?: $Enums.RoomBedType | null
   bedCount?: number
+  minStay?: number
+  maxStay?: number
+  checkInTime?: string | null
+  checkOutTime?: string | null
+  photos?: Prisma.RoomCreatephotosInput | string[]
   amenities?: Prisma.RoomCreateamenitiesInput | string[]
   isActive?: boolean
+  status?: $Enums.RoomStatus
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   hotel: Prisma.HotelCreateNestedOneWithoutRoomsInput
-  photos?: Prisma.RoomPhotoCreateNestedManyWithoutRoomInput
   availabilityBlocks?: Prisma.AvailabilityCreateNestedManyWithoutRoomInput
   bookings?: Prisma.BookingCreateNestedManyWithoutRoomInput
 }
@@ -522,14 +600,19 @@ export type RoomUncheckedCreateInput = {
   maxAdults?: number
   maxChildren?: number
   sizeSqm?: number | null
-  bedType?: string | null
+  bedType?: $Enums.RoomBedType | null
   bedCount?: number
+  minStay?: number
+  maxStay?: number
+  checkInTime?: string | null
+  checkOutTime?: string | null
+  photos?: Prisma.RoomCreatephotosInput | string[]
   amenities?: Prisma.RoomCreateamenitiesInput | string[]
   isActive?: boolean
+  status?: $Enums.RoomStatus
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  photos?: Prisma.RoomPhotoUncheckedCreateNestedManyWithoutRoomInput
   availabilityBlocks?: Prisma.AvailabilityUncheckedCreateNestedManyWithoutRoomInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutRoomInput
 }
@@ -547,15 +630,20 @@ export type RoomUpdateInput = {
   maxAdults?: Prisma.IntFieldUpdateOperationsInput | number
   maxChildren?: Prisma.IntFieldUpdateOperationsInput | number
   sizeSqm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  bedType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedType?: Prisma.NullableEnumRoomBedTypeFieldUpdateOperationsInput | $Enums.RoomBedType | null
   bedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  minStay?: Prisma.IntFieldUpdateOperationsInput | number
+  maxStay?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkOutTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photos?: Prisma.RoomUpdatephotosInput | string[]
   amenities?: Prisma.RoomUpdateamenitiesInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumRoomStatusFieldUpdateOperationsInput | $Enums.RoomStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotel?: Prisma.HotelUpdateOneRequiredWithoutRoomsNestedInput
-  photos?: Prisma.RoomPhotoUpdateManyWithoutRoomNestedInput
   availabilityBlocks?: Prisma.AvailabilityUpdateManyWithoutRoomNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutRoomNestedInput
 }
@@ -574,14 +662,19 @@ export type RoomUncheckedUpdateInput = {
   maxAdults?: Prisma.IntFieldUpdateOperationsInput | number
   maxChildren?: Prisma.IntFieldUpdateOperationsInput | number
   sizeSqm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  bedType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedType?: Prisma.NullableEnumRoomBedTypeFieldUpdateOperationsInput | $Enums.RoomBedType | null
   bedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  minStay?: Prisma.IntFieldUpdateOperationsInput | number
+  maxStay?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkOutTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photos?: Prisma.RoomUpdatephotosInput | string[]
   amenities?: Prisma.RoomUpdateamenitiesInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumRoomStatusFieldUpdateOperationsInput | $Enums.RoomStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  photos?: Prisma.RoomPhotoUncheckedUpdateManyWithoutRoomNestedInput
   availabilityBlocks?: Prisma.AvailabilityUncheckedUpdateManyWithoutRoomNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutRoomNestedInput
 }
@@ -600,10 +693,16 @@ export type RoomCreateManyInput = {
   maxAdults?: number
   maxChildren?: number
   sizeSqm?: number | null
-  bedType?: string | null
+  bedType?: $Enums.RoomBedType | null
   bedCount?: number
+  minStay?: number
+  maxStay?: number
+  checkInTime?: string | null
+  checkOutTime?: string | null
+  photos?: Prisma.RoomCreatephotosInput | string[]
   amenities?: Prisma.RoomCreateamenitiesInput | string[]
   isActive?: boolean
+  status?: $Enums.RoomStatus
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -622,10 +721,16 @@ export type RoomUpdateManyMutationInput = {
   maxAdults?: Prisma.IntFieldUpdateOperationsInput | number
   maxChildren?: Prisma.IntFieldUpdateOperationsInput | number
   sizeSqm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  bedType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedType?: Prisma.NullableEnumRoomBedTypeFieldUpdateOperationsInput | $Enums.RoomBedType | null
   bedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  minStay?: Prisma.IntFieldUpdateOperationsInput | number
+  maxStay?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkOutTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photos?: Prisma.RoomUpdatephotosInput | string[]
   amenities?: Prisma.RoomUpdateamenitiesInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumRoomStatusFieldUpdateOperationsInput | $Enums.RoomStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -645,10 +750,16 @@ export type RoomUncheckedUpdateManyInput = {
   maxAdults?: Prisma.IntFieldUpdateOperationsInput | number
   maxChildren?: Prisma.IntFieldUpdateOperationsInput | number
   sizeSqm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  bedType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedType?: Prisma.NullableEnumRoomBedTypeFieldUpdateOperationsInput | $Enums.RoomBedType | null
   bedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  minStay?: Prisma.IntFieldUpdateOperationsInput | number
+  maxStay?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkOutTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photos?: Prisma.RoomUpdatephotosInput | string[]
   amenities?: Prisma.RoomUpdateamenitiesInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumRoomStatusFieldUpdateOperationsInput | $Enums.RoomStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -693,8 +804,14 @@ export type RoomCountOrderByAggregateInput = {
   sizeSqm?: Prisma.SortOrder
   bedType?: Prisma.SortOrder
   bedCount?: Prisma.SortOrder
+  minStay?: Prisma.SortOrder
+  maxStay?: Prisma.SortOrder
+  checkInTime?: Prisma.SortOrder
+  checkOutTime?: Prisma.SortOrder
+  photos?: Prisma.SortOrder
   amenities?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -709,6 +826,8 @@ export type RoomAvgOrderByAggregateInput = {
   maxChildren?: Prisma.SortOrder
   sizeSqm?: Prisma.SortOrder
   bedCount?: Prisma.SortOrder
+  minStay?: Prisma.SortOrder
+  maxStay?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -728,7 +847,12 @@ export type RoomMaxOrderByAggregateInput = {
   sizeSqm?: Prisma.SortOrder
   bedType?: Prisma.SortOrder
   bedCount?: Prisma.SortOrder
+  minStay?: Prisma.SortOrder
+  maxStay?: Prisma.SortOrder
+  checkInTime?: Prisma.SortOrder
+  checkOutTime?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -750,7 +874,12 @@ export type RoomMinOrderByAggregateInput = {
   sizeSqm?: Prisma.SortOrder
   bedType?: Prisma.SortOrder
   bedCount?: Prisma.SortOrder
+  minStay?: Prisma.SortOrder
+  maxStay?: Prisma.SortOrder
+  checkInTime?: Prisma.SortOrder
+  checkOutTime?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -765,6 +894,8 @@ export type RoomSumOrderByAggregateInput = {
   maxChildren?: Prisma.SortOrder
   sizeSqm?: Prisma.SortOrder
   bedCount?: Prisma.SortOrder
+  minStay?: Prisma.SortOrder
+  maxStay?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -815,6 +946,10 @@ export type RoomUncheckedUpdateManyWithoutHotelNestedInput = {
   deleteMany?: Prisma.RoomScalarWhereInput | Prisma.RoomScalarWhereInput[]
 }
 
+export type RoomCreatephotosInput = {
+  set: string[]
+}
+
 export type RoomCreateamenitiesInput = {
   set: string[]
 }
@@ -843,23 +978,22 @@ export type NullableIntFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type NullableEnumRoomBedTypeFieldUpdateOperationsInput = {
+  set?: $Enums.RoomBedType | null
+}
+
+export type RoomUpdatephotosInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type RoomUpdateamenitiesInput = {
   set?: string[]
   push?: string | string[]
 }
 
-export type RoomCreateNestedOneWithoutPhotosInput = {
-  create?: Prisma.XOR<Prisma.RoomCreateWithoutPhotosInput, Prisma.RoomUncheckedCreateWithoutPhotosInput>
-  connectOrCreate?: Prisma.RoomCreateOrConnectWithoutPhotosInput
-  connect?: Prisma.RoomWhereUniqueInput
-}
-
-export type RoomUpdateOneRequiredWithoutPhotosNestedInput = {
-  create?: Prisma.XOR<Prisma.RoomCreateWithoutPhotosInput, Prisma.RoomUncheckedCreateWithoutPhotosInput>
-  connectOrCreate?: Prisma.RoomCreateOrConnectWithoutPhotosInput
-  upsert?: Prisma.RoomUpsertWithoutPhotosInput
-  connect?: Prisma.RoomWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.RoomUpdateToOneWithWhereWithoutPhotosInput, Prisma.RoomUpdateWithoutPhotosInput>, Prisma.RoomUncheckedUpdateWithoutPhotosInput>
+export type EnumRoomStatusFieldUpdateOperationsInput = {
+  set?: $Enums.RoomStatus
 }
 
 export type RoomCreateNestedOneWithoutBookingsInput = {
@@ -903,14 +1037,19 @@ export type RoomCreateWithoutHotelInput = {
   maxAdults?: number
   maxChildren?: number
   sizeSqm?: number | null
-  bedType?: string | null
+  bedType?: $Enums.RoomBedType | null
   bedCount?: number
+  minStay?: number
+  maxStay?: number
+  checkInTime?: string | null
+  checkOutTime?: string | null
+  photos?: Prisma.RoomCreatephotosInput | string[]
   amenities?: Prisma.RoomCreateamenitiesInput | string[]
   isActive?: boolean
+  status?: $Enums.RoomStatus
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  photos?: Prisma.RoomPhotoCreateNestedManyWithoutRoomInput
   availabilityBlocks?: Prisma.AvailabilityCreateNestedManyWithoutRoomInput
   bookings?: Prisma.BookingCreateNestedManyWithoutRoomInput
 }
@@ -928,14 +1067,19 @@ export type RoomUncheckedCreateWithoutHotelInput = {
   maxAdults?: number
   maxChildren?: number
   sizeSqm?: number | null
-  bedType?: string | null
+  bedType?: $Enums.RoomBedType | null
   bedCount?: number
+  minStay?: number
+  maxStay?: number
+  checkInTime?: string | null
+  checkOutTime?: string | null
+  photos?: Prisma.RoomCreatephotosInput | string[]
   amenities?: Prisma.RoomCreateamenitiesInput | string[]
   isActive?: boolean
+  status?: $Enums.RoomStatus
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  photos?: Prisma.RoomPhotoUncheckedCreateNestedManyWithoutRoomInput
   availabilityBlocks?: Prisma.AvailabilityUncheckedCreateNestedManyWithoutRoomInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutRoomInput
 }
@@ -983,129 +1127,19 @@ export type RoomScalarWhereInput = {
   maxAdults?: Prisma.IntFilter<"Room"> | number
   maxChildren?: Prisma.IntFilter<"Room"> | number
   sizeSqm?: Prisma.IntNullableFilter<"Room"> | number | null
-  bedType?: Prisma.StringNullableFilter<"Room"> | string | null
+  bedType?: Prisma.EnumRoomBedTypeNullableFilter<"Room"> | $Enums.RoomBedType | null
   bedCount?: Prisma.IntFilter<"Room"> | number
+  minStay?: Prisma.IntFilter<"Room"> | number
+  maxStay?: Prisma.IntFilter<"Room"> | number
+  checkInTime?: Prisma.StringNullableFilter<"Room"> | string | null
+  checkOutTime?: Prisma.StringNullableFilter<"Room"> | string | null
+  photos?: Prisma.StringNullableListFilter<"Room">
   amenities?: Prisma.StringNullableListFilter<"Room">
   isActive?: Prisma.BoolFilter<"Room"> | boolean
+  status?: Prisma.EnumRoomStatusFilter<"Room"> | $Enums.RoomStatus
   sortOrder?: Prisma.IntFilter<"Room"> | number
   createdAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Room"> | Date | string
-}
-
-export type RoomCreateWithoutPhotosInput = {
-  id?: string
-  slug: string
-  name: string
-  description?: string | null
-  shortDescription?: string | null
-  pricePerNight: runtime.Decimal | runtime.DecimalJsLike | number | string
-  cleaningFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  serviceFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  maxGuests?: number
-  maxAdults?: number
-  maxChildren?: number
-  sizeSqm?: number | null
-  bedType?: string | null
-  bedCount?: number
-  amenities?: Prisma.RoomCreateamenitiesInput | string[]
-  isActive?: boolean
-  sortOrder?: number
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  hotel: Prisma.HotelCreateNestedOneWithoutRoomsInput
-  availabilityBlocks?: Prisma.AvailabilityCreateNestedManyWithoutRoomInput
-  bookings?: Prisma.BookingCreateNestedManyWithoutRoomInput
-}
-
-export type RoomUncheckedCreateWithoutPhotosInput = {
-  id?: string
-  hotelId: string
-  slug: string
-  name: string
-  description?: string | null
-  shortDescription?: string | null
-  pricePerNight: runtime.Decimal | runtime.DecimalJsLike | number | string
-  cleaningFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  serviceFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  maxGuests?: number
-  maxAdults?: number
-  maxChildren?: number
-  sizeSqm?: number | null
-  bedType?: string | null
-  bedCount?: number
-  amenities?: Prisma.RoomCreateamenitiesInput | string[]
-  isActive?: boolean
-  sortOrder?: number
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  availabilityBlocks?: Prisma.AvailabilityUncheckedCreateNestedManyWithoutRoomInput
-  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutRoomInput
-}
-
-export type RoomCreateOrConnectWithoutPhotosInput = {
-  where: Prisma.RoomWhereUniqueInput
-  create: Prisma.XOR<Prisma.RoomCreateWithoutPhotosInput, Prisma.RoomUncheckedCreateWithoutPhotosInput>
-}
-
-export type RoomUpsertWithoutPhotosInput = {
-  update: Prisma.XOR<Prisma.RoomUpdateWithoutPhotosInput, Prisma.RoomUncheckedUpdateWithoutPhotosInput>
-  create: Prisma.XOR<Prisma.RoomCreateWithoutPhotosInput, Prisma.RoomUncheckedCreateWithoutPhotosInput>
-  where?: Prisma.RoomWhereInput
-}
-
-export type RoomUpdateToOneWithWhereWithoutPhotosInput = {
-  where?: Prisma.RoomWhereInput
-  data: Prisma.XOR<Prisma.RoomUpdateWithoutPhotosInput, Prisma.RoomUncheckedUpdateWithoutPhotosInput>
-}
-
-export type RoomUpdateWithoutPhotosInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  slug?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pricePerNight?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  cleaningFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  serviceFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  maxGuests?: Prisma.IntFieldUpdateOperationsInput | number
-  maxAdults?: Prisma.IntFieldUpdateOperationsInput | number
-  maxChildren?: Prisma.IntFieldUpdateOperationsInput | number
-  sizeSqm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  bedType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bedCount?: Prisma.IntFieldUpdateOperationsInput | number
-  amenities?: Prisma.RoomUpdateamenitiesInput | string[]
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  hotel?: Prisma.HotelUpdateOneRequiredWithoutRoomsNestedInput
-  availabilityBlocks?: Prisma.AvailabilityUpdateManyWithoutRoomNestedInput
-  bookings?: Prisma.BookingUpdateManyWithoutRoomNestedInput
-}
-
-export type RoomUncheckedUpdateWithoutPhotosInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  hotelId?: Prisma.StringFieldUpdateOperationsInput | string
-  slug?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pricePerNight?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  cleaningFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  serviceFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  maxGuests?: Prisma.IntFieldUpdateOperationsInput | number
-  maxAdults?: Prisma.IntFieldUpdateOperationsInput | number
-  maxChildren?: Prisma.IntFieldUpdateOperationsInput | number
-  sizeSqm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  bedType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bedCount?: Prisma.IntFieldUpdateOperationsInput | number
-  amenities?: Prisma.RoomUpdateamenitiesInput | string[]
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  availabilityBlocks?: Prisma.AvailabilityUncheckedUpdateManyWithoutRoomNestedInput
-  bookings?: Prisma.BookingUncheckedUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomCreateWithoutBookingsInput = {
@@ -1121,15 +1155,20 @@ export type RoomCreateWithoutBookingsInput = {
   maxAdults?: number
   maxChildren?: number
   sizeSqm?: number | null
-  bedType?: string | null
+  bedType?: $Enums.RoomBedType | null
   bedCount?: number
+  minStay?: number
+  maxStay?: number
+  checkInTime?: string | null
+  checkOutTime?: string | null
+  photos?: Prisma.RoomCreatephotosInput | string[]
   amenities?: Prisma.RoomCreateamenitiesInput | string[]
   isActive?: boolean
+  status?: $Enums.RoomStatus
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   hotel: Prisma.HotelCreateNestedOneWithoutRoomsInput
-  photos?: Prisma.RoomPhotoCreateNestedManyWithoutRoomInput
   availabilityBlocks?: Prisma.AvailabilityCreateNestedManyWithoutRoomInput
 }
 
@@ -1147,14 +1186,19 @@ export type RoomUncheckedCreateWithoutBookingsInput = {
   maxAdults?: number
   maxChildren?: number
   sizeSqm?: number | null
-  bedType?: string | null
+  bedType?: $Enums.RoomBedType | null
   bedCount?: number
+  minStay?: number
+  maxStay?: number
+  checkInTime?: string | null
+  checkOutTime?: string | null
+  photos?: Prisma.RoomCreatephotosInput | string[]
   amenities?: Prisma.RoomCreateamenitiesInput | string[]
   isActive?: boolean
+  status?: $Enums.RoomStatus
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  photos?: Prisma.RoomPhotoUncheckedCreateNestedManyWithoutRoomInput
   availabilityBlocks?: Prisma.AvailabilityUncheckedCreateNestedManyWithoutRoomInput
 }
 
@@ -1187,15 +1231,20 @@ export type RoomUpdateWithoutBookingsInput = {
   maxAdults?: Prisma.IntFieldUpdateOperationsInput | number
   maxChildren?: Prisma.IntFieldUpdateOperationsInput | number
   sizeSqm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  bedType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedType?: Prisma.NullableEnumRoomBedTypeFieldUpdateOperationsInput | $Enums.RoomBedType | null
   bedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  minStay?: Prisma.IntFieldUpdateOperationsInput | number
+  maxStay?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkOutTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photos?: Prisma.RoomUpdatephotosInput | string[]
   amenities?: Prisma.RoomUpdateamenitiesInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumRoomStatusFieldUpdateOperationsInput | $Enums.RoomStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotel?: Prisma.HotelUpdateOneRequiredWithoutRoomsNestedInput
-  photos?: Prisma.RoomPhotoUpdateManyWithoutRoomNestedInput
   availabilityBlocks?: Prisma.AvailabilityUpdateManyWithoutRoomNestedInput
 }
 
@@ -1213,14 +1262,19 @@ export type RoomUncheckedUpdateWithoutBookingsInput = {
   maxAdults?: Prisma.IntFieldUpdateOperationsInput | number
   maxChildren?: Prisma.IntFieldUpdateOperationsInput | number
   sizeSqm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  bedType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedType?: Prisma.NullableEnumRoomBedTypeFieldUpdateOperationsInput | $Enums.RoomBedType | null
   bedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  minStay?: Prisma.IntFieldUpdateOperationsInput | number
+  maxStay?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkOutTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photos?: Prisma.RoomUpdatephotosInput | string[]
   amenities?: Prisma.RoomUpdateamenitiesInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumRoomStatusFieldUpdateOperationsInput | $Enums.RoomStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  photos?: Prisma.RoomPhotoUncheckedUpdateManyWithoutRoomNestedInput
   availabilityBlocks?: Prisma.AvailabilityUncheckedUpdateManyWithoutRoomNestedInput
 }
 
@@ -1237,15 +1291,20 @@ export type RoomCreateWithoutAvailabilityBlocksInput = {
   maxAdults?: number
   maxChildren?: number
   sizeSqm?: number | null
-  bedType?: string | null
+  bedType?: $Enums.RoomBedType | null
   bedCount?: number
+  minStay?: number
+  maxStay?: number
+  checkInTime?: string | null
+  checkOutTime?: string | null
+  photos?: Prisma.RoomCreatephotosInput | string[]
   amenities?: Prisma.RoomCreateamenitiesInput | string[]
   isActive?: boolean
+  status?: $Enums.RoomStatus
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   hotel: Prisma.HotelCreateNestedOneWithoutRoomsInput
-  photos?: Prisma.RoomPhotoCreateNestedManyWithoutRoomInput
   bookings?: Prisma.BookingCreateNestedManyWithoutRoomInput
 }
 
@@ -1263,14 +1322,19 @@ export type RoomUncheckedCreateWithoutAvailabilityBlocksInput = {
   maxAdults?: number
   maxChildren?: number
   sizeSqm?: number | null
-  bedType?: string | null
+  bedType?: $Enums.RoomBedType | null
   bedCount?: number
+  minStay?: number
+  maxStay?: number
+  checkInTime?: string | null
+  checkOutTime?: string | null
+  photos?: Prisma.RoomCreatephotosInput | string[]
   amenities?: Prisma.RoomCreateamenitiesInput | string[]
   isActive?: boolean
+  status?: $Enums.RoomStatus
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  photos?: Prisma.RoomPhotoUncheckedCreateNestedManyWithoutRoomInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutRoomInput
 }
 
@@ -1303,15 +1367,20 @@ export type RoomUpdateWithoutAvailabilityBlocksInput = {
   maxAdults?: Prisma.IntFieldUpdateOperationsInput | number
   maxChildren?: Prisma.IntFieldUpdateOperationsInput | number
   sizeSqm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  bedType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedType?: Prisma.NullableEnumRoomBedTypeFieldUpdateOperationsInput | $Enums.RoomBedType | null
   bedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  minStay?: Prisma.IntFieldUpdateOperationsInput | number
+  maxStay?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkOutTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photos?: Prisma.RoomUpdatephotosInput | string[]
   amenities?: Prisma.RoomUpdateamenitiesInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumRoomStatusFieldUpdateOperationsInput | $Enums.RoomStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotel?: Prisma.HotelUpdateOneRequiredWithoutRoomsNestedInput
-  photos?: Prisma.RoomPhotoUpdateManyWithoutRoomNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutRoomNestedInput
 }
 
@@ -1329,14 +1398,19 @@ export type RoomUncheckedUpdateWithoutAvailabilityBlocksInput = {
   maxAdults?: Prisma.IntFieldUpdateOperationsInput | number
   maxChildren?: Prisma.IntFieldUpdateOperationsInput | number
   sizeSqm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  bedType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedType?: Prisma.NullableEnumRoomBedTypeFieldUpdateOperationsInput | $Enums.RoomBedType | null
   bedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  minStay?: Prisma.IntFieldUpdateOperationsInput | number
+  maxStay?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkOutTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photos?: Prisma.RoomUpdatephotosInput | string[]
   amenities?: Prisma.RoomUpdateamenitiesInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumRoomStatusFieldUpdateOperationsInput | $Enums.RoomStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  photos?: Prisma.RoomPhotoUncheckedUpdateManyWithoutRoomNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutRoomNestedInput
 }
 
@@ -1353,10 +1427,16 @@ export type RoomCreateManyHotelInput = {
   maxAdults?: number
   maxChildren?: number
   sizeSqm?: number | null
-  bedType?: string | null
+  bedType?: $Enums.RoomBedType | null
   bedCount?: number
+  minStay?: number
+  maxStay?: number
+  checkInTime?: string | null
+  checkOutTime?: string | null
+  photos?: Prisma.RoomCreatephotosInput | string[]
   amenities?: Prisma.RoomCreateamenitiesInput | string[]
   isActive?: boolean
+  status?: $Enums.RoomStatus
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1375,14 +1455,19 @@ export type RoomUpdateWithoutHotelInput = {
   maxAdults?: Prisma.IntFieldUpdateOperationsInput | number
   maxChildren?: Prisma.IntFieldUpdateOperationsInput | number
   sizeSqm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  bedType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedType?: Prisma.NullableEnumRoomBedTypeFieldUpdateOperationsInput | $Enums.RoomBedType | null
   bedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  minStay?: Prisma.IntFieldUpdateOperationsInput | number
+  maxStay?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkOutTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photos?: Prisma.RoomUpdatephotosInput | string[]
   amenities?: Prisma.RoomUpdateamenitiesInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumRoomStatusFieldUpdateOperationsInput | $Enums.RoomStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  photos?: Prisma.RoomPhotoUpdateManyWithoutRoomNestedInput
   availabilityBlocks?: Prisma.AvailabilityUpdateManyWithoutRoomNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutRoomNestedInput
 }
@@ -1400,14 +1485,19 @@ export type RoomUncheckedUpdateWithoutHotelInput = {
   maxAdults?: Prisma.IntFieldUpdateOperationsInput | number
   maxChildren?: Prisma.IntFieldUpdateOperationsInput | number
   sizeSqm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  bedType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedType?: Prisma.NullableEnumRoomBedTypeFieldUpdateOperationsInput | $Enums.RoomBedType | null
   bedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  minStay?: Prisma.IntFieldUpdateOperationsInput | number
+  maxStay?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkOutTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photos?: Prisma.RoomUpdatephotosInput | string[]
   amenities?: Prisma.RoomUpdateamenitiesInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumRoomStatusFieldUpdateOperationsInput | $Enums.RoomStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  photos?: Prisma.RoomPhotoUncheckedUpdateManyWithoutRoomNestedInput
   availabilityBlocks?: Prisma.AvailabilityUncheckedUpdateManyWithoutRoomNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutRoomNestedInput
 }
@@ -1425,10 +1515,16 @@ export type RoomUncheckedUpdateManyWithoutHotelInput = {
   maxAdults?: Prisma.IntFieldUpdateOperationsInput | number
   maxChildren?: Prisma.IntFieldUpdateOperationsInput | number
   sizeSqm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  bedType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedType?: Prisma.NullableEnumRoomBedTypeFieldUpdateOperationsInput | $Enums.RoomBedType | null
   bedCount?: Prisma.IntFieldUpdateOperationsInput | number
+  minStay?: Prisma.IntFieldUpdateOperationsInput | number
+  maxStay?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkOutTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photos?: Prisma.RoomUpdatephotosInput | string[]
   amenities?: Prisma.RoomUpdateamenitiesInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumRoomStatusFieldUpdateOperationsInput | $Enums.RoomStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1440,13 +1536,11 @@ export type RoomUncheckedUpdateManyWithoutHotelInput = {
  */
 
 export type RoomCountOutputType = {
-  photos: number
   availabilityBlocks: number
   bookings: number
 }
 
 export type RoomCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  photos?: boolean | RoomCountOutputTypeCountPhotosArgs
   availabilityBlocks?: boolean | RoomCountOutputTypeCountAvailabilityBlocksArgs
   bookings?: boolean | RoomCountOutputTypeCountBookingsArgs
 }
@@ -1459,13 +1553,6 @@ export type RoomCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the RoomCountOutputType
    */
   select?: Prisma.RoomCountOutputTypeSelect<ExtArgs> | null
-}
-
-/**
- * RoomCountOutputType without action
- */
-export type RoomCountOutputTypeCountPhotosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.RoomPhotoWhereInput
 }
 
 /**
@@ -1499,13 +1586,18 @@ export type RoomSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   sizeSqm?: boolean
   bedType?: boolean
   bedCount?: boolean
+  minStay?: boolean
+  maxStay?: boolean
+  checkInTime?: boolean
+  checkOutTime?: boolean
+  photos?: boolean
   amenities?: boolean
   isActive?: boolean
+  status?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   hotel?: boolean | Prisma.HotelDefaultArgs<ExtArgs>
-  photos?: boolean | Prisma.Room$photosArgs<ExtArgs>
   availabilityBlocks?: boolean | Prisma.Room$availabilityBlocksArgs<ExtArgs>
   bookings?: boolean | Prisma.Room$bookingsArgs<ExtArgs>
   _count?: boolean | Prisma.RoomCountOutputTypeDefaultArgs<ExtArgs>
@@ -1527,8 +1619,14 @@ export type RoomSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   sizeSqm?: boolean
   bedType?: boolean
   bedCount?: boolean
+  minStay?: boolean
+  maxStay?: boolean
+  checkInTime?: boolean
+  checkOutTime?: boolean
+  photos?: boolean
   amenities?: boolean
   isActive?: boolean
+  status?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1551,8 +1649,14 @@ export type RoomSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   sizeSqm?: boolean
   bedType?: boolean
   bedCount?: boolean
+  minStay?: boolean
+  maxStay?: boolean
+  checkInTime?: boolean
+  checkOutTime?: boolean
+  photos?: boolean
   amenities?: boolean
   isActive?: boolean
+  status?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1575,17 +1679,22 @@ export type RoomSelectScalar = {
   sizeSqm?: boolean
   bedType?: boolean
   bedCount?: boolean
+  minStay?: boolean
+  maxStay?: boolean
+  checkInTime?: boolean
+  checkOutTime?: boolean
+  photos?: boolean
   amenities?: boolean
   isActive?: boolean
+  status?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type RoomOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "hotelId" | "slug" | "name" | "description" | "shortDescription" | "pricePerNight" | "cleaningFee" | "serviceFee" | "maxGuests" | "maxAdults" | "maxChildren" | "sizeSqm" | "bedType" | "bedCount" | "amenities" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["room"]>
+export type RoomOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "hotelId" | "slug" | "name" | "description" | "shortDescription" | "pricePerNight" | "cleaningFee" | "serviceFee" | "maxGuests" | "maxAdults" | "maxChildren" | "sizeSqm" | "bedType" | "bedCount" | "minStay" | "maxStay" | "checkInTime" | "checkOutTime" | "photos" | "amenities" | "isActive" | "status" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["room"]>
 export type RoomInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   hotel?: boolean | Prisma.HotelDefaultArgs<ExtArgs>
-  photos?: boolean | Prisma.Room$photosArgs<ExtArgs>
   availabilityBlocks?: boolean | Prisma.Room$availabilityBlocksArgs<ExtArgs>
   bookings?: boolean | Prisma.Room$bookingsArgs<ExtArgs>
   _count?: boolean | Prisma.RoomCountOutputTypeDefaultArgs<ExtArgs>
@@ -1601,7 +1710,6 @@ export type $RoomPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "Room"
   objects: {
     hotel: Prisma.$HotelPayload<ExtArgs>
-    photos: Prisma.$RoomPhotoPayload<ExtArgs>[]
     availabilityBlocks: Prisma.$AvailabilityPayload<ExtArgs>[]
     bookings: Prisma.$BookingPayload<ExtArgs>[]
   }
@@ -1619,10 +1727,16 @@ export type $RoomPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     maxAdults: number
     maxChildren: number
     sizeSqm: number | null
-    bedType: string | null
+    bedType: $Enums.RoomBedType | null
     bedCount: number
+    minStay: number
+    maxStay: number
+    checkInTime: string | null
+    checkOutTime: string | null
+    photos: string[]
     amenities: string[]
     isActive: boolean
+    status: $Enums.RoomStatus
     sortOrder: number
     createdAt: Date
     updatedAt: Date
@@ -2021,7 +2135,6 @@ readonly fields: RoomFieldRefs;
 export interface Prisma__RoomClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   hotel<T extends Prisma.HotelDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HotelDefaultArgs<ExtArgs>>): Prisma.Prisma__HotelClient<runtime.Types.Result.GetResult<Prisma.$HotelPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  photos<T extends Prisma.Room$photosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$photosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoomPhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   availabilityBlocks<T extends Prisma.Room$availabilityBlocksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$availabilityBlocksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AvailabilityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bookings<T extends Prisma.Room$bookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2066,10 +2179,16 @@ export interface RoomFieldRefs {
   readonly maxAdults: Prisma.FieldRef<"Room", 'Int'>
   readonly maxChildren: Prisma.FieldRef<"Room", 'Int'>
   readonly sizeSqm: Prisma.FieldRef<"Room", 'Int'>
-  readonly bedType: Prisma.FieldRef<"Room", 'String'>
+  readonly bedType: Prisma.FieldRef<"Room", 'RoomBedType'>
   readonly bedCount: Prisma.FieldRef<"Room", 'Int'>
+  readonly minStay: Prisma.FieldRef<"Room", 'Int'>
+  readonly maxStay: Prisma.FieldRef<"Room", 'Int'>
+  readonly checkInTime: Prisma.FieldRef<"Room", 'String'>
+  readonly checkOutTime: Prisma.FieldRef<"Room", 'String'>
+  readonly photos: Prisma.FieldRef<"Room", 'String[]'>
   readonly amenities: Prisma.FieldRef<"Room", 'String[]'>
   readonly isActive: Prisma.FieldRef<"Room", 'Boolean'>
+  readonly status: Prisma.FieldRef<"Room", 'RoomStatus'>
   readonly sortOrder: Prisma.FieldRef<"Room", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Room", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Room", 'DateTime'>
@@ -2471,30 +2590,6 @@ export type RoomDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Rooms to delete.
    */
   limit?: number
-}
-
-/**
- * Room.photos
- */
-export type Room$photosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the RoomPhoto
-   */
-  select?: Prisma.RoomPhotoSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the RoomPhoto
-   */
-  omit?: Prisma.RoomPhotoOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.RoomPhotoInclude<ExtArgs> | null
-  where?: Prisma.RoomPhotoWhereInput
-  orderBy?: Prisma.RoomPhotoOrderByWithRelationInput | Prisma.RoomPhotoOrderByWithRelationInput[]
-  cursor?: Prisma.RoomPhotoWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.RoomPhotoScalarFieldEnum | Prisma.RoomPhotoScalarFieldEnum[]
 }
 
 /**

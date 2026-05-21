@@ -281,6 +281,20 @@ model Room {
     @@index([isActive])
 }
 
+// model RoomPhoto {
+//     id     String @id @default(uuid())
+//     roomId String
+//     room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+//     url          String
+//     thumbnailUrl String?
+//     caption      String?
+//     sortOrder    Int     @default(0)
+
+//     createdAt DateTime @default(now())
+
+//     @@index([roomId])
+// }
 
 // ==================== BOOKING MODELS ====================
 
