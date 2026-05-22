@@ -97,6 +97,43 @@ enum EventHallAvailabilityStatus {
     CLOSED
 }
 
+enum HotelStatus {
+    ACTIVE
+    INACTIVE
+    SUSPENDED
+    MAINTENANCE
+}
+
+enum FacilityType {
+    SWIMMING_POOL
+    GYM
+    SPA
+    SAUNA
+    ROOFTOP_LOUNGE
+    TENNIS_COURT
+    RESTAURANT
+    BAR
+    CONFERENCE_ROOM
+    BUSINESS_CENTER
+    GARDEN
+    PARKING
+    CONCIERGE
+    OTHER
+}
+
+enum PricingType {
+    FREE
+    PER_HOUR
+    PER_SLOT
+    PER_DAY
+}
+
+enum FacilityAvailabilityStatus {
+    AVAILABLE
+    MAINTENANCE
+    CLOSED
+}
+
 enum SubscriptionStatus {
     ACTIVE
     CANCELLED
