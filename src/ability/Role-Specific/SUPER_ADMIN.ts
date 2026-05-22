@@ -1,5 +1,5 @@
-import { Actions } from '../actions';
-import { Subjects } from '../subjects';
+import { Actions } from "../actions";
+import { Subjects } from "../subjects";
 
 export default function defineSuperAdminAbility(can: any, cannot: any, user: any) {
     can(Actions.Manage, Subjects.All);

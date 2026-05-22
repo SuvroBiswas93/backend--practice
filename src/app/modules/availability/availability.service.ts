@@ -109,6 +109,7 @@ class AvailabilityService {
                 maxChildren: { gte: children },
             },
             include: {
+                photos: true,
                 availabilityBlocks: {
                     where: {
                         date: { gte: checkIn, lt: checkOut },
