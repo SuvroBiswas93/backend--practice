@@ -19,7 +19,6 @@ export const validateRequest = <T extends ZodObject>(schema: T, location: Valida
         try {
             const result = await schema.safeParseAsync(req[location]);
 
-
             if (!result.success) {
                 const formattedErrors = result.error!.issues.map((err) => ({
                     field: err.path.join('.') || 'root',
@@ -33,7 +32,13 @@ export const validateRequest = <T extends ZodObject>(schema: T, location: Valida
                     errorSources: formattedErrors,
                 });
             }
-            Object.assign(req[location], result.data);
+            Object.defineProperty(req, location, {
+                value: result.data,
+                writable: true,
+                enumerable: true,
+                configurable: true,
+            });
+
             next();
         } catch (error) {
             next(error);

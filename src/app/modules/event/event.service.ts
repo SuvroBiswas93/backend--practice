@@ -1,6 +1,12 @@
 import { prisma } from '@/lib/prisma';
 import type { Prisma } from '../../../generated/prisma/client';
-import { EventStatus, type CreateEventInput, type EventListQuery, type UpdateEventInput } from './event.interface';
+import { EventHallAvailabilityStatus } from '@modules/event-hall/event-hall.interface';
+import {
+    EventStatus,
+    type CreateEventInput,
+    type EventListQuery,
+    type UpdateEventInput,
+} from './event.interface';
 
 const activeConflictStatuses = [EventStatus.APPROVED, EventStatus.SCHEDULED, EventStatus.LIVE];
 
@@ -61,11 +67,47 @@ const ensureNoHallConflict = async (
     }
 };
 
+const ensureHallCanHostEvent = async (
+    hotelId: string,
+    hallId: string | null | undefined,
+    type: string,
+    capacity: number
+) => {
+    if (!hallId) return;
+
+    const hall = await prisma.eventHall.findUnique({
+        where: { id: hallId },
+        select: {
+            hotelId: true,
+            capacity: true,
+            supportedEventTypes: true,
+            availabilityStatus: true,
+        },
+    });
+
+    if (!hall || hall.hotelId !== hotelId) {
+        throw new Error('Event hall not found for this hotel');
+    }
+
+    if (hall.availabilityStatus !== EventHallAvailabilityStatus.AVAILABLE) {
+        throw new Error('Event hall is not available');
+    }
+
+    if (!hall.supportedEventTypes.some((supportedType) => supportedType === type)) {
+        throw new Error('Event hall does not support this event type');
+    }
+
+    if (capacity > hall.capacity) {
+        throw new Error('Event capacity exceeds event hall capacity');
+    }
+};
+
 export const createEvent = async (data: CreateEventInput) => {
     await ensureHotelExists(data.hotelId);
 
     const slug = createSlug(data.title);
 
+    await ensureHallCanHostEvent(data.hotelId, data.hallId, data.type, data.capacity);
     await ensureNoHallConflict(data.hotelId, data.hallId, data.startDate, data.endDate);
 
     const createData: Prisma.EventUncheckedCreateInput = {
@@ -142,10 +184,13 @@ export const updateEvent = async (eventId: string, data: UpdateEventInput) => {
 
     const nextHotelId = data.hotelId ?? currentEvent.hotelId;
     const nextHallId = data.hallId === undefined ? currentEvent.hallId : data.hallId;
+    const nextType = data.type ?? currentEvent.type;
     const nextStartDate = data.startDate ?? currentEvent.startDate;
     const nextEndDate = data.endDate ?? currentEvent.endDate;
+    const nextCapacity = data.capacity ?? currentEvent.capacity;
 
     await ensureHotelExists(nextHotelId);
+    await ensureHallCanHostEvent(nextHotelId, nextHallId, nextType, nextCapacity);
     await ensureNoHallConflict(nextHotelId, nextHallId, nextStartDate, nextEndDate, eventId);
 
     const updateData: Prisma.EventUncheckedUpdateInput = {

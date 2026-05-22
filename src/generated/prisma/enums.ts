@@ -40,6 +40,37 @@ export const PlanTier = {
 export type PlanTier = (typeof PlanTier)[keyof typeof PlanTier]
 
 
+export const HousekeepingStatus = {
+  CLEAN: 'CLEAN',
+  DIRTY: 'DIRTY',
+  INSPECTED: 'INSPECTED',
+  OUT_OF_SERVICE: 'OUT_OF_SERVICE'
+} as const
+
+export type HousekeepingStatus = (typeof HousekeepingStatus)[keyof typeof HousekeepingStatus]
+
+
+export const RoomBedType = {
+  SINGLE: 'SINGLE',
+  DOUBLE: 'DOUBLE',
+  QUEEN: 'QUEEN',
+  KING: 'KING',
+  TWIN: 'TWIN',
+  FAMILY: 'FAMILY',
+  SUITE: 'SUITE'
+} as const
+
+export type RoomBedType = (typeof RoomBedType)[keyof typeof RoomBedType]
+
+
+export const RoomStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE'
+} as const
+
+export type RoomStatus = (typeof RoomStatus)[keyof typeof RoomStatus]
+
+
 export const BookingStatus = {
   PENDING: 'PENDING',
   CONFIRMED: 'CONFIRMED',
@@ -91,6 +122,15 @@ export const EventStatus = {
 export type EventStatus = (typeof EventStatus)[keyof typeof EventStatus]
 
 
+export const EventHallAvailabilityStatus = {
+  AVAILABLE: 'AVAILABLE',
+  MAINTENANCE: 'MAINTENANCE',
+  CLOSED: 'CLOSED'
+} as const
+
+export type EventHallAvailabilityStatus = (typeof EventHallAvailabilityStatus)[keyof typeof EventHallAvailabilityStatus]
+
+
 export const SubscriptionStatus = {
   ACTIVE: 'ACTIVE',
   CANCELLED: 'CANCELLED',
@@ -101,3 +141,12 @@ export const SubscriptionStatus = {
 } as const
 
 export type SubscriptionStatus = (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus]
+
+
+export const PaymentType = {
+  CHARGE: 'CHARGE',
+  REFUND: 'REFUND',
+  ADJUSTMENT: 'ADJUSTMENT'
+} as const
+
+export type PaymentType = (typeof PaymentType)[keyof typeof PaymentType]

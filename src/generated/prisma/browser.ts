@@ -43,11 +43,6 @@ export type StaffMember = Prisma.StaffMemberModel
  */
 export type Room = Prisma.RoomModel
 /**
- * Model RoomPhoto
- * 
- */
-export type RoomPhoto = Prisma.RoomPhotoModel
-/**
  * Model Booking
  * 
  */
@@ -57,6 +52,11 @@ export type Booking = Prisma.BookingModel
  * 
  */
 export type Availability = Prisma.AvailabilityModel
+/**
+ * Model EventHall
+ * 
+ */
+export type EventHall = Prisma.EventHallModel
 /**
  * Model Event
  * 
@@ -82,3 +82,18 @@ export type HotelAnalytics = Prisma.HotelAnalyticsModel
  * 
  */
 export type AuditLog = Prisma.AuditLogModel
+/**
+ * Model RoomAvailability
+ * 
+ */
+export type RoomAvailability = Prisma.RoomAvailabilityModel
+/**
+ * Model RatePlan
+ * 
+ */
+export type RatePlan = Prisma.RatePlanModel
+/**
+ * Model Payment
+ * 
+ */
+export type Payment = Prisma.PaymentModel
