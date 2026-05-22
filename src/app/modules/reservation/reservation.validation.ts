@@ -77,7 +77,7 @@ export const cancelReservationSchema = z.object({
 // ─── Check-in ─────────────────────────────────────────────────────────────
 
  export const checkInSchema = z.object({
-  roomIds: z.array(z.string().uuid()).min(1),   // physical room assignments
+  roomIds: z.array(z.uuid()).min(1),   // physical room assignments
   idVerified: z.boolean().refine((v) => v === true, {
     message: 'ID verification is required',
   }),
@@ -98,6 +98,11 @@ export const checkOutSchema = z.object({
     .default([]),
   notes: z.string().max(500).optional(),
 });
+
+// ─── Params Schema ─────────────────────────────────────────────────────────
+
+export const idParamSchema = z.object({ id: z.string().uuid() });
+export const bookingRefParamSchema = z.object({ bookingReference: z.string().min(3).max(30) });
 
 // ─── Query / Filter Schema ─────────────────────────────────────────────────
 
