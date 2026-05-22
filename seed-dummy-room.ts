@@ -47,12 +47,14 @@ async function main() {
             bedType: 'KING',
             bedCount: 1,
 
-            // Photos (string array of URLs)
-            photos: [
-                'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80',
-                'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80',
-                'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=800&q=80',
-            ],
+            // Photos (RoomPhoto relation)
+            photos: {
+                create: [
+                    { url: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80' },
+                    { url: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80' },
+                    { url: 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=800&q=80' },
+                ]
+            },
 
             // Amenities
             amenities: ['WIFI', 'AIR_CONDITIONING', 'SMART_TV', 'MINIBAR', 'OCEAN_VIEW', 'ROOM_SERVICE', 'BALCONY'],

@@ -25,7 +25,7 @@ const routes = [
         path: '/hotels/:hotelId/reservations',
         route: reservationRouter,
     },
-    
+
     {
         path: '/events',
         route: eventRouter,

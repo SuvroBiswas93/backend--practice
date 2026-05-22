@@ -11,3 +11,5 @@ export const ALLOWED_TEMPLATE_MIME_TYPES = [
   'image/webp',
 ] as const;
 
+export const TEMPLATE_STATUS = ["ACTIVE", "INACTIVE", "DELETED"] as const;
+
