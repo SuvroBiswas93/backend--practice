@@ -24,11 +24,6 @@ const templateDataUploadSchema = z.object({
         parseJsonIfString, z.record(z.string(), z.unknown()).default({})
     ),
     status: z.enum(TEMPLATE_STATUS),
-    id: z.string().trim().min(1).optional(),
-    deletedAt: z.coerce.date().nullable().optional(),
-    hardPurgeAt: z.coerce.date().nullable().optional(),
-    createdAt: z.coerce.date().optional(),
-    updatedAt: z.coerce.date().optional(),
 }).strict();
 
 
@@ -39,6 +34,14 @@ const templateDataUploadSchema = z.object({
 export const templateUploadBodySchema = z.object({
     templateData: z.preprocess(parseJsonIfString, templateDataUploadSchema),
 }).strict();
+
+export const templateUpdateBodySchema = z.preprocess(
+    parseJsonIfString,
+    z.union([
+        templateUploadBodySchema,
+        templateDataUploadSchema,
+    ]),
+);
 
 
 export const templateFileSchema = z.object({
@@ -53,9 +56,20 @@ export const templateFileSchema = z.object({
 });
 
 
+export const updateTemplateIDfromParamsSchema = z.object({
+    id: z.uuid()
+})
+
+
+
+// export const templateValidationSchema = z.object({
+//     templateFile: templateFileSchema,
+//     templateData: templateDataUploadSchema,
+// })
 
 
 
 
+// export type TemplateValidationSchema = z.infer<typeof templateValidationSchema>;
 export type TemplateUploadBody = z.infer<typeof templateUploadBodySchema>;
 export type TemplateFileInfo = z.infer<typeof templateFileSchema>;

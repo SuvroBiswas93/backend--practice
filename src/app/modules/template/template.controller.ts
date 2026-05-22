@@ -1,8 +1,8 @@
 import type { Request, Response } from 'express';
 import { snakeCase } from 'change-case';
 
-import { templateFileSchema, templateUploadBodySchema } from './template.validation';
-import { createNewTemplate, uploadNewTemplate } from './template.service';
+import { templateFileSchema, templateUpdateBodySchema, templateUploadBodySchema, updateTemplateIDfromParamsSchema } from './template.validation';
+import { createNewTemplate, updateTemplateWithId, uploadNewTemplate } from './template.service';
 
 // Handle template upload
 export const handleTemplateUpload = async (req: Request, res: Response) => {
@@ -11,6 +11,7 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
         // Parsing Body Result
         const bodyResult = templateUploadBodySchema.safeParse(req.body);
         const file = req.file;
+
         if (!bodyResult.success) {
             return res.status(400).json({
                 success: false,
@@ -45,13 +46,14 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
 
         const structurizedTemplateName = snakeCase(bodyResult.data.templateData.templateName);
 
-        const { originalName, mimeType, fileBuffer } = fileResult.data;
+        const { originalName, mimeType, fileBuffer, size } = fileResult.data;
 
         const uploadResult = await uploadNewTemplate({
             fileBuffer,
             mimeType,
             originalName,
-            templateName: structurizedTemplateName
+            templateName: structurizedTemplateName,
+            size
         });
 
         const newTemplateResult = await createNewTemplate({
@@ -79,8 +81,50 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
 };
 
 export const handleTemplateUpdate = async (req: Request, res: Response) => {
+    try {
+        const parsedTemplateData = templateUpdateBodySchema.safeParse(req.body);
+        const parsedId = updateTemplateIDfromParamsSchema.safeParse({ id: req.params.id });
+
+        if(!parsedId.success) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid template ID',
+                errors: parsedId.error.flatten(),
+            });
+        }
+
+        if(!parsedTemplateData.success) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid body data',
+                errors: parsedTemplateData.error.flatten(),
+            });
+        }
+
+
+
+        const templateData = 'templateData' in parsedTemplateData.data
+            ? parsedTemplateData.data.templateData
+            : parsedTemplateData.data;
+
+        const updatedTemplate = await updateTemplateWithId(templateData, parsedId.data.id);
+
+        return res.status(200).json({
+            success: true,
+            message: 'Template updated successfully',
+            data: updatedTemplate,
+        });
+
+    } catch(err: any) {
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
 
 }
+
+
 
 // export const handleGetAllTemplates = async (_req: Request, res: Response) => {
 //     try {

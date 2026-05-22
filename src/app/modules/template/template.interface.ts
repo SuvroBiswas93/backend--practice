@@ -6,7 +6,8 @@ export interface TemplateFile {
     fileBuffer: Buffer,
     mimeType: string,
     originalName: string,
-    templateName: string
+    templateName: string,
+    size: number,
 }
 
 export interface TemplateData {
@@ -15,6 +16,14 @@ export interface TemplateData {
     storagePath: string,
     config: Record<string, unknown>,
     status: STATUS
+}
+
+export interface TemplateUpdateData {
+    templateName: string,
+    templateVersion: string,
+    config: Record<string, unknown>,
+    status: STATUS,
+    storagePath?: string,
 }
 
 
