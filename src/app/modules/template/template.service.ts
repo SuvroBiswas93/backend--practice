@@ -1,7 +1,7 @@
 import { supabase } from '@config/supabase.config';
 import { prisma } from '@lib/prisma';
 import { TEMPLATE_BUCKET } from './template.constants';
-import type { TemplateData, TemplateFile, TemplateUpdateData } from './template.interface';
+import type { TemplateData, TemplateFile, TemplateListParams, TemplateUpdateData } from './template.interface';
 import type { Prisma } from '@/generated/prisma/client';
 
 
@@ -78,23 +78,42 @@ export const updateTemplateWithId = async (templateData: TemplateUpdateData, id:
     return updateTemplateData;
 }
 
-export const getAllTemplatesFromDB = async () => {
-    try{
-        console.log("[1] OK")
 
-        const data = await prisma.templates.findMany();
 
-        console.log("[2] OK")
+export const getAllTemplatesFromDB = async (params: TemplateListParams) => {
+    const {
+        page,
+        limit,
+        status,
+        templateName,
+        search,
+        includeDeleted,
+        sortBy,
+        sortOrder,
+    } = params;
 
-        if(!data) {
-            throw new Error("No tables found");
-        }
+    const where: Prisma.TemplatesWhereInput = {
+        ...(status ? { status } : {}),
+        ...(!includeDeleted ? { deletedAt: null } : {}),
+        ...(templateName
+            ? { templateName: { contains: templateName, mode: 'insensitive' } }
+            : {}),
+        ...(search
+            ? { templateName: { contains: search, mode: 'insensitive' } }
+            : {}),
+    };
 
-        return data;
-    }
-    catch(err: any) {
-        throw new Error(err.message)
-    }
+    const [data, total] = await Promise.all([
+        prisma.templates.findMany({
+            where,
+            orderBy: { [sortBy]: sortOrder },
+            skip: (page - 1) * limit,
+            take: limit,
+        }),
+        prisma.templates.count({ where }),
+    ]);
+
+    return { data, total };
 }
 
 // export const getTemplateByID = async (templateId: string): Promise<StorageTemplateItem[]> => {

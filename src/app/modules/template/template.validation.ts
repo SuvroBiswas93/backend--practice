@@ -43,6 +43,17 @@ export const templateUpdateBodySchema = z.preprocess(
     ]),
 );
 
+export const templateListQuerySchema = z.object({
+    page: z.coerce.number().int().positive().optional(),
+    limit: z.coerce.number().int().positive().max(100).optional(),
+    status: z.enum(TEMPLATE_STATUS).optional(),
+    templateName: z.string().trim().min(1).optional(),
+    search: z.string().trim().min(1).optional(),
+    includeDeleted: z.coerce.boolean().optional(),
+    sortBy: z.enum(['createdAt', 'templateName', 'status']).optional(),
+    sortOrder: z.enum(['asc', 'desc']).optional(),
+}).strict();
+
 
 export const templateFileSchema = z.object({
   fileBuffer: z.instanceof(Buffer, { message: 'File buffer is required' }),

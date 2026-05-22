@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { snakeCase } from 'change-case';
 
-import { templateFileSchema, templateUpdateBodySchema, templateUploadBodySchema, updateTemplateIDfromParamsSchema } from './template.validation';
+import { templateFileSchema, templateListQuerySchema, templateUpdateBodySchema, templateUploadBodySchema, updateTemplateIDfromParamsSchema } from './template.validation';
 import { createNewTemplate, getAllTemplatesFromDB, updateTemplateWithId, uploadNewTemplate } from './template.service';
 
 // Handle template upload
@@ -126,11 +126,47 @@ export const handleTemplateUpdate = async (req: Request, res: Response) => {
 
 export const getAllTemplates = async (req: Request, res: Response) => {
     try {
-        const data = await getAllTemplatesFromDB();
+        const queryResult = templateListQuerySchema.safeParse(req.query);
+
+        if (!queryResult.success) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid query parameters',
+                errors: queryResult.error.flatten(),
+            });
+        }
+
+        const {
+            page = 1,
+            limit = 20,
+            status,
+            templateName,
+            search,
+            includeDeleted = false,
+            sortBy = 'createdAt',
+            sortOrder = 'desc',
+        } = queryResult.data;
+
+        const { data, total } = await getAllTemplatesFromDB({
+            page,
+            limit,
+            status,
+            templateName,
+            search,
+            includeDeleted,
+            sortBy,
+            sortOrder,
+        });
 
         res.status(200).json({
             success: true,
             data,
+            meta: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit),
+            },
         })
     }
     catch(err: any) {

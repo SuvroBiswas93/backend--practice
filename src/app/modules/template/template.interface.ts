@@ -31,3 +31,14 @@ export interface Template {
     templateFile: TemplateFile,
     templateData: TemplateData
 }
+
+export interface TemplateListParams {
+    page: number;
+    limit: number;
+    status?: string;
+    templateName?: string;
+    search?: string;
+    includeDeleted: boolean;
+    sortBy: 'createdAt' | 'templateName' | 'status';
+    sortOrder: 'asc' | 'desc';
+};
