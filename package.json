@@ -9,7 +9,7 @@
         "seed": "pnpm tsx prisma/seed.ts",
         "start": "node dist/server.js",
         "build": "pnpm generate && tsc",
-        "migrate:dev": "pnpm tsx node_modules/prisma/build/index.js migrate dev",
+        "migrate:dev": "pnpm tsx node_modules/prisma/build/index.js migrate dev  --schema ./prisma",
         "drop:dev": "pnpm tsx node_modules/prisma/build/index.js migrate reset --force",
         "migrate:deploy": "pnpm tsx node_modules/prisma/build/index.js migrate deploy --name main",
         "generate": "pnpm tsx node_modules/prisma/build/index.js generate"
@@ -26,6 +26,7 @@
     },
     "dependencies": {
         "@casl/ability": "^6.8.1",
+        "@casl/prisma": "^1.6.2",
         "@prisma/adapter-pg": "^7.8.0",
         "@prisma/client": "^7.8.0",
         "@supabase/supabase-js": "^2.105.4",

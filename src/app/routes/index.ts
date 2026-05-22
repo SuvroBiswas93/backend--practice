@@ -21,7 +21,7 @@ const routes = [
     {
         path: '/templates',
         route: templateRouter,
-    },
+    }
 ];
 
 routes.forEach((route) => {
