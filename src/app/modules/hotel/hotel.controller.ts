@@ -31,7 +31,12 @@ export const getHotels = async (req: Request, res: Response) => {
         return successResponse(res, {
             message: 'Hotels fetched successfully',
             data: result.data,
-            pagination: result.pagination,
+            meta: {
+                page: result.pagination.page,
+                limit: result.pagination.limit,
+                total: result.pagination.total,
+                totalPage: result.pagination.totalPages,
+            },
         });
     } catch (error: any) {
         return errorResponse({ res, message: error.message });

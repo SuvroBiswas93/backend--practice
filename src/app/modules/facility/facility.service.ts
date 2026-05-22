@@ -22,9 +22,9 @@ export const createFacility = async (data: CreateFacilityInput) => {
         title: data.title,
         description: data.description ?? null,
         images: data.images ?? [],
-        pricing: (data.pricing) as Prisma.InputJsonValue,
+        pricing: data.pricing as unknown as Prisma.InputJsonValue,
         availabilityStatus: data.availabilityStatus ?? FacilityAvailabilityStatus.AVAILABLE,
-        openingHours: (data.openingHours ?? null) as Prisma.InputJsonValue,
+        openingHours: (data.openingHours ?? null) as unknown as Prisma.InputJsonValue,
     };
 
     return prisma.facility.create({
@@ -114,9 +114,9 @@ export const updateFacility = async (facilityId: string, data: UpdateFacilityInp
         ...(data.title && { title: data.title }),
         ...(data.description !== undefined && { description: data.description }),
         ...(data.images !== undefined && { images: data.images }),
-        ...(data.pricing && { pricing: data.pricing as Prisma.InputJsonValue }),
+        ...(data.pricing && { pricing: data.pricing as unknown as Prisma.InputJsonValue }),
         ...(data.availabilityStatus && { availabilityStatus: data.availabilityStatus }),
-        ...(data.openingHours !== undefined && { openingHours: data.openingHours as Prisma.InputJsonValue }),
+        ...(data.openingHours !== undefined && { openingHours: data.openingHours as unknown as Prisma.InputJsonValue }),
     };
 
     return prisma.facility.update({
