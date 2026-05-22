@@ -4,7 +4,7 @@ interface ErrorResponse {
     res: Response;
     statusCode?: number;
     message: string;
-    errorSources: any[];
+    errorSources?: any[];
 }
 
 /**
@@ -16,7 +16,7 @@ interface ErrorResponse {
  * @returns {void}
  */
 const errorResponse = ({ res, statusCode = 400, message, errorSources }: ErrorResponse) => {
-    return res.status(400).json({
+    return res.status(statusCode).json({
         success: false,
         statusCode,
         message,

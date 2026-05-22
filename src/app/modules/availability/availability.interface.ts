@@ -6,14 +6,7 @@
 
 // ─── Re-export Booking Status enum values ─────────────────────────────────────
 
-export type BookingStatus =
-    | 'PENDING'
-    | 'CONFIRMED'
-    | 'CHECKED_IN'
-    | 'CHECKED_OUT'
-    | 'CANCELLED'
-    | 'NO_SHOW'
-    | 'REFUNDED';
+export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'CHECKED_IN' | 'CHECKED_OUT' | 'CANCELLED' | 'NO_SHOW' | 'REFUNDED';
 
 // ─── Search / Query Input Types ───────────────────────────────────────────────
 
@@ -22,14 +15,14 @@ export interface SearchAvailabilityInput {
     checkOut: Date;
     adults: number;
     children: number;
-    rooms: number;          // how many rooms requested
+    rooms: number; // how many rooms requested
     promoCode?: string;
 }
 
 export interface CalendarQueryInput {
     year: number;
-    month: number;          // 1-12
-    roomId?: string;        // optional filter by room
+    month: number; // 1-12
+    roomId?: string; // optional filter by room
 }
 
 export interface RoomAvailabilityQueryInput {
@@ -54,7 +47,7 @@ export interface AvailabilityBlock {
     roomId: string;
     date: Date;
     isBlocked: boolean;
-    blockedBy: string | null;   // userId or 'system'
+    blockedBy: string | null; // userId or 'system'
     reason: string | null;
     priceOverride: number | null;
 }
@@ -96,7 +89,7 @@ export interface AvailableRoom {
 // ─── Daily Availability (for a specific room over a date range) ───────────────
 
 export interface DailyAvailabilityEntry {
-    date: string;               // ISO date: "YYYY-MM-DD"
+    date: string; // ISO date: "YYYY-MM-DD"
     available: boolean;
     isBlocked: boolean;
     isBooked: boolean;
@@ -117,7 +110,7 @@ export interface CalendarDayEntry {
 }
 
 export interface CalendarData {
-    [dateKey: string]: CalendarDayEntry[];   // key: "YYYY-MM-DD"
+    [dateKey: string]: CalendarDayEntry[]; // key: "YYYY-MM-DD"
 }
 
 // ─── Block / Unblock Inputs ──────────────────────────────────────────────────
@@ -147,14 +140,14 @@ export interface SetDatePriceInput {
 export interface AvailabilityCheckResult {
     isAvailable: boolean;
     totalNights: number;
-    blockedDates: string[];     // "YYYY-MM-DD"
-    bookedDates: string[];      // "YYYY-MM-DD"
+    blockedDates: string[]; // "YYYY-MM-DD"
+    bookedDates: string[]; // "YYYY-MM-DD"
 }
 
 // ─── Inventory Lock Result (internal — used inside booking $transaction) ───────
 
 export interface InventoryLockResult {
     roomId: string;
-    dates: string[];            // the exact date rows locked
+    dates: string[]; // the exact date rows locked
     pricePerNight: number;
 }

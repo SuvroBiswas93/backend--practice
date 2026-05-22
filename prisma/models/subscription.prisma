@@ -1,0 +1,32 @@
+model Subscription {
+    id String @id @default(uuid())
+
+    userId String
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    stripeSubscriptionId String @unique
+    stripeCustomerId     String
+    stripePriceId        String
+
+    planTier PlanTier
+    status   SubscriptionStatus @default(TRIALING)
+
+    currentPeriodStart DateTime
+    currentPeriodEnd   DateTime
+    cancelAtPeriodEnd  Boolean   @default(false)
+    canceledAt         DateTime?
+
+    trialStart DateTime?
+    trialEnd   DateTime?
+
+    roomCount  Int @default(0)
+    photoCount Int @default(0)
+    staffCount Int @default(0)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([userId])
+    @@index([stripeSubscriptionId])
+    @@index([status])
+}

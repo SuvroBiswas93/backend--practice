@@ -12,6 +12,8 @@ export type ValidationLocation = 'body' | 'query' | 'params';
  * @example - used in routes app.use(validateRequest(createUserSchema, 'body'));
  */
 
+// pls make sure request body, query, and params type extends ZodObject
+
 export const validateRequest = <T extends ZodObject>(schema: T, location: ValidationLocation = 'body') => {
     return async (req: Request, res: Response, next: NextFunction) => {
         try {
@@ -30,8 +32,13 @@ export const validateRequest = <T extends ZodObject>(schema: T, location: Valida
                     errorSources: formattedErrors,
                 });
             }
+            Object.defineProperty(req, location, {
+                value: result.data,
+                writable: true,
+                enumerable: true,
+                configurable: true,
+            });
 
-            (req as Request & { [key: string]: unknown })[location] = result.data;
             next();
         } catch (error) {
             next(error);

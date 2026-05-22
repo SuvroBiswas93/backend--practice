@@ -1,35 +1,35 @@
-import type { Request, Response, NextFunction } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 
 import { StatusCodes } from 'http-status-codes';
 
 import { successResponse } from '@utils/successResponse';
 import { availabilityService } from './availability.service';
 
-import {
-    searchAvailabilitySchema,
-    calendarQuerySchema,
-    roomAvailabilityQuerySchema,
-    roomIdParamSchema,
-    blockDatesSchema,
-    unblockDatesSchema,
-    setDatePriceSchema,
-} from './availability.validation';
+import type { BlockDatesDto, CalendarQueryDto, RoomAvailabilityQueryDto, RoomIdParamDto, SearchAvailabilityDto, SetDatePriceDto, UnblockDatesDto } from './availability.validation';
 
 // ─── AvailabilityController Class ─────────────────────────────────────────────
+//
+// Validation is handled entirely by the `validateRequest` middleware defined in
+// each route. Controllers trust that `req.validated` already contains the
+// correctly parsed and typed data — no manual .parse() calls needed here.
 
 class AvailabilityController {
     /**
-     * POST /api/v1/hotels/:hotelId/availability/search
+     * GET /api/v1/hotels/:hotelId/availability/search
      * Public — no auth required.
-     * Body: { checkIn, checkOut, adults, children, rooms, promoCode? }
+     * Query: { checkIn, checkOut, adults, children, rooms, promoCode? }
      */
     async search(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const hotelId = (req.params['hotelId'] ?? (req as any).tenantId) as string;
-            const input = searchAvailabilitySchema.parse(req.body);
+            const hotelId = req.params['hotelId'] as string;
+            const query = req.query as unknown as SearchAvailabilityDto;
 
-            const result = await availabilityService.searchAvailableRooms(hotelId, input);
-            successResponse(res, StatusCodes.OK, 'Available rooms fetched successfully', result);
+            const result = await availabilityService.searchAvailableRooms(hotelId, query);
+            successResponse(res, {
+                statusCode: StatusCodes.OK,
+                message: 'Available rooms fetched successfully',
+                data: result,
+            });
         } catch (err) {
             next(err);
         }
@@ -42,11 +42,15 @@ class AvailabilityController {
      */
     async getCalendar(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const hotelId = (req.params['hotelId'] ?? (req as any).tenantId) as string;
-            const query = calendarQuerySchema.parse(req.query);
+            const hotelId = req.params['hotelId'] as string;
+            const query = req.query as unknown as CalendarQueryDto;
 
             const result = await availabilityService.getCalendar(hotelId, query);
-            successResponse(res, StatusCodes.OK, 'Calendar data fetched successfully', result);
+            successResponse(res, {
+                statusCode: StatusCodes.OK,
+                message: 'Calendar data fetched successfully',
+                data: result,
+            });
         } catch (err) {
             next(err);
         }
@@ -56,22 +60,18 @@ class AvailabilityController {
      * GET /api/v1/hotels/:hotelId/availability/:roomId/daily?checkIn=...&checkOut=...
      * Public — room detail page date picker.
      */
-    async getRoomDailyAvailability(
-        req: Request,
-        res: Response,
-        next: NextFunction,
-    ): Promise<void> {
+    async getRoomDailyAvailability(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const hotelId = (req.params['hotelId'] ?? (req as any).tenantId) as string;
-            const { roomId } = roomIdParamSchema.parse(req.params);
-            const query = roomAvailabilityQuerySchema.parse(req.query);
+            const hotelId = req.params['hotelId'] as string;
+            const { roomId } = req.params as RoomIdParamDto;
+            const query = req.query as unknown as RoomAvailabilityQueryDto;
 
-            const result = await availabilityService.getRoomDailyAvailability(
-                hotelId,
-                roomId,
-                query,
-            );
-            successResponse(res, StatusCodes.OK, 'Room availability fetched successfully', result);
+            const result = await availabilityService.getRoomDailyAvailability(hotelId, roomId, query);
+            successResponse(res, {
+                statusCode: StatusCodes.OK,
+                message: 'Room availability fetched successfully',
+                data: result,
+            });
         } catch (err) {
             next(err);
         }
@@ -81,21 +81,18 @@ class AvailabilityController {
      * GET /api/v1/hotels/:hotelId/availability/:roomId/check?checkIn=...&checkOut=...
      * Public — quick boolean availability check used before booking.
      */
-    async checkRoomAvailability(
-        req: Request,
-        res: Response,
-        next: NextFunction,
-    ): Promise<void> {
+    async checkRoomAvailability(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const { roomId } = roomIdParamSchema.parse(req.params);
-            const query = roomAvailabilityQuerySchema.parse(req.query);
+            const { roomId } = req.params as RoomIdParamDto;
+            const query = req.query as unknown as RoomAvailabilityQueryDto;
+            const { checkIn, checkOut } = query;
 
-            const result = await availabilityService.checkRoomAvailability(
-                roomId,
-                query.checkIn,
-                query.checkOut,
-            );
-            successResponse(res, StatusCodes.OK, 'Availability check completed', result);
+            const result = await availabilityService.checkRoomAvailability(roomId, checkIn, checkOut);
+            successResponse(res, {
+                statusCode: StatusCodes.OK,
+                message: 'Availability check completed',
+                data: result,
+            });
         } catch (err) {
             next(err);
         }
@@ -109,9 +106,8 @@ class AvailabilityController {
      */
     async blockDates(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const body = blockDatesSchema.parse(req.body);
-            const blockedBy =
-                body.blockedBy ?? ((req as any).user?.id as string) ?? 'system';
+            const body = req.body as BlockDatesDto;
+            const blockedBy = body.blockedBy ?? 'system';
 
             const count = await availabilityService.blockDates({
                 roomId: body.roomId,
@@ -120,7 +116,11 @@ class AvailabilityController {
                 reason: body.reason,
             });
 
-            successResponse(res, StatusCodes.OK, `${count} date(s) blocked successfully`, { count });
+            successResponse(res, {
+                statusCode: StatusCodes.OK,
+                message: `${count} date(s) blocked successfully`,
+                data: { count },
+            });
         } catch (err) {
             next(err);
         }
@@ -134,14 +134,18 @@ class AvailabilityController {
      */
     async unblockDates(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const body = unblockDatesSchema.parse(req.body);
+            const body = req.body as UnblockDatesDto;
 
             const count = await availabilityService.unblockDates({
                 roomId: body.roomId,
                 dates: body.dates,
             });
 
-            successResponse(res, StatusCodes.OK, `${count} date(s) unblocked successfully`, { count });
+            successResponse(res, {
+                statusCode: StatusCodes.OK,
+                message: `${count} date(s) unblocked successfully`,
+                data: { count },
+            });
         } catch (err) {
             next(err);
         }
@@ -155,7 +159,7 @@ class AvailabilityController {
      */
     async setDatePrice(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const body = setDatePriceSchema.parse(req.body);
+            const body = req.body as SetDatePriceDto;
 
             await availabilityService.setDatePriceOverride({
                 roomId: body.roomId,
@@ -163,7 +167,10 @@ class AvailabilityController {
                 priceOverride: body.priceOverride,
             });
 
-            successResponse(res, StatusCodes.OK, 'Price override updated successfully');
+            successResponse(res, {
+                statusCode: StatusCodes.OK,
+                message: 'Price override updated successfully',
+            });
         } catch (err) {
             next(err);
         }

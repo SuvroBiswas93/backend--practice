@@ -1,51 +1,126 @@
-// // API Structure (Minimal)
-// // Core endpoints organized by domain:
-// // 1 Availability
-// //  POST /api/v1/availability/search — Search available rooms
-// //  GET /api/v1/availability/calendar — Calendar view data
-// //  GET /api/v1/availability/:roomTypeId — Daily availability for date range
-// // 1 Reservations
-// //  POST /api/v1/reservations — Create new reservation
-// //  GET /api/v1/reservations/:id — Get reservation details
-// //  GET /api/v1/reservations — List reservations (scoped + paginated)
-// //  PATCH /api/v1/reservations/:id — Update reservation
-// //  PATCH /api/v1/reservations/:id/cancel — Cancel reservation
-// //  PATCH /api/v1/reservations/:id/check-in — Check-in guest
-// //  PATCH /api/v1/reservations/:id/check-out — Check-out guest
-// // 1 Payments
-// //  POST /api/v1/payments/initiate — Start payment process
-// //  POST /api/v1/payments/webhook/:provider — Gateway webhook handler
-// //  GET /api/v1/payments/:id/status — Check payment status
-// //  POST /api/v1/payments/:id/refund — Process refund
-// // 1 Dashboard
-// //  GET /api/v1/dashboard/reservations — Hotel reservation list
-// //  GET /api/v1/dashboard/stats — Occupancy, revenue, arrival/departure stats
-// //  GET /api/v1/dashboard/calendar — Room calendar data
-// // 1 Admin
-// //  GET /api/v1/admin/hotels — List all hotels (Super Admin)
-// //  GET /api/v1/admin/hotels/:id/analytics — Hotel performance metrics
-// //  PATCH /api/v1/admin/hotels/:id/status — Activate/suspend hotel
+// src/modules/reservations/reservation.routes.js
 
+const { Router } = require('express');
+const controller = require('./controllers/reservation.controller');
+const { authenticate, authenticateOptional } = require('../../middleware/auth.middleware');
+const { requireRoles } = require('../../guards/roles.guard');
+const { enforceTenantAccess } = require('../../guards/tenant.guard');
+const { auditLog } = require('../../middleware/audit.middleware');
+const { validateBody, validateQuery, validateParams } = require('../../common/pipes/validate.pipe');
+const { createReservationSchema, updateReservationSchema, cancelReservationSchema, checkInSchema, checkOutSchema, listReservationsQuerySchema } = require('./dto/reservation.dto');
+const { z } = require('zod');
+const rateLimit = require('express-rate-limit');
 
-// import { Router } from "express";
-// import { getAllReservations } from "./reservation.controller";
-// // import { getAllReservations } from "./reservation.controller";
+const router = Router();
 
-// const router: Router = Router()
-// //  GET /api/v1/reservations — List reservations (scoped + paginated)
-// router.get("/", getAllReservations);
+const idParam = z.object({ id: z.string().uuid() });
 
-// //  GET /api/v1/reservations/:id — Get reservation details
-// router.get("/:id");
+// Rate limit on public booking creation
+const createLimiter = rateLimit({
+    windowMs: 10 * 60 * 1000, // 10 minutes
+    max: 10,
+    message: { success: false, code: 'RATE_LIMITED', message: 'Too many booking attempts' },
+});
 
-// //  POST /api/v1/reservations — Create new reservation
-// router.post("/");
+// ─── Routes ───────────────────────────────────────────────────────────────────
 
-// //  PATCH /api/v1/reservations/:id — Update reservation
-// router.patch("/:id");
+/**
+ * POST /api/v1/reservations
+ * Public (guest booking from hotel website) or authenticated staff (walk-in / phone).
+ * authenticateOptional: attaches user if token present, but doesn't block guests.
+ */
+router.post('/', createLimiter, authenticateOptional, validateBody(createReservationSchema), auditLog('RESERVATION_CREATE', 'Reservation'), controller.create.bind(controller));
 
-// // DELETE /api/v1/reservations/:id - Delete reservation
-// router.delete("/:id");
+/**
+ * GET /api/v1/reservations
+ * Staff only. Dashboard reservation list.
+ */
+router.get(
+    '/',
+    authenticate,
+    requireRoles('HOTEL_OWNER', 'HOTEL_MANAGER', 'RECEPTIONIST', 'ACCOUNTANT'),
+    enforceTenantAccess,
+    validateQuery(listReservationsQuerySchema),
+    controller.list.bind(controller),
+);
 
+/**
+ * GET /api/v1/reservations/ref/:bookingReference
+ * Public — guest can look up their own booking.
+ * Must be declared BEFORE /:id route to avoid conflict.
+ */
+router.get('/ref/:bookingReference', validateParams(z.object({ bookingReference: z.string().min(3).max(30) })), controller.getByRef.bind(controller));
 
-// export const reservationRoute = router
+/**
+ * GET /api/v1/reservations/:id
+ * Staff only. Full detail view.
+ */
+router.get(
+    '/:id',
+    authenticate,
+    requireRoles('HOTEL_OWNER', 'HOTEL_MANAGER', 'RECEPTIONIST', 'ACCOUNTANT'),
+    enforceTenantAccess,
+    validateParams(idParam),
+    controller.getById.bind(controller),
+);
+
+/**
+ * PATCH /api/v1/reservations/:id
+ * Manager+. Update notes / services.
+ */
+router.patch(
+    '/:id',
+    authenticate,
+    requireRoles('HOTEL_OWNER', 'HOTEL_MANAGER'),
+    enforceTenantAccess,
+    validateParams(idParam),
+    validateBody(updateReservationSchema),
+    auditLog('RESERVATION_UPDATE', 'Reservation'),
+    controller.update.bind(controller),
+);
+
+/**
+ * PATCH /api/v1/reservations/:id/cancel
+ * Manager+ or authenticated guest.
+ * Guest cancellation handled in service layer with policy check.
+ */
+router.patch(
+    '/:id/cancel',
+    authenticate,
+    validateParams(idParam),
+    validateBody(cancelReservationSchema),
+    auditLog('RESERVATION_CANCEL', 'Reservation'),
+    controller.cancel.bind(controller),
+);
+
+/**
+ * PATCH /api/v1/reservations/:id/check-in
+ * Receptionist+ only. Physical check-in.
+ */
+router.patch(
+    '/:id/check-in',
+    authenticate,
+    requireRoles('HOTEL_OWNER', 'HOTEL_MANAGER', 'RECEPTIONIST'),
+    enforceTenantAccess,
+    validateParams(idParam),
+    validateBody(checkInSchema),
+    auditLog('GUEST_CHECK_IN', 'Reservation'),
+    controller.checkIn.bind(controller),
+);
+
+/**
+ * PATCH /api/v1/reservations/:id/check-out
+ * Receptionist+ only.
+ */
+router.patch(
+    '/:id/check-out',
+    authenticate,
+    requireRoles('HOTEL_OWNER', 'HOTEL_MANAGER', 'RECEPTIONIST'),
+    enforceTenantAccess,
+    validateParams(idParam),
+    validateBody(checkOutSchema),
+    auditLog('GUEST_CHECK_OUT', 'Reservation'),
+    controller.checkOut.bind(controller),
+);
+
+module.exports = router;

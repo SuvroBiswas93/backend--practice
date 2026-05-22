@@ -1,0 +1,24 @@
+model StaffMember {
+    id      String @id @default(uuid())
+    hotelId String
+    hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+    userId String
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    role        UserRole @default(VIEWER)
+    permissions Json?    @default("{}")
+
+    invitedBy  String?
+    invitedAt  DateTime  @default(now())
+    acceptedAt DateTime?
+
+    isActive Boolean @default(true)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([hotelId, userId])
+    @@index([hotelId])
+    @@index([userId])
+}
