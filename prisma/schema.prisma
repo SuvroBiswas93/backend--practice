@@ -1,7 +1,7 @@
 generator client {
-    provider            = "prisma-client"
-    output              = "../src/generated/prisma"
-    importFileExtension = "ts"
+    provider           = "prisma-client"
+    output             = "../src/generated/prisma"
+    emitTranspiledCode = true
 }
 
 datasource db {
