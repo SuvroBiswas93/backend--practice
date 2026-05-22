@@ -29,9 +29,13 @@ const routes = [
         route: eventHallRouter,
     },
     {
+        path: '/event-halls',
+        route: eventHallRouter,
+    },
+    {
         path: '/templates',
         route: templateRouter,
-    }
+    },
 ];
 
 routes.forEach((route) => {

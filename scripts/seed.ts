@@ -1,13 +1,6 @@
-import { prisma } from '../src/lib/prisma';
 import { faker } from '@faker-js/faker';
-import {
-    EventHallAvailabilityStatus,
-    EventStatus,
-    EventType,
-    PlanTier,
-    UserRole,
-    UserStatus,
-} from '../src/generated/prisma/enums';
+import { EventHallAvailabilityStatus, EventStatus, EventType, PlanTier, UserRole, UserStatus } from '../src/generated/prisma/enums';
+import { prisma } from '../src/lib/prisma';
 
 const addDays = (date: Date, days: number) => {
     const nextDate = new Date(date);
@@ -69,21 +62,22 @@ const main = async () => {
     });
 
     // Create staff users
+    const staffRoles = [UserRole.MANAGER, UserRole.RECEPTIONIST, UserRole.VIEWER] as const;
     const staffUsers = await Promise.all(
-        Array.from({ length: 3 }).map(() =>
+        Array.from({ length: 3 }).map((_, index) =>
             prisma.user.create({
                 data: {
                     email: faker.internet.email(),
                     firstName: faker.person.firstName(),
                     lastName: faker.person.lastName(),
-                    role: UserRole.STAFF,
+                    role: staffRoles[index] ?? UserRole.VIEWER,
                     status: UserStatus.ACTIVE,
                     emailVerified: true,
                     emailVerifiedAt: now,
                     provider: 'email',
                 },
-            })
-        )
+            }),
+        ),
     );
 
     /**
@@ -98,7 +92,7 @@ const main = async () => {
             city: 'Dhaka',
             country: 'Bangladesh',
             postalCode: faker.location.zipCode('####'),
-            phone: faker.phone.number('+88017########'),
+            phone: '+88017' + faker.string.numeric(8),
             email: faker.internet.email(),
             website: faker.internet.url(),
             published: true,
@@ -114,7 +108,7 @@ const main = async () => {
             city: 'Dhaka',
             country: 'Bangladesh',
             postalCode: faker.location.zipCode('####'),
-            phone: faker.phone.number('+88017########'),
+            phone: '+88017' + faker.string.numeric(8),
             email: faker.internet.email(),
             website: faker.internet.url(),
             published: true,
@@ -135,23 +129,14 @@ const main = async () => {
                 where: {
                     hotelId_slug: {
                         hotelId: hotel.id,
-                        slug: hallSlugs[index],
+                        slug: hallSlugs[index]!,
                     },
                 },
                 update: {
                     name,
                     capacity: faker.number.int({ min: 100, max: 500 }),
-                    supportedEventTypes: [
-                        EventType.WEDDING,
-                        EventType.CONFERENCE,
-                        EventType.CORPORATE,
-                        EventType.BIRTHDAY,
-                    ],
-                    facilities: [
-                        faker.company.buzzPhrase(),
-                        faker.company.buzzPhrase(),
-                        faker.company.buzzPhrase(),
-                    ],
+                    supportedEventTypes: [EventType.WEDDING, EventType.CONFERENCE, EventType.CORPORATE, EventType.BIRTHDAY],
+                    facilities: [faker.company.buzzPhrase(), faker.company.buzzPhrase(), faker.company.buzzPhrase()],
                     pricing: {
                         basePrice: faker.number.int({ min: 1000, max: 5000 }),
                         hourlyPrice: faker.number.int({ min: 100, max: 500 }),
@@ -162,19 +147,10 @@ const main = async () => {
                 create: {
                     hotelId: hotel.id,
                     name,
-                    slug: hallSlugs[index],
+                    slug: hallSlugs[index]!,
                     capacity: faker.number.int({ min: 100, max: 500 }),
-                    supportedEventTypes: [
-                        EventType.WEDDING,
-                        EventType.CONFERENCE,
-                        EventType.CORPORATE,
-                        EventType.BIRTHDAY,
-                    ],
-                    facilities: [
-                        faker.company.buzzPhrase(),
-                        faker.company.buzzPhrase(),
-                        faker.company.buzzPhrase(),
-                    ],
+                    supportedEventTypes: [EventType.WEDDING, EventType.CONFERENCE, EventType.CORPORATE, EventType.BIRTHDAY],
+                    facilities: [faker.company.buzzPhrase(), faker.company.buzzPhrase(), faker.company.buzzPhrase()],
                     pricing: {
                         basePrice: faker.number.int({ min: 1000, max: 5000 }),
                         hourlyPrice: faker.number.int({ min: 100, max: 500 }),
@@ -182,27 +158,15 @@ const main = async () => {
                     },
                     availabilityStatus: EventHallAvailabilityStatus.AVAILABLE,
                 },
-            })
-        )
+            }),
+        ),
     );
 
     /**
      * Dependency 4: Multiple events with faker data
      */
-    const eventTitles = [
-        'Spring Wedding Expo',
-        'Rooftop Live Night',
-        'Corporate Conference 2026',
-        'Birthday Bash Celebration',
-        'Product Launch Event',
-    ];
-    const eventSlugs = [
-        'spring-wedding-expo',
-        'rooftop-live-night',
-        'corporate-conference-2026',
-        'birthday-bash',
-        'product-launch-2026',
-    ];
+    const eventTitles = ['Spring Wedding Expo', 'Rooftop Live Night', 'Corporate Conference 2026', 'Birthday Bash Celebration', 'Product Launch Event'];
+    const eventSlugs = ['spring-wedding-expo', 'rooftop-live-night', 'corporate-conference-2026', 'birthday-bash', 'product-launch-2026'];
 
     await Promise.all(
         eventTitles.map((title, index) =>
@@ -210,13 +174,13 @@ const main = async () => {
                 where: {
                     hotelId_slug: {
                         hotelId: hotel.id,
-                        slug: eventSlugs[index],
+                        slug: eventSlugs[index]!,
                     },
                 },
                 update: {
-                    hallId: eventHalls[index % eventHalls.length].id,
+                    hallId: eventHalls[index % eventHalls.length]!.id,
                     title,
-                    type: Object.values(EventType)[index % Object.values(EventType).length],
+                    type: Object.values(EventType)[index % Object.values(EventType).length]!,
                     description: faker.lorem.paragraphs(2),
                     eventStatus: Object.values(EventStatus)[index % Object.values(EventStatus).length],
                     startDate: addDays(now, faker.number.int({ min: 5, max: 30 })),
@@ -225,17 +189,17 @@ const main = async () => {
                     ticketPrice: faker.number.int({ min: 10, max: 100 }),
                     organizerInfo: {
                         name: faker.person.fullName(),
-                        phone: faker.phone.number('+88017########'),
+                        phone: '+88017' + faker.string.numeric(8),
                         email: faker.internet.email(),
                     },
                     createdBy: owner.id,
                 },
                 create: {
                     hotelId: hotel.id,
-                    hallId: eventHalls[index % eventHalls.length].id,
+                    hallId: eventHalls[index % eventHalls.length]!.id,
                     title,
-                    slug: eventSlugs[index],
-                    type: Object.values(EventType)[index % Object.values(EventType).length],
+                    slug: eventSlugs[index]!,
+                    type: Object.values(EventType)[index % Object.values(EventType).length]!,
                     description: faker.lorem.paragraphs(2),
                     eventStatus: Object.values(EventStatus)[index % Object.values(EventStatus).length],
                     startDate: addDays(now, faker.number.int({ min: 5, max: 30 })),
@@ -244,13 +208,13 @@ const main = async () => {
                     ticketPrice: faker.number.int({ min: 10, max: 100 }),
                     organizerInfo: {
                         name: faker.person.fullName(),
-                        phone: faker.phone.number('+88017########'),
+                        phone: '+88017' + faker.string.numeric(8),
                         email: faker.internet.email(),
                     },
                     createdBy: owner.id,
                 },
-            })
-        )
+            }),
+        ),
     );
 
     console.log('✅ Seed completed successfully!');
@@ -270,4 +234,3 @@ main()
     .finally(async () => {
         await prisma.$disconnect();
     });
-
