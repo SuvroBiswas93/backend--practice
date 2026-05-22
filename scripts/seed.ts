@@ -1,13 +1,6 @@
-import { prisma } from '../src/lib/prisma';
 import { faker } from '@faker-js/faker';
-import {
-    EventHallAvailabilityStatus,
-    EventStatus,
-    EventType,
-    PlanTier,
-    UserRole,
-    UserStatus,
-} from '../src/generated/prisma/enums';
+import { EventHallAvailabilityStatus, EventStatus, EventType, PlanTier, UserRole, UserStatus } from '../src/generated/prisma/enums';
+import { prisma } from '../src/lib/prisma';
 
 const addDays = (date: Date, days: number) => {
     const nextDate = new Date(date);
@@ -82,8 +75,8 @@ const main = async () => {
                     emailVerifiedAt: now,
                     provider: 'email',
                 },
-            })
-        )
+            }),
+        ),
     );
 
     /**
@@ -141,17 +134,8 @@ const main = async () => {
                 update: {
                     name,
                     capacity: faker.number.int({ min: 100, max: 500 }),
-                    supportedEventTypes: [
-                        EventType.WEDDING,
-                        EventType.CONFERENCE,
-                        EventType.CORPORATE,
-                        EventType.BIRTHDAY,
-                    ],
-                    facilities: [
-                        faker.company.buzzPhrase(),
-                        faker.company.buzzPhrase(),
-                        faker.company.buzzPhrase(),
-                    ],
+                    supportedEventTypes: [EventType.WEDDING, EventType.CONFERENCE, EventType.CORPORATE, EventType.BIRTHDAY],
+                    facilities: [faker.company.buzzPhrase(), faker.company.buzzPhrase(), faker.company.buzzPhrase()],
                     pricing: {
                         basePrice: faker.number.int({ min: 1000, max: 5000 }),
                         hourlyPrice: faker.number.int({ min: 100, max: 500 }),
@@ -164,17 +148,8 @@ const main = async () => {
                     name,
                     slug: hallSlugs[index],
                     capacity: faker.number.int({ min: 100, max: 500 }),
-                    supportedEventTypes: [
-                        EventType.WEDDING,
-                        EventType.CONFERENCE,
-                        EventType.CORPORATE,
-                        EventType.BIRTHDAY,
-                    ],
-                    facilities: [
-                        faker.company.buzzPhrase(),
-                        faker.company.buzzPhrase(),
-                        faker.company.buzzPhrase(),
-                    ],
+                    supportedEventTypes: [EventType.WEDDING, EventType.CONFERENCE, EventType.CORPORATE, EventType.BIRTHDAY],
+                    facilities: [faker.company.buzzPhrase(), faker.company.buzzPhrase(), faker.company.buzzPhrase()],
                     pricing: {
                         basePrice: faker.number.int({ min: 1000, max: 5000 }),
                         hourlyPrice: faker.number.int({ min: 100, max: 500 }),
@@ -182,27 +157,15 @@ const main = async () => {
                     },
                     availabilityStatus: EventHallAvailabilityStatus.AVAILABLE,
                 },
-            })
-        )
+            }),
+        ),
     );
 
     /**
      * Dependency 4: Multiple events with faker data
      */
-    const eventTitles = [
-        'Spring Wedding Expo',
-        'Rooftop Live Night',
-        'Corporate Conference 2026',
-        'Birthday Bash Celebration',
-        'Product Launch Event',
-    ];
-    const eventSlugs = [
-        'spring-wedding-expo',
-        'rooftop-live-night',
-        'corporate-conference-2026',
-        'birthday-bash',
-        'product-launch-2026',
-    ];
+    const eventTitles = ['Spring Wedding Expo', 'Rooftop Live Night', 'Corporate Conference 2026', 'Birthday Bash Celebration', 'Product Launch Event'];
+    const eventSlugs = ['spring-wedding-expo', 'rooftop-live-night', 'corporate-conference-2026', 'birthday-bash', 'product-launch-2026'];
 
     await Promise.all(
         eventTitles.map((title, index) =>
@@ -249,8 +212,8 @@ const main = async () => {
                     },
                     createdBy: owner.id,
                 },
-            })
-        )
+            }),
+        ),
     );
 
     console.log('✅ Seed completed successfully!');
@@ -270,4 +233,3 @@ main()
     .finally(async () => {
         await prisma.$disconnect();
     });
-

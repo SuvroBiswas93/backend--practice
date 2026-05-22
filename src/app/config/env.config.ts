@@ -1,10 +1,10 @@
-import dotenv from "dotenv";
-import { z } from "zod";
+import dotenv from 'dotenv';
+import { z } from 'zod';
 dotenv.config();
 
 export const envSchema = z.object({
     // Server
-    NODE_ENV: z.enum(["development", "staging", "production"]),
+    NODE_ENV: z.enum(['development', 'staging', 'production']),
     PORT: z.coerce.number().default(3000),
     API_URL: z.url().trim(),
     FRONTEND_URL: z.url().trim(),
@@ -43,15 +43,15 @@ export const envSchema = z.object({
     RATE_LIMIT_WINDOW_MS: z.coerce.number().default(900000),
     RATE_LIMIT_MAX_REQUESTS: z.coerce.number().default(100),
 
-    // Supbase 
+    // Supbase
     SUPABASE_ANON_KEY: z.jwt(),
-    SUPABASE_PROJECT_URL: z.url().trim()
+    SUPABASE_PROJECT_URL: z.url().trim(),
 });
 
 const _env = envSchema.safeParse(process.env);
 
 if (!_env.success) {
-    console.error("❌ Invalid environment variables:", z.prettifyError(_env.error));
+    console.error('❌ Invalid environment variables:', z.prettifyError(_env.error));
     process.exit(1);
 }
 

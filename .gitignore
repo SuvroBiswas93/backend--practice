@@ -5,6 +5,9 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+#prisma
+./generated
+
 # Environment files
 .env
 .env.local
@@ -57,3 +60,6 @@ AGENTS.md
 *.tgz
 *.zip
 *.tar
+
+src/generated/
+prisma/migrations/

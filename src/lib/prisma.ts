@@ -1,6 +1,6 @@
+import { PrismaClient } from '@/generated/prisma/client';
 import { env } from '@config/env.config.js';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../generated/prisma/client.js';
 
 if (!env || !env.DATABASE_URL) {
     throw new Error('❌ DATABASE_URL is not defined in environment variables');

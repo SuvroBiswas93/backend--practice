@@ -1,12 +1,14 @@
 import type { Request, Response } from 'express';
 import { snakeCase } from 'change-case';
 
-import { templateFileSchema, templateIdSchema, templateUploadBodySchema } from './template.validation';
-import {  uploadNewTemplate } from './template.service';
+import { templateFileSchema, templateUploadBodySchema } from './template.validation';
+import { createNewTemplate, uploadNewTemplate } from './template.service';
 
 // Handle template upload
 export const handleTemplateUpload = async (req: Request, res: Response) => {
     try {
+
+        // Parsing Body Result
         const bodyResult = templateUploadBodySchema.safeParse(req.body);
         const file = req.file;
         if (!bodyResult.success) {
@@ -17,6 +19,7 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
             });
         }
 
+        // Parsing File
         if (!file) {
             return res.status(400).json({
                 success: false,
@@ -25,10 +28,12 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
         }
 
         const fileResult = templateFileSchema.safeParse({
-            originalname: file.originalname,
-            mimetype: file.mimetype,
+            fileBuffer: file.buffer,
+            originalName: file.originalname,
+            mimeType: file.mimetype,
             size: file.size,
         });
+
 
         if (!fileResult.success) {
             return res.status(400).json({
@@ -38,19 +43,32 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
             });
         }
 
-        const structurizedTemplateName = snakeCase(bodyResult.data.templateName);
+        const structurizedTemplateName = snakeCase(bodyResult.data.templateData.templateName);
 
-        const uploadResult = await uploadNewTemplate(
-            file.buffer,
-            file.mimetype,
-            file.originalname,
-            structurizedTemplateName
-        );
+        const { originalName, mimeType, fileBuffer } = fileResult.data;
+
+        const uploadResult = await uploadNewTemplate({
+            fileBuffer,
+            mimeType,
+            originalName,
+            templateName: structurizedTemplateName
+        });
+
+        const newTemplateResult = await createNewTemplate({
+            templateName: structurizedTemplateName,
+            templateVersion: bodyResult.data.templateData.templateVersion,
+            storagePath: uploadResult.publicUrl,
+            config: {},
+            status: bodyResult.data.templateData.status
+        });
 
         return res.status(201).json({
             success: true,
             message: 'Template uploaded successfully',
-            data: uploadResult,
+            data: {
+                uploadResult,
+                templateRecord: newTemplateResult,
+            },
         });
     } catch (err: any) {
         return res.status(500).json({
@@ -59,6 +77,10 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
         });
     }
 };
+
+export const handleTemplateUpdate = async (req: Request, res: Response) => {
+
+}
 
 // export const handleGetAllTemplates = async (_req: Request, res: Response) => {
 //     try {
