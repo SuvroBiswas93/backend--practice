@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { snakeCase } from 'change-case';
 
 import { templateFileSchema, templateUpdateBodySchema, templateUploadBodySchema, updateTemplateIDfromParamsSchema } from './template.validation';
-import { createNewTemplate, updateTemplateWithId, uploadNewTemplate } from './template.service';
+import { createNewTemplate, getAllTemplatesFromDB, updateTemplateWithId, uploadNewTemplate } from './template.service';
 
 // Handle template upload
 export const handleTemplateUpload = async (req: Request, res: Response) => {
@@ -124,6 +124,23 @@ export const handleTemplateUpdate = async (req: Request, res: Response) => {
 
 }
 
+export const getAllTemplates = async (req: Request, res: Response) => {
+    try {
+        const data = await getAllTemplatesFromDB();
+
+        res.status(200).json({
+            success: true,
+            data,
+        })
+    }
+    catch(err: any) {
+        console.log(err);
+        return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+}
 
 
 // export const handleGetAllTemplates = async (_req: Request, res: Response) => {

@@ -1,8 +1,8 @@
 import { supabase } from '@config/supabase.config';
 import { prisma } from '@lib/prisma';
-import { Prisma } from '../../../generated/prisma/client.js';
 import { TEMPLATE_BUCKET } from './template.constants';
 import type { TemplateData, TemplateFile, TemplateUpdateData } from './template.interface';
+import type { Prisma } from '@/generated/prisma/client';
 
 
 // Upload new template
@@ -78,18 +78,24 @@ export const updateTemplateWithId = async (templateData: TemplateUpdateData, id:
     return updateTemplateData;
 }
 
-// export const getAllTemplates = async (): Promise<StorageTemplateItem[]> => {
-//     const { data, error } = await supabase.storage.from(templatesBucket).list('', {
-//         limit: 100,
-//         sortBy: { column: 'name', order: 'asc' },
-//     });
+export const getAllTemplatesFromDB = async () => {
+    try{
+        console.log("[1] OK")
 
-//     if (error) {
-//         throw new Error(`Supabase Storage Error: ${error.message}`);
-//     }
+        const data = await prisma.templates.findMany();
 
-//     return (data ?? []) as StorageTemplateItem[];
-// };
+        console.log("[2] OK")
+
+        if(!data) {
+            throw new Error("No tables found");
+        }
+
+        return data;
+    }
+    catch(err: any) {
+        throw new Error(err.message)
+    }
+}
 
 // export const getTemplateByID = async (templateId: string): Promise<StorageTemplateItem[]> => {
 //     const folderId = normalizeTemplateFolder(templateId);
