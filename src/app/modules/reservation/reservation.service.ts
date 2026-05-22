@@ -26,15 +26,7 @@ import type {
   EnrichedRoomSelection,
   EnrichedService,
   AdditionalCharge,
-  ReservationDbClient,
-  ReservationTxClient,
 } from './reservation.interface';
-
-// ─── Single cast point ────────────────────────────────────────────────────────
-// Reservation, Guest, ReservationRoom, ReservationService and the HMS-flavour
-// Payment model do not exist in the Prisma schema yet. Cast once here; remove
-// `as unknown` once the schema migration has been applied.
-const db = prisma as unknown as ReservationDbClient;
 
 // ─── Queue / Cache Placeholders ───────────────────────────────────────────────
 
@@ -73,9 +65,8 @@ class ReservationService {
     payload: CreateReservationInput,
     createdBy: string,
   ): Promise<ReservationWithRelations> {
-    const validated = createReservationSchema.parse(payload);
     const { guest, rooms, checkIn, checkOut, services = [], source, notes, promoCode, payAtHotel } =
-      validated;
+      payload;
 
     // 1. Idempotency check
     const idempotencyKey = `idem:res:${hotelId}:${guest.email}:${checkIn.toISOString()}:${checkOut.toISOString()}`;
@@ -89,8 +80,8 @@ class ReservationService {
     const enrichedServices = await this._enrichServices(hotelId, services);
 
     // 3. Atomic DB operations
-    const reservation = await db.$transaction(
-      async (tx: ReservationTxClient) => {
+    const reservation = await prisma.$transaction(
+      async (tx) => {
         // A. Upsert guest record
         const guestRecord = (await tx.guest.upsert({
           where: { hotelId_email: { hotelId, email: guest.email } },
@@ -107,10 +98,8 @@ class ReservationService {
         // B. Lock inventory for each room selection
         for (const selection of enrichedRooms) {
           try {
-            // tx must be cast to the generated Prisma tx type — availability
-            // service uses native Prisma models (Availability, Booking).
             await availabilityService.lockAndValidateInventory(
-              tx as unknown as Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+              tx,
               selection.roomTypeId,
               checkIn,
               checkOut,
@@ -241,9 +230,9 @@ class ReservationService {
   async getById(
     id: string,
     hotelId: string,
-    tx?: ReservationTxClient,
+    tx?: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
   ): Promise<ReservationWithRelations> {
-    const client = tx ?? db;
+    const client = tx ?? prisma;
 
     const reservation = (await client.reservation.findUnique({
       where: { id },
@@ -278,7 +267,7 @@ class ReservationService {
     hotelId: string,
     bookingReference: string,
   ): Promise<ReservationWithRelations> {
-    const reservation = (await db.reservation.findFirst({
+    const reservation = (await prisma.reservation.findFirst({
       where: { hotelId, bookingReference },
       include: {
         guest: true,
@@ -336,9 +325,9 @@ class ReservationService {
       }),
     };
 
-    const [total, items] = (await db.$transaction([
-      db.reservation.count({ where }),
-      db.reservation.findMany({
+    const [total, items] = (await prisma.$transaction([
+      prisma.reservation.count({ where }),
+      prisma.reservation.findMany({
         where,
         skip,
         take: limit,
@@ -353,9 +342,18 @@ class ReservationService {
           },
         },
       }),
-    ])) as [number, ReservationListItem[]];
+    ]));
 
-    return { total, items };
+    const mappedItems = items.map((item) => ({
+      ...item,
+      totalAmount: Number(item.totalAmount),
+      payments: item.payments.map((p) => ({
+        ...p,
+        amount: Number(p.amount),
+      })),
+    }));
+
+    return { total, items: mappedItems as unknown as ReservationListItem[] };
   }
 
   /**
@@ -367,13 +365,16 @@ class ReservationService {
     payload: UpdateReservationInput,
     updatedBy: string,
   ): Promise<ReservationWithRelations> {
-    const validated = updateReservationSchema.parse(payload);
     await this.getById(id, hotelId); // verify existence & tenant ownership
 
-    return db.reservation.update({
+    const { services, ...restData } = payload;
+
+    await prisma.reservation.update({
       where: { id, hotelId },
-      data: { ...validated, updatedBy },
-    }) as Promise<ReservationWithRelations>;
+      data: { ...restData, updatedBy },
+    });
+
+    return this.getById(id, hotelId);
   }
 
   /**
@@ -385,19 +386,35 @@ class ReservationService {
     payload: CancelReservationInput,
     cancelledBy: string,
   ): Promise<ReservationWithRelations> {
-    const validated = cancelReservationSchema.parse(payload);
-    const reservation = await this.getById(id, hotelId);
+    const existing = await this.getById(id, hotelId);
 
-    const updated = await this.updateStatus(id, hotelId, ReservationStatus.CANCELLED, cancelledBy);
+    const allowed = VALID_STATUS_TRANSITIONS[existing.reservationStatus];
+    if (!allowed?.includes(ReservationStatus.CANCELLED)) {
+      throw new AppError(
+        `Cannot transition from ${existing.reservationStatus} to CANCELLED`,
+        409,
+      );
+    }
+
+    await prisma.reservation.update({
+      where: { id, hotelId },
+      data: {
+        reservationStatus: ReservationStatus.CANCELLED,
+        updatedBy: cancelledBy,
+        notes: existing.notes
+          ? `${existing.notes}\n[System] Cancelled: ${payload.reason}`
+          : `[System] Cancelled: ${payload.reason}`,
+      },
+    });
 
     // Release availability blocks for each room type (non-fatal — cancellation proceeds either way)
-    for (const room of reservation.rooms) {
+    for (const room of existing.rooms) {
       try {
         // TODO: use physical roomId once RoomType → Room assignment is tracked
         await availabilityService.releaseInventoryOnCancellation(
           room.roomTypeId,
-          reservation.checkIn,
-          reservation.checkOut,
+          existing.checkIn,
+          existing.checkOut,
         );
       } catch (err) {
         console.warn('[ReservationService] Non-fatal inventory release warning:', err);
@@ -405,15 +422,15 @@ class ReservationService {
     }
 
     enqueueNotification({
-      type: validated.refundRequested
+      type: payload.refundRequested
         ? 'RESERVATION_CANCELLED_REFUND_REQUESTED'
         : 'RESERVATION_CANCELLED',
       reservationId: id,
       hotelId,
-      reason: validated.reason,
+      reason: payload.reason,
     });
 
-    return updated;
+    return this.getById(id, hotelId);
   }
 
   /**
@@ -426,7 +443,6 @@ class ReservationService {
     payload: CheckInInput,
     staffId: string,
   ): Promise<ReservationWithRelations> {
-    const validated = checkInSchema.parse(payload);
     const reservation = await this.getById(id, hotelId);
 
     const today = new Date();
@@ -440,7 +456,7 @@ class ReservationService {
     }
 
     const updated = await this.updateStatus(id, hotelId, ReservationStatus.CHECKED_IN, staffId);
-    await this._assignPhysicalRooms(id, validated.roomIds);
+    await this._assignPhysicalRooms(id, payload.roomIds);
 
     enqueueNotification({ type: 'GUEST_CHECKED_IN', reservationId: id, hotelId });
 
@@ -456,11 +472,10 @@ class ReservationService {
     payload: CheckOutInput,
     staffId: string,
   ): Promise<ReservationWithRelations> {
-    const validated = checkOutSchema.parse(payload);
     await this.getById(id, hotelId);
 
-    if (validated.additionalCharges.length > 0) {
-      await this._applyAdditionalCharges(id, validated.additionalCharges);
+    if (payload.additionalCharges && payload.additionalCharges.length > 0) {
+      await this._applyAdditionalCharges(id, payload.additionalCharges);
     }
 
     const updated = await this.updateStatus(id, hotelId, ReservationStatus.CHECKED_OUT, staffId);
@@ -479,7 +494,7 @@ class ReservationService {
     newStatus: ReservationStatus,
     updatedBy: string,
   ): Promise<ReservationWithRelations> {
-    const current = (await db.reservation.findFirst({
+    const current = (await prisma.reservation.findFirst({
       where: { id, hotelId },
     })) as { reservationStatus: ReservationStatus } | null;
 
@@ -496,10 +511,12 @@ class ReservationService {
       );
     }
 
-    return db.reservation.update({
+    await prisma.reservation.update({
       where: { id },
       data: { reservationStatus: newStatus, updatedBy },
-    }) as Promise<ReservationWithRelations>;
+    });
+
+    return this.getById(id, hotelId);
   }
 
   // ─── Private Helpers ───────────────────────────────────────────────────────
@@ -512,7 +529,7 @@ class ReservationService {
     const enriched: EnrichedRoomSelection[] = [];
 
     for (const selection of rooms) {
-      const ratePlan = (await db.ratePlan.findFirst({
+      const ratePlan = (await prisma.ratePlan.findFirst({
         where: {
           id: selection.ratePlanId,
           roomTypeId: selection.roomTypeId,
@@ -545,7 +562,7 @@ class ReservationService {
 
     return Promise.all(
       services.map(async (s) => {
-        const service = (await db.hotelService.findFirst({
+        const service = (await prisma.hotelService.findFirst({
           where: { id: s.serviceId, hotelId, isActive: true },
         })) as { name: string; price: string | number } | null;
 
@@ -566,7 +583,7 @@ class ReservationService {
 
   /** Assigns physical room IDs to the reservation's room rows. */
   private async _assignPhysicalRooms(reservationId: string, roomIds: string[]): Promise<void> {
-    await db.reservationRoom.updateMany({
+    await prisma.reservationRoom.updateMany({
       where: { reservationId },
       data: { assignedRoomIds: roomIds },
     });
@@ -581,13 +598,13 @@ class ReservationService {
   ): Promise<void> {
     const totalExtra = charges.reduce((sum, c) => sum + c.amount, 0);
 
-    await db.$transaction([
-      db.reservation.update({
+    await prisma.$transaction([
+      prisma.reservation.update({
         where: { id: reservationId },
         data: { totalAmount: { increment: totalExtra } },
       }),
       ...charges.map((c) =>
-        db.reservationService.create({
+        prisma.reservationService.create({
           data: {
             reservationId,
             serviceName: c.description,

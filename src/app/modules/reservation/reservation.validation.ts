@@ -19,15 +19,15 @@ export const guestSchema = z.object({
 });
 
 export const roomSelectionSchema = z.object({
-  roomTypeId: z.string().uuid(),
-  ratePlanId: z.string().uuid(),
+  roomTypeId: z.uuid(),
+  ratePlanId: z.uuid(),
   adults: z.number().int().min(1).max(10),
   children: z.number().int().min(0).max(10),
   quantity: z.number().int().min(1).max(10).default(1),
 });
 
 export const additionalServiceSchema = z.object({
-  serviceId: z.string().uuid(),
+  serviceId: z.uuid(),
   quantity: z.number().int().min(1).max(20),
 });
 

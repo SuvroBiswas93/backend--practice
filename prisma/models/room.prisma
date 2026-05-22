@@ -29,7 +29,8 @@ model Room {
 
     availabilityBlocks Availability[]
 
-    bookings Booking[]
+    // HMS: room type selected in Reservations (assigned physically at check-in)
+    reservationRooms ReservationRoom[] @relation("ReservationRooms")
 
     createdAt          DateTime           @default(now())
     updatedAt          DateTime           @updatedAt
