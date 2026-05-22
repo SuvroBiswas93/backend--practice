@@ -141,21 +141,6 @@ enum RoomStatus {
     INACTIVE
 }
 
-model RoomPhoto {
-    id     String @id @default(uuid())
-    roomId String
-    room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
-
-    url          String
-    thumbnailUrl String?
-    caption      String?
-    sortOrder    Int     @default(0)
-
-    createdAt DateTime @default(now())
-
-    @@index([roomId])
-}
-
 model Room {
     id      String @id @default(uuid())
     hotelId String
@@ -188,7 +173,7 @@ model Room {
     checkOutTime String?
 
     // Photos (array of URLs)
-    photos RoomPhoto[]
+    photos String[]
 
     // Amenities
     amenities String[] // Array of amenity IDs/names
@@ -617,4 +602,17 @@ model Payment {
     updatedAt     DateTime      @updatedAt
 
     @@index([bookingId])
+}
+
+model Templates {
+    id              String    @id @default(uuid())
+    templateName    String
+    templateVersion Json
+    storagePath     String
+    config          Json
+    status          String
+    deletedAt       DateTime?
+    hardPurgeAt     DateTime?
+    createdAt       DateTime  @default(now())
+    updatedAt       DateTime  @updatedAt
 }

@@ -1,5 +1,4 @@
 import authRouter from '@modules/auth/auth.routes';
-import availabilityRouter from '@modules/availability/availability.route';
 import eventHallRouter from '@modules/event-hall/event-hall.routes';
 import eventRouter from '@modules/event/event.routes';
 import roomRouter from '@modules/room/room.routes';
@@ -15,10 +14,6 @@ const routes = [
     {
         path: '/rooms',
         route: roomRouter,
-    },
-    {
-        path: '/hotels/:hotelId/availability',
-        route: availabilityRouter,
     },
     {
         path: '/events',
