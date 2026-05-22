@@ -5,6 +5,7 @@ model Event {
     hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
 
     hallId String?
+    hall   EventHall? @relation(fields: [hallId], references: [id], onDelete: SetNull)
 
     title       String
     slug        String

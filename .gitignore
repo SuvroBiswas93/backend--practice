@@ -62,3 +62,4 @@ AGENTS.md
 *.tar
 
 src/generated/
+prisma/migrations/

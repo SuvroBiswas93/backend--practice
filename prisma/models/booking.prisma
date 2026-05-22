@@ -45,6 +45,9 @@ model Booking {
 
     source String? @default("website")
 
+    deletedAt DateTime?
+    payments  Payment[]
+
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
@@ -53,4 +56,5 @@ model Booking {
     @@index([checkIn, checkOut])
     @@index([status])
     @@index([guestEmail])
+    @@index([deletedAt])
 }

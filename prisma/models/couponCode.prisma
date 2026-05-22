@@ -20,11 +20,13 @@ model CouponCode {
 
     applicableRoomIds String[]
 
-    isActive Boolean @default(true)
+    isActive  Boolean   @default(true)
+    deletedAt DateTime?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
     @@unique([hotelId, code])
     @@index([hotelId])
+    @@index([deletedAt])
 }
