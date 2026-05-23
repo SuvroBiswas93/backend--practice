@@ -1,116 +1,192 @@
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
+import { env } from '@/app/config/env.config';
+import { successResponse } from '@/app/utils/successResponse';
+import { UnauthorizedError } from '@/app/utils/errors/api-error';
 import { authService } from './auth.service';
+import type {
+    ChangePasswordBody,
+    ForgotPasswordBody,
+    LoginBody,
+    LogoutBody,
+    RefreshBody,
+    RegisterBody,
+    ResetPasswordBody,
+} from './auth.validation';
 
+const refreshCookieName = 'refreshToken';
 
-const register = async (req: Request, res: Response) => {
-    try {
-        const { name, email, password } = req.body;
-        const user = await authService.register(name, email, password);
-        res.status(201).json(user);
-    } catch (error) {
-        res.status(500).json({ message: 'Failed to register user' });
-    }
+function requestMeta(req: Request) {
+    return {
+        ipAddress: req.ip,
+        userAgent: req.get('user-agent'),
+    };
 }
 
-const login = async (req: Request, res: Response) => {
-    try {
-        const { email, password } = req.body;
-        const user = await authService.login(email, password);
-        res.status(200).json(user);
-    } catch (error) {
-        res.status(500).json({ message: 'Failed to login user' });
-    }
+function setRefreshCookie(res: Response, refreshToken: string): void {
+    res.cookie(refreshCookieName, refreshToken, {
+        httpOnly: true,
+        secure: env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/api/v1/auth',
+    });
 }
 
-const logout = async (req: Request, res: Response) => {
-    try {
-        const { email, password } = req.body;
-        const user = await authService.logout(email, password);
-        res.status(200).json(user);
-    } catch (error) {
-        res.status(500).json({ message: 'Failed to logout user' });
-    }
+function clearRefreshCookie(res: Response): void {
+    res.clearCookie(refreshCookieName, {
+        httpOnly: true,
+        secure: env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/api/v1/auth',
+    });
 }
 
-const refresh = async (req: Request, res: Response) => {
+const register = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { email, password } = req.body;
-        const user = await authService.refresh(email, password);
-        res.status(200).json(user);
-    } catch (error) {
-        res.status(500).json({ message: 'Failed to refresh user' });
-    }
-}
-const verifyEmail = async (req: Request, res: Response) => {
-    try {
-        const { email, password } = req.body;
-        const user = await authService.verifyEmail(email, password);
-        res.status(200).json(user);
-    } catch (error) {
-        res.status(500).json({ message: 'Failed to verify email' });
-    }
-}
+        const result = await authService.register(req.body as RegisterBody, requestMeta(req));
+        setRefreshCookie(res, result.tokens.refreshToken);
 
-const forgotPassword = async (req: Request, res: Response) => {
-    try {
-        const { email, password } = req.body;
-        const user = await authService.forgotPassword(email, password);
-        res.status(200).json(user);
+        return successResponse(res, {
+            statusCode: 201,
+            message: 'User registered successfully',
+            data: result,
+        });
     } catch (error) {
-        res.status(500).json({ message: 'Failed to forgot password' });
+        next(error);
     }
-}
+};
 
-const resetPassword = async (req: Request, res: Response) => {
+const login = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { email, password } = req.body;
-        const user = await authService.resetPassword(email, password);
-        res.status(200).json(user);
-    } catch (error) {
-        res.status(500).json({ message: 'Failed to reset password' });
-    }
-}
+        const result = await authService.login(req.body as LoginBody, requestMeta(req));
+        setRefreshCookie(res, result.tokens.refreshToken);
 
-const changePassword = async (req: Request, res: Response) => {
+        return successResponse(res, {
+            message: 'Logged in successfully',
+            data: result,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const refresh = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { email, password } = req.body;
-        const user = await authService.changePassword(email, password);
-        res.status(200).json(user);
-    } catch (error) {
-        res.status(500).json({ message: 'Failed to change password' });
-    }
-}
+        const body = req.body as RefreshBody;
+        const refreshToken = body.refreshToken ?? req.cookies?.[refreshCookieName];
+        const result = await authService.refresh(refreshToken, requestMeta(req));
+        setRefreshCookie(res, result.tokens.refreshToken);
 
-const me = async (req: Request, res: Response) => {
+        return successResponse(res, {
+            message: 'Token refreshed successfully',
+            data: result,
+        });
+    } catch (error) {
+        clearRefreshCookie(res);
+        next(error);
+    }
+};
+
+const logout = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { email, password } = req.body;
-        const user = await authService.me(email, password);
-        res.status(200).json(user);
-    } catch (error) {
-        res.status(500).json({ message: 'Failed to get me' });
-    }
-}
+        const body = req.body as LogoutBody;
+        const refreshToken = body.refreshToken ?? req.cookies?.[refreshCookieName];
+        await authService.logout(refreshToken);
+        clearRefreshCookie(res);
 
-const google = async (req: Request, res: Response) => {
+        return successResponse(res, {
+            message: 'Logged out successfully',
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const verifyEmail = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { email, password } = req.body;
-        const user = await authService.google(email, password);
-        res.status(200).json(user);
+        const result = await authService.verifyEmail(req.params.token as string);
+
+        return successResponse(res, {
+            message: 'Email verified successfully',
+            data: result,
+        });
     } catch (error) {
-        res.status(500).json({ message: 'Failed to google' });
+        next(error);
     }
-}
-const googleCallback = async (req: Request, res: Response) => {
+};
+
+const forgotPassword = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { email, password } = req.body;
-        const user = await authService.googleCallback(email, password);
-        res.status(200).json(user);
+        const result = await authService.forgotPassword(req.body as ForgotPasswordBody);
+
+        return successResponse(res, {
+            message: result.message,
+            data: result,
+        });
     } catch (error) {
-        res.status(500).json({ message: 'Failed to google callback' });
+        next(error);
     }
-}
+};
 
+const resetPassword = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        await authService.resetPassword(req.body as ResetPasswordBody);
+        clearRefreshCookie(res);
 
+        return successResponse(res, {
+            message: 'Password reset successfully',
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const changePassword = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        if (!req.user?.id) {
+            throw new UnauthorizedError('Authentication required');
+        }
+
+        await authService.changePassword(req.user.id, req.body as ChangePasswordBody);
+        clearRefreshCookie(res);
+
+        return successResponse(res, {
+            message: 'Password changed successfully',
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const me = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        if (!req.user?.id) {
+            throw new UnauthorizedError('Authentication required');
+        }
+
+        const result = await authService.me(req.user.id);
+
+        return successResponse(res, {
+            message: 'Current user fetched successfully',
+            data: result,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const google = async (_req: Request, res: Response) => {
+    return successResponse(res, {
+        statusCode: 501,
+        message: 'Google OAuth is not implemented yet',
+    });
+};
+
+const googleCallback = async (_req: Request, res: Response) => {
+    return successResponse(res, {
+        statusCode: 501,
+        message: 'Google OAuth callback is not implemented yet',
+    });
+};
 
 export const authController = {
     register,
@@ -124,6 +200,6 @@ export const authController = {
     me,
     google,
     googleCallback,
-}
+};
 
 export default authController;

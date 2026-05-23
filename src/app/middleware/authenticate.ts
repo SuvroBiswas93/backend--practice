@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import z from 'zod';
 import { defineAbilityFor, type DynamicPermission } from '@/ability/ability.factory';
+import { env } from '@/app/config/env.config';
 import { prisma } from '@/lib/prisma';
 
 interface JwtPayload {
@@ -62,7 +63,7 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
             return;
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET!) as JwtPayload;
+        const decoded = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
         const payload = jwtSchema.parse(decoded);
         const roleId = payload.roleId ?? (uuidLike.test(payload.role) ? payload.role : undefined);
         const permissions = await loadRolePermissions(roleId);
