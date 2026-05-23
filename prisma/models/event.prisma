@@ -28,6 +28,8 @@ model Event {
     createdBy String?
     creator   User?   @relation("EventCreator", fields: [createdBy], references: [id], onDelete: SetNull)
 
+    eventBookings EventBooking[]
+
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 

@@ -41,6 +41,7 @@ model Hotel {
     analytics    HotelAnalytics?
     events       Event[]
     galleries    Gallery[]
+    eventBookings EventBooking[]
 
 
     // HMS/PMS relations
