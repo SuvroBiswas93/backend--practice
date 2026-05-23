@@ -1,0 +1,4 @@
+{
+    "recommendations": ["prisma.prisma", "editorconfig.editorconfig", "EditorConfig.EditorConfig"],
+    "unwantedRecommendations": ["some.bad-extension"]
+}

@@ -1,0 +1,62 @@
+model Hotel {
+    id          String  @id @default(uuid())
+    slug        String  @unique
+    name        String
+    description String? @db.Text
+    address     String?
+    city        String?
+    country     String?
+    postalCode  String?
+    phone       String?
+    email       String?
+    website     String?
+
+    logoUrl        String?
+    faviconUrl     String?
+    primaryColor   String? @default("#3B82F6")
+    secondaryColor String? @default("#1E40AF")
+    fontFamily     String? @default("Inter")
+
+    themeConfig Json? @default("{}")
+    pagesConfig Json? @default("{}")
+    seoConfig   Json? @default("{}")
+
+    published   Boolean   @default(false)
+    publishedAt DateTime?
+    status      HotelStatus @default(ACTIVE)
+
+    customDomain   String? @unique
+    domainVerified Boolean @default(false)
+    vercelDomainId String?
+
+    planTier      PlanTier  @default(STARTER)
+    planExpiresAt DateTime?
+
+    ownerId String
+    owner   User   @relation("HotelOwner", fields: [ownerId], references: [id])
+
+    rooms        Room[]
+    staffMembers StaffMember[]
+    coupons      CouponCode[]
+    analytics    HotelAnalytics?
+    events       Event[]
+    galleries    Gallery[]
+
+
+    // HMS/PMS relations
+    guests        Guest[]
+    reservations  Reservation[]
+    hotelServices HotelService[]
+
+    createdAt  DateTime    @default(now())
+    updatedAt  DateTime    @updatedAt
+    eventHalls EventHall[]
+
+    @@index([slug])
+    @@index([ownerId])
+    @@index([status])
+    @@index([planTier])
+    @@index([customDomain])
+    @@map("hotels")
+    facilities Facility[]
+}

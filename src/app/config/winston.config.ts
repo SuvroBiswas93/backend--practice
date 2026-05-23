@@ -14,7 +14,7 @@ const logger = winston.createLogger({
     format: winston.format.combine(
         winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
         winston.format.errors({ stack: true }),
-        winston.format.printf(({ timestamp, level, message, ...meta }) => {
+        winston.format.printf(({ timestamp, level, message, ...meta }: any) => {
             const metaStr = Object.keys(meta).length ? JSON.stringify(meta) : "";
             return `${timestamp} [${level.toUpperCase()}]: ${message} ${metaStr}`;
         }),
@@ -24,7 +24,7 @@ const logger = winston.createLogger({
         new winston.transports.Console({
             format: winston.format.combine(
                 winston.format.colorize(),
-                winston.format.printf(({ timestamp, level, message }) => `- ${timestamp} [${level}]: ${message}`),
+                winston.format.printf(({ timestamp, level, message }: any) => `- ${timestamp} [${level}]: ${message}`),
             ),
         }),
         new DailyRotateFile({
@@ -35,22 +35,7 @@ const logger = winston.createLogger({
             maxFiles: "3h",
             level: isProduction ? "info" : "debug",
         }),
-        // new DailyRotateFile({
-        //     filename: path.join(logDir, "warnings-%DATE%.log"),
-        //     datePattern: "YYYY-MM-DD",
-        //     zippedArchive: true,
-        //     maxSize: "1m",
-        //     maxFiles: "14d",
-        //     level: "warn",
-        //     format: winston.format.combine(
-        //         winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
-        //         winston.format((info) => (info.level === "warn" ? info : false))(),
-        //         winston.format.printf(({ timestamp, level, message, ...meta }) => {
-        //             const metaStr = Object.keys(meta).length ? JSON.stringify(meta) : "";
-        //             return `${timestamp} [${level.toUpperCase()}]: ${message} ${metaStr}`;
-        //         }),
-        //     ),
-        // }),
+
     ],
 
     exceptionHandlers: [

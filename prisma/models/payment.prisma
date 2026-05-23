@@ -1,0 +1,28 @@
+// Payment belongs to a Reservation.
+// The PaymentType and PaymentStatus enums are defined in schema.prisma.
+
+model Payment {
+    id String @id @default(uuid())
+
+    reservationId String
+    reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+
+    amount        Decimal       @db.Decimal(10, 2)
+    currency      String        @default("BDT")
+
+    // Payment method — optional on initial PENDING log (method not yet chosen)
+    method        String?       // STRIPE | CASH | SSLCOMMERZ | BKASH | NAGAD
+
+    type          PaymentType   @default(CHARGE)
+    transactionId String?       @unique
+    paymentStatus PaymentStatus @default(PENDING)
+
+    // Optional: raw gateway response for debugging / reconciliation
+    gatewayResponse Json?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([reservationId])
+    @@map("payments")
+}

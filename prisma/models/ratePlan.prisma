@@ -1,0 +1,25 @@
+// RatePlan belongs to a Room (Room acts as RoomType in this system).
+// The field is named `roomTypeId` to match reservation service query conventions.
+
+model RatePlan {
+    id String @id @default(uuid())
+
+    // roomTypeId → Room.id  (Room acts as the RoomType concept)
+    roomTypeId String
+    room       Room   @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+
+    name        String   // "Room Only", "Bed & Breakfast", "All Inclusive", etc.
+    description String?
+    priceFactor Decimal  @default(1.0) @db.Decimal(3, 2) // multiplier, e.g. 1.20 = +20%
+    isActive    Boolean  @default(true)
+
+    // Back-relations
+    reservationRooms ReservationRoom[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([roomTypeId])
+    @@index([roomTypeId, isActive])
+    @@map("rate_plans")
+}

@@ -59,91 +59,124 @@
 			"response": []
 		},
 		{
-			"name": "3. Get Room by ID",
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "http://localhost:5000/api/v1/rooms/room-101",
-					"protocol": "http",
-					"host": [
-						"localhost"
-					],
-					"port": "5000",
-					"path": [
-						"api",
-						"v1",
-						"rooms",
-						"room-101"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "4. Update Room",
-			"request": {
-				"method": "PUT",
-				"header": [
-					{
-						"key": "Content-Type",
-						"value": "application/json",
-						"type": "text"
-					}
-				],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n  \"pricePerNight\": 275,\n  \"bedType\": \"KING\",\n  \"maxGuests\": 3\n}"
-				},
-				"url": {
-					"raw": "http://localhost:5000/api/v1/rooms/room-101",
-					"protocol": "http",
-					"host": [
-						"localhost"
-					],
-					"port": "5000",
-					"path": [
-						"api",
-						"v1",
-						"rooms",
-						"room-101"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "5. Toggle Active Status",
-			"request": {
-				"method": "PATCH",
-				"header": [
-					{
-						"key": "Content-Type",
-						"value": "application/json",
-						"type": "text"
-					}
-				],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n  \"isActive\": false\n}"
-				},
-				"url": {
-					"raw": "http://localhost:5000/api/v1/rooms/room-101/active",
-					"protocol": "http",
-					"host": [
-						"localhost"
-					],
-					"port": "5000",
-					"path": [
-						"api",
-						"v1",
-						"rooms",
-						"room-101",
-						"active"
-					]
-				}
-			},
-			"response": []
-		}
+            "name": "3. Get Room by ID",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "http://localhost:5000/api/v1/rooms/91a70f53-b451-4328-b57f-967281b4a383",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5000",
+                    "path": [
+                        "api",
+                        "v1",
+                        "rooms",
+                        "91a70f53-b451-4328-b57f-967281b4a383"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "4. Update Room",
+            "request": {
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"pricePerNight\": 275,\n  \"bedType\": \"KING\",\n  \"maxGuests\": 3\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:5000/api/v1/rooms/91a70f53-b451-4328-b57f-967281b4a383",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5000",
+                    "path": [
+                        "api",
+                        "v1",
+                        "rooms",
+                        "91a70f53-b451-4328-b57f-967281b4a383"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "5. Toggle Active Status",
+            "request": {
+                "method": "PATCH",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"isActive\": false\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:5000/api/v1/rooms/91a70f53-b451-4328-b57f-967281b4a383/active",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5000",
+                    "path": [
+                        "api",
+                        "v1",
+                        "rooms",
+                        "91a70f53-b451-4328-b57f-967281b4a383",
+                        "active"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "6. Toggle Room Status",
+            "request": {
+                "method": "PATCH",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"status\": \"INACTIVE\"\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:5000/api/v1/rooms/91a70f53-b451-4328-b57f-967281b4a383/status",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5000",
+                    "path": [
+                        "api",
+                        "v1",
+                        "rooms",
+                        "91a70f53-b451-4328-b57f-967281b4a383",
+                        "status"
+                    ]
+                }
+            },
+            "response": []
+        }
 	]
 }

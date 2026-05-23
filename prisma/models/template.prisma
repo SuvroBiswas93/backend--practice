@@ -1,0 +1,12 @@
+model Templates {
+    id              String    @id @default(uuid())
+    templateName    String
+    templateVersion Json
+    storagePath     String
+    config          Json
+    status          String
+    deletedAt       DateTime?
+    hardPurgeAt     DateTime?
+    createdAt       DateTime  @default(now())
+    updatedAt       DateTime  @updatedAt
+}
