@@ -7,6 +7,8 @@ import templateRouter from '@modules/template/template.routes';
 import express from 'express';
 const router: express.Router = express.Router();
 
+import restaurantRouter from '@modules/restaurant/restaurant.routes';
+
 const routes = [
     {
         path: '/auth',
@@ -31,6 +33,10 @@ const routes = [
     {
         path: '/templates',
         route: templateRouter,
+    },
+    {
+        path: '/restaurants',
+        route: restaurantRouter,
     },
 ];
 
