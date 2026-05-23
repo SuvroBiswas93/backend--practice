@@ -1,4 +1,6 @@
+import reservationRouter from '@/app/modules/reservation/reservation.routes';
 import authRouter from '@modules/auth/auth.routes';
+import availabilityRouter from '@modules/availability/availability.route';
 import eventBookingRouter from '@modules/event-booking/event-booking.routes';
 import eventHallRouter from '@modules/event-hall/event-hall.routes';
 import eventRouter from '@modules/event/event.routes';
@@ -25,6 +27,14 @@ const routes = [
     {
         path: '/events',
         route: eventRouter,
+    },
+    {
+        path: '/hotels/:hotelId/availability',
+        route: availabilityRouter,
+    },
+    {
+        path: '/hotels/:hotelId/reservations',
+        route: reservationRouter,
     },
     {
         path: '/event-bookings',
