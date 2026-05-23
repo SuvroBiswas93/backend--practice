@@ -15,6 +15,9 @@ enum UserRole {
     MANAGER
     RECEPTIONIST
     VIEWER
+    WAITER
+    CHEF
+    CASHIER
 }
 
 enum UserStatus {
@@ -109,5 +112,79 @@ enum SubscriptionStatus {
 enum PaymentType {
     CHARGE
     REFUND
+    ADJUSTMENT
+}
+
+enum TableStatus {
+    AVAILABLE
+    RESERVED
+    OCCUPIED
+    CLEANING
+}
+
+enum ReservationStatus {
+    PENDING
+    CONFIRMED
+    CANCELLED
+    SEATED
+    NO_SHOW
+}
+
+enum MenuItemAvailability {
+    IN_STOCK
+    OUT_OF_STOCK
+    SEASONAL
+}
+
+enum OrderType {
+    DINE_IN
+    TAKEAWAY
+    ROOM_SERVICE
+    DELIVERY
+}
+
+enum OrderStatus {
+    DRAFT
+    PLACED
+    IN_KITCHEN
+    READY
+    SERVED
+    CANCELLED
+    CLOSED
+}
+
+enum OrderItemStatus {
+    QUEUED
+    COOKING
+    READY
+    SERVED
+    VOIDED
+}
+
+enum KitchenTicketStatus {
+    PENDING
+    COOKING
+    READY
+    SERVED
+}
+
+enum InvoiceStatus {
+    UNPAID
+    PARTIALLY_PAID
+    PAID
+    VOID
+}
+
+enum RestaurantPaymentMethod {
+    CASH
+    CARD
+    MOBILE_BANKING
+    ONLINE
+}
+
+enum StockMovementType {
+    PURCHASE_IN
+    WASTE_OUT
+    RECIPE_OUT
     ADJUSTMENT
 }

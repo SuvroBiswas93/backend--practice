@@ -1,0 +1,59 @@
+model Outlet {
+    id        String   @id @default(uuid())
+    hotelId   String
+    hotel     Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    name      String
+    isActive  Boolean  @default(true)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    // Relations
+    tables          DiningTable[]
+    reservations    Reservation[]
+    menuCategories  MenuCategory[]
+    orders          RestaurantOrder[]
+    ingredients     Ingredient[]
+    stockLocations  StockLocation[]
+    suppliers       Supplier[]
+    purchases       Purchase[]
+
+    @@map("restaurant_outlets")
+}
+
+model DiningTable {
+    id          String      @id @default(uuid())
+    outletId    String
+    outlet      Outlet      @relation(fields: [outletId], references: [id], onDelete: Cascade)
+    tableNumber String
+    capacity    Int
+    status      TableStatus @default(AVAILABLE)
+    floor       String?
+    createdAt   DateTime    @default(now())
+    updatedAt   DateTime    @updatedAt
+
+    // Relations
+    reservations Reservation[]
+    orders       RestaurantOrder[]
+
+    @@unique([outletId, tableNumber])
+    @@map("restaurant_tables")
+}
+
+model Reservation {
+    id              String            @id @default(uuid())
+    outletId        String
+    outlet          Outlet            @relation(fields: [outletId], references: [id], onDelete: Cascade)
+    tableId         String?
+    table           DiningTable?      @relation(fields: [tableId], references: [id], onDelete: SetNull)
+    customerName    String
+    phone           String
+    reservationTime DateTime
+    guestCount      Int
+    status          ReservationStatus @default(PENDING)
+    notes           String?
+    createdAt       DateTime          @default(now())
+    updatedAt       DateTime          @updatedAt
+
+    @@index([outletId, reservationTime])
+    @@map("restaurant_reservations")
+}

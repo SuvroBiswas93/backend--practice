@@ -34,10 +34,13 @@ model User {
     lockUntil     DateTime?
 
     // Relations
-    ownedHotels      Hotel[]       @relation("HotelOwner")
-    staffAssignments StaffMember[]
-    sessions         Session[]
-    createdEvents    Event[]       @relation("EventCreator")
+    ownedHotels        Hotel[]             @relation("HotelOwner")
+    staffAssignments   StaffMember[]
+    sessions           Session[]
+    createdEvents      Event[]             @relation("EventCreator")
+    createdOrders      RestaurantOrder[]   @relation("OrderCreator")
+    chefTickets        KitchenTicket[]     @relation("ChefTickets")
+    restaurantPayments RestaurantPayment[] @relation("PaymentCreator")
 
     // Subscription
     stripeCustomerId String?        @unique

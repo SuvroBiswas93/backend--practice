@@ -1,0 +1,67 @@
+model RestaurantOrder {
+    id                  String          @id @default(uuid())
+    outletId            String
+    outlet              Outlet          @relation(fields: [outletId], references: [id], onDelete: Cascade)
+    orderNumber         String
+    customerId          String?
+    tableId             String?
+    table               DiningTable?    @relation(fields: [tableId], references: [id], onDelete: SetNull)
+    roomId              String?
+    room                Room?           @relation(fields: [roomId], references: [id], onDelete: SetNull)
+    orderType           OrderType       @default(DINE_IN)
+    status              OrderStatus     @default(DRAFT)
+    subtotalAmount      Decimal         @db.Decimal(10, 2)
+    taxAmount           Decimal         @db.Decimal(10, 2)
+    discountAmount      Decimal         @db.Decimal(10, 2) @default(0.0)
+    serviceChargeAmount Decimal         @db.Decimal(10, 2) @default(0.0)
+    totalAmount         Decimal         @db.Decimal(10, 2)
+    notes               String?
+    placedAt            DateTime?
+    closedAt            DateTime?
+    createdByUserId     String
+    createdBy           User            @relation("OrderCreator", fields: [createdByUserId], references: [id])
+    createdAt           DateTime        @default(now())
+    updatedAt           DateTime        @updatedAt
+
+    // Relations
+    orderItems     RestaurantOrderItem[]
+    kitchenTickets KitchenTicket[]
+    invoices       RestaurantInvoice[]
+
+    @@unique([outletId, orderNumber])
+    @@index([outletId, status, placedAt])
+    @@map("restaurant_orders")
+}
+
+model RestaurantOrderItem {
+    id                 String          @id @default(uuid())
+    orderId            String
+    order              RestaurantOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    menuItemId         String
+    menuItem           MenuItem        @relation(fields: [menuItemId], references: [id])
+    itemNameSnapshot   String
+    unitPriceSnapshot  Decimal         @db.Decimal(10, 2)
+    quantity           Int
+    lineTotal          Decimal         @db.Decimal(10, 2)
+    status             OrderItemStatus @default(QUEUED)
+    notes              String?
+    createdAt          DateTime        @default(now())
+    updatedAt          DateTime        @updatedAt
+
+    @@map("restaurant_order_items")
+}
+
+model KitchenTicket {
+    id                  String              @id @default(uuid())
+    orderId             String
+    order               RestaurantOrder     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    status              KitchenTicketStatus @default(PENDING)
+    startedAt           DateTime?
+    readyAt             DateTime?
+    assignedChefUserId  String?
+    assignedChef        User?               @relation("ChefTickets", fields: [assignedChefUserId], references: [id], onDelete: SetNull)
+    createdAt           DateTime            @default(now())
+    updatedAt           DateTime            @updatedAt
+
+    @@map("restaurant_kitchen_tickets")
+}

@@ -29,7 +29,8 @@ model Room {
 
     availabilityBlocks Availability[]
 
-    bookings Booking[]
+    bookings         Booking[]
+    restaurantOrders RestaurantOrder[]
 
     createdAt          DateTime           @default(now())
     updatedAt          DateTime           @updatedAt

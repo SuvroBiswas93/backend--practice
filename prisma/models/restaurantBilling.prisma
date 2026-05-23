@@ -1,0 +1,30 @@
+model RestaurantInvoice {
+    id            String            @id @default(uuid())
+    orderId       String
+    order         RestaurantOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    invoiceNumber String            @unique
+    status        InvoiceStatus     @default(UNPAID)
+    issuedAt      DateTime          @default(now())
+    totalAmount   Decimal           @db.Decimal(10, 2)
+    createdAt     DateTime          @default(now())
+    updatedAt     DateTime          @updatedAt
+    payments      RestaurantPayment[]
+
+    @@map("restaurant_invoices")
+}
+
+model RestaurantPayment {
+    id                 String                  @id @default(uuid())
+    invoiceId          String
+    invoice            RestaurantInvoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+    paymentMethod      RestaurantPaymentMethod
+    amount             Decimal                 @db.Decimal(10, 2)
+    providerReference  String?
+    paidAt             DateTime                @default(now())
+    createdByUserId    String
+    createdByUser      User                    @relation("PaymentCreator", fields: [createdByUserId], references: [id])
+    createdAt          DateTime                @default(now())
+    updatedAt          DateTime                @updatedAt
+
+    @@map("restaurant_payments")
+}
