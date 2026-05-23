@@ -1,0 +1,25 @@
+model Gallery {
+    id String @id @default(uuid())
+
+    hotelId String
+    hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+    type          GalleryType
+    mediaType     MediaType
+    url           String
+    publicId      String?
+    caption       String?
+    altText       String?
+
+    uploadedBy String
+    user       User   @relation(fields: [uploadedBy], references: [id], onDelete: Cascade)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([hotelId])
+    @@index([type])
+    @@index([uploadedBy])
+    @@index([createdAt])
+    @@map("galleries")
+}

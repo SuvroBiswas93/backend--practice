@@ -1,6 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { EventHallAvailabilityStatus, EventStatus, EventType, HotelStatus, PlanTier, UserRole, UserStatus } from '../src/generated/prisma/enums';
 import { prisma } from '../src/lib/prisma';
+import { seedGallery } from './seed-model/gallery.seed';
 
 const addDays = (date: Date, days: number) => {
     const nextDate = new Date(date);
@@ -280,12 +281,22 @@ const main = async () => {
         ),
     );
 
+    /**
+     * Dependency 5: Gallery items with varied media types
+     */
+    const galleries = await seedGallery({
+        hotelId: hotel.id,
+        userId: owner.id,
+        hotelName: hotel.name,
+    });
+
     console.log('✅ Seed completed successfully!');
     console.table({
         users: `${1 + 1 + staffUsers.length} total (1 owner, 1 admin, ${staffUsers.length} staff)`,
         hotels: `${hotels.length} hotels created (${hotels.filter((h) => h.published).length} published)`,
         eventHalls: `${eventHalls.length} halls created`,
         events: `${eventTitles.length} events created`,
+        galleries: `${galleries.length} gallery items created`,
     });
 };
 
