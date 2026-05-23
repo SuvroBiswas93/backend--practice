@@ -2,6 +2,7 @@ import { faker } from '@faker-js/faker';
 import { EventHallAvailabilityStatus, EventStatus, EventType, HotelStatus, PlanTier, UserRole, UserStatus } from '../src/generated/prisma/enums';
 import { prisma } from '../src/lib/prisma';
 import { seedGallery } from './seed-model/gallery.seed';
+import { seedEventBooking } from './seed-model/event-booking.seed';
 
 const addDays = (date: Date, days: number) => {
     const nextDate = new Date(date);
@@ -289,6 +290,11 @@ const main = async () => {
         userId: owner.id,
         hotelName: hotel.name,
     });
+
+    /**
+     * Dependency 6: Event bookings for the created events
+     */
+    await seedEventBooking();
 
     console.log('✅ Seed completed successfully!');
     console.table({

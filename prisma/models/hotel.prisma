@@ -42,6 +42,7 @@ model Hotel {
     analytics    HotelAnalytics?
     events       Event[]
     galleries    Gallery[]
+    eventBookings EventBooking[]
 
 
     createdAt  DateTime    @default(now())

@@ -38,6 +38,7 @@ model User {
     staffAssignments StaffMember[]
     sessions         Session[]
     createdEvents    Event[]       @relation("EventCreator")
+    eventBookings    EventBooking[]
 
     // Subscription
     stripeCustomerId String?        @unique
