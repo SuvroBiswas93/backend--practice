@@ -7,6 +7,8 @@ model StaffMember {
     user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
     role        UserRole @default(VIEWER)
+    roleId      String?
+    assignedRole Role?   @relation("StaffRoleAssignment", fields: [roleId], references: [id], onDelete: SetNull)
     permissions Json?    @default("{}")
 
     invitedBy  String?
@@ -21,4 +23,5 @@ model StaffMember {
     @@unique([hotelId, userId])
     @@index([hotelId])
     @@index([userId])
+    @@index([roleId])
 }

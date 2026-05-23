@@ -37,6 +37,7 @@ model Hotel {
 
     rooms        Room[]
     staffMembers StaffMember[]
+    roles        Role[]
     coupons      CouponCode[]
     analytics    HotelAnalytics?
     events       Event[]
