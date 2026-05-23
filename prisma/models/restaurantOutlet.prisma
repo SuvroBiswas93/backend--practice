@@ -9,7 +9,7 @@ model Outlet {
 
     // Relations
     tables          DiningTable[]
-    reservations    Reservation[]
+    reservations    TableReservation[]
     menuCategories  MenuCategory[]
     orders          RestaurantOrder[]
     ingredients     Ingredient[]
@@ -32,14 +32,14 @@ model DiningTable {
     updatedAt   DateTime    @updatedAt
 
     // Relations
-    reservations Reservation[]
+    reservations TableReservation[]
     orders       RestaurantOrder[]
 
     @@unique([outletId, tableNumber])
     @@map("restaurant_tables")
 }
 
-model Reservation {
+model TableReservation {
     id              String            @id @default(uuid())
     outletId        String
     outlet          Outlet            @relation(fields: [outletId], references: [id], onDelete: Cascade)

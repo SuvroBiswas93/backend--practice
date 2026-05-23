@@ -1,80 +1,67 @@
-import * as crypto from 'crypto';
-import {
-    type MenuCategory,
-    type MenuItem,
-    type CreateMenuCategoryInput,
-    type CreateMenuItemInput,
-    type UpdateMenuItemInput,
-    MenuItemAvailability,
-} from './menu.interface';
+import { prisma } from '@/lib/prisma';
+import { type CreateMenuCategoryInput, type CreateMenuItemInput, type UpdateMenuItemInput } from './menu.interface';
 
-// Temporary in-memory DBs
-export const mockMenuCategoriesDb: MenuCategory[] = [];
-export const mockMenuItemsDb: MenuItem[] = [];
+// --- Category ---
 
-// --- Category Service ---
-export async function createMenuCategory(outletId: string, data: CreateMenuCategoryInput): Promise<MenuCategory> {
-    const newCategory: MenuCategory = {
-        id: crypto.randomUUID(),
-        outletId,
-        name: data.name,
-        sortOrder: data.sortOrder ?? mockMenuCategoriesDb.length,
-        isActive: data.isActive ?? true,
-    };
+export const createMenuCategory = async (outletId: string, data: CreateMenuCategoryInput) => {
+    return prisma.menuCategory.create({
+        data: {
+            outletId,
+            name: data.name,
+            sortOrder: data.sortOrder ?? 0,
+            isActive: data.isActive ?? true,
+        },
+    });
+};
 
-    mockMenuCategoriesDb.push(newCategory);
-    return newCategory;
-}
+export const getMenuCategories = async (outletId: string) => {
+    return prisma.menuCategory.findMany({
+        where: { outletId },
+        orderBy: { sortOrder: 'asc' },
+    });
+};
 
-export async function getMenuCategories(outletId: string): Promise<MenuCategory[]> {
-    return mockMenuCategoriesDb
-        .filter((cat) => cat.outletId === outletId)
-        .sort((a, b) => a.sortOrder - b.sortOrder);
-}
+// --- Menu Items ---
 
-// --- Menu Item Service ---
-export async function createMenuItem(data: CreateMenuItemInput): Promise<MenuItem> {
-    const now = new Date().toISOString();
+export const createMenuItem = async (data: CreateMenuItemInput) => {
+    return prisma.menuItem.create({
+        data: {
+            categoryId: data.categoryId,
+            name: data.name,
+            sku: data.sku ?? null,
+            price: data.price,
+            imageUrl: data.imageUrl ?? null,
+            availability: data.availability ?? 'IN_STOCK',
+            taxProfileId: data.taxProfileId ?? null,
+        },
+    });
+};
 
-    const newItem: MenuItem = {
-        id: crypto.randomUUID(),
-        categoryId: data.categoryId,
-        name: data.name,
-        sku: data.sku ?? null,
-        price: data.price,
-        imageUrl: data.imageUrl ?? null,
-        availability: data.availability ?? MenuItemAvailability.IN_STOCK,
-        taxProfileId: data.taxProfileId ?? null,
-        createdAt: now,
-        updatedAt: now,
-    };
+export const getMenuItemsByCategory = async (categoryId: string) => {
+    return prisma.menuItem.findMany({
+        where: { categoryId },
+    });
+};
 
-    mockMenuItemsDb.push(newItem);
-    return newItem;
-}
+export const updateMenuItem = async (itemId: string, data: UpdateMenuItemInput) => {
+    const item = await prisma.menuItem.findUnique({
+        where: { id: itemId },
+    });
 
-export async function getMenuItemsByCategory(categoryId: string): Promise<MenuItem[]> {
-    return mockMenuItemsDb.filter((item) => item.categoryId === categoryId);
-}
-
-export async function updateMenuItem(
-    itemId: string,
-    data: UpdateMenuItemInput
-): Promise<MenuItem> {
-    const index = mockMenuItemsDb.findIndex((item) => item.id === itemId);
-
-    if (index === -1) {
+    if (!item) {
         throw new Error('Menu item not found');
     }
 
-    const currentItem = mockMenuItemsDb[index]!;
-
-    const updatedItem: MenuItem = {
-        ...currentItem,
-        ...data,
-        updatedAt: new Date().toISOString(),
-    };
-
-    mockMenuItemsDb[index] = updatedItem;
-    return updatedItem;
-}
+    return prisma.menuItem.update({
+        where: { id: itemId },
+        data: {
+            ...(data.categoryId !== undefined && { categoryId: data.categoryId }),
+            ...(data.name !== undefined && { name: data.name }),
+            ...(data.sku !== undefined && { sku: data.sku }),
+            ...(data.price !== undefined && { price: data.price }),
+            ...(data.imageUrl !== undefined && { imageUrl: data.imageUrl }),
+            ...(data.availability !== undefined && { availability: data.availability }),
+            ...(data.taxProfileId !== undefined && { taxProfileId: data.taxProfileId }),
+        },
+    });
+};

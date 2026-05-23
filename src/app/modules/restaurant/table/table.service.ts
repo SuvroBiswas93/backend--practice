@@ -1,49 +1,40 @@
-import * as crypto from 'crypto';
-import { type DiningTable, type CreateTableInput, type UpdateTableInput, TableStatus } from './table.interface';
+import { prisma } from '@/lib/prisma';
+import { type CreateTableInput, type UpdateTableInput } from './table.interface';
 
-// Temporary in-memory DB
-export const mockTablesDb: DiningTable[] = [];
+export const createTable = async (data: CreateTableInput) => {
+    return prisma.diningTable.create({
+        data: {
+            outletId: data.outletId,
+            tableNumber: data.tableNumber,
+            capacity: data.capacity,
+            status: 'AVAILABLE',
+            floor: data.floor ?? null,
+        },
+    });
+};
 
-export async function createTable(data: CreateTableInput): Promise<DiningTable> {
-    const now = new Date().toISOString();
+export const getTablesByOutlet = async (outletId: string) => {
+    return prisma.diningTable.findMany({
+        where: { outletId },
+    });
+};
 
-    const newTable: DiningTable = {
-        id: crypto.randomUUID(),
-        outletId: data.outletId,
-        tableNumber: data.tableNumber,
-        capacity: data.capacity,
-        status: TableStatus.AVAILABLE,
-        floor: data.floor ?? null,
-        createdAt: now,
-        updatedAt: now,
-    };
+export const updateTable = async (tableId: string, data: UpdateTableInput) => {
+    const table = await prisma.diningTable.findUnique({
+        where: { id: tableId },
+    });
 
-    mockTablesDb.push(newTable);
-    return newTable;
-}
-
-export async function getTablesByOutlet(outletId: string): Promise<DiningTable[]> {
-    return mockTablesDb.filter((table) => table.outletId === outletId);
-}
-
-export async function updateTable(
-    tableId: string,
-    data: UpdateTableInput
-): Promise<DiningTable> {
-    const index = mockTablesDb.findIndex((table) => table.id === tableId);
-
-    if (index === -1) {
+    if (!table) {
         throw new Error('Table not found');
     }
 
-    const currentTable = mockTablesDb[index]!;
-
-    const updatedTable: DiningTable = {
-        ...currentTable,
-        ...data,
-        updatedAt: new Date().toISOString(),
-    };
-
-    mockTablesDb[index] = updatedTable;
-    return updatedTable;
-}
+    return prisma.diningTable.update({
+        where: { id: tableId },
+        data: {
+            ...(data.tableNumber !== undefined && { tableNumber: data.tableNumber }),
+            ...(data.capacity !== undefined && { capacity: data.capacity }),
+            ...(data.status !== undefined && { status: data.status }),
+            ...(data.floor !== undefined && { floor: data.floor }),
+        },
+    });
+};

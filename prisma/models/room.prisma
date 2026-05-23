@@ -29,7 +29,6 @@ model Room {
 
     availabilityBlocks Availability[]
 
-    bookings         Booking[]
     restaurantOrders RestaurantOrder[]
     // HMS: room type selected in Reservations (assigned physically at check-in)
     reservationRooms ReservationRoom[] @relation("ReservationRooms")

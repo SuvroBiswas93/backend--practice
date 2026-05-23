@@ -55,6 +55,43 @@ enum RoomStatus {
     INACTIVE
 }
 
+enum FacilityType {
+    POOL
+    SPA
+    GYM
+    PARKING
+    WIFI
+    RESTAURANT
+    BAR
+    BUSINESS_CENTER
+    CONFERENCE_ROOM
+    OTHER
+}
+
+enum FacilityAvailabilityStatus {
+    AVAILABLE
+    UNAVAILABLE
+    MAINTENANCE
+}
+
+enum GalleryType {
+    HOTEL
+    ROOM
+    FACILITY
+    EVENT
+}
+
+enum MediaType {
+    IMAGE
+    VIDEO
+}
+
+enum HotelStatus {
+    ACTIVE
+    INACTIVE
+    SUSPENDED
+}
+
 enum BookingStatus {
     PENDING
     CONFIRMED

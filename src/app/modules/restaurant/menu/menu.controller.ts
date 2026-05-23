@@ -7,70 +7,77 @@ import {
     getMenuItemsByCategory,
     updateMenuItem,
 } from './menu.service';
-import logger from '@config/winston.config';
+import { successResponse } from '@/app/utils/successResponse';
+import errorResponse from '@/app/utils/errorResponse';
 
-// Categories
 export const createMenuCategoryHandler = async (req: Request, res: Response) => {
     try {
-        const { outletId } = req.params;
-        const category = await createMenuCategory(outletId as string, req.body as CreateMenuCategoryInput);
+        const category = await createMenuCategory(req.params.outletId as string, req.body as CreateMenuCategoryInput);
 
-        res.status(201).json({ success: true, data: category });
-    } catch (error) {
-        logger.error('Failed to create menu category', error);
-        res.status(400).json({ success: false, message: 'Failed to create menu category', error });
+        return successResponse(res, {
+            statusCode: 201,
+            message: 'Menu category created successfully',
+            data: category,
+        });
+    } catch (error: any) {
+        return errorResponse({ res, message: error.message });
     }
 };
 
 export const getMenuCategoriesHandler = async (req: Request, res: Response) => {
     try {
-        const { outletId } = req.params;
-        const categories = await getMenuCategories(outletId as string);
+        const categories = await getMenuCategories(req.params.outletId as string);
 
-        res.status(200).json({ success: true, data: categories });
-    } catch (error) {
-        logger.error('Failed to fetch menu categories', error);
-        res.status(400).json({ success: false, message: 'Failed to fetch categories', error });
+        return successResponse(res, {
+            message: 'Menu categories fetched successfully',
+            data: categories,
+        });
+    } catch (error: any) {
+        return errorResponse({ res, message: error.message });
     }
 };
 
-// Menu Items
 export const createMenuItemHandler = async (req: Request, res: Response) => {
     try {
         const item = await createMenuItem(req.body as CreateMenuItemInput);
 
-        res.status(201).json({ success: true, data: item });
-    } catch (error) {
-        logger.error('Failed to create menu item', error);
-        res.status(400).json({ success: false, message: 'Failed to create item', error });
+        return successResponse(res, {
+            statusCode: 201,
+            message: 'Menu item created successfully',
+            data: item,
+        });
+    } catch (error: any) {
+        return errorResponse({ res, message: error.message });
     }
 };
 
 export const getMenuItemsHandler = async (req: Request, res: Response) => {
     try {
-        const { categoryId } = req.query; // Filter by category
-        
+        const { categoryId } = req.query;
         if (!categoryId) {
-            return res.status(400).json({ success: false, message: 'categoryId query param is required' });
+            return errorResponse({ res, message: 'categoryId query param is required' });
         }
 
         const items = await getMenuItemsByCategory(categoryId as string);
 
-        res.status(200).json({ success: true, data: items });
-    } catch (error) {
-        logger.error('Failed to fetch menu items', error);
-        res.status(400).json({ success: false, message: 'Failed to fetch items', error });
+        return successResponse(res, {
+            message: 'Menu items fetched successfully',
+            data: items,
+        });
+    } catch (error: any) {
+        return errorResponse({ res, message: error.message });
     }
 };
 
 export const updateMenuItemHandler = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
-        const item = await updateMenuItem(id as string, req.body as UpdateMenuItemInput);
+        const item = await updateMenuItem(req.params.id as string, req.body as UpdateMenuItemInput);
 
-        res.status(200).json({ success: true, data: item });
+        return successResponse(res, {
+            message: 'Menu item updated successfully',
+            data: item,
+        });
     } catch (error: any) {
-        logger.error('Failed to update menu item', error);
-        res.status(400).json({ success: false, message: error.message });
+        return errorResponse({ res, message: error.message });
     }
 };

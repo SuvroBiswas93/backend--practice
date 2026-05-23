@@ -1,9 +1,9 @@
 import type { Request, Response } from 'express';
 import { type CreateOutletInput, type UpdateOutletInput } from './outlet.interface';
 import { createOutlet, getOutletsForList, getOutletById, updateOutlet, toggleOutletStatus } from './outlet.service';
-import logger from '@config/winston.config';
+import { successResponse } from '@/app/utils/successResponse';
+import errorResponse from '@/app/utils/errorResponse';
 
-// Extracts hotelId from the authenticated user's JWT payload.
 const getHotelId = (req: Request): string => {
     return (req as any).user?.hotelId || 'mock-hotel-123';
 };
@@ -13,14 +13,13 @@ export const createOutletHandler = async (req: Request, res: Response) => {
         const hotelId = getHotelId(req);
         const outlet = await createOutlet(hotelId, req.body as CreateOutletInput);
 
-        res.status(201).json({
-            success: true,
+        return successResponse(res, {
+            statusCode: 201,
             message: 'Restaurant outlet created successfully',
             data: outlet,
         });
-    } catch (error) {
-        logger.error('Failed to create restaurant outlet', error);
-        res.status(400).json({ success: false, message: 'Failed to create outlet', error });
+    } catch (error: any) {
+        return errorResponse({ res, message: error.message });
     }
 };
 
@@ -29,65 +28,57 @@ export const getAllOutletsHandler = async (req: Request, res: Response) => {
         const hotelId = getHotelId(req);
         const outlets = await getOutletsForList(hotelId);
 
-        res.status(200).json({
-            success: true,
+        return successResponse(res, {
             message: 'Restaurant outlets fetched successfully',
             data: outlets,
         });
-    } catch (error) {
-        logger.error('Failed to fetch restaurant outlets', error);
-        res.status(400).json({ success: false, message: 'Failed to fetch outlets', error });
+    } catch (error: any) {
+        return errorResponse({ res, message: error.message });
     }
 };
 
 export const getOutletByIdHandler = async (req: Request, res: Response) => {
     try {
         const hotelId = getHotelId(req);
-        const { id } = req.params;
-        const outlet = await getOutletById(hotelId, id as string);
+        const outlet = await getOutletById(hotelId, req.params.id as string);
 
         if (!outlet) {
-            return res.status(404).json({ success: false, message: 'Outlet not found' });
+            return errorResponse({ res, statusCode: 404, message: 'Outlet not found' });
         }
 
-        res.status(200).json({
-            success: true,
+        return successResponse(res, {
             message: 'Outlet fetched successfully',
             data: outlet,
         });
-    } catch (error) {
-        logger.error('Failed to fetch outlet', error);
-        res.status(400).json({ success: false, message: 'Failed to fetch outlet', error });
+    } catch (error: any) {
+        return errorResponse({ res, message: error.message });
     }
 };
 
 export const updateOutletHandler = async (req: Request, res: Response) => {
     try {
         const hotelId = getHotelId(req);
-        const { id } = req.params;
-        const outlet = await updateOutlet(hotelId, id as string, req.body as UpdateOutletInput);
+        const outlet = await updateOutlet(hotelId, req.params.id as string, req.body as UpdateOutletInput);
 
-        res.status(200).json({ success: true, data: outlet });
+        return successResponse(res, {
+            message: 'Outlet updated successfully',
+            data: outlet,
+        });
     } catch (error: any) {
-        logger.error('Failed to update outlet', error);
-        res.status(400).json({ success: false, message: error.message });
+        return errorResponse({ res, message: error.message });
     }
 };
 
 export const toggleOutletStatusHandler = async (req: Request, res: Response) => {
     try {
         const hotelId = getHotelId(req);
-        const { id } = req.params;
-        const { isActive } = req.body;
+        const outlet = await toggleOutletStatus(hotelId, req.params.id as string, req.body.isActive as boolean);
 
-        const outlet = await toggleOutletStatus(hotelId, id as string, isActive as boolean);
-
-        res.status(200).json({
-            success: true,
+        return successResponse(res, {
+            message: 'Outlet status updated successfully',
             data: outlet,
         });
     } catch (error: any) {
-        logger.error('Failed to toggle outlet status', error);
-        res.status(400).json({ success: false, message: error.message });
+        return errorResponse({ res, message: error.message });
     }
 };
