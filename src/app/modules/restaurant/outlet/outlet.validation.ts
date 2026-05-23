@@ -20,9 +20,6 @@ export const outletIdParamsSchema = z.object({
 
 export const toggleOutletStatusSchema = z.object({
     body: z.object({
-        isActive: z.boolean({
-            required_error: 'isActive is required',
-            invalid_type_error: 'isActive must be a boolean',
-        }),
+        isActive: z.boolean(),
     }),
 });
