@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import type { Prisma } from '../../../generated/prisma/client';
+import { Prisma } from '../../../generated/prisma/client';
 import { BookingStatusEnum, PaymentStatusEnum, type CreateEventBookingInput, type EventBookingListQuery, type UpdateEventBookingInput, type PaginatedEventBookingResponse } from './event-booking.interface';
 
 const ensureUserExists = async (userId: string) => {
@@ -354,16 +354,6 @@ export const confirmEventBooking = async (bookingId: string, paymentRef?: string
     return serializeEventBooking(updatedBooking);
 };
 
-export const eventBookingService = {
-    createEventBooking,
-    getEventBookings,
-    getUserEventBookings,
-    getEventBookingById,
-    cancelEventBooking,
-    confirmEventBooking,
-    updateEventBookingPaymentStatus,
-};
-
 export const updateEventBookingPaymentStatus = async (bookingId: string, data: UpdateEventBookingInput) => {
     const booking = await prisma.eventBooking.findUnique({
         where: { id: bookingId },
@@ -402,3 +392,14 @@ export const updateEventBookingPaymentStatus = async (bookingId: string, data: U
 
     return serializeEventBooking(updatedBooking);
 };
+
+export const eventBookingService = {
+    createEventBooking,
+    getEventBookings,
+    getUserEventBookings,
+    getEventBookingById,
+    cancelEventBooking,
+    confirmEventBooking,
+    updateEventBookingPaymentStatus,
+};
+
