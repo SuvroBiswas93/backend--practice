@@ -1,0 +1,159 @@
+// ─── HMS/PMS Guest Profile ────────────────────────────────────────────────────
+// One guest record per hotel (upserted on email match so repeat guests are
+// recognised). Linked to all their Reservations.
+
+model Guest {
+    id      String @id @default(uuid())
+    hotelId String
+    hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+    firstName      String
+    lastName       String
+    email          String
+    phone          String
+    nationality    String?
+    passportNumber String?
+
+    // Relations
+    reservations Reservation[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([hotelId, email])
+    @@index([hotelId])
+    @@index([email])
+    @@map("guests")
+}
+
+// ─── Reservation ──────────────────────────────────────────────────────────────
+// The primary HMS booking entity. A Reservation can span multiple room types,
+// include add-on services, and track its full payment lifecycle.
+
+model Reservation {
+    id      String @id @default(uuid())
+    hotelId String
+    hotel   Hotel  @relation(fields: [hotelId], references: [id])
+
+    guestId String
+    guest   Guest  @relation(fields: [guestId], references: [id])
+
+    bookingReference String @unique // e.g. BK-2025-XYZABC
+
+    checkIn     DateTime
+    checkOut    DateTime
+    totalNights Int
+
+    totalAmount       Decimal           @db.Decimal(12, 2)
+    reservationStatus ReservationStatus @default(PENDING)
+    paymentStatus     PaymentStatus     @default(PENDING)
+
+    source    String  @default("WEBSITE") // ReservationSource enum value as string
+    notes     String? @db.Text
+    promoCode String?
+
+    createdBy String  // userId or "GUEST"
+    updatedBy String?
+
+    // Relations
+    rooms    ReservationRoom[]
+    services ReservationService[]
+    payments Payment[]
+
+    // Soft delete / audit trail
+    deletedAt DateTime?
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+
+    @@index([hotelId])
+    @@index([guestId])
+    @@index([bookingReference])
+    @@index([reservationStatus])
+    @@index([checkIn, checkOut])
+    @@index([deletedAt])
+    @@map("reservations")
+}
+
+// ─── Reservation Room ─────────────────────────────────────────────────────────
+// Each row represents one room-type selection within a Reservation.
+// Physical rooms are only assigned at check-in via assignedRoomIds.
+
+model ReservationRoom {
+    id            String      @id @default(uuid())
+    reservationId String
+    reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+
+    // roomTypeId → Room.id  (Room acts as RoomType in this system)
+    roomTypeId String
+    roomType   Room   @relation("ReservationRooms", fields: [roomTypeId], references: [id])
+
+    ratePlanId String
+    ratePlan   RatePlan @relation(fields: [ratePlanId], references: [id])
+
+    adults   Int
+    children Int @default(0)
+    quantity Int @default(1)
+
+    // Price locked at time of booking (minor currency units)
+    roomPrice Decimal @db.Decimal(12, 2)
+
+    // Physical rooms assigned at check-in (Room.id[])
+    assignedRoomIds String[]
+
+    createdAt DateTime @default(now())
+
+    @@index([reservationId])
+    @@index([roomTypeId])
+    @@map("reservation_rooms")
+}
+
+// ─── Reservation Service (add-ons / extra charges) ───────────────────────────
+// Covers both pre-booked services (linked to HotelService catalogue) and
+// ad-hoc charges added at check-out (no serviceId).
+
+model ReservationService {
+    id            String      @id @default(uuid())
+    reservationId String
+    reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+
+    // Optional FK to hotel service catalogue; null for ad-hoc charges
+    serviceId    String?
+    hotelService HotelService? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+    serviceName String
+    quantity    Int
+    unitPrice   Decimal @db.Decimal(10, 2)
+    totalPrice  Decimal @db.Decimal(10, 2)
+
+    createdAt DateTime @default(now())
+
+    @@index([reservationId])
+    @@index([serviceId])
+    @@map("reservation_services")
+}
+
+// ─── Hotel Service Catalogue ──────────────────────────────────────────────────
+// Defines the add-on services a hotel offers (spa, airport transfer, etc.).
+// Referenced by ReservationService when a guest pre-books an add-on.
+
+model HotelService {
+    id      String @id @default(uuid())
+    hotelId String
+    hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+    name        String
+    description String? @db.Text
+    category    String? // e.g. "SPA", "DINING", "TRANSPORT", "WELLNESS"
+    price       Decimal @db.Decimal(10, 2)
+    isActive    Boolean @default(true)
+
+    // Relations
+    reservationServices ReservationService[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([hotelId])
+    @@index([hotelId, isActive])
+    @@map("hotel_services")
+}

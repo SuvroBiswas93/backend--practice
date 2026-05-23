@@ -46,6 +46,10 @@ model User {
     stripeCustomerId String?        @unique
     subscriptions    Subscription[]
 
+    // Gallery relation
+    galleries        Gallery[]
+
+
     // Timestamps
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt

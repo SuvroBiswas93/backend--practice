@@ -86,6 +86,7 @@ export interface AvailableRoom {
     pricing: PricingInfo;
 }
 
+
 // ─── Daily Availability (for a specific room over a date range) ───────────────
 
 export interface DailyAvailabilityEntry {

@@ -2,20 +2,35 @@ import { z } from 'zod';
 
 // ─── Booking Status (mirrors Prisma enum) ─────────────────────────────────────
 
-export const BookingStatusEnum = z.enum(['PENDING', 'CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'CANCELLED', 'NO_SHOW', 'REFUNDED']);
+export const BookingStatusEnum = z.enum([
+    'PENDING',
+    'CONFIRMED',
+    'CHECKED_IN',
+    'CHECKED_OUT',
+    'CANCELLED',
+    'NO_SHOW',
+    'REFUNDED',
+]);
 export type BookingStatus = z.infer<typeof BookingStatusEnum>;
 
 // ─── Search Availability ──────────────────────────────────────────────────────
 
 export const searchAvailabilitySchema = z
     .object({
-        checkIn: z.coerce.date().refine((d) => d >= new Date(new Date().setHours(0, 0, 0, 0)), {
-            message: 'Check-in date cannot be in the past',
-        }),
+        checkIn: z.coerce
+            .date()
+            .refine((d) => d >= new Date(new Date().setHours(0, 0, 0, 0)), {
+                message: 'Check-in date cannot be in the past',
+            }),
         checkOut: z.coerce.date(),
         adults: z.coerce.number().int().min(1, 'At least 1 adult required').max(20).default(1),
         children: z.coerce.number().int().min(0).max(20).default(0),
-        rooms: z.coerce.number().int().min(1, 'At least 1 room required').max(10, 'Maximum 10 rooms per search').default(1),
+        rooms: z.coerce
+            .number()
+            .int()
+            .min(1, 'At least 1 room required')
+            .max(10, 'Maximum 10 rooms per search')
+            .default(1),
         promoCode: z.string().trim().max(50).optional(),
     })
     .refine((data) => data.checkOut > data.checkIn, {
@@ -24,7 +39,8 @@ export const searchAvailabilitySchema = z
     })
     .refine(
         (data) => {
-            const nights = (data.checkOut.getTime() - data.checkIn.getTime()) / (1000 * 60 * 60 * 24);
+            const nights =
+                (data.checkOut.getTime() - data.checkIn.getTime()) / (1000 * 60 * 60 * 24);
             return nights <= 365;
         },
         { message: 'Stay cannot exceed 365 nights', path: ['checkOut'] },
@@ -35,8 +51,16 @@ export type SearchAvailabilityDto = z.infer<typeof searchAvailabilitySchema>;
 // ─── Calendar Query ───────────────────────────────────────────────────────────
 
 export const calendarQuerySchema = z.object({
-    year: z.coerce.number().int().min(2020, 'Year must be >= 2020').max(2100, 'Year must be <= 2100'),
-    month: z.coerce.number().int().min(1, 'Month must be 1-12').max(12, 'Month must be 1-12'),
+    year: z.coerce
+        .number()
+        .int()
+        .min(2020, 'Year must be >= 2020')
+        .max(2100, 'Year must be <= 2100'),
+    month: z.coerce
+        .number()
+        .int()
+        .min(1, 'Month must be 1-12')
+        .max(12, 'Month must be 1-12'),
     roomId: z.string().uuid('roomId must be a valid UUID').optional(),
 });
 
@@ -96,7 +120,10 @@ export type UnblockDatesDto = z.infer<typeof unblockDatesSchema>;
 export const setDatePriceSchema = z.object({
     roomId: z.string().uuid(),
     date: z.coerce.date(),
-    priceOverride: z.number().positive('Price override must be positive').nullable(),
+    priceOverride: z
+        .number()
+        .positive('Price override must be positive')
+        .nullable(),
 });
 
 export type SetDatePriceDto = z.infer<typeof setDatePriceSchema>;
@@ -115,8 +142,9 @@ export const checkAvailabilitySchema = z
         message: 'checkOut must be after checkIn',
         path: ['checkOut'],
     });
-export const searchAvailabilityPSchema = z.object({
-    hotelId: z.uuid(),
-});
+ export   const searchAvailabilityPSchema = z.object({
+   hotelId: z.uuid(),
+
+ })
 
 export type CheckAvailabilityDto = z.infer<typeof checkAvailabilitySchema>;

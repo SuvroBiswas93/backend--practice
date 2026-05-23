@@ -1,11 +1,19 @@
-import type { NextFunction, Request, Response } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 
 import { StatusCodes } from 'http-status-codes';
 
 import { successResponse } from '@utils/successResponse';
 import { availabilityService } from './availability.service';
 
-import type { BlockDatesDto, CalendarQueryDto, RoomAvailabilityQueryDto, RoomIdParamDto, SearchAvailabilityDto, SetDatePriceDto, UnblockDatesDto } from './availability.validation';
+import type {
+    SearchAvailabilityDto,
+    CalendarQueryDto,
+    RoomAvailabilityQueryDto,
+    RoomIdParamDto,
+    BlockDatesDto,
+    UnblockDatesDto,
+    SetDatePriceDto,
+} from './availability.validation';
 
 // ─── AvailabilityController Class ─────────────────────────────────────────────
 //
@@ -60,13 +68,21 @@ class AvailabilityController {
      * GET /api/v1/hotels/:hotelId/availability/:roomId/daily?checkIn=...&checkOut=...
      * Public — room detail page date picker.
      */
-    async getRoomDailyAvailability(req: Request, res: Response, next: NextFunction): Promise<void> {
+    async getRoomDailyAvailability(
+        req: Request,
+        res: Response,
+        next: NextFunction,
+    ): Promise<void> {
         try {
             const hotelId = req.params['hotelId'] as string;
             const { roomId } = req.params as RoomIdParamDto;
             const query = req.query as unknown as RoomAvailabilityQueryDto;
 
-            const result = await availabilityService.getRoomDailyAvailability(hotelId, roomId, query);
+            const result = await availabilityService.getRoomDailyAvailability(
+                hotelId,
+                roomId,
+                query,
+            );
             successResponse(res, {
                 statusCode: StatusCodes.OK,
                 message: 'Room availability fetched successfully',
@@ -81,13 +97,21 @@ class AvailabilityController {
      * GET /api/v1/hotels/:hotelId/availability/:roomId/check?checkIn=...&checkOut=...
      * Public — quick boolean availability check used before booking.
      */
-    async checkRoomAvailability(req: Request, res: Response, next: NextFunction): Promise<void> {
+    async checkRoomAvailability(
+        req: Request,
+        res: Response,
+        next: NextFunction,
+    ): Promise<void> {
         try {
             const { roomId } = req.params as RoomIdParamDto;
             const query = req.query as unknown as RoomAvailabilityQueryDto;
             const { checkIn, checkOut } = query;
 
-            const result = await availabilityService.checkRoomAvailability(roomId, checkIn, checkOut);
+            const result = await availabilityService.checkRoomAvailability(
+                roomId,
+                checkIn,
+                checkOut,
+            );
             successResponse(res, {
                 statusCode: StatusCodes.OK,
                 message: 'Availability check completed',
