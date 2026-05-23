@@ -26,7 +26,7 @@ router.get('/type/filter', getGalleriesByType);
 // Protected routes - SUPER_ADMIN and OWNER only
 router.post(
     '/',
-    authenticate(),
+    authenticate,
     authorize('SUPER_ADMIN', 'OWNER', 'ADMIN'),
     validateRequest(createGallerySchema),
     createGallery
@@ -34,7 +34,7 @@ router.post(
 
 router.patch(
     '/:id',
-    authenticate(),
+    authenticate,
     authorize('SUPER_ADMIN', 'OWNER', 'ADMIN'),
     validateRequest(galleryIdSchema, 'params'),
     validateRequest(updateGallerySchema),
@@ -43,7 +43,7 @@ router.patch(
 
 router.delete(
     '/:id',
-    authenticate(),
+    authenticate,
     authorize('SUPER_ADMIN', 'OWNER', 'ADMIN'),
     validateRequest(galleryIdSchema, 'params'),
     deleteGallery

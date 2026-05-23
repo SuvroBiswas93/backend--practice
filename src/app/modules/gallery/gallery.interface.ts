@@ -1,15 +1,6 @@
-export enum GalleryType {
-    HOTEL = 'HOTEL',
-    ROOM = 'ROOM',
-    EVENT = 'EVENT',
-    FACILITY = 'FACILITY',
-}
+import { GalleryType, MediaType } from '../../generated/prisma/enums';
 
-export enum MediaType {
-    IMAGE = 'IMAGE',
-    VIDEO = 'VIDEO',
-    TOUR_360 = 'TOUR_360',
-}
+export { GalleryType, MediaType };
 
 export interface GalleryPricingModel {
     priceType?: string;

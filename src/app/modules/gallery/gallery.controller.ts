@@ -23,12 +23,17 @@ export const createGallery = async (req: Request, res: Response) => {
 
 export const getGalleries = async (req: Request, res: Response) => {
     try {
-        const galleries = await galleryService.getGalleries(req.query as GalleryListQueryParams);
+        const galleries = await galleryService.getGalleries(req.query as unknown as GalleryListQueryParams);
 
         return successResponse(res, {
             message: 'Gallery items fetched successfully',
             data: galleries.items,
-            pagination: galleries.pagination,
+            meta: {
+                page: galleries.pagination.page,
+                limit: galleries.pagination.limit,
+                total: galleries.pagination.total,
+                totalPage: galleries.pagination.pages,
+            },
         });
     } catch (error: any) {
         return errorResponse({ res, message: error.message });
