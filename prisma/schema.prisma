@@ -60,6 +60,16 @@ enum PaymentStatus {
     FAILED
 }
 
+enum BookingStatus {
+    PENDING
+    CONFIRMED
+    CHECKED_IN
+    CHECKED_OUT
+    CANCELLED
+    NO_SHOW
+    REFUNDED
+}
+
 enum EventType {
     WEDDING
     CORPORATE

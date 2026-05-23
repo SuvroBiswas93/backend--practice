@@ -15,6 +15,10 @@ export default function defineAdminAbility(can: any, cannot: any, user: any) {
 
     // Booking - full control
     can(Actions.Manage, Subjects.Booking, { hotelId });
+    can(Actions.Manage, Subjects.EventBooking, { hotelId });
+    can(Actions.Manage, Subjects.Event, { hotelId });
+    can(Actions.Manage, Subjects.EventHall, { hotelId });
+    can(Actions.Manage, Subjects.Facility, { hotelId });
 
     // Staff - read only (cannot invite/remove)
     can(Actions.Read, Subjects.Staff, { hotelId });

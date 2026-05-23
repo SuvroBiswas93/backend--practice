@@ -7,9 +7,13 @@ import errorResponse from '@/app/utils/errorResponse';
 
 export const createGallery = async (req: Request, res: Response) => {
     try {
+        if (!req.user?.id) {
+            return errorResponse({ res, statusCode: 401, message: 'Authentication required' });
+        }
+
         const gallery = await galleryService.createGallery(
             req.body as CreateGalleryBody,
-            req.user?.id
+            req.user.id
         );
 
         return successResponse(res, {

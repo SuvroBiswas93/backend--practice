@@ -16,6 +16,12 @@ export default function defineReceptionistAbility(can: any, cannot: any, user: a
     can(Actions.Read, Subjects.Booking, { hotelId });
     can(Actions.Create, Subjects.Booking, { hotelId });
     can(Actions.Update, Subjects.Booking, { hotelId }); // Limited fields
+    can(Actions.Read, Subjects.EventBooking, { hotelId });
+    can(Actions.Create, Subjects.EventBooking, { hotelId });
+    can(Actions.Update, Subjects.EventBooking, { hotelId });
+    can(Actions.Read, Subjects.Event, { hotelId });
+    can(Actions.Read, Subjects.EventHall, { hotelId });
+    can(Actions.Read, Subjects.Facility, { hotelId });
 
     // Cannot delete bookings
     cannot(Actions.Delete, Subjects.Booking);
@@ -23,6 +29,6 @@ export default function defineReceptionistAbility(can: any, cannot: any, user: a
 
     // Read-only for guest info
     can(Actions.Read, Subjects.User, {
-        bookings: { some: { hotelId } }
+        eventBookings: { some: { hotelId } }
     });
 }

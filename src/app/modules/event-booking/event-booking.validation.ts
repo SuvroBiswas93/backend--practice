@@ -66,13 +66,13 @@ export const eventBookingListQuerySchema = z.object({
         .transform((val) => parseInt(val, 10))
         .refine((val) => val >= 1, 'Page must be greater than 0')
         .optional()
-        .default('1'),
+        .default(1),
     limit: z
         .string()
         .transform((val) => parseInt(val, 10))
         .refine((val) => val > 0 && val <= 100, 'Limit must be between 1 and 100')
         .optional()
-        .default('10'),
+        .default(10),
 });
 
 export const cancelEventBookingSchema = z.object({

@@ -10,6 +10,10 @@ export default function defineViewerAbility(can: any, cannot: any, user: any) {
     can(Actions.Read, Subjects.Hotel, { id: hotelId });
     can(Actions.Read, Subjects.Room, { hotelId });
     can(Actions.Read, Subjects.Booking, { hotelId });
+    can(Actions.Read, Subjects.EventBooking, { hotelId });
+    can(Actions.Read, Subjects.Event, { hotelId });
+    can(Actions.Read, Subjects.EventHall, { hotelId });
+    can(Actions.Read, Subjects.Facility, { hotelId });
     can(Actions.Read, Subjects.Theme, { hotelId });
     can(Actions.Read, Subjects.Media, { hotelId });
     can(Actions.Read, Subjects.Analytics, { hotelId });

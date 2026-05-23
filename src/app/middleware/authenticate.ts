@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import z from 'zod';
+import { defineAbilityFor } from '@/ability/ability.factory';
 
 interface JwtPayload {
     sub: string;
@@ -33,7 +34,16 @@ export function authenticate(req: Request, res: Response, next: NextFunction): v
         }
 
         const decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET!) as JwtPayload;
-        req.user = jwtSchema.parse(decoded);
+        const payload = jwtSchema.parse(decoded);
+        req.user = {
+            id: payload.sub,
+            email: payload.email,
+            role: payload.role,
+            hotelId: payload.hotelId,
+            planTier: payload.planTier,
+            staff: payload.hotelId ? { hotelId: payload.hotelId } : undefined,
+        };
+        req.ability = defineAbilityFor(req.user);
 
         next();
     } catch (error) {
@@ -48,7 +58,7 @@ export function authorize(...roles: string[]) {
             return;
         }
 
-        if (!roles.includes(req.user.role)) {
+        if (!req.user.role || !roles.includes(req.user.role)) {
             res.status(403).json({ error: 'Forbidden: Insufficient permissions' });
             return;
         }
