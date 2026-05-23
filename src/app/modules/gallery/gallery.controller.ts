@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import * as galleryService from './gallery.service';
 import type { CreateGalleryBody, GalleryListQueryParams, UpdateGalleryBody } from './gallery.validation';
+import { GalleryType } from './gallery.interface';
 import { successResponse } from '@/app/utils/successResponse';
 import errorResponse from '@/app/utils/errorResponse';
 
@@ -99,7 +100,7 @@ export const getGalleriesByType = async (req: Request, res: Response) => {
 
         const galleries = await galleryService.getGalleriesByType(
             hotelId as string,
-            type as string,
+            type as GalleryType,
             limit ? parseInt(limit as string) : undefined
         );
 

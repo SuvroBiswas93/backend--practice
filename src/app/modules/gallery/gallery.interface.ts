@@ -1,6 +1,7 @@
-import { GalleryType, MediaType } from '../../generated/prisma/enums';
+import { GalleryType, MediaType } from '@/generated/prisma/enums';
 
 export { GalleryType, MediaType };
+
 
 export interface GalleryPricingModel {
     priceType?: string;
@@ -43,12 +44,23 @@ export interface GalleryResponse {
     type: GalleryType;
     mediaType: MediaType;
     url: string;
-    publicId?: string;
-    caption?: string;
-    altText?: string;
+    publicId?: string | null;
+    caption?: string | null;
+    altText?: string | null;
     uploadedBy: string;
     createdAt: Date;
     updatedAt: Date;
+    hotel?: {
+        id: string;
+        name: string;
+        slug: string;
+    };
+    user?: {
+        id: string;
+        email: string;
+        firstName: string | null;
+        lastName: string | null;
+    };
 }
 
 export interface GalleryListResponse {

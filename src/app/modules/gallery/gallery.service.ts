@@ -1,11 +1,13 @@
 import { prisma } from '@/lib/prisma';
-import type { Prisma } from '../../../generated/prisma/client';
+import type { Prisma } from '@/generated/prisma/client';
+
 import type {
     CreateGalleryInput,
     GalleryListQuery,
     GalleryListResponse,
     GalleryResponse,
     UpdateGalleryInput,
+    GalleryType,
 } from './gallery.interface';
 
 const createSlug = (caption: string): string => {
@@ -216,7 +218,7 @@ export const deleteGalleriesByHotel = async (hotelId: string) => {
     return galleries;
 };
 
-export const getGalleriesByType = async (hotelId: string, type: string, limit?: number) => {
+export const getGalleriesByType = async (hotelId: string, type: GalleryType, limit?: number) => {
     return prisma.gallery.findMany({
         where: {
             hotelId,
