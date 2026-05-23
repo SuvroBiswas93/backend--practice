@@ -14,6 +14,7 @@
             "@db": ["src/lib/prisma.ts"]
         },
         "module": "esnext",
+        "moduleResolution": "bundler",
         "target": "ES2023",
         "lib": ["esnext"],
         "types": ["node", "jest"],
@@ -30,6 +31,5 @@
         "skipLibCheck": true,
         "ignoreDeprecations": "6.0"
     },
-
     "exclude": ["node_modules", "dist"]
 }
