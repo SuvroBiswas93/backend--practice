@@ -23,6 +23,7 @@ model Hotel {
 
     published   Boolean   @default(false)
     publishedAt DateTime?
+    status      HotelStatus @default(ACTIVE)
 
     customDomain   String? @unique
     domainVerified Boolean @default(false)
@@ -40,6 +41,9 @@ model Hotel {
     coupons      CouponCode[]
     analytics    HotelAnalytics?
     events       Event[]
+    galleries    Gallery[]
+    eventBookings EventBooking[]
+
 
     createdAt  DateTime    @default(now())
     updatedAt  DateTime    @updatedAt
@@ -47,7 +51,9 @@ model Hotel {
 
     @@index([slug])
     @@index([ownerId])
+    @@index([status])
     @@index([planTier])
     @@index([customDomain])
     @@map("hotels")
+    facilities Facility[]
 }

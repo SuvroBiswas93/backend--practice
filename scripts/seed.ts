@@ -1,6 +1,8 @@
 import { faker } from '@faker-js/faker';
-import { EventHallAvailabilityStatus, EventStatus, EventType, PlanTier, UserRole, UserStatus } from '../src/generated/prisma/enums';
+import { EventHallAvailabilityStatus, EventStatus, EventType, HotelStatus, PlanTier, UserRole, UserStatus } from '../src/generated/prisma/enums';
 import { prisma } from '../src/lib/prisma';
+import { seedGallery } from './seed-model/gallery.seed';
+import { seedEventBooking } from './seed-model/event-booking.seed';
 
 const addDays = (date: Date, days: number) => {
     const nextDate = new Date(date);
@@ -81,42 +83,105 @@ const main = async () => {
     );
 
     /**
-     * Dependency 2: Hotel with faker data
+     * Dependency 2: Create multiple hotels with faker data
      */
-    const hotel = await prisma.hotel.upsert({
-        where: { slug: 'grand-palace-demo-hotel' },
-        update: {
-            name: 'Grand Palace Demo Hotel',
-            description: faker.company.catchPhrase(),
-            address: faker.location.streetAddress(),
-            city: 'Dhaka',
-            country: 'Bangladesh',
-            postalCode: faker.location.zipCode('####'),
-            phone: '+88017' + faker.string.numeric(8),
-            email: faker.internet.email(),
-            website: faker.internet.url(),
-            published: true,
-            publishedAt: now,
-            planTier: PlanTier.PRO,
-            ownerId: owner.id,
-        },
-        create: {
+    const hotelConfigs = [
+        {
             slug: 'grand-palace-demo-hotel',
             name: 'Grand Palace Demo Hotel',
-            description: faker.company.catchPhrase(),
-            address: faker.location.streetAddress(),
             city: 'Dhaka',
             country: 'Bangladesh',
-            postalCode: faker.location.zipCode('####'),
-            phone: '+88017' + faker.string.numeric(8),
-            email: faker.internet.email(),
-            website: faker.internet.url(),
+            description: '5-star luxury hotel with world-class amenities and services',
+            primaryColor: '#3B82F6',
+            secondaryColor: '#1E40AF',
             published: true,
-            publishedAt: now,
+            status: HotelStatus.ACTIVE,
             planTier: PlanTier.PRO,
-            ownerId: owner.id,
         },
-    });
+        {
+            slug: 'paradise-resort-hotel',
+            name: 'Paradise Resort Hotel',
+            city: 'Chittagong',
+            country: 'Bangladesh',
+            description: 'Beachfront resort with stunning views and premium accommodations',
+            primaryColor: '#EC4899',
+            secondaryColor: '#BE185D',
+            published: true,
+            status: HotelStatus.ACTIVE,
+            planTier: PlanTier.PRO,
+        },
+        {
+            slug: 'royal-heritage-palace',
+            name: 'Royal Heritage Palace',
+            city: 'Sylhet',
+            country: 'Bangladesh',
+            description: 'Historic luxury palace hotel with traditional architecture',
+            primaryColor: '#8B5CF6',
+            secondaryColor: '#6D28D9',
+            published: false,
+            status: HotelStatus.INACTIVE,
+            planTier: PlanTier.STARTER,
+        },
+    ];
+
+    const hotels = await Promise.all(
+        hotelConfigs.map((config) =>
+            prisma.hotel.upsert({
+                where: { slug: config.slug },
+                update: {
+                    name: config.name,
+                    description: config.description,
+                    address: faker.location.streetAddress(),
+                    city: config.city,
+                    country: config.country,
+                    postalCode: faker.location.zipCode('####'),
+                    phone: '+88017' + faker.string.numeric(8),
+                    email: faker.internet.email(),
+                    website: faker.internet.url(),
+                    primaryColor: config.primaryColor,
+                    secondaryColor: config.secondaryColor,
+                    fontFamily: 'Inter',
+                    published: config.published,
+                    publishedAt: config.published ? now : null,
+                    status: config.status,
+                    planTier: config.planTier,
+                    ownerId: owner.id,
+                    seoConfig: {
+                        metaTitle: `${config.name} - Luxury Hotel`,
+                        metaDescription: config.description,
+                        metaKeywords: `luxury hotel, ${config.city}, accommodation, 5-star`,
+                    },
+                },
+                create: {
+                    slug: config.slug,
+                    name: config.name,
+                    description: config.description,
+                    address: faker.location.streetAddress(),
+                    city: config.city,
+                    country: config.country,
+                    postalCode: faker.location.zipCode('####'),
+                    phone: '+88017' + faker.string.numeric(8),
+                    email: faker.internet.email(),
+                    website: faker.internet.url(),
+                    primaryColor: config.primaryColor,
+                    secondaryColor: config.secondaryColor,
+                    fontFamily: 'Inter',
+                    published: config.published,
+                    publishedAt: config.published ? now : null,
+                    status: config.status,
+                    planTier: config.planTier,
+                    ownerId: owner.id,
+                    seoConfig: {
+                        metaTitle: `${config.name} - Luxury Hotel`,
+                        metaDescription: config.description,
+                        metaKeywords: `luxury hotel, ${config.city}, accommodation, 5-star`,
+                    },
+                },
+            }),
+        ),
+    );
+
+    const hotel = hotels[0]!
 
     /**
      * Dependency 3: Event halls with varied faker data
@@ -217,12 +282,27 @@ const main = async () => {
         ),
     );
 
+    /**
+     * Dependency 5: Gallery items with varied media types
+     */
+    const galleries = await seedGallery({
+        hotelId: hotel.id,
+        userId: owner.id,
+        hotelName: hotel.name,
+    });
+
+    /**
+     * Dependency 6: Event bookings for the created events
+     */
+    await seedEventBooking();
+
     console.log('✅ Seed completed successfully!');
     console.table({
         users: `${1 + 1 + staffUsers.length} total (1 owner, 1 admin, ${staffUsers.length} staff)`,
-        hotel: hotel.slug,
+        hotels: `${hotels.length} hotels created (${hotels.filter((h) => h.published).length} published)`,
         eventHalls: `${eventHalls.length} halls created`,
         events: `${eventTitles.length} events created`,
+        galleries: `${galleries.length} gallery items created`,
     });
 };
 
