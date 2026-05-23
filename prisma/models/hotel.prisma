@@ -36,13 +36,17 @@ model Hotel {
     owner   User   @relation("HotelOwner", fields: [ownerId], references: [id])
 
     rooms        Room[]
-    bookings     Booking[]
     staffMembers StaffMember[]
     coupons      CouponCode[]
     analytics    HotelAnalytics?
     events       Event[]
     galleries    Gallery[]
 
+
+    // HMS/PMS relations
+    guests        Guest[]
+    reservations  Reservation[]
+    hotelServices HotelService[]
 
     createdAt  DateTime    @default(now())
     updatedAt  DateTime    @updatedAt
