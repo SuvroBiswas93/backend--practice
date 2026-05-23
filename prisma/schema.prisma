@@ -148,3 +148,16 @@ enum PaymentType {
     REFUND
     ADJUSTMENT
 }
+
+enum GalleryType {
+    HOTEL
+    ROOM
+    EVENT
+    FACILITY
+}
+
+enum MediaType {
+    IMAGE
+    VIDEO
+    TOUR_360
+}
