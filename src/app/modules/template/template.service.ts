@@ -78,6 +78,33 @@ export const updateTemplateWithId = async (templateData: TemplateUpdateData, id:
     return updateTemplateData;
 }
 
+export const deleteTemplateById = async (id: string) => {
+    if (!id) {
+        throw new Error('Template ID is required');
+    }
+
+    const existingTemplate = await prisma.templates.findUnique({
+        where: { id },
+        select: { id: true, deletedAt: true },
+    });
+
+    if (!existingTemplate) {
+        throw new Error('Template not found');
+    }
+
+    if (existingTemplate.deletedAt) {
+        throw new Error('Template already deleted');
+    }
+
+    return prisma.templates.update({
+        where: { id },
+        data: {
+            deletedAt: new Date(),
+            status: 'DELETED',
+        },
+    });
+}
+
 
 
 export const getAllTemplatesFromDB = async (params: TemplateListParams) => {

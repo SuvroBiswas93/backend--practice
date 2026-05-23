@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { snakeCase } from 'change-case';
 
 import { templateFileSchema, templateListQuerySchema, templateUpdateBodySchema, templateUploadBodySchema, updateTemplateIDfromParamsSchema } from './template.validation';
-import { createNewTemplate, getAllTemplatesFromDB, updateTemplateWithId, uploadNewTemplate } from './template.service';
+import { createNewTemplate, deleteTemplateById, getAllTemplatesFromDB, updateTemplateWithId, uploadNewTemplate } from './template.service';
 
 // Handle template upload
 export const handleTemplateUpload = async (req: Request, res: Response) => {
@@ -172,6 +172,34 @@ export const getAllTemplates = async (req: Request, res: Response) => {
     catch(err: any) {
         console.log(err);
         return res.status(500).json({
+            success: false,
+            message: err.message,
+        });
+    }
+}
+
+export const handleTemplateDelete = async (req: Request, res: Response) => {
+    try {
+        const parsedId = updateTemplateIDfromParamsSchema.safeParse({ id: req.params.id });
+
+        if (!parsedId.success) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid template ID',
+                errors: parsedId.error.flatten(),
+            });
+        }
+
+        await deleteTemplateById(parsedId.data.id);
+
+        return res.status(200).json({
+            success: true,
+            message: 'Template deleted successfully',
+        });
+    } catch (err: any) {
+        const statusCode = err.message === 'Template not found' ? 404 : 500;
+
+        return res.status(statusCode).json({
             success: false,
             message: err.message,
         });
