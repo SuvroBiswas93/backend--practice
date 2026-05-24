@@ -161,3 +161,9 @@ enum MediaType {
     VIDEO
     TOUR_360
 }
+
+enum TemplateStatus {
+    ACTIVE
+    INACTIVE
+    DELETED
+}

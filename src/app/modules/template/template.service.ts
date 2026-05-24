@@ -99,6 +99,7 @@ export const deleteTemplateById = async (id: string) => {
     return prisma.templates.update({
         where: { id },
         data: {
+            isDelted: true,
             deletedAt: new Date(),
             status: 'DELETED',
         },

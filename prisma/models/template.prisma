@@ -4,9 +4,9 @@ model Templates {
     templateVersion String
     storagePath     String
     config          Json
-    status          String
+    status          TemplateStatus @default(ACTIVE)
+    isDelted        Boolean @default(false)
     deletedAt       DateTime?
-    hardPurgeAt     DateTime?
     createdAt       DateTime  @default(now())
     updatedAt       DateTime  @updatedAt
 }
