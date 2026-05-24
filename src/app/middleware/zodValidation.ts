@@ -1,26 +1,46 @@
 import errorResponse from '@utils/errorResponse';
 import type { NextFunction, Request, Response } from 'express';
-import type { ZodType } from 'zod';
+import { z } from 'zod';
+
+type ZodSchema = z.ZodType<any, z.ZodType, any>;
+type ValidationMiddleware = (req: Request, res: Response, next: NextFunction) => void | Promise<void>;
 
 type ValidationSchemas = {
-    body?: ZodType<any>;
-    query?: ZodType<any>;
-    params?: ZodType<any>;
+    body?: ZodSchema;
+    query?: ZodSchema;
+    params?: ZodSchema;
 };
 
-export const validateRequest = (schemas: ValidationSchemas) => {
+export function validateRequest(schema: ZodSchema): ValidationMiddleware;
+export function validateRequest(schemas: ValidationSchemas): ValidationMiddleware;
+
+/**
+ *   @description Middleware to validate request body, query, and params
+ *   @param input: ZodSchema | ValidationSchemas
+ *   @returns ValidationMiddleware
+ *   @example validateRequest(validateSchema) or validateRequest({ query: validateSchema, params: validateSchema });
+ */
+
+export function validateRequest(input: ZodSchema | ValidationSchemas): ValidationMiddleware {
+    const isDirectSchema = typeof (input as ZodSchema).safeParseAsync === 'function';
+    const schemas: ValidationSchemas = isDirectSchema ? { body: input as ZodSchema } : (input as ValidationSchemas);
+
     return async (req: Request, res: Response, next: NextFunction) => {
         try {
             const locations = Object.keys(schemas) as Array<keyof ValidationSchemas>;
 
-            // Parallel validation
             const results = await Promise.all(
                 locations.map(async (loc) => {
                     const schema = schemas[loc];
                     if (!schema) return { loc, success: true, data: null, error: null };
 
                     const result = await schema.safeParseAsync(req[loc]);
-                    return { loc, success: result.success, data: result.success ? result.data : null, error: result.error };
+                    return {
+                        loc,
+                        success: result.success,
+                        data: result.success ? result.data : null,
+                        error: result.error,
+                    };
                 }),
             );
 
@@ -41,15 +61,15 @@ export const validateRequest = (schemas: ValidationSchemas) => {
             }
 
             if (errorSources.length > 0) {
-                return errorResponse({
+                errorResponse({
                     res,
                     statusCode: 400,
                     message: 'Validation failed',
                     errorSources,
                 });
+                return;
             }
 
-            // Assign validated data
             if (validatedData.body) req.body = validatedData.body;
             if (validatedData.query) req.query = validatedData.query as any;
             if (validatedData.params) req.params = validatedData.params as any;
@@ -59,4 +79,4 @@ export const validateRequest = (schemas: ValidationSchemas) => {
             next(error);
         }
     };
-};
+}
