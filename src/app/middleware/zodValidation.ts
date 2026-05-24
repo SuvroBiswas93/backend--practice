@@ -1,43 +1,58 @@
 import errorResponse from '@utils/errorResponse';
 import type { NextFunction, Request, Response } from 'express';
-import { ZodObject } from 'zod';
+import type { ZodType } from 'zod';
 
-export type ValidationLocation = 'body' | 'query' | 'params';
+type ValidationSchemas = {
+    body?: ZodType<any>;
+    query?: ZodType<any>;
+    params?: ZodType<any>;
+};
 
-/**
- * Middleware to validate request body, query, or params using Zod
- * @param {schema} - Zod schema
- * @param {location} - 'body', 'query', or 'params'
- * @returns - Middleware function
- * @example - used in routes app.use(validateRequest(createUserSchema, 'body'));
- */
-
-// pls make sure request body, query, and params type extends ZodObject
-
-export const validateRequest = <T extends ZodObject>(schema: T, location: ValidationLocation = 'body') => {
+export const validateRequest = (schemas: ValidationSchemas) => {
     return async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const result = await schema.safeParseAsync(req[location]);
+            const locations = Object.keys(schemas) as Array<keyof ValidationSchemas>;
 
-            if (!result.success) {
-                const formattedErrors = result.error!.issues.map((err) => ({
-                    field: err.path.join('.') || 'root',
-                    message: err.message,
-                }));
+            // Parallel validation
+            const results = await Promise.all(
+                locations.map(async (loc) => {
+                    const schema = schemas[loc];
+                    if (!schema) return { loc, success: true, data: null, error: null };
 
+                    const result = await schema.safeParseAsync(req[loc]);
+                    return { loc, success: result.success, data: result.success ? result.data : null, error: result.error };
+                }),
+            );
+
+            const errorSources: Array<{ field: string; message: string }> = [];
+            const validatedData: Partial<Record<keyof ValidationSchemas, unknown>> = {};
+
+            for (const res of results) {
+                if (!res.success) {
+                    res.error!.issues.forEach((issue) => {
+                        errorSources.push({
+                            field: `${res.loc}.${issue.path.join('.') || 'root'}`,
+                            message: issue.message,
+                        });
+                    });
+                } else if (res.data !== null) {
+                    validatedData[res.loc] = res.data;
+                }
+            }
+
+            if (errorSources.length > 0) {
                 return errorResponse({
                     res,
                     statusCode: 400,
                     message: 'Validation failed',
-                    errorSources: formattedErrors,
+                    errorSources,
                 });
             }
-            Object.defineProperty(req, location, {
-                value: result.data,
-                writable: true,
-                enumerable: true,
-                configurable: true,
-            });
+
+            // Assign validated data
+            if (validatedData.body) req.body = validatedData.body;
+            if (validatedData.query) req.query = validatedData.query as any;
+            if (validatedData.params) req.params = validatedData.params as any;
 
             next();
         } catch (error) {

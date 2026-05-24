@@ -28,8 +28,6 @@
  *               $ref: "#/components/schemas/User"
  */
 
-
-
 // // POST /api/auth/login No Login with credentials
 // router.post('/login', validateRequest(loginSchema), authController.login);
 /**
@@ -52,7 +50,6 @@
  *             schema:
  *               $ref: "#/components/schemas/User"
  */
-
 
 // // POST /api/auth/refresh No Refresh access token
 // router.post('/refresh', authController.refresh);

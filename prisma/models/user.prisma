@@ -7,9 +7,8 @@ model User {
     avatarUrl    String?
 
     // Auth
-    role            UserRole   @default(OWNER)
+    role            UserRole   @default(HOTEL_OWNER)
     roleId          String?
-    assignedRole    Role?      @relation("UserRoleAssignment", fields: [roleId], references: [id], onDelete: SetNull)
     status          UserStatus @default(PENDING_VERIFICATION)
     emailVerified   Boolean    @default(false)
     emailVerifiedAt DateTime?
@@ -36,19 +35,22 @@ model User {
     lockUntil     DateTime?
 
     // Relations
-    ownedHotels      Hotel[]       @relation("HotelOwner")
-    staffAssignments StaffMember[]
-    sessions         Session[]
-    createdEvents    Event[]       @relation("EventCreator")
-    eventBookings    EventBooking[]
+    ownedHotels        Hotel[]             @relation("HotelOwner")
+    staffAssignments   StaffMember[]
+    sessions           Session[]
+    createdEvents      Event[]             @relation("EventCreator")
+    createdOrders      RestaurantOrder[]   @relation("OrderCreator")
+    chefTickets        KitchenTicket[]     @relation("ChefTickets")
+    restaurantPayments RestaurantPayment[] @relation("PaymentCreator")
+    eventBookings      EventBooking[]
 
     // Subscription
     stripeCustomerId String?        @unique
     subscriptions    Subscription[]
 
     // Gallery relation
-    galleries        Gallery[]
-
+    galleries Gallery[]
+    roles     UserRoleAssignment[]
 
     // Timestamps
     createdAt DateTime @default(now())

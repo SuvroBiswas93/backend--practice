@@ -1,73 +1,18 @@
+import { env } from '@/app/config/env.config';
+import { ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from '@/app/utils/errors/api-error';
+import { UserRole, UserStatus } from '@/generated/prisma/enums';
+import { prisma } from '@db';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
-import { UserRole, UserStatus } from '@/generated/prisma/enums';
-import { prisma } from '@/lib/prisma';
-import { env } from '@/app/config/env.config';
-import {
-    ConflictError,
-    ForbiddenError,
-    NotFoundError,
-    UnauthorizedError,
-    ValidationError,
-} from '@/app/utils/errors/api-error';
-import type {
-    ChangePasswordBody,
-    ForgotPasswordBody,
-    LoginBody,
-    RegisterBody,
-    ResetPasswordBody,
-} from './auth.validation';
+import type { ChangePasswordBody, ForgotPasswordBody, LoginBody, RegisterBody, ResetPasswordBody } from './auth.validation';
 
 type RequestMeta = {
     ipAddress?: string;
     userAgent?: string;
 };
 
-type AuthUser = Awaited<ReturnType<typeof findUserForAuth>>;
-
-const userSelect = {
-    id: true,
-    email: true,
-    firstName: true,
-    lastName: true,
-    avatarUrl: true,
-    role: true,
-    roleId: true,
-    status: true,
-    emailVerified: true,
-    emailVerifiedAt: true,
-    provider: true,
-    planTier: true,
-    createdAt: true,
-    updatedAt: true,
-    ownedHotels: {
-        select: {
-            id: true,
-            name: true,
-            slug: true,
-        },
-        take: 1,
-    },
-    staffAssignments: {
-        where: { isActive: true },
-        select: {
-            id: true,
-            hotelId: true,
-            role: true,
-            roleId: true,
-        },
-        take: 1,
-    },
-} as const;
-
-const authUserSelect = {
-    ...userSelect,
-    passwordHash: true,
-    passwordChangedAt: true,
-    lockUntil: true,
-    loginAttempts: true,
-} as const;
+type AuthUser = Awaited<ReturnType<typeof prisma.user.findUnique>>;
 
 function tokenHash(token: string): string {
     return crypto.createHash('sha256').update(token).digest('hex');
@@ -95,26 +40,6 @@ function addDuration(duration: string): Date {
     return new Date(Date.now() + value * multiplier);
 }
 
-async function findUserForAuth(email: string) {
-    return prisma.user.findUnique({
-        where: { email },
-        select: authUserSelect,
-    });
-}
-
-function getPrimaryHotelId(user: NonNullable<AuthUser>): string | undefined {
-    return user.staffAssignments[0]?.hotelId ?? user.ownedHotels[0]?.id;
-}
-
-function getTokenRole(user: NonNullable<AuthUser>): { role: string; roleId?: string } {
-    const roleId = user.staffAssignments[0]?.roleId ?? user.roleId ?? undefined;
-
-    return {
-        role: roleId ?? user.staffAssignments[0]?.role ?? user.role,
-        roleId,
-    };
-}
-
 function sanitizeUser(user: NonNullable<AuthUser>) {
     return {
         id: user.id,
@@ -128,10 +53,6 @@ function sanitizeUser(user: NonNullable<AuthUser>) {
         emailVerified: user.emailVerified,
         emailVerifiedAt: user.emailVerifiedAt,
         provider: user.provider,
-        planTier: user.planTier,
-        hotelId: getPrimaryHotelId(user),
-        staff: user.staffAssignments[0] ?? null,
-        hotel: user.ownedHotels[0] ?? null,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
     };
@@ -199,6 +120,7 @@ async function revokeSession(refreshToken?: string): Promise<void> {
     });
 }
 
+//! REGISTER USER
 const register = async (data: RegisterBody, meta: RequestMeta = {}) => {
     const existing = await prisma.user.findUnique({
         where: { email: data.email },
@@ -219,13 +141,12 @@ const register = async (data: RegisterBody, meta: RequestMeta = {}) => {
             firstName: data.firstName,
             lastName: data.lastName,
             avatarUrl: data.avatarUrl ?? null,
-            role: UserRole.OWNER,
+            role: UserRole.HOTEL_OWNER,
             status: UserStatus.PENDING_VERIFICATION,
             provider: 'email',
             emailVerificationToken: tokenHash(verificationToken),
             emailVerificationExpires: addDuration(env.JWT_VERIFY_EMAIL_EXPIRATION),
         },
-        select: authUserSelect,
     });
 
     const tokens = await issueTokens(user, meta);
@@ -237,8 +158,9 @@ const register = async (data: RegisterBody, meta: RequestMeta = {}) => {
     };
 };
 
+//! LOGIN USER
 const login = async (data: LoginBody, meta: RequestMeta = {}) => {
-    const user = await findUserForAuth(data.email);
+    const user = await prisma.user.findUnique({ where: { email: data.email } });
 
     if (!user || !user.passwordHash) {
         throw new UnauthorizedError('Invalid email or password');
@@ -285,6 +207,7 @@ const login = async (data: LoginBody, meta: RequestMeta = {}) => {
     };
 };
 
+//! REFRESH TOKEN
 const refresh = async (refreshToken: string, meta: RequestMeta = {}) => {
     if (!refreshToken) {
         throw new UnauthorizedError('Refresh token is required');
@@ -316,7 +239,6 @@ const refresh = async (refreshToken: string, meta: RequestMeta = {}) => {
 
     const user = await prisma.user.findUnique({
         where: { id: payload.sub },
-        select: authUserSelect,
     });
 
     if (!user || user.status === UserStatus.SUSPENDED || user.status === UserStatus.INACTIVE) {
@@ -339,19 +261,20 @@ const refresh = async (refreshToken: string, meta: RequestMeta = {}) => {
     };
 };
 
+//! LOGOUT
 const logout = async (refreshToken?: string) => {
     await revokeSession(refreshToken);
 
     return { success: true };
 };
 
+//! VERIFY EMAIL
 const verifyEmail = async (token: string) => {
     const user = await prisma.user.findFirst({
         where: {
             emailVerificationToken: tokenHash(token),
             emailVerificationExpires: { gt: new Date() },
         },
-        select: authUserSelect,
     });
 
     if (!user) {
@@ -367,12 +290,12 @@ const verifyEmail = async (token: string) => {
             emailVerificationExpires: null,
             status: UserStatus.ACTIVE,
         },
-        select: authUserSelect,
     });
 
     return { user: sanitizeUser(updated) };
 };
 
+//! FORGOT PASSWORD
 const forgotPassword = async (data: ForgotPasswordBody) => {
     const resetToken = randomToken();
     const resetHash = tokenHash(resetToken);
@@ -395,13 +318,13 @@ const forgotPassword = async (data: ForgotPasswordBody) => {
     };
 };
 
+//! RESET PASSWORD
 const resetPassword = async (data: ResetPasswordBody) => {
     const user = await prisma.user.findFirst({
         where: {
             passwordResetToken: tokenHash(data.token),
             passwordResetExpires: { gt: new Date() },
         },
-        select: authUserSelect,
     });
 
     if (!user) {
@@ -430,10 +353,10 @@ const resetPassword = async (data: ResetPasswordBody) => {
     return { success: true };
 };
 
+//! CHANGE PASSWORD
 const changePassword = async (userId: string, data: ChangePasswordBody) => {
     const user = await prisma.user.findUnique({
         where: { id: userId },
-        select: authUserSelect,
     });
 
     if (!user) {
@@ -468,10 +391,10 @@ const changePassword = async (userId: string, data: ChangePasswordBody) => {
     return { success: true };
 };
 
+//! ME
 const me = async (userId: string) => {
     const user = await prisma.user.findUnique({
         where: { id: userId },
-        select: authUserSelect,
     });
 
     if (!user) {

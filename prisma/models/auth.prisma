@@ -1,0 +1,61 @@
+model Role {
+    id        String   @id @default(uuid())
+    roleName  UserRole
+    createdAt DateTime @default(now())
+
+    users UserRoleAssignment[]
+
+    permissions Permission[] @relation("RolePermissions")
+
+    hotel   Hotel?  @relation(fields: [hotelId], references: [id])
+    hotelId String?
+}
+
+model Permission {
+    id   String @id @default(uuid())
+    name String @unique
+
+    createdAt DateTime @default(now())
+
+    roles Role[] @relation("RolePermissions")
+}
+
+model UserRoleAssignment {
+    id     String @id @default(uuid())
+    userId String
+
+    roleId String
+
+    user User @relation(fields: [userId], references: [id])
+    role Role @relation(fields: [roleId], references: [id])
+}
+
+// model Role {
+//     id        String   @id @default(uuid())
+//     roleName  UserRole @unique @default(HOTEL_OWNER)
+//     createdAt DateTime @default(now())
+
+//     permissions Permission[] @relation("RolePermissions")
+
+//     hotel   Hotel?  @relation(fields: [hotelId], references: [id])
+//     hotelId String?
+// }
+
+// model Permission {
+//     id        String   @id @default(uuid())
+//     name      String   @unique
+//     createdAt DateTime @default(now())
+
+//     roles Role[] @relation("RolePermissions")
+// }
+
+// enum UserRole {
+//     HOTEL_OWNER
+//     HOTEL_ADMIN
+//     HOTEL_MANAGER
+//     HOTEL_RECEPTIONIST
+//     HOTEL_WAITER
+//     HOTEL_CHEF
+//     HOTEL_CASHIER
+//     VIEWER
+// }

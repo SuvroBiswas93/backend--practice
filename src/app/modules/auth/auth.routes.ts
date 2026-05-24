@@ -1,6 +1,6 @@
-import express, { type Router } from 'express';
 import { authenticate } from '@/app/middleware';
 import { validateRequest } from '@/app/middleware/zodValidation';
+import express, { type Router } from 'express';
 import authController from './auth.controller';
 import {
     changePasswordSchema,
@@ -24,12 +24,7 @@ router.get('/verify-email/:token', validateRequest(verifyEmailParamsSchema, 'par
 router.post('/forgot-password', validateRequest(forgotPasswordSchema), authController.forgotPassword);
 router.post('/reset-password', validateRequest(resetPasswordSchema), authController.resetPassword);
 
-router.post(
-    '/change-password',
-    authenticate,
-    validateRequest(changePasswordSchema),
-    authController.changePassword,
-);
+router.post('/change-password', authenticate, validateRequest(changePasswordSchema), authController.changePassword);
 
 router.get('/me', authenticate, authController.me);
 

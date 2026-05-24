@@ -10,10 +10,13 @@ datasource db {
 
 enum UserRole {
     SUPER_ADMIN
-    OWNER
-    ADMIN
-    MANAGER
-    RECEPTIONIST
+    HOTEL_OWNER
+    HOTEL_ADMIN
+    HOTEL_MANAGER
+    HOTEL_RECEPTIONIST
+    HOTEL_WAITER
+    HOTEL_CHEF
+    HOTEL_CASHIER
     VIEWER
 }
 
@@ -50,6 +53,43 @@ enum RoomBedType {
 enum RoomStatus {
     ACTIVE
     INACTIVE
+}
+
+enum FacilityType {
+    POOL
+    SPA
+    GYM
+    PARKING
+    WIFI
+    RESTAURANT
+    BAR
+    BUSINESS_CENTER
+    CONFERENCE_ROOM
+    OTHER
+}
+
+enum FacilityAvailabilityStatus {
+    AVAILABLE
+    UNAVAILABLE
+    MAINTENANCE
+}
+
+enum GalleryType {
+    HOTEL
+    ROOM
+    FACILITY
+    EVENT
+}
+
+enum MediaType {
+    IMAGE
+    VIDEO
+}
+
+enum HotelStatus {
+    ACTIVE
+    INACTIVE
+    SUSPENDED
 }
 
 enum PaymentStatus {
@@ -97,41 +137,11 @@ enum EventHallAvailabilityStatus {
     CLOSED
 }
 
-enum HotelStatus {
-    ACTIVE
-    INACTIVE
-    SUSPENDED
-    MAINTENANCE
-}
-
-enum FacilityType {
-    SWIMMING_POOL
-    GYM
-    SPA
-    SAUNA
-    ROOFTOP_LOUNGE
-    TENNIS_COURT
-    RESTAURANT
-    BAR
-    CONFERENCE_ROOM
-    BUSINESS_CENTER
-    GARDEN
-    PARKING
-    CONCIERGE
-    OTHER
-}
-
 enum PricingType {
     FREE
     PER_HOUR
     PER_SLOT
     PER_DAY
-}
-
-enum FacilityAvailabilityStatus {
-    AVAILABLE
-    MAINTENANCE
-    CLOSED
 }
 
 enum SubscriptionStatus {
@@ -149,33 +159,76 @@ enum PaymentType {
     ADJUSTMENT
 }
 
+enum TableStatus {
+    AVAILABLE
+    RESERVED
+    OCCUPIED
+    CLEANING
+}
+
 enum ReservationStatus {
-    PENDING // Awaiting payment confirmation
-    CONFIRMED // Payment received / pay-at-hotel accepted
-    CHECKED_IN // Guest physically checked in
-    CHECKED_OUT // Guest checked out
-    CANCELLED // Cancelled before or during stay
-    NO_SHOW // Guest never arrived
-    REFUNDED // Fully refunded after cancellation
+    PENDING
+    CONFIRMED
+    CANCELLED
+    SEATED
+    NO_SHOW
 }
 
-enum ReservationSource {
-    WEBSITE
-    WALK_IN
-    PHONE
-    OTA // Online Travel Agency (Booking.com, Expedia…)
-    CORPORATE
+enum MenuItemAvailability {
+    IN_STOCK
+    OUT_OF_STOCK
+    SEASONAL
 }
 
-enum GalleryType {
-    HOTEL
-    ROOM
-    EVENT
-    FACILITY
+enum OrderType {
+    DINE_IN
+    TAKEAWAY
+    ROOM_SERVICE
+    DELIVERY
 }
 
-enum MediaType {
-    IMAGE
-    VIDEO
-    TOUR_360
+enum OrderStatus {
+    DRAFT
+    PLACED
+    IN_KITCHEN
+    READY
+    SERVED
+    CANCELLED
+    CLOSED
+}
+
+enum OrderItemStatus {
+    QUEUED
+    COOKING
+    READY
+    SERVED
+    VOIDED
+}
+
+enum KitchenTicketStatus {
+    PENDING
+    COOKING
+    READY
+    SERVED
+}
+
+enum InvoiceStatus {
+    UNPAID
+    PARTIALLY_PAID
+    PAID
+    VOID
+}
+
+enum RestaurantPaymentMethod {
+    CASH
+    CARD
+    MOBILE_BANKING
+    ONLINE
+}
+
+enum StockMovementType {
+    PURCHASE_IN
+    WASTE_OUT
+    RECIPE_OUT
+    ADJUSTMENT
 }

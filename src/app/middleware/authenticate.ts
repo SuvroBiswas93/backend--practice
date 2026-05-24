@@ -1,9 +1,7 @@
+import { env } from '@/app/config/env.config';
 import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import z from 'zod';
-import { defineAbilityFor, type DynamicPermission } from '@/ability/ability.factory';
-import { env } from '@/app/config/env.config';
-import { prisma } from '@/lib/prisma';
 
 interface JwtPayload {
     sub: string;
@@ -17,41 +15,12 @@ interface JwtPayload {
 }
 
 const jwtSchema = z.object({
-    sub: z.string(),
+    userId: z.string(),
     email: z.string(),
     role: z.string(),
-    roleId: z.string().optional(),
-    hotelId: z.string().optional(),
-    planTier: z.string().optional(),
     iat: z.number(),
     exp: z.number(),
 });
-
-const uuidLike = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-async function loadRolePermissions(roleId?: string): Promise<DynamicPermission[]> {
-    if (!roleId) return [];
-
-    const role = await prisma.role.findFirst({
-        where: {
-            id: roleId,
-            isActive: true,
-        },
-        select: {
-            permissions: {
-                select: {
-                    action: true,
-                    subject: true,
-                    scope: true,
-                    conditions: true,
-                    inverted: true,
-                },
-            },
-        },
-    });
-
-    return role?.permissions ?? [];
-}
 
 export async function authenticate(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
@@ -65,19 +34,12 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
 
         const decoded = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
         const payload = jwtSchema.parse(decoded);
-        const roleId = payload.roleId ?? (uuidLike.test(payload.role) ? payload.role : undefined);
-        const permissions = await loadRolePermissions(roleId);
 
         req.user = {
-            id: payload.sub,
+            id: payload.userId,
             email: payload.email,
             role: payload.role,
-            roleId,
-            hotelId: payload.hotelId,
-            planTier: payload.planTier,
-            staff: payload.hotelId ? { hotelId: payload.hotelId, roleId } : undefined,
         };
-        req.ability = defineAbilityFor(req.user, permissions);
 
         next();
     } catch (error) {

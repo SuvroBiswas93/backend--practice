@@ -8,7 +8,6 @@ model StaffMember {
 
     role        UserRole @default(VIEWER)
     roleId      String?
-    assignedRole Role?   @relation("StaffRoleAssignment", fields: [roleId], references: [id], onDelete: SetNull)
     permissions Json?    @default("{}")
 
     invitedBy  String?

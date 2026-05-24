@@ -1,13 +1,17 @@
 import { prisma } from '../src/lib/prisma';
-import { seedUsers } from './seed-model/user.seed';
-import { seedHotels } from './seed-model/hotel.seed';
+import { seedEventBooking } from './seed-model/event-booking.seed';
 import { seedEventHalls } from './seed-model/event-hall.seed';
 import { seedEvents } from './seed-model/event.seed';
 import { seedGallery } from './seed-model/gallery.seed';
-import { seedEventBooking } from './seed-model/event-booking.seed';
+import { seedHotels } from './seed-model/hotel.seed';
+import { role } from './seed-model/role.seed';
+import { seedUsers } from './seed-model/user.seed';
 
 const main = async () => {
     console.log('🌱 Starting database seeding with modular seeds...');
+
+    // 0. seed roles and permissions
+    await role();
 
     // 1. Seed Users
     const { owner, admin, staffUsers } = await seedUsers();

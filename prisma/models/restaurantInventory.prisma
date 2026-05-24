@@ -1,0 +1,108 @@
+model Ingredient {
+    id        String   @id @default(uuid())
+    outletId  String
+    outlet    Outlet   @relation(fields: [outletId], references: [id], onDelete: Cascade)
+    name      String
+    unit      String   // e.g. "kg", "pcs", "litres"
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    // Relations
+    stockBalances  StockBalance[]
+    stockMovements StockMovement[]
+    purchaseItems  PurchaseItem[]
+
+    @@map("restaurant_ingredients")
+}
+
+model StockLocation {
+    id        String   @id @default(uuid())
+    outletId  String
+    outlet    Outlet   @relation(fields: [outletId], references: [id], onDelete: Cascade)
+    name      String   // e.g. "Kitchen Store", "Cold Room"
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    // Relations
+    stockBalances  StockBalance[]
+    stockMovements StockMovement[]
+
+    @@map("restaurant_stock_locations")
+}
+
+model StockBalance {
+    id              String        @id @default(uuid())
+    ingredientId    String
+    ingredient      Ingredient    @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+    stockLocationId String
+    stockLocation   StockLocation @relation(fields: [stockLocationId], references: [id], onDelete: Cascade)
+    quantityOnHand  Decimal       @db.Decimal(10, 4) @default(0.0)
+    createdAt       DateTime      @default(now())
+    updatedAt       DateTime      @updatedAt
+
+    @@unique([ingredientId, stockLocationId])
+    @@map("restaurant_stock_balances")
+}
+
+model StockMovement {
+    id              String            @id @default(uuid())
+    ingredientId    String
+    ingredient      Ingredient        @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+    stockLocationId String
+    stockLocation   StockLocation     @relation(fields: [stockLocationId], references: [id], onDelete: Cascade)
+    type            StockMovementType
+    quantity        Decimal           @db.Decimal(10, 4)
+    referenceType   String?           // e.g. "purchase", "order", "adjustment"
+    referenceId     String?
+    createdAt       DateTime          @default(now())
+
+    @@map("restaurant_stock_movements")
+}
+
+model Supplier {
+    id        String   @id @default(uuid())
+    outletId  String
+    outlet    Outlet   @relation(fields: [outletId], references: [id], onDelete: Cascade)
+    name      String
+    contact   String?
+    phone     String?
+    email     String?
+    address   String?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    // Relations
+    purchases Purchase[]
+
+    @@map("restaurant_suppliers")
+}
+
+model Purchase {
+    id             String         @id @default(uuid())
+    outletId       String
+    outlet         Outlet         @relation(fields: [outletId], references: [id], onDelete: Cascade)
+    supplierId     String
+    supplier       Supplier       @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+    purchaseNumber String         @unique
+    purchaseDate   DateTime
+    totalAmount    Decimal        @db.Decimal(10, 2)
+    status         String         @default("COMPLETED")
+    createdAt      DateTime       @default(now())
+    updatedAt      DateTime       @updatedAt
+    items          PurchaseItem[]
+
+    @@map("restaurant_purchases")
+}
+
+model PurchaseItem {
+    id           String     @id @default(uuid())
+    purchaseId   String
+    purchase     Purchase   @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+    ingredientId String
+    ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+    quantity     Decimal    @db.Decimal(10, 4)
+    unitPrice    Decimal    @db.Decimal(10, 2)
+    lineTotal    Decimal    @db.Decimal(10, 2)
+
+    @@map("restaurant_purchase_items")
+}

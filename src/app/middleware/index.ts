@@ -1,4 +1,3 @@
-export { validateRequest } from './zodValidation';
 export { authenticate, authorize } from './authenticate';
-export { accessibleWhere, attachAbility, getRequestAbility, requireAbility } from './authorizeAbility';
-export { notFoundHandler, globalErrorHandler } from './errorMiddleware';
+export { globalErrorHandler, notFoundHandler } from './errorMiddleware';
+export { validateRequest } from './zodValidation';
