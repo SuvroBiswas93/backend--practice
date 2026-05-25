@@ -1,9 +1,5 @@
 import { faker } from '@faker-js/faker';
-import {
-    PaymentStatus,
-    PaymentType,
-    ReservationStatus,
-} from '../../src/generated/prisma/enums';
+import { PaymentStatus, PaymentType, ReservationStatus } from '../../src/generated/prisma/enums';
 import { prisma } from '../../src/lib/prisma';
 import { DEMO_HOTEL_SLUG, DEMO_ROOM_SLUGS } from '../lib/demo-rooms';
 
@@ -99,9 +95,7 @@ const main = async () => {
     });
 
     if (!hotel) {
-        throw new Error(
-            `Hotel "${DEMO_HOTEL_SLUG}" not found. Run "pnpm seed" first to create the demo hotel.`,
-        );
+        throw new Error(`Hotel "${DEMO_HOTEL_SLUG}" not found. Run "pnpm seed" first to create the demo hotel.`);
     }
 
     const rooms = await prisma.room.findMany({
@@ -111,9 +105,7 @@ const main = async () => {
 
     if (rooms.length < DEMO_ROOM_SLUGS.length) {
         const missing = DEMO_ROOM_SLUGS.filter((slug) => !rooms.some((r) => r.slug === slug));
-        throw new Error(
-            `Missing demo rooms: ${missing.join(', ')}. Run "pnpm tsx scripts/availability/availability.seed.ts" first.`,
-        );
+        throw new Error(`Missing demo rooms: ${missing.join(', ')}. Run "pnpm tsx scripts/availability/availability.seed.ts" first.`);
     }
 
     const roomBySlug = Object.fromEntries(rooms.map((r) => [r.slug, r]));
@@ -121,9 +113,7 @@ const main = async () => {
     const ratePlanByRoomAndName = new Map<string, { id: string; priceFactor: number }>();
     for (const room of rooms) {
         if (room.ratePlans.length === 0) {
-            throw new Error(
-                `Room "${room.slug}" has no rate plans. Re-run the availability seed to create them.`,
-            );
+            throw new Error(`Room "${room.slug}" has no rate plans. Re-run the availability seed to create them.`);
         }
         for (const plan of room.ratePlans) {
             ratePlanByRoomAndName.set(`${room.slug}|${plan.name}`, {
@@ -177,8 +167,7 @@ const main = async () => {
 
     const guestByEmail = Object.fromEntries(guests.map((g) => [g.email, g]));
 
-    const calcRoomPrice = (baseNight: number, priceFactor: number, nights: number, qty: number) =>
-        baseNight * priceFactor * nights * qty;
+    const calcRoomPrice = (baseNight: number, priceFactor: number, nights: number, qty: number) => baseNight * priceFactor * nights * qty;
 
     const demoReservations: DemoReservationSeed[] = [
         {
@@ -286,12 +275,7 @@ const main = async () => {
 
         const checkIn = utcDay(addDays(now, seed.checkInOffset));
         const checkOut = utcDay(addDays(checkIn, seed.nights));
-        const roomLineTotal = calcRoomPrice(
-            Number(room.pricePerNight),
-            ratePlan.priceFactor,
-            seed.nights,
-            seed.quantity,
-        );
+        const roomLineTotal = calcRoomPrice(Number(room.pricePerNight), ratePlan.priceFactor, seed.nights, seed.quantity);
 
         let servicesTotal = 0;
         const serviceRows: {
@@ -357,11 +341,7 @@ const main = async () => {
                 children: seed.children,
                 quantity: seed.quantity,
                 roomPrice: roomLineTotal / seed.quantity,
-                assignedRoomIds:
-                    seed.reservationStatus === ReservationStatus.CHECKED_IN ||
-                    seed.reservationStatus === ReservationStatus.CHECKED_OUT
-                        ? [room.id]
-                        : [],
+                assignedRoomIds: seed.reservationStatus === ReservationStatus.CHECKED_IN || seed.reservationStatus === ReservationStatus.CHECKED_OUT ? [room.id] : [],
             },
         });
 

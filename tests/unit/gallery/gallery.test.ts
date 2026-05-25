@@ -1,9 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from '@jest/globals';
-import type {
-    CreateGalleryInput,
-    GalleryListQuery,
-    UpdateGalleryInput,
-} from '../../../src/app/modules/gallery/gallery.interface';
+import type { CreateGalleryInput, GalleryListQuery, UpdateGalleryInput } from '../../../src/app/modules/gallery/gallery.interface';
 import { GalleryType, MediaType } from '../../../src/app/modules/gallery/gallery.interface';
 import * as galleryService from '../../../src/app/modules/gallery/gallery.service';
 import { prisma } from '../../../src/lib/prisma';
@@ -79,9 +75,7 @@ describe('Gallery Service', () => {
                 url: 'https://example.com/image.jpg',
             };
 
-            await expect(galleryService.createGallery(input, mockUserId)).rejects.toThrow(
-                'Hotel not found'
-            );
+            await expect(galleryService.createGallery(input, mockUserId)).rejects.toThrow('Hotel not found');
         });
     });
 
@@ -166,9 +160,7 @@ describe('Gallery Service', () => {
         it('should throw error when gallery not found', async () => {
             vi.spyOn(prisma.gallery, 'findUnique').mockResolvedValueOnce(null);
 
-            await expect(
-                galleryService.getGalleryById('non-existent-id')
-            ).rejects.toThrow('Gallery not found');
+            await expect(galleryService.getGalleryById('non-existent-id')).rejects.toThrow('Gallery not found');
         });
     });
 
@@ -211,9 +203,7 @@ describe('Gallery Service', () => {
                 caption: 'Updated caption',
             };
 
-            await expect(
-                galleryService.updateGallery('non-existent-id', updateInput)
-            ).rejects.toThrow('Gallery not found');
+            await expect(galleryService.updateGallery('non-existent-id', updateInput)).rejects.toThrow('Gallery not found');
         });
     });
 
@@ -237,9 +227,7 @@ describe('Gallery Service', () => {
         it('should throw error when gallery not found', async () => {
             vi.spyOn(prisma.gallery, 'findUnique').mockResolvedValueOnce(null);
 
-            await expect(galleryService.deleteGallery('non-existent-id')).rejects.toThrow(
-                'Gallery not found'
-            );
+            await expect(galleryService.deleteGallery('non-existent-id')).rejects.toThrow('Gallery not found');
         });
     });
 

@@ -10,13 +10,7 @@ import {
     createPurchase,
     getPurchasesByOutlet,
 } from './inventory.service';
-import type {
-    CreateIngredientInput,
-    CreateStockLocationInput,
-    CreateSupplierInput,
-    UpdateSupplierInput,
-    CreatePurchaseInput,
-} from './inventory.interface';
+import type { CreateIngredientInput, CreateStockLocationInput, CreateSupplierInput, UpdateSupplierInput, CreatePurchaseInput } from './inventory.interface';
 import { successResponse } from '@/app/utils/successResponse';
 import errorResponse from '@/app/utils/errorResponse';
 

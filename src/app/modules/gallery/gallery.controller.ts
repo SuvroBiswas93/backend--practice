@@ -11,10 +11,7 @@ export const createGallery = async (req: Request, res: Response) => {
             return errorResponse({ res, statusCode: 401, message: 'Authentication required' });
         }
 
-        const gallery = await galleryService.createGallery(
-            req.body as CreateGalleryBody,
-            req.user.id
-        );
+        const gallery = await galleryService.createGallery(req.body as CreateGalleryBody, req.user.id);
 
         return successResponse(res, {
             statusCode: 201,
@@ -61,10 +58,7 @@ export const getGalleryById = async (req: Request, res: Response) => {
 
 export const updateGallery = async (req: Request, res: Response) => {
     try {
-        const gallery = await galleryService.updateGallery(
-            req.params.id as string,
-            req.body as UpdateGalleryBody
-        );
+        const gallery = await galleryService.updateGallery(req.params.id as string, req.body as UpdateGalleryBody);
 
         return successResponse(res, {
             message: 'Gallery item updated successfully',
@@ -102,11 +96,7 @@ export const getGalleriesByType = async (req: Request, res: Response) => {
             });
         }
 
-        const galleries = await galleryService.getGalleriesByType(
-            hotelId as string,
-            type as GalleryType,
-            limit ? parseInt(limit as string) : undefined
-        );
+        const galleries = await galleryService.getGalleriesByType(hotelId as string, type as GalleryType, limit ? parseInt(limit as string) : undefined);
 
         return successResponse(res, {
             message: 'Gallery items by type fetched successfully',

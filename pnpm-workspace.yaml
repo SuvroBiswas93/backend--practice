@@ -1,9 +1,9 @@
 allowBuilds:
-  '@prisma/engines': true
-  '@scarf/scarf': true
-  bcrypt: true
-  esbuild: true
-  msgpackr-extract: true
-  prisma: true
-  sharp: true
-  unrs-resolver: true
+    '@prisma/engines': true
+    '@scarf/scarf': true
+    bcrypt: true
+    esbuild: true
+    msgpackr-extract: true
+    prisma: true
+    sharp: true
+    unrs-resolver: true

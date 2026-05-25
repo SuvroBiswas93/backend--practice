@@ -1,12 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import type { Prisma } from '../../../generated/prisma/client';
 import { EventHallAvailabilityStatus } from '@modules/event-hall/event-hall.interface';
-import {
-    EventStatus,
-    type CreateEventInput,
-    type EventListQuery,
-    type UpdateEventInput,
-} from './event.interface';
+import { EventStatus, type CreateEventInput, type EventListQuery, type UpdateEventInput } from './event.interface';
 
 const activeConflictStatuses = [EventStatus.APPROVED, EventStatus.SCHEDULED, EventStatus.LIVE];
 
@@ -41,13 +36,7 @@ const ensureHotelExists = async (hotelId: string) => {
     }
 };
 
-const ensureNoHallConflict = async (
-    hotelId: string,
-    hallId: string | null | undefined,
-    startDate: Date,
-    endDate: Date,
-    excludeEventId?: string
-) => {
+const ensureNoHallConflict = async (hotelId: string, hallId: string | null | undefined, startDate: Date, endDate: Date, excludeEventId?: string) => {
     if (!hallId) return;
 
     const conflictingEvent = await prisma.event.findFirst({
@@ -67,12 +56,7 @@ const ensureNoHallConflict = async (
     }
 };
 
-const ensureHallCanHostEvent = async (
-    hotelId: string,
-    hallId: string | null | undefined,
-    type: string,
-    capacity: number
-) => {
+const ensureHallCanHostEvent = async (hotelId: string, hallId: string | null | undefined, type: string, capacity: number) => {
     if (!hallId) return;
 
     const hall = await prisma.eventHall.findUnique({
@@ -148,9 +132,10 @@ export const getEvents = async (query: EventListQuery) => {
                 endDate: { gte: now },
                 eventStatus: { in: [EventStatus.SCHEDULED, EventStatus.LIVE] },
             }),
-            ...(!query.status && !query.live && {
-                eventStatus: { not: EventStatus.ARCHIVED },
-            }),
+            ...(!query.status &&
+                !query.live && {
+                    eventStatus: { not: EventStatus.ARCHIVED },
+                }),
         },
         orderBy: { startDate: 'asc' },
     });

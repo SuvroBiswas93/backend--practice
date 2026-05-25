@@ -7,9 +7,6 @@ interface JwtPayload {
     sub: string;
     email: string;
     role: string;
-    roleId?: string;
-    hotelId?: string;
-    planTier?: string;
     iat: number;
     exp: number;
 }

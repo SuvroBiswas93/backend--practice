@@ -1,64 +1,52 @@
 {
-	"info": {
-		"_postman_id": "hotel-builder-room-api-test",
-		"name": "Hotel Builder - Rooms API",
-		"description": "Endpoints to manage and query hotel rooms",
-		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-	},
-	"item": [
-		{
-			"name": "1. Get All Rooms",
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "http://localhost:5000/api/v1/rooms",
-					"protocol": "http",
-					"host": [
-						"localhost"
-					],
-					"port": "5000",
-					"path": [
-						"api",
-						"v1",
-						"rooms"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "2. Create Room",
-			"request": {
-				"method": "POST",
-				"header": [
-					{
-						"key": "Content-Type",
-						"value": "application/json",
-						"type": "text"
-					}
-				],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n  \"name\": \"Penthouse Suite\",\n  \"description\": \"A premium luxury room on the top floor with stunning city view.\",\n  \"shortDescription\": \"Luxury city view penthouse\",\n  \"pricePerNight\": 450,\n  \"cleaningFee\": 80,\n  \"serviceFee\": 30,\n  \"maxGuests\": 4,\n  \"maxAdults\": 2,\n  \"maxChildren\": 2,\n  \"sizeSqm\": 85,\n  \"bedType\": \"KING\",\n  \"bedCount\": 2,\n  \"amenities\": [\"WiFi\", \"Mini Bar\", \"Jacuzzi\", \"Balcony\"],\n  \"photos\": [\"https://placehold.co/600x400/png\"]\n}"
-				},
-				"url": {
-					"raw": "http://localhost:5000/api/v1/rooms",
-					"protocol": "http",
-					"host": [
-						"localhost"
-					],
-					"port": "5000",
-					"path": [
-						"api",
-						"v1",
-						"rooms"
-					]
-				}
-			},
-			"response": []
-		},
-		{
+    "info": {
+        "_postman_id": "hotel-builder-room-api-test",
+        "name": "Hotel Builder - Rooms API",
+        "description": "Endpoints to manage and query hotel rooms",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "1. Get All Rooms",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "http://localhost:5000/api/v1/rooms",
+                    "protocol": "http",
+                    "host": ["localhost"],
+                    "port": "5000",
+                    "path": ["api", "v1", "rooms"]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "2. Create Room",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"name\": \"Penthouse Suite\",\n  \"description\": \"A premium luxury room on the top floor with stunning city view.\",\n  \"shortDescription\": \"Luxury city view penthouse\",\n  \"pricePerNight\": 450,\n  \"cleaningFee\": 80,\n  \"serviceFee\": 30,\n  \"maxGuests\": 4,\n  \"maxAdults\": 2,\n  \"maxChildren\": 2,\n  \"sizeSqm\": 85,\n  \"bedType\": \"KING\",\n  \"bedCount\": 2,\n  \"amenities\": [\"WiFi\", \"Mini Bar\", \"Jacuzzi\", \"Balcony\"],\n  \"photos\": [\"https://placehold.co/600x400/png\"]\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:5000/api/v1/rooms",
+                    "protocol": "http",
+                    "host": ["localhost"],
+                    "port": "5000",
+                    "path": ["api", "v1", "rooms"]
+                }
+            },
+            "response": []
+        },
+        {
             "name": "3. Get Room by ID",
             "request": {
                 "method": "GET",
@@ -66,16 +54,9 @@
                 "url": {
                     "raw": "http://localhost:5000/api/v1/rooms/91a70f53-b451-4328-b57f-967281b4a383",
                     "protocol": "http",
-                    "host": [
-                        "localhost"
-                    ],
+                    "host": ["localhost"],
                     "port": "5000",
-                    "path": [
-                        "api",
-                        "v1",
-                        "rooms",
-                        "91a70f53-b451-4328-b57f-967281b4a383"
-                    ]
+                    "path": ["api", "v1", "rooms", "91a70f53-b451-4328-b57f-967281b4a383"]
                 }
             },
             "response": []
@@ -98,16 +79,9 @@
                 "url": {
                     "raw": "http://localhost:5000/api/v1/rooms/91a70f53-b451-4328-b57f-967281b4a383",
                     "protocol": "http",
-                    "host": [
-                        "localhost"
-                    ],
+                    "host": ["localhost"],
                     "port": "5000",
-                    "path": [
-                        "api",
-                        "v1",
-                        "rooms",
-                        "91a70f53-b451-4328-b57f-967281b4a383"
-                    ]
+                    "path": ["api", "v1", "rooms", "91a70f53-b451-4328-b57f-967281b4a383"]
                 }
             },
             "response": []
@@ -130,17 +104,9 @@
                 "url": {
                     "raw": "http://localhost:5000/api/v1/rooms/91a70f53-b451-4328-b57f-967281b4a383/active",
                     "protocol": "http",
-                    "host": [
-                        "localhost"
-                    ],
+                    "host": ["localhost"],
                     "port": "5000",
-                    "path": [
-                        "api",
-                        "v1",
-                        "rooms",
-                        "91a70f53-b451-4328-b57f-967281b4a383",
-                        "active"
-                    ]
+                    "path": ["api", "v1", "rooms", "91a70f53-b451-4328-b57f-967281b4a383", "active"]
                 }
             },
             "response": []
@@ -163,20 +129,12 @@
                 "url": {
                     "raw": "http://localhost:5000/api/v1/rooms/91a70f53-b451-4328-b57f-967281b4a383/status",
                     "protocol": "http",
-                    "host": [
-                        "localhost"
-                    ],
+                    "host": ["localhost"],
                     "port": "5000",
-                    "path": [
-                        "api",
-                        "v1",
-                        "rooms",
-                        "91a70f53-b451-4328-b57f-967281b4a383",
-                        "status"
-                    ]
+                    "path": ["api", "v1", "rooms", "91a70f53-b451-4328-b57f-967281b4a383", "status"]
                 }
             },
             "response": []
         }
-	]
+    ]
 }

@@ -20,7 +20,7 @@ router.post('/login', validateRequest(loginSchema), authController.login);
 router.post('/refresh', validateRequest(refreshSchema), authController.refresh);
 router.post('/logout', validateRequest(logoutSchema), authController.logout);
 
-router.get('/verify-email/:token', validateRequest(verifyEmailParamsSchema, 'params'), authController.verifyEmail);
+router.get('/verify-email/:token', validateRequest({ params: verifyEmailParamsSchema }), authController.verifyEmail);
 router.post('/forgot-password', validateRequest(forgotPasswordSchema), authController.forgotPassword);
 router.post('/reset-password', validateRequest(resetPasswordSchema), authController.resetPassword);
 

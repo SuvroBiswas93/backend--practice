@@ -29,22 +29,13 @@ const createLimiter = rateLimit({
  * Public (guest booking from hotel website) or authenticated staff (walk-in / phone).
  * TODO: add authenticateOptional + auditLog middleware
  */
-router.post(
-    '/',
-    createLimiter,
-    validateRequest(createReservationSchema),
-    reservationController.create,
-);
+router.post('/', createLimiter, validateRequest(createReservationSchema), reservationController.create);
 
 /**
  * GET /ref/:bookingReference
  * Public — guest can look up their own booking.
  */
-router.get(
-    '/ref/:bookingReference',
-    validateRequest(bookingRefParamSchema, 'params'),
-    reservationController.getByRef,
-);
+router.get('/ref/:bookingReference', validateRequest({ params: bookingRefParamSchema }), reservationController.getByRef);
 
 // ─── Staff / Admin Routes ──────────────────────────────────────────────────────
 
@@ -53,69 +44,41 @@ router.get(
  * Staff only. Dashboard reservation list.
  * TODO: add authenticate + requireRoles + enforceTenantAccess middleware
  */
-router.get(
-    '/',
-    validateRequest(listReservationsQuerySchema, 'query'),
-    reservationController.list,
-);
+router.get('/', validateRequest({ query: listReservationsQuerySchema }), reservationController.list);
 
 /**
  * GET /:id
  * Staff only. Full detail view.
  * TODO: add authenticate + requireRoles + enforceTenantAccess middleware
  */
-router.get(
-    '/:id',
-    validateRequest(idParamSchema, 'params'),
-    reservationController.getById,
-);
+router.get('/:id', validateRequest({ params: idParamSchema }), reservationController.getById);
 
 /**
  * PATCH /:id
  * Manager+. Update notes / services.
  * TODO: add authenticate + requireRoles + enforceTenantAccess + auditLog middleware
  */
-router.patch(
-    '/:id',
-    validateRequest(idParamSchema, 'params'),
-    validateRequest(updateReservationSchema),
-    reservationController.update,
-);
+router.patch('/:id', validateRequest({ params: idParamSchema, body: updateReservationSchema }), reservationController.update);
 
 /**
  * PATCH /:id/cancel
  * Manager+ or authenticated guest.
  * TODO: add authenticate + auditLog middleware
  */
-router.patch(
-    '/:id/cancel',
-    validateRequest(idParamSchema, 'params'),
-    validateRequest(cancelReservationSchema),
-    reservationController.cancel,
-);
+router.patch('/:id/cancel', validateRequest({ params: idParamSchema, body: cancelReservationSchema }), reservationController.cancel);
 
 /**
  * PATCH /:id/check-in
  * Receptionist+ only. Physical check-in.
  * TODO: add authenticate + requireRoles + enforceTenantAccess + auditLog middleware
  */
-router.patch(
-    '/:id/check-in',
-    validateRequest(idParamSchema, 'params'),
-    validateRequest(checkInSchema),
-    reservationController.checkIn,
-);
+router.patch('/:id/check-in', validateRequest({ params: idParamSchema, body: checkInSchema }), reservationController.checkIn);
 
 /**
  * PATCH /:id/check-out
  * Receptionist+ only.
  * TODO: add authenticate + requireRoles + enforceTenantAccess + auditLog middleware
  */
-router.patch(
-    '/:id/check-out',
-    validateRequest(idParamSchema, 'params'),
-    validateRequest(checkOutSchema),
-    reservationController.checkOut,
-);
+router.patch('/:id/check-out', validateRequest({ params: idParamSchema, body: checkOutSchema }), reservationController.checkOut);
 
 export default router;

@@ -2,7 +2,6 @@ import { GalleryType, MediaType } from '@/generated/prisma/enums';
 
 export { GalleryType, MediaType };
 
-
 export interface GalleryPricingModel {
     priceType?: string;
     amount?: number;

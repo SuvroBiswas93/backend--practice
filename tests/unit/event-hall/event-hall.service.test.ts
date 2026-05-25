@@ -81,9 +81,7 @@ describe('event hall service', () => {
             id: '33333333-3333-4333-8333-333333333333',
         });
 
-        await expect(eventHallService.deleteEventHall(hallId)).rejects.toThrow(
-            'Event hall cannot be deleted while active events are assigned',
-        );
+        await expect(eventHallService.deleteEventHall(hallId)).rejects.toThrow('Event hall cannot be deleted while active events are assigned');
         expect(mockPrisma.eventHall.delete).not.toHaveBeenCalled();
     });
 });

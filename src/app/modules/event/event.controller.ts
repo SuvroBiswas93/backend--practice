@@ -103,12 +103,7 @@ export const archiveEvent = async (req: Request, res: Response) => {
     return updateEventStatus(req, res, eventService.archiveEvent, 'Event archived successfully');
 };
 
-const updateEventStatus = async (
-    req: Request,
-    res: Response,
-    handler: (eventId: string) => Promise<unknown>,
-    successMessage: string
-) => {
+const updateEventStatus = async (req: Request, res: Response, handler: (eventId: string) => Promise<unknown>, successMessage: string) => {
     try {
         const event = await handler(req.params.id as string);
 

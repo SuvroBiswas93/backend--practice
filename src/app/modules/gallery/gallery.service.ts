@@ -1,14 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import type { Prisma } from '@/generated/prisma/client';
 
-import type {
-    CreateGalleryInput,
-    GalleryListQuery,
-    GalleryListResponse,
-    GalleryResponse,
-    UpdateGalleryInput,
-    GalleryType,
-} from './gallery.interface';
+import type { CreateGalleryInput, GalleryListQuery, GalleryListResponse, GalleryResponse, UpdateGalleryInput, GalleryType } from './gallery.interface';
 
 const createSlug = (caption: string): string => {
     return caption
@@ -71,16 +64,7 @@ export const createGallery = async (data: CreateGalleryInput, uploadedBy: string
 };
 
 export const getGalleries = async (query: GalleryListQuery) => {
-    const {
-        hotelId,
-        type,
-        mediaType,
-        uploadedBy,
-        page = 1,
-        limit = 10,
-        sortBy = 'createdAt',
-        sortOrder = 'desc',
-    } = query;
+    const { hotelId, type, mediaType, uploadedBy, page = 1, limit = 10, sortBy = 'createdAt', sortOrder = 'desc' } = query;
 
     const skip = (page - 1) * limit;
     const orderBy: Prisma.GalleryOrderByWithRelationInput = {

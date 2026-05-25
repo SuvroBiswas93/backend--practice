@@ -1,18 +1,7 @@
 import { Router } from 'express';
 import { validateRequest } from '@/app/middleware/zodValidation';
-import {
-    createOutletSchema,
-    updateOutletSchema,
-    outletIdParamsSchema,
-    toggleOutletStatusSchema,
-} from './outlet.validation.js';
-import {
-    createOutletHandler,
-    getAllOutletsHandler,
-    getOutletByIdHandler,
-    updateOutletHandler,
-    toggleOutletStatusHandler,
-} from './outlet.controller.js';
+import { createOutletSchema, updateOutletSchema, outletIdParamsSchema, toggleOutletStatusSchema } from './outlet.validation.js';
+import { createOutletHandler, getAllOutletsHandler, getOutletByIdHandler, updateOutletHandler, toggleOutletStatusHandler } from './outlet.controller.js';
 
 const router: Router = Router();
 
@@ -23,22 +12,12 @@ router.post('/', validateRequest(createOutletSchema), createOutletHandler);
 router.get('/', getAllOutletsHandler);
 
 // GET /api/v1/restaurant/outlets/:id
-router.get('/:id', validateRequest(outletIdParamsSchema, 'params'), getOutletByIdHandler);
+router.get('/:id', validateRequest({ params: outletIdParamsSchema }), getOutletByIdHandler);
 
 // PUT /api/v1/restaurant/outlets/:id
-router.put(
-    '/:id',
-    validateRequest(outletIdParamsSchema, 'params'),
-    validateRequest(updateOutletSchema),
-    updateOutletHandler
-);
+router.put('/:id', validateRequest({ params: outletIdParamsSchema }), validateRequest(updateOutletSchema), updateOutletHandler);
 
 // PATCH /api/v1/restaurant/outlets/:id/status
-router.patch(
-    '/:id/status',
-    validateRequest(outletIdParamsSchema, 'params'),
-    validateRequest(toggleOutletStatusSchema),
-    toggleOutletStatusHandler
-);
+router.patch('/:id/status', validateRequest({ params: outletIdParamsSchema, body: toggleOutletStatusSchema }), toggleOutletStatusHandler);
 
 export default router;

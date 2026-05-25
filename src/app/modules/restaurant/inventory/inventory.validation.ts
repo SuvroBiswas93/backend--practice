@@ -32,11 +32,15 @@ export const createPurchaseSchema = z.object({
     outletId: z.string().uuid(),
     supplierId: z.string().uuid(),
     purchaseDate: z.string().datetime(),
-    items: z.array(z.object({
-        ingredientId: z.string().uuid(),
-        quantity: z.number().positive(),
-        unitPrice: z.number().positive(),
-    })).min(1),
+    items: z
+        .array(
+            z.object({
+                ingredientId: z.string().uuid(),
+                quantity: z.number().positive(),
+                unitPrice: z.number().positive(),
+            }),
+        )
+        .min(1),
 });
 
 export const outletIdParamsSchema = z.object({

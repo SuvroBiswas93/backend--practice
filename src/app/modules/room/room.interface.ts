@@ -19,7 +19,7 @@ export enum BedType {
 export interface Room {
     id: string;
     hotelId: string;
-    slug: string;           // URL-friendly identifier derived from name
+    slug: string; // URL-friendly identifier derived from name
     name: string;
 
     // Text content
@@ -58,7 +58,7 @@ export interface Room {
     // Status & ordering
     isActive: boolean;
     status: Status;
-    sortOrder: number;       // Controls display order in listings
+    sortOrder: number; // Controls display order in listings
 
     // Timestamps
     createdAt: string;
@@ -92,8 +92,7 @@ export interface CreateRoomInput {
 }
 
 // Fields accepted when updating a room (all optional)
-export interface UpdateRoomInput
-    extends Partial<CreateRoomInput> {
+export interface UpdateRoomInput extends Partial<CreateRoomInput> {
     isActive?: boolean;
     sortOrder?: number;
 }

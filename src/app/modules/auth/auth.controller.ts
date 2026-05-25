@@ -3,15 +3,7 @@ import { env } from '@/app/config/env.config';
 import { successResponse } from '@/app/utils/successResponse';
 import { UnauthorizedError } from '@/app/utils/errors/api-error';
 import { authService } from './auth.service';
-import type {
-    ChangePasswordBody,
-    ForgotPasswordBody,
-    LoginBody,
-    LogoutBody,
-    RefreshBody,
-    RegisterBody,
-    ResetPasswordBody,
-} from './auth.validation';
+import type { ChangePasswordBody, ForgotPasswordBody, LoginBody, LogoutBody, RefreshBody, RegisterBody, ResetPasswordBody } from './auth.validation';
 
 const refreshCookieName = 'refreshToken';
 

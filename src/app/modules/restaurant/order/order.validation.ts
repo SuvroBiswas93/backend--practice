@@ -6,11 +6,15 @@ export const createOrderSchema = z.object({
     roomId: z.string().uuid().nullable().optional(),
     orderType: z.enum(['DINE_IN', 'TAKEAWAY', 'ROOM_SERVICE', 'DELIVERY']).optional(),
     notes: z.string().nullable().optional(),
-    items: z.array(z.object({
-        menuItemId: z.string().uuid(),
-        quantity: z.number().int().positive(),
-        notes: z.string().nullable().optional(),
-    })).min(1, 'At least one item is required'),
+    items: z
+        .array(
+            z.object({
+                menuItemId: z.string().uuid(),
+                quantity: z.number().int().positive(),
+                notes: z.string().nullable().optional(),
+            }),
+        )
+        .min(1, 'At least one item is required'),
 });
 
 export const updateOrderStatusSchema = z.object({

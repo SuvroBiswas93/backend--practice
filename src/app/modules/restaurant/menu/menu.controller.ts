@@ -1,12 +1,6 @@
 import type { Request, Response } from 'express';
 import { type CreateMenuCategoryInput, type CreateMenuItemInput, type UpdateMenuItemInput } from './menu.interface';
-import {
-    createMenuCategory,
-    getMenuCategories,
-    createMenuItem,
-    getMenuItemsByCategory,
-    updateMenuItem,
-} from './menu.service';
+import { createMenuCategory, getMenuCategories, createMenuItem, getMenuItemsByCategory, updateMenuItem } from './menu.service';
 import { successResponse } from '@/app/utils/successResponse';
 import errorResponse from '@/app/utils/errorResponse';
 

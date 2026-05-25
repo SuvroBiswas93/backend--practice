@@ -167,49 +167,49 @@ curl -X DELETE http://localhost:5000/api/v1/galleries/item-id \
 ## Business Logic
 
 1. **Gallery Creation**
-   - Validates hotel exists
-   - Validates user exists (uploader)
-   - Creates gallery item with metadata
-   - Returns full gallery object with relationships
+    - Validates hotel exists
+    - Validates user exists (uploader)
+    - Creates gallery item with metadata
+    - Returns full gallery object with relationships
 
 2. **Gallery Listing**
-   - Supports multi-filter queries
-   - Pagination with customizable limits
-   - Sorting options (createdAt/updatedAt, asc/desc)
-   - Includes related hotel and user data
+    - Supports multi-filter queries
+    - Pagination with customizable limits
+    - Sorting options (createdAt/updatedAt, asc/desc)
+    - Includes related hotel and user data
 
 3. **Gallery Update**
-   - Prevents hotelId modification
-   - Allows partial updates
-   - Maintains audit trail (updatedAt)
+    - Prevents hotelId modification
+    - Allows partial updates
+    - Maintains audit trail (updatedAt)
 
 4. **Gallery Deletion**
-   - Deletes from database
-   - Returns publicId for Cloudinary cleanup (optional integration)
-   - Supports bulk delete by hotel
+    - Deletes from database
+    - Returns publicId for Cloudinary cleanup (optional integration)
+    - Supports bulk delete by hotel
 
 ## Database Schema
 
 ```prisma
 model Gallery {
     id String @id @default(uuid())
-    
+
     hotelId String
     hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-    
+
     type          GalleryType
     mediaType     MediaType
     url           String
     publicId      String?
     caption       String?
     altText       String?
-    
+
     uploadedBy String
     user       User   @relation(fields: [uploadedBy], references: [id], onDelete: Cascade)
-    
+
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
-    
+
     @@index([hotelId])
     @@index([type])
     @@index([uploadedBy])

@@ -1,13 +1,5 @@
 import type { Request, Response } from 'express';
-import {
-    createOrder,
-    getOrdersByOutlet,
-    getOrderById,
-    updateOrderStatus,
-    updateOrderItemStatus,
-    getKitchenTickets,
-    updateKitchenTicketStatus,
-} from './order.service';
+import { createOrder, getOrdersByOutlet, getOrderById, updateOrderStatus, updateOrderItemStatus, getKitchenTickets, updateKitchenTicketStatus } from './order.service';
 import type { CreateOrderInput, UpdateOrderStatusInput, UpdateOrderItemStatusInput, UpdateKitchenTicketStatusInput } from './order.interface';
 import { successResponse } from '@/app/utils/successResponse';
 import errorResponse from '@/app/utils/errorResponse';

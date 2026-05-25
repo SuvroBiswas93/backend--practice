@@ -1,6 +1,13 @@
 import { prisma } from '@/lib/prisma';
 import { Prisma } from '../../../generated/prisma/client';
-import { BookingStatusEnum, PaymentStatusEnum, type CreateEventBookingInput, type EventBookingListQuery, type UpdateEventBookingInput, type PaginatedEventBookingResponse } from './event-booking.interface';
+import {
+    BookingStatusEnum,
+    PaymentStatusEnum,
+    type CreateEventBookingInput,
+    type EventBookingListQuery,
+    type UpdateEventBookingInput,
+    type PaginatedEventBookingResponse,
+} from './event-booking.interface';
 
 const ensureUserExists = async (userId: string) => {
     const user = await prisma.user.findUnique({
@@ -39,10 +46,7 @@ const calculateAvailableSeats = (capacity: number, bookedSeats: number): number 
     return capacity - bookedSeats;
 };
 
-const ensureSufficientSeats = async (
-    eventId: string,
-    requestedSeats: number
-): Promise<{ event: any; availableSeats: number }> => {
+const ensureSufficientSeats = async (eventId: string, requestedSeats: number): Promise<{ event: any; availableSeats: number }> => {
     const event = await ensureEventExists(eventId);
     const availableSeats = calculateAvailableSeats(event.capacity, event.bookedSeats);
 
@@ -402,4 +406,3 @@ export const eventBookingService = {
     confirmEventBooking,
     updateEventBookingPaymentStatus,
 };
-

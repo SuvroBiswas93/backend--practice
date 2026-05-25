@@ -9,21 +9,16 @@ import {
     updateEventBookingPaymentStatus,
 } from './event-booking.controller';
 import { validateRequest } from '@/app/middleware/zodValidation';
-import {
-    createEventBookingSchema,
-    eventBookingIdSchema,
-    eventBookingListQuerySchema,
-    updateEventBookingSchema,
-} from './event-booking.validation';
+import { createEventBookingSchema, eventBookingIdSchema, eventBookingListQuerySchema, updateEventBookingSchema } from './event-booking.validation';
 
 const router: Router = express.Router();
 
 router.post('/', validateRequest(createEventBookingSchema), createEventBooking);
 router.get('/me', getUserEventBookings);
-router.get('/', validateRequest(eventBookingListQuerySchema, 'query'), getEventBookings);
-router.get('/:id', validateRequest(eventBookingIdSchema, 'params'), getEventBookingById);
-router.patch('/:id/cancel', validateRequest(eventBookingIdSchema, 'params'), cancelEventBooking);
-router.patch('/:id/confirm', validateRequest(eventBookingIdSchema, 'params'), confirmEventBooking);
-router.patch('/:id', validateRequest(eventBookingIdSchema, 'params'), validateRequest(updateEventBookingSchema), updateEventBookingPaymentStatus);
+router.get('/', validateRequest({ query: eventBookingListQuerySchema }), getEventBookings);
+router.get('/:id', validateRequest({ params: eventBookingIdSchema }), getEventBookingById);
+router.patch('/:id/cancel', validateRequest({ params: eventBookingIdSchema }), cancelEventBooking);
+router.patch('/:id/confirm', validateRequest({ params: eventBookingIdSchema }), confirmEventBooking);
+router.patch('/:id', validateRequest({ params: eventBookingIdSchema, body: updateEventBookingSchema }), updateEventBookingPaymentStatus);
 
 export default router;
