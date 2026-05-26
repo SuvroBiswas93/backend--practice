@@ -10,7 +10,10 @@ model EventHall {
     supportedEventTypes EventType[]
     facilities          String[]
     images              String[]
-    pricing             Json?                       @default("{}")
+    priceName           String
+    priceType           PricingType                 @default(FREE)
+    pricing             Json
+    availabilityDate    DateTime                    @db.Date
     availabilityStatus  EventHallAvailabilityStatus @default(AVAILABLE)
 
     events Event[]

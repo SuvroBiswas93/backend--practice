@@ -1,33 +1,55 @@
-import { describe, it, expect, beforeAll, afterAll, vi } from '@jest/globals';
 import type {
     CreateGalleryInput,
     GalleryListQuery,
     UpdateGalleryInput,
 } from '../../../src/app/modules/gallery/gallery.interface';
 import { GalleryType, MediaType } from '../../../src/app/modules/gallery/gallery.interface';
-import * as galleryService from '../../../src/app/modules/gallery/gallery.service';
-import { prisma } from '../../../src/lib/prisma';
+
+const mockPrisma = {
+    hotel: {
+        findUnique: jest.fn(),
+    },
+    user: {
+        findUnique: jest.fn(),
+    },
+    gallery: {
+        count: jest.fn(),
+        create: jest.fn(),
+        delete: jest.fn(),
+        findMany: jest.fn(),
+        findUnique: jest.fn(),
+        update: jest.fn(),
+    },
+};
+
+jest.mock('@/lib/prisma', () => ({
+    prisma: mockPrisma,
+}));
+
+const galleryService = require('../../../src/app/modules/gallery/gallery.service');
+const prisma = mockPrisma;
 
 describe('Gallery Service', () => {
     const mockUserId = '11111111-1111-4111-8111-111111111111';
     const mockHotelId = '22222222-2222-4222-8222-222222222222';
 
-    beforeAll(async () => {
-        // Setup: Create test hotel and user if needed
-        vi.spyOn(prisma.hotel, 'findUnique').mockResolvedValue({
+    beforeEach(() => {
+        jest.clearAllMocks();
+
+        prisma.hotel.findUnique.mockResolvedValue({
             id: mockHotelId,
             name: 'Test Hotel',
             slug: 'test-hotel',
         } as any);
 
-        vi.spyOn(prisma.user, 'findUnique').mockResolvedValue({
+        prisma.user.findUnique.mockResolvedValue({
             id: mockUserId,
             email: 'test@example.com',
         } as any);
     });
 
     afterAll(async () => {
-        vi.restoreAllMocks();
+        jest.restoreAllMocks();
     });
 
     describe('createGallery', () => {
@@ -42,7 +64,7 @@ describe('Gallery Service', () => {
                 altText: 'Hotel lobby',
             };
 
-            vi.spyOn(prisma.gallery, 'create').mockResolvedValue({
+            jest.spyOn(prisma.gallery, 'create').mockResolvedValue({
                 id: '33333333-3333-4333-8333-333333333333',
                 ...input,
                 uploadedBy: mockUserId,
@@ -59,7 +81,7 @@ describe('Gallery Service', () => {
                     lastName: 'User',
                     email: 'test@example.com',
                 } as any,
-            });
+            } as any);
 
             const result = await galleryService.createGallery(input, mockUserId);
 
@@ -70,7 +92,7 @@ describe('Gallery Service', () => {
         });
 
         it('should throw error when hotel does not exist', async () => {
-            vi.spyOn(prisma.hotel, 'findUnique').mockResolvedValueOnce(null);
+            jest.spyOn(prisma.hotel, 'findUnique').mockResolvedValueOnce(null);
 
             const input: CreateGalleryInput = {
                 hotelId: 'non-existent-id',
@@ -103,8 +125,8 @@ describe('Gallery Service', () => {
                 } as any,
             ];
 
-            vi.spyOn(prisma.gallery, 'findMany').mockResolvedValue(mockGalleries);
-            vi.spyOn(prisma.gallery, 'count').mockResolvedValue(1);
+            jest.spyOn(prisma.gallery, 'findMany').mockResolvedValue(mockGalleries);
+            jest.spyOn(prisma.gallery, 'count').mockResolvedValue(1);
 
             const query: GalleryListQuery = {
                 hotelId: mockHotelId,
@@ -127,8 +149,8 @@ describe('Gallery Service', () => {
                 limit: 10,
             };
 
-            vi.spyOn(prisma.gallery, 'findMany').mockResolvedValue([]);
-            vi.spyOn(prisma.gallery, 'count').mockResolvedValue(0);
+            jest.spyOn(prisma.gallery, 'findMany').mockResolvedValue([]);
+            jest.spyOn(prisma.gallery, 'count').mockResolvedValue(0);
 
             const result = await galleryService.getGalleries(query);
 
@@ -154,7 +176,7 @@ describe('Gallery Service', () => {
                 updatedAt: new Date(),
             } as any;
 
-            vi.spyOn(prisma.gallery, 'findUnique').mockResolvedValue(mockGallery);
+            jest.spyOn(prisma.gallery, 'findUnique').mockResolvedValue(mockGallery);
 
             const result = await galleryService.getGalleryById(galleryId);
 
@@ -164,7 +186,7 @@ describe('Gallery Service', () => {
         });
 
         it('should throw error when gallery not found', async () => {
-            vi.spyOn(prisma.gallery, 'findUnique').mockResolvedValueOnce(null);
+            jest.spyOn(prisma.gallery, 'findUnique').mockResolvedValueOnce(null);
 
             await expect(
                 galleryService.getGalleryById('non-existent-id')
@@ -180,12 +202,12 @@ describe('Gallery Service', () => {
                 altText: 'Updated alt text',
             };
 
-            vi.spyOn(prisma.gallery, 'findUnique').mockResolvedValueOnce({
+            jest.spyOn(prisma.gallery, 'findUnique').mockResolvedValueOnce({
                 id: galleryId,
                 hotelId: mockHotelId,
             } as any);
 
-            vi.spyOn(prisma.gallery, 'update').mockResolvedValue({
+            jest.spyOn(prisma.gallery, 'update').mockResolvedValue({
                 id: galleryId,
                 hotelId: mockHotelId,
                 type: GalleryType.HOTEL,
@@ -205,7 +227,7 @@ describe('Gallery Service', () => {
         });
 
         it('should throw error when gallery not found', async () => {
-            vi.spyOn(prisma.gallery, 'findUnique').mockResolvedValueOnce(null);
+            jest.spyOn(prisma.gallery, 'findUnique').mockResolvedValueOnce(null);
 
             const updateInput: UpdateGalleryInput = {
                 caption: 'Updated caption',
@@ -225,8 +247,8 @@ describe('Gallery Service', () => {
                 publicId: 'hotel-builder/image-123',
             };
 
-            vi.spyOn(prisma.gallery, 'findUnique').mockResolvedValueOnce(mockGallery as any);
-            vi.spyOn(prisma.gallery, 'delete').mockResolvedValue(mockGallery as any);
+            jest.spyOn(prisma.gallery, 'findUnique').mockResolvedValueOnce(mockGallery as any);
+            jest.spyOn(prisma.gallery, 'delete').mockResolvedValue(mockGallery as any);
 
             const result = await galleryService.deleteGallery(galleryId);
 
@@ -235,7 +257,7 @@ describe('Gallery Service', () => {
         });
 
         it('should throw error when gallery not found', async () => {
-            vi.spyOn(prisma.gallery, 'findUnique').mockResolvedValueOnce(null);
+            jest.spyOn(prisma.gallery, 'findUnique').mockResolvedValueOnce(null);
 
             await expect(galleryService.deleteGallery('non-existent-id')).rejects.toThrow(
                 'Gallery not found'
@@ -255,18 +277,18 @@ describe('Gallery Service', () => {
                 } as any,
             ];
 
-            vi.spyOn(prisma.gallery, 'findMany').mockResolvedValue(mockGalleries);
+            jest.spyOn(prisma.gallery, 'findMany').mockResolvedValue(mockGalleries);
 
             const result = await galleryService.getGalleriesByType(mockHotelId, GalleryType.ROOM, 5);
 
             expect(result).toHaveLength(1);
-            expect(result[0].type).toBe(GalleryType.ROOM);
+            expect(result[0]!.type).toBe(GalleryType.ROOM);
         });
     });
 
     describe('countGalleriesByHotel', () => {
         it('should count galleries for a hotel', async () => {
-            vi.spyOn(prisma.gallery, 'count').mockResolvedValue(5);
+            jest.spyOn(prisma.gallery, 'count').mockResolvedValue(5);
 
             const result = await galleryService.countGalleriesByHotel(mockHotelId);
 

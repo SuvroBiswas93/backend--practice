@@ -1,5 +1,5 @@
 import { EventType } from '../../../src/app/modules/event/event.interface';
-import { EventHallAvailabilityStatus } from '../../../src/app/modules/event-hall/event-hall.interface';
+import { EventHallAvailabilityStatus, EventHallPriceType } from '../../../src/app/modules/event-hall/event-hall.interface';
 import {
     createEventHallSchema,
     eventHallAvailabilityQuerySchema,
@@ -16,6 +16,13 @@ describe('event hall validation', () => {
             name: 'Grand Ballroom',
             capacity: 500,
             supportedEventTypes: [EventType.WEDDING, EventType.CONFERENCE],
+            priceName: 'Full day package',
+            priceType: EventHallPriceType.PER_DAY,
+            pricing: {
+                perDayPrice: 5000,
+                currency: 'USD',
+            },
+            availabilityDate: '2026-06-10',
         });
 
         expect(result.success).toBe(true);
@@ -23,6 +30,8 @@ describe('event hall validation', () => {
         if (result.success) {
             expect(result.data.facilities).toEqual([]);
             expect(result.data.images).toEqual([]);
+            expect(result.data.priceType).toBe(EventHallPriceType.PER_DAY);
+            expect(result.data.availabilityDate).toEqual(new Date('2026-06-10'));
         }
     });
 
@@ -45,18 +54,33 @@ describe('event hall validation', () => {
             supportedEventTypes: [EventType.WEDDING],
             pricing: {
                 basePrice: -1,
+                amount: -1,
             },
         });
 
         expect(result.success).toBe(false);
     });
 
-    it('accepts partial update data', () => {
+    it('accepts partial update data for required schema fields', () => {
         const result = updateEventHallSchema.safeParse({
             availabilityStatus: EventHallAvailabilityStatus.MAINTENANCE,
+            priceName: 'Free community package',
+            priceType: EventHallPriceType.FREE,
+            availabilityDate: '2026-06-11',
         });
 
         expect(result.success).toBe(true);
+    });
+
+    it('rejects create payloads missing documented required pricing fields', () => {
+        const result = createEventHallSchema.safeParse({
+            hotelId,
+            name: 'Grand Ballroom',
+            capacity: 500,
+            supportedEventTypes: [EventType.WEDDING],
+        });
+
+        expect(result.success).toBe(false);
     });
 
     it('validates list query filters', () => {

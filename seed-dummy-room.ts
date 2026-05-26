@@ -3,27 +3,29 @@ import { prisma } from '@lib/prisma';
 async function main() {
     console.log('Connecting to database...');
 
-    // 1. Create a dummy User (owner)
-    const user = await prisma.user.create({
-        data: {
-            email: `dummy-owner-${Date.now()}@example.com`,
-            firstName: 'Dummy',
-            lastName: 'Owner',
-        }
-    });
-    console.log(`Created Dummy User: ${user.id}`);
-
-    // 2. Create a dummy Hotel
+    // 1. Create a dummy Hotel
     const hotel = await prisma.hotel.create({
         data: {
             slug: `dummy-hotel-${Date.now()}`,
             name: 'Dummy Grand Hotel',
-            ownerId: user.id,
+            description: 'Dummy hotel used for room seeding.',
+            addressId: '11111111-1111-4111-8111-111111111111',
+            phone: '+8801700000000',
+            email: 'dummy-grand-hotel@example.com',
+            locationLat: 23.7937,
+            locationLng: 90.4066,
+            logoUrl: 'https://cdn.example.com/logo.png',
+            faviconUrl: 'https://cdn.example.com/favicon.ico',
+            templateId: '22222222-2222-4222-8222-222222222222',
+            socialLinksId: '33333333-3333-4333-8333-333333333333',
+            domainId: '44444444-4444-4444-8444-444444444444',
+            subscriptionId: '55555555-5555-4555-8555-555555555555',
+            themeId: '66666666-6666-4666-8666-666666666666',
         }
     });
     console.log(`Created Dummy Hotel: ${hotel.id}`);
 
-    // 3. Create a Room with all fields populated
+    // 2. Create a Room with all fields populated
     const room = await prisma.room.create({
         data: {
             hotelId: hotel.id,

@@ -1,59 +1,36 @@
 model Hotel {
-    id          String  @id @default(uuid())
-    slug        String  @unique
-    name        String
-    description String? @db.Text
-    address     String?
-    city        String?
-    country     String?
-    postalCode  String?
-    phone       String?
-    email       String?
-    website     String?
+    id             String   @id @default(uuid())
+    slug           String   @unique
+    name           String
+    description    String   @db.Text
+    addressId      String
+    phone          String
+    email          String
+    locationLat    Decimal  @db.Decimal(10, 7)
+    locationLng    Decimal  @db.Decimal(10, 7)
+    logoUrl        String
+    faviconUrl     String
+    templateId     String
+    socialLinksId  String
+    domainId       String
+    subscriptionId String
+    themeId        String
+    createdAt      DateTime @default(now())
+    updatedAt      DateTime @updatedAt
 
-    logoUrl        String?
-    faviconUrl     String?
-    primaryColor   String? @default("#3B82F6")
-    secondaryColor String? @default("#1E40AF")
-    fontFamily     String? @default("Inter")
-
-    themeConfig Json? @default("{}")
-    pagesConfig Json? @default("{}")
-    seoConfig   Json? @default("{}")
-
-    published   Boolean   @default(false)
-    publishedAt DateTime?
-    status      HotelStatus @default(ACTIVE)
-
-    customDomain   String? @unique
-    domainVerified Boolean @default(false)
-    vercelDomainId String?
-
-    planTier      PlanTier  @default(STARTER)
-    planExpiresAt DateTime?
-
-    ownerId String
-    owner   User   @relation("HotelOwner", fields: [ownerId], references: [id])
-
-    rooms        Room[]
-    bookings     Booking[]
-    staffMembers StaffMember[]
-    coupons      CouponCode[]
-    analytics    HotelAnalytics?
-    events       Event[]
-    galleries    Gallery[]
+    rooms         Room[]
+    bookings      Booking[]
+    staffMembers  StaffMember[]
+    coupons       CouponCode[]
+    analytics     HotelAnalytics?
+    events        Event[]
+    galleries     Gallery[]
     eventBookings EventBooking[]
-
-
-    createdAt  DateTime    @default(now())
-    updatedAt  DateTime    @updatedAt
-    eventHalls EventHall[]
+    eventHalls    EventHall[]
+    facilities    Facility[]
 
     @@index([slug])
-    @@index([ownerId])
-    @@index([status])
-    @@index([planTier])
-    @@index([customDomain])
+    @@index([templateId])
+    @@index([subscriptionId])
     @@map("hotels")
-    facilities Facility[]
 }

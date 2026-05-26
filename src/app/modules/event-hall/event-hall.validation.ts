@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { EventType } from '@modules/event/event.interface';
-import { EventHallAvailabilityStatus } from './event-hall.interface';
+import { EventHallAvailabilityStatus, EventHallPriceType } from './event-hall.interface';
 
 const dateSchema = z.coerce.date();
 
@@ -17,9 +17,10 @@ const pricingSchema = z
         basePrice: z.coerce.number().nonnegative('Base price cannot be negative').optional(),
         hourlyPrice: z.coerce.number().nonnegative('Hourly price cannot be negative').optional(),
         perDayPrice: z.coerce.number().nonnegative('Per day price cannot be negative').optional(),
+        amount: z.coerce.number().nonnegative('Amount cannot be negative').optional(),
+        currency: z.string().trim().length(3, 'Currency must be an ISO 4217 code').optional(),
     })
-    .strict()
-    .optional();
+    .strict();
 
 const eventHallBodySchema = z.object({
     hotelId: z.string().trim().uuid('Hotel id must be a valid UUID'),
@@ -28,7 +29,10 @@ const eventHallBodySchema = z.object({
     supportedEventTypes: z.array(z.enum(EventType)).min(1, 'At least one supported event type is required'),
     facilities: z.array(z.string().trim().min(1).max(80)).default([]),
     images: z.array(z.url()).default([]),
+    priceName: z.string().trim().min(1).max(80),
+    priceType: z.enum(EventHallPriceType),
     pricing: pricingSchema,
+    availabilityDate: dateSchema,
     availabilityStatus: z.enum(EventHallAvailabilityStatus).optional(),
 });
 
