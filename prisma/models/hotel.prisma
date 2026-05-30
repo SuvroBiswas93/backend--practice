@@ -24,7 +24,6 @@ model Hotel {
     status      HotelStatus @default(ACTIVE)
     published   Boolean     @default(false)
     publishedAt DateTime?
-    status      HotelStatus @default(ACTIVE)
 
     customDomain   String? @unique
     domainVerified Boolean @default(false)
