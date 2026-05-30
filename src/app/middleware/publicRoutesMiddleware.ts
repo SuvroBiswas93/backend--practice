@@ -1,23 +1,60 @@
 import type { NextFunction, Request, Response } from 'express';
 
-/**
- * This middleware is used to allow public routes
- * @param routes Array of public routes
- * @returns middleware
- */
+const API_PREFIX = '/api/v1';
 
-export function allowPublicRoutes(routes: readonly string[]) {
-    return (req: Request, res: Response, next: NextFunction) => {
-        const matchers = routes.map((route) => {
-            const clean = route.replace(/\/$/, '');
-            return { exact: clean, prefix: `${clean}/` };
-        });
+type RouteMatcher = {
+    exact: string;
+    prefix: string | null;
+    isRoot: boolean;
+};
 
-        const isPublicRoute = (): boolean => {
-            const normalized = req.path.replace(/\/$/, '').replace('/api/v1', '');
-            return matchers.some(({ exact, prefix }) => normalized === exact || normalized === prefix);
+function normalizeRequestPath(path: string): string {
+    let normalized = path.replace(/\/$/, '') || '';
+
+    if (normalized === API_PREFIX) {
+        return '';
+    }
+
+    if (normalized.startsWith(`${API_PREFIX}/`)) {
+        normalized = normalized.slice(API_PREFIX.length);
+    }
+
+    return normalized;
+}
+
+function createMatchers(routes: readonly string[]): RouteMatcher[] {
+    return routes.map((route) => {
+        const exact = route.replace(/\/$/, '') || '';
+        return {
+            exact,
+            prefix: exact ? `${exact}/` : null,
+            isRoot: route === '/',
         };
-        req.isPublicRoute = isPublicRoute();
+    });
+}
+
+function isPublicPath(normalized: string, matchers: RouteMatcher[]): boolean {
+    return matchers.some(({ exact, prefix, isRoot }) => {
+        if (isRoot) {
+            return normalized === '';
+        }
+        if (normalized === exact) {
+            return true;
+        }
+        return prefix !== null && normalized.startsWith(prefix);
+    });
+}
+
+/**
+ * Marks requests that match configured public routes so auth middleware can skip them.
+ */
+export function allowPublicRoutes(routes: readonly string[]) {
+    const matchers = createMatchers(routes);
+    console.log('🚀 ~ publicRoutesMiddleware.ts:53 ~ allowPublicRoutes ~ matchers:', matchers);
+
+    return (req: Request, _res: Response, next: NextFunction): void => {
+        const normalized = normalizeRequestPath(req.path);
+        req.isPublicRoute = isPublicPath(normalized, matchers);
         next();
     };
 }
