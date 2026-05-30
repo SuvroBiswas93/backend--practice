@@ -1,21 +1,21 @@
 import { prisma } from '@lib/prisma.js';
-import { AppError } from '@middleware/errorMiddleware.js';
 import { availabilityService } from '@modules/availability/availability.service.js';
-import { createReservationSchema, updateReservationSchema, cancelReservationSchema, checkInSchema, checkOutSchema, listReservationsQuerySchema } from './reservation.validation';
-import { ReservationStatus, PaymentStatus, VALID_STATUS_TRANSITIONS } from './reservation.interface';
+import { AppError } from '@utils';
 import type {
-    CreateReservationInput,
-    UpdateReservationInput,
+    AdditionalCharge,
     CancelReservationInput,
     CheckInInput,
     CheckOutInput,
-    ListReservationsQuery,
-    ReservationWithRelations,
-    ReservationListItem,
+    CreateReservationInput,
     EnrichedRoomSelection,
     EnrichedService,
-    AdditionalCharge,
+    ListReservationsQuery,
+    ReservationListItem,
+    ReservationWithRelations,
+    UpdateReservationInput,
 } from './reservation.interface';
+import { PaymentStatus, ReservationStatus, VALID_STATUS_TRANSITIONS } from './reservation.interface';
+import { listReservationsQuerySchema } from './reservation.validation';
 
 // ─── Queue / Cache Placeholders ───────────────────────────────────────────────
 
@@ -80,7 +80,7 @@ class ReservationService {
                         await availabilityService.lockAndValidateInventory(tx, selection.roomTypeId, checkIn, checkOut);
                     } catch (err) {
                         const msg = err instanceof Error ? err.message : 'Inventory unavailable';
-                        throw new AppError(`Inventory lock failed for room type ${selection.roomTypeId}: ${msg}`, 409);
+                        throw new AppError(409, `Inventory lock failed for room type ${selection.roomTypeId}: ${msg}`);
                     }
                 }
 
@@ -208,7 +208,7 @@ class ReservationService {
         })) as ReservationWithRelations | null;
 
         if (!reservation || reservation.hotelId !== hotelId) {
-            throw new AppError('Reservation not found', 404);
+            throw new AppError(404, 'Reservation not found');
         }
 
         return reservation;
@@ -230,7 +230,7 @@ class ReservationService {
         })) as ReservationWithRelations | null;
 
         if (!reservation) {
-            throw new AppError('Reservation not found', 404);
+            throw new AppError(404, 'Reservation not found');
         }
 
         return reservation;
@@ -319,7 +319,7 @@ class ReservationService {
 
         const allowed = VALID_STATUS_TRANSITIONS[existing.reservationStatus];
         if (!allowed?.includes(ReservationStatus.CANCELLED)) {
-            throw new AppError(`Cannot transition from ${existing.reservationStatus} to CANCELLED`, 409);
+            throw new AppError(409, `Cannot transition from ${existing.reservationStatus} to CANCELLED`);
         }
 
         await prisma.reservation.update({
@@ -365,7 +365,7 @@ class ReservationService {
         resCheckIn.setHours(0, 0, 0, 0);
 
         if (resCheckIn > today) {
-            throw new AppError('Check-in is not yet permitted — check-in date has not arrived', 409);
+            throw new AppError(409, 'Check-in is not yet permitted — check-in date has not arrived');
         }
 
         const updated = await this.updateStatus(id, hotelId, ReservationStatus.CHECKED_IN, staffId);
@@ -402,13 +402,13 @@ class ReservationService {
         })) as { reservationStatus: ReservationStatus } | null;
 
         if (!current) {
-            throw new AppError('Reservation not found', 404);
+            throw new AppError(404, 'Reservation not found');
         }
 
         const allowed = VALID_STATUS_TRANSITIONS[current.reservationStatus];
 
         if (!allowed?.includes(newStatus)) {
-            throw new AppError(`Cannot transition from ${current.reservationStatus} to ${newStatus}`, 409);
+            throw new AppError(409, `Cannot transition from ${current.reservationStatus} to ${newStatus}`);
         }
 
         await prisma.reservation.update({
@@ -435,12 +435,12 @@ class ReservationService {
             })) as { priceFactor: string | number } | null;
 
             if (!ratePlan) {
-                throw new AppError(`Rate plan ${selection.ratePlanId} is no longer available for room type ${selection.roomTypeId}`, 409);
+                throw new AppError(409, `Rate plan ${selection.ratePlanId} is no longer available for room type ${selection.roomTypeId}`);
             }
 
             enriched.push({
                 ...selection,
-                roomPrice: Number(ratePlan.priceFactor) * 100, // priceFactor * base → minor units
+                roomPrice: Number(ratePlan.priceFactor) * 100,
             });
         }
 
@@ -458,7 +458,7 @@ class ReservationService {
                 })) as { name: string; price: string | number } | null;
 
                 if (!service) {
-                    throw new AppError(`Service ${s.serviceId} not found or unavailable`, 404);
+                    throw new AppError(404, `Service ${s.serviceId} not found or unavailable`);
                 }
 
                 return {

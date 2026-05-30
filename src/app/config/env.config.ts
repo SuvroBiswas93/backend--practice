@@ -12,16 +12,20 @@ export const envSchema = z.object({
     // Database
     DATABASE_URL: z.string(),
 
+    // Super Admin
+    SUPER_ADMIN_EMAIL: z.email().trim().optional().default('superadmin@example.com'),
+    SUPER_ADMIN_PASSWORD: z.string().min(8).optional().default('Admin@123'),
+
     // Redis
     REDIS_URL: z.string(),
     REDIS_PASSWORD: z.string().optional(),
 
     // JWT
     JWT_SECRET: z.string().min(32),
-    JWT_ACCESS_EXPIRATION: z.string(), // e.g. "15m"
-    JWT_REFRESH_EXPIRATION: z.string(), // e.g. "7d"
-    JWT_RESET_PASSWORD_EXPIRATION: z.string(), // e.g. "10m"
-    JWT_VERIFY_EMAIL_EXPIRATION: z.string(), // e.g. "24h"
+    JWT_ACCESS_EXPIRATION: z.union([z.string(), z.number()]), // e.g. "15m"
+    JWT_REFRESH_EXPIRATION: z.union([z.string(), z.number()]), // e.g. "7d"
+    JWT_RESET_PASSWORD_EXPIRATION: z.union([z.string(), z.number()]), // e.g. "10m"
+    JWT_VERIFY_EMAIL_EXPIRATION: z.union([z.string(), z.number()]), // e.g. "24h"
 
     // Google OAuth
     GOOGLE_CLIENT_ID: z.string(),

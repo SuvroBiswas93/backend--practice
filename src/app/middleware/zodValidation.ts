@@ -1,4 +1,4 @@
-import errorResponse from '@utils/errorResponse';
+import { errorResponse } from '@utils';
 import type { NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
 

@@ -1,15 +1,22 @@
-import type { AppAbility, AbilityUser } from '@/ability/ability.factory';
-
 export {};
+
+type User = {
+    id: string;
+    email: string;
+    role: {
+        name: string;
+        id: string;
+    };
+};
 
 declare global {
     namespace Express {
         interface Request {
-            user?: AbilityUser;
-            ability?: AppAbility;
+            user?: User;
             body: Record<string, unknown>;
             query: Record<string, unknown>;
             params: Record<string, unknown>;
+            isPublicRoute?: boolean;
         }
     }
 }

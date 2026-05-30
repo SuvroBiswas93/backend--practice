@@ -1,8 +1,8 @@
 model Event {
     id String @id @default(uuid())
 
-    hotelId String
-    hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    // hotelId String
+    // hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
 
     hallId String?
     hall   EventHall? @relation(fields: [hallId], references: [id], onDelete: SetNull)
@@ -25,17 +25,17 @@ model Event {
     gallery       String[]
     organizerInfo Json?    @default("{}")
 
-    createdBy String?
-    creator   User?   @relation("EventCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+    // createdBy String?
+    // creator   User?   @relation("EventCreator", fields: [createdBy], references: [id], onDelete: SetNull)
 
     eventBookings EventBooking[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    @@unique([hotelId, slug])
-    @@index([hotelId])
-    @@index([hotelId, hallId, startDate, endDate])
+    // @@unique([hotelId, slug])
+    // @@index([hotelId])
+    // @@index([hotelId, hallId, startDate, endDate])
     @@index([eventStatus])
     @@index([startDate])
 }

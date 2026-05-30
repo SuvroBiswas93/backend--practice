@@ -1,7 +1,7 @@
 model HotelAnalytics {
-    id      String @id @default(uuid())
-    hotelId String @unique
-    hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    id String @id @default(uuid())
+    // hotelId String @unique
+    // hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
 
     date DateTime @default(now())
 
@@ -22,5 +22,5 @@ model HotelAnalytics {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    @@index([hotelId, date])
+    // @@index([hotelId, date])
 }

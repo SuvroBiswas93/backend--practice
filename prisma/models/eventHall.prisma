@@ -1,8 +1,8 @@
 model EventHall {
     id String @id @default(uuid())
 
-    hotelId String
-    hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    // hotelId String
+    // hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
 
     name                String
     slug                String
@@ -18,7 +18,7 @@ model EventHall {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    @@unique([hotelId, slug])
-    @@index([hotelId])
+    // @@unique([hotelId, slug])
+    // @@index([hotelId])
     @@index([availabilityStatus])
 }

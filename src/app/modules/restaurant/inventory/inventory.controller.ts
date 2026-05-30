@@ -1,18 +1,18 @@
+import { successResponse } from '@/app/utils/successResponse';
+import { errorResponse } from '@utils';
 import type { Request, Response } from 'express';
+import type { CreateIngredientInput, CreatePurchaseInput, CreateStockLocationInput, CreateSupplierInput, UpdateSupplierInput } from './inventory.interface';
 import {
     createIngredient,
-    getIngredientsByOutlet,
+    createPurchase,
     createStockLocation,
-    getStockLocationsByOutlet,
     createSupplier,
+    getIngredientsByOutlet,
+    getPurchasesByOutlet,
+    getStockLocationsByOutlet,
     getSuppliersByOutlet,
     updateSupplier,
-    createPurchase,
-    getPurchasesByOutlet,
 } from './inventory.service';
-import type { CreateIngredientInput, CreateStockLocationInput, CreateSupplierInput, UpdateSupplierInput, CreatePurchaseInput } from './inventory.interface';
-import { successResponse } from '@/app/utils/successResponse';
-import errorResponse from '@/app/utils/errorResponse';
 
 // --- Ingredients ---
 

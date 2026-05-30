@@ -1,18 +1,18 @@
 model EventBooking {
     id String @id @default(uuid())
 
-    userId String
-    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+    // userId String
+    // user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
     eventId String
     event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
-    hotelId String
-    hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    // hotelId String
+    // hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
 
-    seats        Int
-    unitPrice    Decimal @db.Decimal(10, 2)
-    totalPrice   Decimal @db.Decimal(10, 2)
+    seats      Int
+    unitPrice  Decimal @db.Decimal(10, 2)
+    totalPrice Decimal @db.Decimal(10, 2)
 
     paymentStatus PaymentStatus @default(PENDING)
     bookingStatus BookingStatus @default(PENDING)
@@ -21,8 +21,8 @@ model EventBooking {
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
+    // @@index([userId, createdAt])
+    // @@index([hotelId, createdAt])
 
     @@index([eventId, bookingStatus])
-    @@index([userId, createdAt])
-    @@index([hotelId, createdAt])
 }

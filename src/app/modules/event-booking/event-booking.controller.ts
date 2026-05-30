@@ -1,9 +1,9 @@
-import type { Request, Response } from 'express';
-import { eventBookingService } from './event-booking.service';
-import type { EventBookingListQuery } from './event-booking.interface';
-import type { CreateEventBookingBody, UpdateEventBookingBody, CancelEventBookingBody } from './event-booking.validation';
 import { successResponse } from '@/app/utils/successResponse';
-import errorResponse from '@/app/utils/errorResponse';
+import { errorResponse } from '@utils';
+import type { Request, Response } from 'express';
+import type { EventBookingListQuery } from './event-booking.interface';
+import { eventBookingService } from './event-booking.service';
+import type { CancelEventBookingBody, CreateEventBookingBody, UpdateEventBookingBody } from './event-booking.validation';
 
 export const createEventBooking = async (req: Request, res: Response) => {
     try {

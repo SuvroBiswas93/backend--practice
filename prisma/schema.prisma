@@ -8,227 +8,82 @@ datasource db {
     provider = "postgresql"
 }
 
-enum UserRole {
-    SUPER_ADMIN
-    HOTEL_OWNER
-    HOTEL_ADMIN
-    HOTEL_MANAGER
-    HOTEL_RECEPTIONIST
-    HOTEL_WAITER
-    HOTEL_CHEF
-    HOTEL_CASHIER
-    VIEWER
+model Availability {
+    id             String   @id @default(uuid())
+    entityId       String
+    entityType     String
+    date           DateTime
+    available      Boolean  @default(true)
+    availableCount Int?     @default(1)
+    bookedCount    Int?     @default(0)
+    blockedCount   Int?     @default(0)
+    priceOverride  Decimal? @db.Decimal(10, 2)
+    reason         String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([entityId, date])
+    @@index([entityId, date])
+    @@map("availabilities")
 }
 
-enum UserStatus {
-    ACTIVE
-    INACTIVE
-    SUSPENDED
-    PENDING_VERIFICATION
+model Image {
+    id      String  @id @default(uuid())
+    url     String
+    roomId  String?
+    hotelId String?
+
+    room  Room?  @relation(fields: [roomId], references: [id])
+    hotel Hotel? @relation(fields: [hotelId], references: [id])
 }
 
-enum PlanTier {
-    STARTER
-    PRO
-    ENTERPRISE
+model Address {
+    id         String  @id @default(uuid())
+    street     String
+    city       String
+    state      String?
+    postalCode String?
+    country    String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    hotels Hotel[]
+    users  User[]
 }
 
-enum HousekeepingStatus {
-    CLEAN
-    DIRTY
-    INSPECTED
-    OUT_OF_SERVICE
+model Domain {
+    id         String   @id @default(uuid())
+    domainName String   @unique
+    isVerified Boolean  @default(false)
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+
+    hotels Hotel[]
 }
 
-enum RoomBedType {
-    SINGLE
-    DOUBLE
-    QUEEN
-    KING
-    TWIN
-    FAMILY
-    SUITE
+model Theme {
+    id             String @id @default(uuid())
+    primaryColor   String
+    secondaryColor String
+    fontFamily     String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    hotels Hotel[]
 }
 
-enum RoomStatus {
-    ACTIVE
-    INACTIVE
-}
+model SocialLink {
+    id        String   @id @default(uuid())
+    facebook  String?
+    instagram String?
+    twitter   String?
+    linkedin  String?
+    youtube   String?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-enum FacilityType {
-    POOL
-    SPA
-    GYM
-    PARKING
-    WIFI
-    RESTAURANT
-    BAR
-    BUSINESS_CENTER
-    CONFERENCE_ROOM
-    OTHER
-}
-
-enum FacilityAvailabilityStatus {
-    AVAILABLE
-    UNAVAILABLE
-    MAINTENANCE
-}
-
-enum GalleryType {
-    HOTEL
-    ROOM
-    FACILITY
-    EVENT
-}
-
-enum MediaType {
-    IMAGE
-    VIDEO
-}
-
-enum HotelStatus {
-    ACTIVE
-    INACTIVE
-    SUSPENDED
-}
-
-enum PaymentStatus {
-    PENDING
-    PAID
-    PARTIALLY_PAID
-    REFUNDED
-    FAILED
-}
-
-enum BookingStatus {
-    PENDING
-    CONFIRMED
-    CHECKED_IN
-    CHECKED_OUT
-    CANCELLED
-    NO_SHOW
-    REFUNDED
-}
-
-enum EventType {
-    WEDDING
-    CORPORATE
-    CONCERT
-    BIRTHDAY
-    CONFERENCE
-    POOL_PARTY
-    LIVE_EVENT
-    OTHER
-}
-
-enum EventStatus {
-    DRAFT
-    PENDING_APPROVAL
-    APPROVED
-    SCHEDULED
-    LIVE
-    COMPLETED
-    ARCHIVED
-}
-
-enum EventHallAvailabilityStatus {
-    AVAILABLE
-    MAINTENANCE
-    CLOSED
-}
-
-enum PricingType {
-    FREE
-    PER_HOUR
-    PER_SLOT
-    PER_DAY
-}
-
-enum SubscriptionStatus {
-    ACTIVE
-    CANCELLED
-    PAST_DUE
-    UNPAID
-    TRIALING
-    PAUSED
-}
-
-enum PaymentType {
-    CHARGE
-    REFUND
-    ADJUSTMENT
-}
-
-enum TableStatus {
-    AVAILABLE
-    RESERVED
-    OCCUPIED
-    CLEANING
-}
-
-enum ReservationStatus {
-    PENDING
-    CONFIRMED
-    CANCELLED
-    SEATED
-    NO_SHOW
-}
-
-enum MenuItemAvailability {
-    IN_STOCK
-    OUT_OF_STOCK
-    SEASONAL
-}
-
-enum OrderType {
-    DINE_IN
-    TAKEAWAY
-    ROOM_SERVICE
-    DELIVERY
-}
-
-enum OrderStatus {
-    DRAFT
-    PLACED
-    IN_KITCHEN
-    READY
-    SERVED
-    CANCELLED
-    CLOSED
-}
-
-enum OrderItemStatus {
-    QUEUED
-    COOKING
-    READY
-    SERVED
-    VOIDED
-}
-
-enum KitchenTicketStatus {
-    PENDING
-    COOKING
-    READY
-    SERVED
-}
-
-enum InvoiceStatus {
-    UNPAID
-    PARTIALLY_PAID
-    PAID
-    VOID
-}
-
-enum RestaurantPaymentMethod {
-    CASH
-    CARD
-    MOBILE_BANKING
-    ONLINE
-}
-
-enum StockMovementType {
-    PURCHASE_IN
-    WASTE_OUT
-    RECIPE_OUT
-    ADJUSTMENT
+    hotels Hotel[]
 }

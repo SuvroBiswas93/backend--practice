@@ -14,6 +14,39 @@ type RequestMeta = {
 
 type AuthUser = Awaited<ReturnType<typeof prisma.user.findUnique>>;
 
+const authUserSelect = {
+    id: true,
+    email: true,
+    passwordHash: true,
+    firstName: true,
+    lastName: true,
+    avatarUrl: true,
+    role: true,
+    status: true,
+    emailVerified: true,
+    emailVerifiedAt: true,
+    provider: true,
+    createdAt: true,
+    updatedAt: true,
+};
+
+async function findUserForAuth(email: string) {
+    return prisma.user.findUnique({
+        where: { email },
+        select: authUserSelect,
+    });
+}
+
+function getTokenRole(user: NonNullable<AuthUser>): { id: string; name?: string } {
+    const role = user.role;
+    const name = role.name;
+
+    return {
+        id: role.id,
+        name: role.name,
+    };
+}
+
 function tokenHash(token: string): string {
     return crypto.createHash('sha256').update(token).digest('hex');
 }
@@ -48,27 +81,23 @@ function sanitizeUser(user: NonNullable<AuthUser>) {
         lastName: user.lastName,
         avatarUrl: user.avatarUrl,
         role: user.role,
-        roleId: user.roleId,
         status: user.status,
         emailVerified: user.emailVerified,
         emailVerifiedAt: user.emailVerifiedAt,
         provider: user.provider,
         createdAt: user.createdAt,
-        updatedAt: user.updatedAt,
     };
 }
 
 function signAccessToken(user: NonNullable<AuthUser>): string {
-    const { role, roleId } = getTokenRole(user);
+    const { id, name } = getTokenRole(user);
 
     return jwt.sign(
         {
             sub: user.id,
             email: user.email,
-            role,
-            roleId,
-            hotelId: getPrimaryHotelId(user),
-            planTier: user.planTier,
+            roleId: id,
+            role: name,
         },
         env.JWT_SECRET,
         { expiresIn: env.JWT_ACCESS_EXPIRATION as jwt.SignOptions['expiresIn'] },
@@ -89,17 +118,6 @@ function signRefreshToken(user: NonNullable<AuthUser>): string {
 async function issueTokens(user: NonNullable<AuthUser>, meta: RequestMeta) {
     const accessToken = signAccessToken(user);
     const refreshToken = signRefreshToken(user);
-
-    await prisma.session.create({
-        data: {
-            userId: user.id,
-            refreshToken: tokenHash(refreshToken),
-            accessToken: tokenHash(accessToken),
-            ipAddress: meta.ipAddress,
-            userAgent: meta.userAgent,
-            expiresAt: addDuration(env.JWT_REFRESH_EXPIRATION),
-        },
-    });
 
     return {
         accessToken,
@@ -162,25 +180,25 @@ const register = async (data: RegisterBody, meta: RequestMeta = {}) => {
 const login = async (data: LoginBody, meta: RequestMeta = {}) => {
     const user = await prisma.user.findUnique({ where: { email: data.email } });
 
-    if (!user || !user.passwordHash) {
+    if (!user || !user.password) {
         throw new UnauthorizedError('Invalid email or password');
     }
 
-    if (user.lockUntil && user.lockUntil > new Date()) {
-        throw new ForbiddenError('Account is temporarily locked');
-    }
+    // if (user.lockUntil && user.lockUntil > new Date()) {
+    //     throw new ForbiddenError('Account is temporarily locked');
+    // }
 
-    const passwordMatched = await bcrypt.compare(data.password, user.passwordHash);
+    const passwordMatched = await bcrypt.compare(data.password, user.password);
 
     if (!passwordMatched) {
-        const attempts = user.loginAttempts + 1;
-        await prisma.user.update({
-            where: { id: user.id },
-            data: {
-                loginAttempts: attempts,
-                lockUntil: attempts >= 5 ? new Date(Date.now() + 15 * 60 * 1000) : null,
-            },
-        });
+        // const attempts = user.loginAttempts + 1;
+        // await prisma.user.update({
+        //     where: { id: user.id },
+        //     data: {
+        //         loginAttempts: attempts,
+        //         lockUntil: attempts >= 5 ? new Date(Date.now() + 15 * 60 * 1000) : null,
+        //     },
+        // });
 
         throw new UnauthorizedError('Invalid email or password');
     }
@@ -189,15 +207,15 @@ const login = async (data: LoginBody, meta: RequestMeta = {}) => {
         throw new ForbiddenError('Account is not active');
     }
 
-    await prisma.user.update({
-        where: { id: user.id },
-        data: {
-            loginAttempts: 0,
-            lockUntil: null,
-            lastLoginAt: new Date(),
-            lastLoginIp: meta.ipAddress,
-        },
-    });
+    // await prisma.user.update({
+    //     where: { id: user.id },
+    //     data: {
+    //         loginAttempts: 0,
+    //         lockUntil: null,
+    //         lastLoginAt: new Date(),
+    //         lastLoginIp: meta.ipAddress,
+    //     },
+    // });
 
     const tokens = await issueTokens(user, meta);
 

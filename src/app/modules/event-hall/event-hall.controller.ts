@@ -1,8 +1,8 @@
+import { successResponse } from '@/app/utils/successResponse';
+import { errorResponse } from '@utils';
 import type { Request, Response } from 'express';
 import { eventHallService } from './event-hall.service';
 import type { CreateEventHallBody, EventHallAvailabilityQueryParams, EventHallListQueryParams, EventHallSlugQueryParams, UpdateEventHallBody } from './event-hall.validation';
-import { successResponse } from '@/app/utils/successResponse';
-import errorResponse from '@/app/utils/errorResponse';
 
 export const createEventHall = async (req: Request, res: Response) => {
     try {

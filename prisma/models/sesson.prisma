@@ -1,7 +1,7 @@
 model Session {
-    id     String @id @default(uuid())
-    userId String
-    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+    id String @id @default(uuid())
+    // userId String
+    // user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
     refreshToken String  @unique
     accessToken  String?
@@ -18,7 +18,7 @@ model Session {
 
     createdAt DateTime @default(now())
 
-    @@index([userId])
+    // @@index([userId])
     @@index([refreshToken])
     @@index([expiresAt])
 }

@@ -1,9 +1,9 @@
-import type { Request, Response } from 'express';
-import { eventService } from './event.service';
-import type { EventListQuery } from './event.interface';
-import type { CreateEventBody, UpdateEventBody } from './event.validation';
 import { successResponse } from '@/app/utils/successResponse';
-import errorResponse from '@/app/utils/errorResponse';
+import { errorResponse } from '@utils';
+import type { Request, Response } from 'express';
+import type { EventListQuery } from './event.interface';
+import { eventService } from './event.service';
+import type { CreateEventBody, UpdateEventBody } from './event.validation';
 
 export const createEvent = async (req: Request, res: Response) => {
     try {

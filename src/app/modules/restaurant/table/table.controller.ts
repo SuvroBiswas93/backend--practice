@@ -1,8 +1,8 @@
+import { successResponse } from '@/app/utils/successResponse';
+import { errorResponse } from '@utils';
 import type { Request, Response } from 'express';
 import { type CreateTableInput, type UpdateTableInput } from './table.interface';
 import { createTable, getTablesByOutlet, updateTable } from './table.service';
-import { successResponse } from '@/app/utils/successResponse';
-import errorResponse from '@/app/utils/errorResponse';
 
 export const createTableHandler = async (req: Request, res: Response) => {
     try {

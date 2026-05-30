@@ -1,7 +1,8 @@
-import type { NextFunction, Request, Response } from 'express';
 import { env } from '@/app/config/env.config';
-import { successResponse } from '@/app/utils/successResponse';
 import { UnauthorizedError } from '@/app/utils/errors/api-error';
+import { successResponse } from '@/app/utils/successResponse';
+import { asyncHandler } from '@utils';
+import type { NextFunction, Request, Response } from 'express';
 import { authService } from './auth.service';
 import type { ChangePasswordBody, ForgotPasswordBody, LoginBody, LogoutBody, RefreshBody, RegisterBody, ResetPasswordBody } from './auth.validation';
 
@@ -32,139 +33,102 @@ function clearRefreshCookie(res: Response): void {
     });
 }
 
-const register = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        const result = await authService.register(req.body as RegisterBody, requestMeta(req));
-        setRefreshCookie(res, result.tokens.refreshToken);
+const register = asyncHandler(async (req: Request, res: Response, _next: NextFunction) => {
+    const result = await authService.register(req.body as RegisterBody, requestMeta(req));
+    setRefreshCookie(res, result.tokens.refreshToken);
 
-        return successResponse(res, {
-            statusCode: 201,
-            message: 'User registered successfully',
-            data: result,
-        });
-    } catch (error) {
-        next(error);
+    return successResponse(res, {
+        statusCode: 201,
+        message: 'User registered successfully',
+        data: result,
+    });
+});
+
+const login = asyncHandler(async (req: Request, res: Response, _next: NextFunction) => {
+    const result = await authService.login(req.body as LoginBody, requestMeta(req));
+    setRefreshCookie(res, result.tokens.refreshToken);
+
+    return successResponse(res, {
+        message: 'Logged in successfully',
+        data: result,
+    });
+});
+
+const refresh = asyncHandler(async (req: Request, res: Response, _next: NextFunction) => {
+    const body = req.body as RefreshBody;
+    const refreshToken = body.refreshToken ?? req.cookies?.[refreshCookieName];
+    const result = await authService.refresh(refreshToken, requestMeta(req));
+    setRefreshCookie(res, result.tokens.refreshToken);
+
+    return successResponse(res, {
+        message: 'Token refreshed successfully',
+        data: result,
+    });
+});
+
+const logout = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+    const body = req.body as LogoutBody;
+    const refreshToken = body.refreshToken ?? req.cookies?.[refreshCookieName];
+    await authService.logout(refreshToken);
+    clearRefreshCookie(res);
+
+    return successResponse(res, {
+        message: 'Logged out successfully',
+    });
+});
+
+const verifyEmail = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+    const result = await authService.verifyEmail(req.params.token as string);
+
+    return successResponse(res, {
+        message: 'Email verified successfully',
+        data: result,
+    });
+});
+
+const forgotPassword = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+    const result = await authService.forgotPassword(req.body as ForgotPasswordBody);
+
+    return successResponse(res, {
+        message: result.message,
+        data: result,
+    });
+});
+
+const resetPassword = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+    await authService.resetPassword(req.body as ResetPasswordBody);
+    clearRefreshCookie(res);
+
+    return successResponse(res, {
+        message: 'Password reset successfully',
+    });
+});
+
+const changePassword = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user?.id) {
+        throw new UnauthorizedError('Authentication required');
     }
-};
 
-const login = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        const result = await authService.login(req.body as LoginBody, requestMeta(req));
-        setRefreshCookie(res, result.tokens.refreshToken);
+    await authService.changePassword(req.user.id, req.body as ChangePasswordBody);
+    clearRefreshCookie(res);
 
-        return successResponse(res, {
-            message: 'Logged in successfully',
-            data: result,
-        });
-    } catch (error) {
-        next(error);
+    return successResponse(res, {
+        message: 'Password changed successfully',
+    });
+});
+
+const me = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user?.id) {
+        throw new UnauthorizedError('Authentication required');
     }
-};
 
-const refresh = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        const body = req.body as RefreshBody;
-        const refreshToken = body.refreshToken ?? req.cookies?.[refreshCookieName];
-        const result = await authService.refresh(refreshToken, requestMeta(req));
-        setRefreshCookie(res, result.tokens.refreshToken);
+    const result = await authService.me(req.user.id);
 
-        return successResponse(res, {
-            message: 'Token refreshed successfully',
-            data: result,
-        });
-    } catch (error) {
-        clearRefreshCookie(res);
-        next(error);
-    }
-};
-
-const logout = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        const body = req.body as LogoutBody;
-        const refreshToken = body.refreshToken ?? req.cookies?.[refreshCookieName];
-        await authService.logout(refreshToken);
-        clearRefreshCookie(res);
-
-        return successResponse(res, {
-            message: 'Logged out successfully',
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-const verifyEmail = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        const result = await authService.verifyEmail(req.params.token as string);
-
-        return successResponse(res, {
-            message: 'Email verified successfully',
-            data: result,
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-const forgotPassword = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        const result = await authService.forgotPassword(req.body as ForgotPasswordBody);
-
-        return successResponse(res, {
-            message: result.message,
-            data: result,
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-const resetPassword = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        await authService.resetPassword(req.body as ResetPasswordBody);
-        clearRefreshCookie(res);
-
-        return successResponse(res, {
-            message: 'Password reset successfully',
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-const changePassword = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        if (!req.user?.id) {
-            throw new UnauthorizedError('Authentication required');
-        }
-
-        await authService.changePassword(req.user.id, req.body as ChangePasswordBody);
-        clearRefreshCookie(res);
-
-        return successResponse(res, {
-            message: 'Password changed successfully',
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-const me = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        if (!req.user?.id) {
-            throw new UnauthorizedError('Authentication required');
-        }
-
-        const result = await authService.me(req.user.id);
-
-        return successResponse(res, {
-            message: 'Current user fetched successfully',
-            data: result,
-        });
-    } catch (error) {
-        next(error);
-    }
-};
+    return successResponse(res, {
+        message: 'Current user fetched successfully',
+        data: result,
+    });
+});
 
 const google = async (_req: Request, res: Response) => {
     return successResponse(res, {

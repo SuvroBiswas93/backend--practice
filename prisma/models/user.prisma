@@ -1,64 +1,28 @@
 model User {
-    id           String  @id @default(uuid())
-    email        String  @unique
-    passwordHash String? // Nullable for OAuth users
-    firstName    String?
-    lastName     String?
-    avatarUrl    String?
+    id        String  @id @default(uuid())
+    email     String  @unique
+    password  String
+    firstName String
+    lastName  String
+    avatarUrl String?
+    addressId String?
+    provider  String? // 'google', 'email'
 
     // Auth
-    role            UserRole   @default(HOTEL_OWNER)
-    roleId          String?
+    role            UserRole   @default(VIEWER)
     status          UserStatus @default(PENDING_VERIFICATION)
     emailVerified   Boolean    @default(false)
     emailVerifiedAt DateTime?
-
-    // OAuth
-    googleId String? @unique
-    provider String? // 'google', 'email'
-
-    // Security
-    passwordChangedAt        DateTime?
-    passwordResetToken       String?
-    passwordResetExpires     DateTime?
-    emailVerificationToken   String?
-    emailVerificationExpires DateTime?
-
-    // Two Factor Auth (Enterprise feature)
-    twoFactorEnabled Boolean @default(false)
-    twoFactorSecret  String?
-
-    // Login tracking
-    lastLoginAt   DateTime?
-    lastLoginIp   String?
-    loginAttempts Int       @default(0)
-    lockUntil     DateTime?
-
-    // Relations
-    ownedHotels        Hotel[]             @relation("HotelOwner")
-    staffAssignments   StaffMember[]
-    sessions           Session[]
-    createdEvents      Event[]             @relation("EventCreator")
-    createdOrders      RestaurantOrder[]   @relation("OrderCreator")
-    chefTickets        KitchenTicket[]     @relation("ChefTickets")
-    restaurantPayments RestaurantPayment[] @relation("PaymentCreator")
-    eventBookings      EventBooking[]
-
-    // Subscription
-    stripeCustomerId String?        @unique
-    subscriptions    Subscription[]
-
-    // Gallery relation
-    galleries Gallery[]
-    roles     UserRoleAssignment[]
 
     // Timestamps
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    @@index([email])
-    @@index([status])
-    @@index([role])
-    @@index([roleId])
+    // Relations
+    staffMembers        StaffMember[]
+    userRoleAssignments UserRoleAssignment[]
+    address             Address?             @relation(fields: [addressId], references: [id])
+
+    @@index([email, status, role])
     @@map("users")
 }
