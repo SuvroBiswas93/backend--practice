@@ -41,8 +41,6 @@ export interface Room {
     minStay: number;
     maxStay: number;
     sizeSqm: number | null;
-    checkInTime: string | null;
-    checkOutTime: string | null;
     bedType: RoomBedType | null;
     bedCount: number;
     amenities: string[];
@@ -69,8 +67,6 @@ export interface CreateRoomInput {
     amenities?: string[];
     minStay?: number;
     maxStay?: number;
-    checkInTime?: string;
-    checkOutTime?: string;
     status?: RoomStatus;
 }
 export interface UpdateRoomInput extends Partial<CreateRoomInput> {

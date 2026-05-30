@@ -18,8 +18,6 @@ export const createRoomSchema = z.object({
     amenities: z.array(z.string().max(50)).max(30).default([]),
     minStay: z.number().int().min(1).max(365).default(1),
     maxStay: z.number().int().min(1).max(365).default(30),
-    checkInTime: z.string().optional(),
-    checkOutTime: z.string().optional(),
     status: roomStatusEnum.default('ACTIVE'),
 });
 

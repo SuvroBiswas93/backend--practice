@@ -90,8 +90,6 @@ const mockRoomRecord = {
     minStay: 1,
     maxStay: 30,
     sizeSqm: null,
-    checkInTime: null,
-    checkOutTime: null,
     bedType: null,
     bedCount: 1,
     amenities: [],

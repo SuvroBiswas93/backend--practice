@@ -24,8 +24,6 @@ interface RoomSeedConfig {
     bedType: RoomBedType;
     bedCount?: number;
     sizeSqm?: number;
-    checkInTime?: string;
-    checkOutTime?: string;
     amenities: string[];
 }
 
@@ -69,8 +67,6 @@ const roomConfigs: RoomSeedConfig[] = [
         bedType: RoomBedType.KING,
         bedCount: 2,
         sizeSqm: 85,
-        checkInTime: '15:00',
-        checkOutTime: '11:00',
         amenities: ['Wi-Fi', 'TV', 'Air Conditioning', 'Mini Bar', 'Ocean View', 'Jacuzzi', 'Butler Service'],
     },
     {
@@ -103,8 +99,6 @@ const roomConfigs: RoomSeedConfig[] = [
         bedType: RoomBedType.SUITE,
         bedCount: 3,
         sizeSqm: 150,
-        checkInTime: '14:00',
-        checkOutTime: '12:00',
         amenities: ['Wi-Fi', 'TV', 'Air Conditioning', 'Mini Bar', 'Panoramic View', 'Private Pool', 'Sauna', 'Personal Chef'],
     },
 ];
@@ -134,8 +128,6 @@ export const seedRooms = async (hotelId: string) => {
                 bedType: config.bedType,
                 bedCount: config.bedCount ?? 1,
                 sizeSqm: config.sizeSqm ?? null,
-                checkInTime: config.checkInTime ?? null,
-                checkOutTime: config.checkOutTime ?? null,
                 amenities: config.amenities,
                 status: RoomStatus.ACTIVE,
             },
@@ -156,8 +148,6 @@ export const seedRooms = async (hotelId: string) => {
                 bedType: config.bedType,
                 bedCount: config.bedCount ?? 1,
                 sizeSqm: config.sizeSqm ?? null,
-                checkInTime: config.checkInTime ?? null,
-                checkOutTime: config.checkOutTime ?? null,
                 amenities: config.amenities,
                 status: RoomStatus.ACTIVE,
             },

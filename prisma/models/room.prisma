@@ -21,8 +21,7 @@ model Room {
     sizeSqm      Int?
     bedType      String?
     bedCount     Int     @default(1)
-    checkInTime  String?
-    checkOutTime String?
+
 
     status RoomStatus @default(ACTIVE)
 

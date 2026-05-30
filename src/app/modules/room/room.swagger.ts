@@ -86,12 +86,6 @@
  *               maxStay:
  *                 type: integer
  *                 example: 30
- *               checkInTime:
- *                 type: string
- *                 example: "15:00"
- *               checkOutTime:
- *                 type: string
- *                 example: "11:00"
  *               status:
  *                 type: string
  *                 enum: [ACTIVE, INACTIVE]
@@ -181,10 +175,6 @@
  *                 type: integer
  *               maxStay:
  *                 type: integer
- *               checkInTime:
- *                 type: string
- *               checkOutTime:
- *                 type: string
  *               status:
  *                 type: string
  *                 enum: [ACTIVE, INACTIVE]
@@ -408,12 +398,6 @@
  *           type: integer
  *         sizeSqm:
  *           type: integer
- *           nullable: true
- *         checkInTime:
- *           type: string
- *           nullable: true
- *         checkOutTime:
- *           type: string
  *           nullable: true
  *         bedType:
  *           type: string
