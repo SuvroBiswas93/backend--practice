@@ -11,8 +11,8 @@ const passwordSchema = z
 export const registerSchema = z.object({
     email: z.email().trim().toLowerCase(),
     password: passwordSchema,
-    firstName: z.string().trim().min(2).max(50).optional(),
-    lastName: z.string().trim().min(2).max(50).optional(),
+    firstName: z.string().trim().min(2).max(50),
+    lastName: z.string().trim().min(2).max(50),
     avatarUrl: z.url().nullable().optional(),
 });
 
@@ -21,12 +21,8 @@ export const loginSchema = z.object({
     password: z.string().min(1, 'Password is required'),
 });
 
-export const refreshSchema = z.object({
-    refreshToken: z.string().min(1).optional(),
-});
-
 export const logoutSchema = z.object({
-    refreshToken: z.string().min(1).optional(),
+    accessToken: z.string().min(1).optional(),
 });
 
 export const verifyEmailParamsSchema = z.object({
@@ -49,7 +45,6 @@ export const changePasswordSchema = z.object({
 
 export type RegisterBody = z.infer<typeof registerSchema>;
 export type LoginBody = z.infer<typeof loginSchema>;
-export type RefreshBody = z.infer<typeof refreshSchema>;
 export type LogoutBody = z.infer<typeof logoutSchema>;
 export type ForgotPasswordBody = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordBody = z.infer<typeof resetPasswordSchema>;

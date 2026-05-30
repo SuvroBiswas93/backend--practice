@@ -51,29 +51,6 @@
  *               $ref: "#/components/schemas/User"
  */
 
-// // POST /api/auth/refresh No Refresh access token
-// router.post('/refresh', authController.refresh);
-/**
- * @swagger
- * /api/auth/refresh:
- *   post:
- *     summary: Refresh access token
- *     tags: [Auth]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: "#/components/schemas/RefreshInput"
- *     responses:
- *       200:
- *         description: Access token refreshed successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: "#/components/schemas/User"
- */
-
 // // POST /api/auth/logout Yes Logout and revoke tokens
 // router.post('/logout', authController.logout);
 /**

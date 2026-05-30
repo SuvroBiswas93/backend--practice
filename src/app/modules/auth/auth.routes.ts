@@ -2,22 +2,12 @@ import { authenticate } from '@/app/middleware';
 import { validateRequest } from '@/app/middleware/zodValidation';
 import express, { type Router } from 'express';
 import authController from './auth.controller';
-import {
-    changePasswordSchema,
-    forgotPasswordSchema,
-    loginSchema,
-    logoutSchema,
-    refreshSchema,
-    registerSchema,
-    resetPasswordSchema,
-    verifyEmailParamsSchema,
-} from './auth.validation';
+import { changePasswordSchema, forgotPasswordSchema, loginSchema, logoutSchema, registerSchema, resetPasswordSchema, verifyEmailParamsSchema } from './auth.validation';
 
 const router: Router = express.Router();
 
 router.post('/register', validateRequest(registerSchema), authController.register);
 router.post('/login', validateRequest(loginSchema), authController.login);
-router.post('/refresh', validateRequest(refreshSchema), authController.refresh);
 router.post('/logout', validateRequest(logoutSchema), authController.logout);
 
 router.get('/verify-email/:token', validateRequest({ params: verifyEmailParamsSchema }), authController.verifyEmail);

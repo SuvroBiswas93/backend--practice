@@ -30,6 +30,7 @@ export const authenticate = asyncHandler(async (req: Request, _res: Response, ne
     if (!token) return next(new AppError(401, 'Authentication required'));
 
     const decoded = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
+
     const payload = jwtSchema.parse(decoded);
 
     req.user = {

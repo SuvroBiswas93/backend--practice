@@ -50,7 +50,6 @@ function isPublicPath(normalized: string, matchers: RouteMatcher[]): boolean {
  */
 export function allowPublicRoutes(routes: readonly string[]) {
     const matchers = createMatchers(routes);
-    console.log('🚀 ~ publicRoutesMiddleware.ts:53 ~ allowPublicRoutes ~ matchers:', matchers);
 
     return (req: Request, _res: Response, next: NextFunction): void => {
         const normalized = normalizeRequestPath(req.path);
