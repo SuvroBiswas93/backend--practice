@@ -1,115 +1,187 @@
-// src/modules/reservations/controllers/reservation.controller.js
+import type { Request, Response, NextFunction } from 'express';
+import { StatusCodes } from 'http-status-codes';
+import { successResponse } from '@utils/successResponse';
+import { reservationService } from './reservation.service';
 
-const reservationService = require('../services/reservation.service');
-const { sendSuccess, paginate } = require('../../../common/interceptors/response.interceptor');
+import type {
+    CreateReservationInput,
+    UpdateReservationInput,
+    CancelReservationInput,
+    CheckInInput,
+    CheckOutInput,
+    ListReservationsQuery,
+} from './reservation.validation';
 
 class ReservationController {
     /**
-     * POST /api/v1/reservations
+     * POST /api/v1/hotels/:hotelId/reservations
      * Public (guest booking) or Staff (walk-in / phone booking).
-     * Tenant resolved from subdomain; createdBy from JWT if authenticated.
      */
-    async create(req: any, res: any, next: any) {
+    async create(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const createdBy = req.user?.id || 'GUEST';
-            const reservation = await reservationService.create(req.tenantId, req.body, createdBy);
-            return sendSuccess(res, reservation, 'Reservation created successfully', 201);
+            const hotelId = req.params['hotelId'] as string;
+            const createdBy = (req as any).user?.id || 'GUEST';
+            const body = req.body as CreateReservationInput;
+
+            const reservation = await reservationService.create(hotelId, body, createdBy);
+            successResponse(res, {
+                statusCode: StatusCodes.CREATED,
+                message: 'Reservation created successfully',
+                data: reservation,
+            });
         } catch (err) {
             next(err);
         }
     }
 
     /**
-     * GET /api/v1/reservations
+     * GET /api/v1/hotels/:hotelId/reservations
      * Staff only. Paginated & filtered reservation list.
      */
-    async list(req: any, res: any, next: any) {
+    async list(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const { total, items } = await reservationService.list(req.tenantId, req.query);
-            const meta = paginate(total, req.query.page, req.query.limit);
-            return sendSuccess(res, items, 'Reservations fetched', 200, meta);
+            const hotelId = req.params['hotelId'] as string;
+            const query = req.query as unknown as ListReservationsQuery;
+
+            const { total, items } = await reservationService.list(hotelId, query);
+
+            successResponse(res, {
+                statusCode: StatusCodes.OK,
+                message: 'Reservations fetched',
+                data: { total, items, page: query.page, limit: query.limit },
+            });
         } catch (err) {
             next(err);
         }
     }
 
     /**
-     * GET /api/v1/reservations/:id
+     * GET /api/v1/hotels/:hotelId/reservations/:id
      * Staff only. Full reservation detail.
      */
-    async getById(req: any, res: any, next: any) {
+    async getById(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const reservation = await reservationService.getById(req.params.id, req.tenantId);
-            return sendSuccess(res, reservation, 'Reservation fetched');
+            const hotelId = req.params['hotelId'] as string;
+            const id = req.params['id'] as string;
+
+            const reservation = await reservationService.getById(id, hotelId);
+            successResponse(res, {
+                statusCode: StatusCodes.OK,
+                message: 'Reservation fetched',
+                data: reservation,
+            });
         } catch (err) {
             next(err);
         }
     }
 
     /**
-     * GET /api/v1/reservations/ref/:bookingReference
+     * GET /api/v1/hotels/:hotelId/reservations/ref/:bookingReference
      * Public (guest can look up their booking with reference number).
      */
-    async getByRef(req: any, res: any, next: any) {
+    async getByRef(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const reservation = await reservationService.getByBookingRef(req.tenantId, req.params.bookingReference);
-            return sendSuccess(res, reservation, 'Reservation fetched');
+            const hotelId = req.params['hotelId'] as string;
+            const bookingReference = req.params['bookingReference'] as string;
+
+            const reservation = await reservationService.getByBookingRef(hotelId, bookingReference);
+            successResponse(res, {
+                statusCode: StatusCodes.OK,
+                message: 'Reservation fetched',
+                data: reservation,
+            });
         } catch (err) {
             next(err);
         }
     }
 
     /**
-     * PATCH /api/v1/reservations/:id
+     * PATCH /api/v1/hotels/:hotelId/reservations/:id
      * Manager+ only. Updates notes and additional services.
      */
-    async update(req: any, res: any, next: any) {
+    async update(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const reservation = await reservationService.update(req.params.id, req.tenantId, req.body, req.user.id);
-            return sendSuccess(res, reservation, 'Reservation updated');
+            const hotelId = req.params['hotelId'] as string;
+            const id = req.params['id'] as string;
+            const body = req.body as UpdateReservationInput;
+            const updatedBy = (req as any).user?.id || 'SYSTEM';
+
+            const reservation = await reservationService.update(id, hotelId, body, updatedBy);
+            successResponse(res, {
+                statusCode: StatusCodes.OK,
+                message: 'Reservation updated',
+                data: reservation,
+            });
         } catch (err) {
             next(err);
         }
     }
 
     /**
-     * PATCH /api/v1/reservations/:id/cancel
+     * PATCH /api/v1/hotels/:hotelId/reservations/:id/cancel
      * Manager+ or Guest (own reservation). Cancels reservation & triggers refund flow.
      */
-    async cancel(req: any, res: any, next: any) {
+    async cancel(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const reservation = await reservationService.cancel(req.params.id, req.tenantId, req.body, req.user?.id || 'GUEST');
-            return sendSuccess(res, reservation, 'Reservation cancelled');
+            const hotelId = req.params['hotelId'] as string;
+            const id = req.params['id'] as string;
+            const body = req.body as CancelReservationInput;
+            const cancelledBy = (req as any).user?.id || 'GUEST';
+
+            const reservation = await reservationService.cancel(id, hotelId, body, cancelledBy);
+            successResponse(res, {
+                statusCode: StatusCodes.OK,
+                message: 'Reservation cancelled',
+                data: reservation,
+            });
         } catch (err) {
             next(err);
         }
     }
 
     /**
-     * PATCH /api/v1/reservations/:id/check-in
+     * PATCH /api/v1/hotels/:hotelId/reservations/:id/check-in
      * Receptionist+. Marks guest as checked in, assigns physical rooms.
      */
-    async checkIn(req: any, res: any, next: any) {
+    async checkIn(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const reservation = await reservationService.checkIn(req.params.id, req.tenantId, req.body, req.user.id);
-            return sendSuccess(res, reservation, 'Guest checked in successfully');
+            const hotelId = req.params['hotelId'] as string;
+            const id = req.params['id'] as string;
+            const body = req.body as CheckInInput;
+            const staffId = (req as any).user?.id || 'SYSTEM';
+
+            const reservation = await reservationService.checkIn(id, hotelId, body, staffId);
+            successResponse(res, {
+                statusCode: StatusCodes.OK,
+                message: 'Guest checked in successfully',
+                data: reservation,
+            });
         } catch (err) {
             next(err);
         }
     }
 
     /**
-     * PATCH /api/v1/reservations/:id/check-out
+     * PATCH /api/v1/hotels/:hotelId/reservations/:id/check-out
      * Receptionist+. Marks guest as checked out, applies any extra charges.
      */
-    async checkOut(req: any, res: any, next: any) {
+    async checkOut(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const reservation = await reservationService.checkOut(req.params.id, req.tenantId, req.body, req.user.id);
-            return sendSuccess(res, reservation, 'Guest checked out successfully');
+            const hotelId = req.params['hotelId'] as string;
+            const id = req.params['id'] as string;
+            const body = req.body as CheckOutInput;
+            const staffId = (req as any).user?.id || 'SYSTEM';
+
+            const reservation = await reservationService.checkOut(id, hotelId, body, staffId);
+            successResponse(res, {
+                statusCode: StatusCodes.OK,
+                message: 'Guest checked out successfully',
+                data: reservation,
+            });
         } catch (err) {
             next(err);
         }
     }
 }
 
-module.exports = new ReservationController();
+export const reservationController = new ReservationController();

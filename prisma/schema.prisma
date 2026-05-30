@@ -1,7 +1,7 @@
 generator client {
-    provider            = "prisma-client"
-    output              = "../src/generated/prisma"
-    importFileExtension = "ts"
+    provider           = "prisma-client"
+    output             = "../src/generated/prisma"
+    emitTranspiledCode = true
 }
 
 datasource db {
@@ -57,16 +57,6 @@ enum RoomStatus {
     INACTIVE
 }
 
-enum BookingStatus {
-    PENDING
-    CONFIRMED
-    CHECKED_IN
-    CHECKED_OUT
-    CANCELLED
-    NO_SHOW
-    REFUNDED
-}
-
 enum PaymentStatus {
     PENDING
     PAID
@@ -102,6 +92,43 @@ enum EventHallAvailabilityStatus {
     CLOSED
 }
 
+enum HotelStatus {
+    ACTIVE
+    INACTIVE
+    SUSPENDED
+    MAINTENANCE
+}
+
+enum FacilityType {
+    SWIMMING_POOL
+    GYM
+    SPA
+    SAUNA
+    ROOFTOP_LOUNGE
+    TENNIS_COURT
+    RESTAURANT
+    BAR
+    CONFERENCE_ROOM
+    BUSINESS_CENTER
+    GARDEN
+    PARKING
+    CONCIERGE
+    OTHER
+}
+
+enum PricingType {
+    FREE
+    PER_HOUR
+    PER_SLOT
+    PER_DAY
+}
+
+enum FacilityAvailabilityStatus {
+    AVAILABLE
+    MAINTENANCE
+    CLOSED
+}
+
 enum SubscriptionStatus {
     ACTIVE
     CANCELLED
@@ -115,4 +142,35 @@ enum PaymentType {
     CHARGE
     REFUND
     ADJUSTMENT
+}
+
+enum ReservationStatus {
+    PENDING // Awaiting payment confirmation
+    CONFIRMED // Payment received / pay-at-hotel accepted
+    CHECKED_IN // Guest physically checked in
+    CHECKED_OUT // Guest checked out
+    CANCELLED // Cancelled before or during stay
+    NO_SHOW // Guest never arrived
+    REFUNDED // Fully refunded after cancellation
+}
+
+enum ReservationSource {
+    WEBSITE
+    WALK_IN
+    PHONE
+    OTA // Online Travel Agency (Booking.com, Expedia…)
+    CORPORATE
+}
+
+enum GalleryType {
+    HOTEL
+    ROOM
+    EVENT
+    FACILITY
+}
+
+enum MediaType {
+    IMAGE
+    VIDEO
+    TOUR_360
 }

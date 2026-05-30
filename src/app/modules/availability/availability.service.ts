@@ -14,27 +14,31 @@
 import { prisma } from '@lib/prisma.js';
 
 import type {
-    AvailabilityCheckResult,
     AvailableRoom,
-    BlockDatesInput,
     CalendarData,
     CalendarDayEntry,
-    CalendarQueryInput,
     DailyAvailabilityEntry,
-    InventoryLockResult,
     PricingInfo,
-    RoomAvailabilityQueryInput,
     RoomPhotoItem,
+    AvailabilityCheckResult,
+    InventoryLockResult,
     SearchAvailabilityInput,
-    SetDatePriceInput,
+    CalendarQueryInput,
+    RoomAvailabilityQueryInput,
+    BlockDatesInput,
     UnblockDatesInput,
+    SetDatePriceInput,
 } from './availability.interface';
 
-import { ConflictError, NotFoundError, ValidationError } from '@utils/errors/api-error.js';
+import {
+    NotFoundError,
+    ConflictError,
+    ValidationError,
+} from '@utils/errors/api-error.js';
 
 // ─── Booking statuses that count as "occupied" ────────────────────────────────
 
-const ACTIVE_BOOKING_STATUSES = ['PENDING', 'CONFIRMED', 'CHECKED_IN'] as const;
+const ACTIVE_RESERVATION_STATUSES = ['PENDING', 'CONFIRMED', 'CHECKED_IN'] as const;
 
 // ─── AvailabilityService Class ────────────────────────────────────────────────
 
@@ -45,7 +49,9 @@ class AvailabilityService {
      * Calculates total nights between checkIn and checkOut.
      */
     private _calcNights(checkIn: Date | string, checkOut: Date | string): number {
-        return Math.round((new Date(checkOut).getTime() - new Date(checkIn).getTime()) / (1000 * 60 * 60 * 24));
+        return Math.round(
+            (new Date(checkOut).getTime() - new Date(checkIn).getTime()) / (1000 * 60 * 60 * 24),
+        );
     }
 
     /**
@@ -82,12 +88,15 @@ class AvailabilityService {
     ): number {
         if (!coupon) return 0;
 
-        const applicable = applicableRoomIds.length === 0 || applicableRoomIds.includes(roomId);
+        const applicable =
+            applicableRoomIds.length === 0 || applicableRoomIds.includes(roomId);
 
         if (!applicable) return 0;
 
         const value = Number(coupon.discountValue);
-        return coupon.discountType === 'PERCENT' ? (subtotal * value) / 100 : value;
+        return coupon.discountType === 'PERCENT'
+            ? (subtotal * value) / 100
+            : value;
     }
 
     // ── 1. Search Available Rooms ────────────────────────────────────────────
@@ -96,7 +105,10 @@ class AvailabilityService {
      * Guest-facing availability search.
      * Returns all active rooms that are fully free for every night in [checkIn, checkOut).
      */
-    async searchAvailableRooms(hotelId: string, input: SearchAvailabilityInput): Promise<AvailableRoom[]> {
+    async searchAvailableRooms(
+        hotelId: string,
+        input: SearchAvailabilityInput,
+    ): Promise<AvailableRoom[]> {
         const { checkIn, checkOut, adults, children, rooms: requestedRooms, promoCode } = input;
         const totalNights = this._calcNights(checkIn, checkOut);
 
@@ -116,11 +128,13 @@ class AvailabilityService {
                         isBlocked: true,
                     },
                 },
-                bookings: {
+                reservationRooms: {
                     where: {
-                        status: { in: [...ACTIVE_BOOKING_STATUSES] },
-                        checkIn: { lt: checkOut },
-                        checkOut: { gt: checkIn },
+                        reservation: {
+                            reservationStatus: { in: [...ACTIVE_RESERVATION_STATUSES] },
+                            checkIn: { lt: checkOut },
+                            checkOut: { gt: checkIn },
+                        },
                     },
                     select: { id: true },
                 },
@@ -128,8 +142,11 @@ class AvailabilityService {
             orderBy: { sortOrder: 'asc' },
         });
 
-        // Keep only rooms with zero blocks AND zero overlapping bookings
-        const availableRooms = allRooms.filter((room) => room.availabilityBlocks.length === 0 && room.bookings.length === 0);
+        // Keep only rooms with zero blocks AND zero overlapping reservations
+        const availableRooms = allRooms.filter(
+            (room) =>
+                room.availabilityBlocks.length === 0 && room.reservationRooms.length === 0,
+        );
 
         if (availableRooms.length === 0) return [];
 
@@ -153,8 +170,14 @@ class AvailabilityService {
             const serviceFee = room.serviceFee !== null ? Number(room.serviceFee) : null;
 
             const subtotal = basePrice * totalNights * requestedRooms;
-            const discountAmount = this._calcDiscount(coupon, subtotal, coupon?.applicableRoomIds ?? [], room.id);
-            const extras = (cleaningFee ?? 0) * requestedRooms + (serviceFee ?? 0) * requestedRooms;
+            const discountAmount = this._calcDiscount(
+                coupon,
+                subtotal,
+                coupon?.applicableRoomIds ?? [],
+                room.id,
+            );
+            const extras =
+                (cleaningFee ?? 0) * requestedRooms + (serviceFee ?? 0) * requestedRooms;
             const totalPrice = Math.max(0, subtotal + extras - discountAmount);
 
             const pricing: PricingInfo = {
@@ -215,7 +238,11 @@ class AvailabilityService {
      * Returns day-by-day availability for one room.
      * Used on the room detail page date picker.
      */
-    async getRoomDailyAvailability(hotelId: string, roomId: string, input: RoomAvailabilityQueryInput): Promise<DailyAvailabilityEntry[]> {
+    async getRoomDailyAvailability(
+        hotelId: string,
+        roomId: string,
+        input: RoomAvailabilityQueryInput,
+    ): Promise<DailyAvailabilityEntry[]> {
         const { checkIn, checkOut } = input;
 
         const room = await prisma.room.findFirst({
@@ -224,27 +251,29 @@ class AvailabilityService {
         });
         if (!room) throw new NotFoundError('Room not found');
 
-        const [blocks, bookings] = await Promise.all([
+        const [blocks, reservationRooms] = await Promise.all([
             prisma.availability.findMany({
                 where: { roomId, date: { gte: checkIn, lt: checkOut } },
                 orderBy: { date: 'asc' },
             }),
-            prisma.booking.findMany({
+            prisma.reservationRoom.findMany({
                 where: {
-                    roomId,
-                    status: { in: [...ACTIVE_BOOKING_STATUSES] },
-                    checkIn: { lt: checkOut },
-                    checkOut: { gt: checkIn },
+                    roomTypeId: roomId,
+                    reservation: {
+                        reservationStatus: { in: [...ACTIVE_RESERVATION_STATUSES] },
+                        checkIn: { lt: checkOut },
+                        checkOut: { gt: checkIn },
+                    },
                 },
-                select: { checkIn: true, checkOut: true },
+                select: { reservation: { select: { checkIn: true, checkOut: true } } },
             }),
         ]);
 
         const blockMap = new Map(blocks.map((b) => [this._toDateKey(b.date), b]));
 
         const bookedDateSet = new Set<string>();
-        for (const booking of bookings) {
-            for (const d of this._generateNightDates(booking.checkIn, booking.checkOut)) {
+        for (const rr of reservationRooms) {
+            for (const d of this._generateNightDates(rr.reservation.checkIn, rr.reservation.checkOut)) {
                 bookedDateSet.add(this._toDateKey(d));
             }
         }
@@ -260,7 +289,8 @@ class AvailabilityService {
                 available: !isBlocked && !isBooked,
                 isBlocked,
                 isBooked,
-                priceOverride: block?.priceOverride != null ? Number(block.priceOverride) : null,
+                priceOverride:
+                    block?.priceOverride != null ? Number(block.priceOverride) : null,
                 reason: block?.reason ?? null,
             } satisfies DailyAvailabilityEntry;
         });
@@ -292,7 +322,7 @@ class AvailabilityService {
         const roomIds = rooms.map((r) => r.id);
         const roomNameMap = new Map(rooms.map((r) => [r.id, r.name]));
 
-        const [blocks, bookings] = await Promise.all([
+        const [blocks, reservationRooms] = await Promise.all([
             prisma.availability.findMany({
                 where: {
                     roomId: { in: roomIds },
@@ -300,28 +330,32 @@ class AvailabilityService {
                 },
                 orderBy: [{ date: 'asc' }, { roomId: 'asc' }],
             }),
-            prisma.booking.findMany({
+            prisma.reservationRoom.findMany({
                 where: {
-                    roomId: { in: roomIds },
-                    status: { in: [...ACTIVE_BOOKING_STATUSES] },
-                    checkIn: { lt: endDate },
-                    checkOut: { gt: startDate },
+                    roomTypeId: { in: roomIds },
+                    reservation: {
+                        reservationStatus: { in: [...ACTIVE_RESERVATION_STATUSES] },
+                        checkIn: { lt: endDate },
+                        checkOut: { gt: startDate },
+                    },
                 },
-                select: { roomId: true, checkIn: true, checkOut: true },
+                select: { roomTypeId: true, reservation: { select: { checkIn: true, checkOut: true } } },
             }),
         ]);
 
         // Build booked date set per room
         const bookedMap = new Map<string, Set<string>>();
-        for (const booking of bookings) {
-            if (!bookedMap.has(booking.roomId)) bookedMap.set(booking.roomId, new Set());
-            for (const d of this._generateNightDates(booking.checkIn, booking.checkOut)) {
-                bookedMap.get(booking.roomId)!.add(this._toDateKey(d));
+        for (const rr of reservationRooms) {
+            if (!bookedMap.has(rr.roomTypeId)) bookedMap.set(rr.roomTypeId, new Set());
+            for (const d of this._generateNightDates(rr.reservation.checkIn, rr.reservation.checkOut)) {
+                bookedMap.get(rr.roomTypeId)!.add(this._toDateKey(d));
             }
         }
 
         // Build block lookup
-        const blockMap = new Map(blocks.map((b) => [`${b.roomId}|${this._toDateKey(b.date)}`, b]));
+        const blockMap = new Map(
+            blocks.map((b) => [`${b.roomId}|${this._toDateKey(b.date)}`, b]),
+        );
 
         // Build calendar grid
         const calendar: CalendarData = {};
@@ -340,7 +374,8 @@ class AvailabilityService {
                     roomName: roomNameMap.get(room.id) ?? room.id,
                     isBlocked,
                     isBooked,
-                    priceOverride: block?.priceOverride != null ? Number(block.priceOverride) : null,
+                    priceOverride:
+                        block?.priceOverride != null ? Number(block.priceOverride) : null,
                     reason: block?.reason ?? null,
                     blockedBy: block?.blockedBy ?? null,
                 };
@@ -358,11 +393,15 @@ class AvailabilityService {
      * Checks if a room is fully available for a date range.
      * Returns detailed breakdown of blocked/booked dates.
      */
-    async checkRoomAvailability(roomId: string, checkIn: Date, checkOut: Date): Promise<AvailabilityCheckResult> {
+    async checkRoomAvailability(
+        roomId: string,
+        checkIn: Date,
+        checkOut: Date,
+    ): Promise<AvailabilityCheckResult> {
         const totalNights = this._calcNights(checkIn, checkOut);
         const nightDates = this._generateNightDates(checkIn, checkOut);
 
-        const [blocks, bookings] = await Promise.all([
+        const [blocks, reservationRooms] = await Promise.all([
             prisma.availability.findMany({
                 where: {
                     roomId,
@@ -370,27 +409,31 @@ class AvailabilityService {
                     isBlocked: true,
                 },
             }),
-            prisma.booking.findMany({
+            prisma.reservationRoom.findMany({
                 where: {
-                    roomId,
-                    status: { in: [...ACTIVE_BOOKING_STATUSES] },
-                    checkIn: { lt: checkOut },
-                    checkOut: { gt: checkIn },
+                    roomTypeId: roomId,
+                    reservation: {
+                        reservationStatus: { in: [...ACTIVE_RESERVATION_STATUSES] },
+                        checkIn: { lt: checkOut },
+                        checkOut: { gt: checkIn },
+                    },
                 },
-                select: { checkIn: true, checkOut: true },
+                select: { reservation: { select: { checkIn: true, checkOut: true } } },
             }),
         ]);
 
         const blockedDates = blocks.map((b) => this._toDateKey(b.date));
 
         const bookedDateSet = new Set<string>();
-        for (const booking of bookings) {
-            for (const d of this._generateNightDates(booking.checkIn, booking.checkOut)) {
+        for (const rr of reservationRooms) {
+            for (const d of this._generateNightDates(rr.reservation.checkIn, rr.reservation.checkOut)) {
                 bookedDateSet.add(this._toDateKey(d));
             }
         }
 
-        const bookedDates = [...bookedDateSet].filter((d) => nightDates.some((nd) => this._toDateKey(nd) === d));
+        const bookedDates = [...bookedDateSet].filter((d) =>
+            nightDates.some((nd) => this._toDateKey(nd) === d),
+        );
 
         return {
             isAvailable: blockedDates.length === 0 && bookedDates.length === 0,
@@ -407,12 +450,17 @@ class AvailabilityService {
      * Throws ConflictError if blocked or already booked.
      * Call this from the booking service before creating a Booking record.
      */
-    async lockAndValidateInventory(tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0], roomId: string, checkIn: Date, checkOut: Date): Promise<InventoryLockResult> {
+    async lockAndValidateInventory(
+        tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+        roomId: string,
+        checkIn: Date,
+        checkOut: Date,
+    ): Promise<InventoryLockResult> {
         if (checkIn >= checkOut) {
             throw new ValidationError('Check-out date must be after check-in date');
         }
 
-        const [blocks, overlappingBookings] = await Promise.all([
+        const [blocks, overlappingReservationRooms] = await Promise.all([
             tx.availability.findMany({
                 where: {
                     roomId,
@@ -420,22 +468,26 @@ class AvailabilityService {
                     isBlocked: true,
                 },
             }),
-            tx.booking.findMany({
+            tx.reservationRoom.findMany({
                 where: {
-                    roomId,
-                    status: { in: [...ACTIVE_BOOKING_STATUSES] },
-                    checkIn: { lt: checkOut },
-                    checkOut: { gt: checkIn },
+                    roomTypeId: roomId,
+                    reservation: {
+                        reservationStatus: { in: [...ACTIVE_RESERVATION_STATUSES] },
+                        checkIn: { lt: checkOut },
+                        checkOut: { gt: checkIn },
+                    },
                 },
                 select: { id: true },
             }),
         ]);
 
         if (blocks.length > 0) {
-            throw new ConflictError(`Room is blocked on ${blocks.length} date(s) in the requested range`);
+            throw new ConflictError(
+                `Room is blocked on ${blocks.length} date(s) in the requested range`,
+            );
         }
 
-        if (overlappingBookings.length > 0) {
+        if (overlappingReservationRooms.length > 0) {
             throw new ConflictError('Room is already booked for the requested dates');
         }
 
@@ -533,7 +585,11 @@ class AvailabilityService {
      * Note: the Booking record itself tracks occupancy — changing status
      * to CANCELLED automatically frees the room for new bookings.
      */
-    async releaseInventoryOnCancellation(roomId: string, checkIn: Date, checkOut: Date): Promise<void> {
+    async releaseInventoryOnCancellation(
+        roomId: string,
+        checkIn: Date,
+        checkOut: Date,
+    ): Promise<void> {
         await prisma.availability.updateMany({
             where: {
                 roomId,

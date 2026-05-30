@@ -35,22 +35,7 @@ const logger = winston.createLogger({
             maxFiles: "3h",
             level: isProduction ? "info" : "debug",
         }),
-        // new DailyRotateFile({
-        //     filename: path.join(logDir, "warnings-%DATE%.log"),
-        //     datePattern: "YYYY-MM-DD",
-        //     zippedArchive: true,
-        //     maxSize: "1m",
-        //     maxFiles: "14d",
-        //     level: "warn",
-        //     format: winston.format.combine(
-        //         winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
-        //         winston.format((info) => (info.level === "warn" ? info : false))(),
-        //         winston.format.printf(({ timestamp, level, message, ...meta }) => {
-        //             const metaStr = Object.keys(meta).length ? JSON.stringify(meta) : "";
-        //             return `${timestamp} [${level.toUpperCase()}]: ${message} ${metaStr}`;
-        //         }),
-        //     ),
-        // }),
+
     ],
 
     exceptionHandlers: [
