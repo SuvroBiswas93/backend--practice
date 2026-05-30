@@ -1,7 +1,25 @@
 export default {
     testEnvironment: 'node',
     transform: {
-        '^.+\\.tsx?$': '<rootDir>/tests/jest-typescript-transformer.cjs',
+        '^.+\\.tsx?$': [
+            'ts-jest',
+            {
+                useESM: true,
+                tsconfig: {
+                    rootDir: '.',
+                    outDir: './dist',
+                    module: 'esnext',
+                    target: 'ES2023',
+                    moduleResolution: 'bundler',
+                    esModuleInterop: true,
+                    strict: true,
+                    verbatimModuleSyntax: true,
+                    isolatedModules: true,
+                    skipLibCheck: true,
+                    types: ['node', 'jest'],
+                },
+            },
+        ],
     },
     moduleNameMapper: {
         '^@/(.*)$': '<rootDir>/src/$1',

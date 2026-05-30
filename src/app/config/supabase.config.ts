@@ -5,4 +5,4 @@ import { env } from "./env.config";
 export const supabase = createClient(
     env.SUPABASE_PROJECT_URL!,
     env.SUPABASE_ANON_KEY!
-)
+);

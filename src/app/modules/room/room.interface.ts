@@ -13,6 +13,18 @@ export const RoomStatus = {
     INACTIVE: 'INACTIVE',
 } as const;
 export type RoomStatus = (typeof RoomStatus)[keyof typeof RoomStatus];
+
+export interface RoomPhoto {
+    id: string;
+    roomId: string;
+    url: string;
+    storagePath: string | null;
+    thumbnailUrl: string | null;
+    caption: string | null;
+    sortOrder: number;
+    createdAt: Date;
+}
+
 export interface Room {
     id: string;
     hotelId: string;
@@ -34,7 +46,7 @@ export interface Room {
     bedType: RoomBedType | null;
     bedCount: number;
     amenities: string[];
-    photos: string[];
+    photos: RoomPhoto[];
     isActive: boolean;
     status: RoomStatus;
     sortOrder: number;
@@ -55,7 +67,6 @@ export interface CreateRoomInput {
     bedType?: RoomBedType | null;
     bedCount: number;
     amenities?: string[];
-    photos?: string[];
     minStay?: number;
     maxStay?: number;
     checkInTime?: string;
@@ -74,7 +85,11 @@ export interface RoomListItem {
     pricePerNight: number;
     bedType: RoomBedType | null;
     maxGuests: number;
-    photos: string[];
+    photos: RoomPhoto[];
     status: RoomStatus;
     sortOrder: number;
+}
+
+export interface PhotoReorderInput {
+    photos: { id: string; sortOrder: number }[];
 }

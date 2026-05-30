@@ -21,7 +21,8 @@ model Hotel {
     pagesConfig Json? @default("{}")
     seoConfig   Json? @default("{}")
 
-    published   Boolean   @default(false)
+    status      HotelStatus @default(ACTIVE)
+    published   Boolean     @default(false)
     publishedAt DateTime?
 
     customDomain   String? @unique

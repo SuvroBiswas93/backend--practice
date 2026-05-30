@@ -16,9 +16,15 @@ model Room {
     maxAdults   Int @default(2)
     maxChildren Int @default(0)
 
-    sizeSqm  Int?
-    bedType  String?
-    bedCount Int     @default(1)
+    minStay      Int    @default(1)
+    maxStay      Int    @default(30)
+    sizeSqm      Int?
+    bedType      String?
+    bedCount     Int     @default(1)
+    checkInTime  String?
+    checkOutTime String?
+
+    status RoomStatus @default(ACTIVE)
 
     photos RoomPhoto[]
 
@@ -63,6 +69,7 @@ model RoomPhoto {
     room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
 
     url          String
+    storagePath  String?
     thumbnailUrl String?
     caption      String?
     sortOrder    Int     @default(0)

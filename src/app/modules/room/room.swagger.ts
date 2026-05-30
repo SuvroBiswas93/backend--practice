@@ -1,17 +1,17 @@
-
-
 /**
  * @swagger
  * tags:
  *   - name: Rooms
  *     description: Room management endpoints
+ *   - name: Room Photos
+ *     description: Room photo management
  */
 
 /**
  * @swagger
  * /rooms:
  *   get:
- *     summary: List all active rooms for the authenticated hotel
+ *     summary: List all rooms for the authenticated hotel
  *     tags: [Rooms]
  *     responses:
  *       200:
@@ -80,12 +80,6 @@
  *                 items:
  *                   type: string
  *                 example: ["Wi-Fi", "Mini Bar", "Ocean View"]
- *               photos:
- *                 type: array
- *                 items:
- *                   type: string
- *                   format: url
- *                 example: ["https://example.com/room1.jpg"]
  *               minStay:
  *                 type: integer
  *                 example: 1
@@ -156,10 +150,8 @@
  *             properties:
  *               name:
  *                 type: string
- *                 example: "Updated Suite Name"
  *               pricePerNight:
  *                 type: number
- *                 example: 550
  *               description:
  *                 type: string
  *               shortDescription:
@@ -185,11 +177,6 @@
  *                 type: array
  *                 items:
  *                   type: string
- *               photos:
- *                 type: array
- *                 items:
- *                   type: string
- *                   format: url
  *               minStay:
  *                 type: integer
  *               maxStay:
@@ -216,8 +203,26 @@
  *         description: Validation error
  *       404:
  *         description: Room not found
+ *   delete:
+ *     summary: Delete a room
+ *     tags: [Rooms]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: The room UUID
+ *     responses:
+ *       200:
+ *         description: Room deleted successfully
+ *       409:
+ *         description: Cannot delete room with active bookings
+ *       404:
+ *         description: Room not found
  *   patch:
- *     summary: Toggle room active/inactive status
+ *     summary: Update room status (ACTIVE/INACTIVE)
  *     tags: [Rooms]
  *     parameters:
  *       - in: path
@@ -234,23 +239,130 @@
  *           schema:
  *             type: object
  *             required:
- *               - isActive
+ *               - status
  *             properties:
- *               isActive:
- *                 type: boolean
- *                 description: Set to true to activate, false to deactivate
- *                 example: false
+ *               status:
+ *                 type: string
+ *                 enum: [ACTIVE, INACTIVE]
+ *                 example: "ACTIVE"
  *     responses:
  *       200:
- *         description: Room status toggled successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Room'
+ *         description: Room status updated successfully
  *       400:
  *         description: Validation error
  *       404:
  *         description: Room not found
+ */
+
+/**
+ * @swagger
+ * /rooms/{id}/photos:
+ *   get:
+ *     summary: Get all photos for a room
+ *     tags: [Room Photos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Photos retrieved successfully
+ *
+ * /rooms/{id}/photos/upload:
+ *   post:
+ *     summary: Upload a photo for a room (multipart)
+ *     tags: [Room Photos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - photo
+ *             properties:
+ *               photo:
+ *                 type: string
+ *                 format: binary
+ *                 description: Image file (jpeg, png, webp, avif)
+ *               caption:
+ *                 type: string
+ *                 description: Optional caption for the photo
+ *     responses:
+ *       201:
+ *         description: Photo uploaded successfully
+ *       400:
+ *         description: Invalid file or validation error
+ *
+ * /rooms/{id}/photos/reorder:
+ *   put:
+ *     summary: Reorder room photos
+ *     tags: [Room Photos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - photos
+ *             properties:
+ *               photos:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   required:
+ *                     - id
+ *                     - sortOrder
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                       format: uuid
+ *                     sortOrder:
+ *                       type: integer
+ *     responses:
+ *       200:
+ *         description: Photos reordered successfully
+ *
+ * /rooms/{id}/photos/{photoId}:
+ *   delete:
+ *     summary: Delete a room photo
+ *     tags: [Room Photos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: path
+ *         name: photoId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Photo deleted successfully
+ *       404:
+ *         description: Photo not found
  */
 
 /**
@@ -315,8 +427,7 @@
  *         photos:
  *           type: array
  *           items:
- *             type: string
- *             format: url
+ *             $ref: '#/components/schemas/RoomPhoto'
  *         isActive:
  *           type: boolean
  *         status:
@@ -328,6 +439,33 @@
  *           type: string
  *           format: date-time
  *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *     RoomPhoto:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *           format: uuid
+ *         roomId:
+ *           type: string
+ *           format: uuid
+ *         url:
+ *           type: string
+ *           format: url
+ *         storagePath:
+ *           type: string
+ *           nullable: true
+ *         thumbnailUrl:
+ *           type: string
+ *           format: url
+ *           nullable: true
+ *         caption:
+ *           type: string
+ *           nullable: true
+ *         sortOrder:
+ *           type: integer
+ *         createdAt:
  *           type: string
  *           format: date-time
  *     RoomListItem:
@@ -350,7 +488,7 @@
  *         photos:
  *           type: array
  *           items:
- *             type: string
+ *             $ref: '#/components/schemas/RoomPhoto'
  *         status:
  *           type: string
  *           enum: [ACTIVE, INACTIVE]

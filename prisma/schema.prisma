@@ -24,6 +24,11 @@ enum UserStatus {
     PENDING_VERIFICATION
 }
 
+enum HotelStatus {
+    ACTIVE
+    INACTIVE
+}
+
 enum PlanTier {
     STARTER
     PRO
