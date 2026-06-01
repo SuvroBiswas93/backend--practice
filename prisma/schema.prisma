@@ -1,7 +1,7 @@
 generator client {
-    provider            = "prisma-client"
-    output              = "../src/generated/prisma"
-    importFileExtension = "ts"
+    provider           = "prisma-client"
+    output             = "../src/generated/prisma"
+    emitTranspiledCode = true
 }
 
 datasource db {
@@ -50,16 +50,6 @@ enum RoomBedType {
 enum RoomStatus {
     ACTIVE
     INACTIVE
-}
-
-enum BookingStatus {
-    PENDING
-    CONFIRMED
-    CHECKED_IN
-    CHECKED_OUT
-    CANCELLED
-    NO_SHOW
-    REFUNDED
 }
 
 enum PaymentStatus {
@@ -147,6 +137,24 @@ enum PaymentType {
     CHARGE
     REFUND
     ADJUSTMENT
+}
+
+enum ReservationStatus {
+    PENDING // Awaiting payment confirmation
+    CONFIRMED // Payment received / pay-at-hotel accepted
+    CHECKED_IN // Guest physically checked in
+    CHECKED_OUT // Guest checked out
+    CANCELLED // Cancelled before or during stay
+    NO_SHOW // Guest never arrived
+    REFUNDED // Fully refunded after cancellation
+}
+
+enum ReservationSource {
+    WEBSITE
+    WALK_IN
+    PHONE
+    OTA // Online Travel Agency (Booking.com, Expedia…)
+    CORPORATE
 }
 
 enum GalleryType {

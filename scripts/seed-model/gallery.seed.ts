@@ -1,6 +1,5 @@
-import { faker } from '@faker-js/faker';
-import { prisma } from '../../src/lib/prisma';
 import { GalleryType, MediaType } from '../../src/app/modules/gallery/gallery.interface';
+import { prisma } from '../../src/lib/prisma';
 
 interface SeedGalleryOptions {
     hotelId: string;
@@ -85,14 +84,16 @@ export const seedGallery = async (options: SeedGalleryOptions) => {
 
     const createdGalleries = await Promise.all(
         galleryData.map((item) =>
-            prisma.gallery.create({
-                data: item,
-            }).catch((error) => {
-                // If gallery already exists, just skip it
-                console.warn(`Gallery item already exists: ${item.publicId}`);
-                return null;
-            })
-        )
+            prisma.gallery
+                .create({
+                    data: item,
+                })
+                .catch((error) => {
+                    // If gallery already exists, just skip it
+                    console.warn(`Gallery item already exists: ${item.publicId}`);
+                    return null;
+                }),
+        ),
     );
 
     return createdGalleries.filter((g) => g !== null);

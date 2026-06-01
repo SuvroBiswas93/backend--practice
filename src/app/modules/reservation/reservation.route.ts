@@ -1,19 +1,19 @@
-// src/modules/reservations/reservation.routes.js
+import { Router, type IRouter } from 'express';
+import { reservationController } from './reservation.controller';
+import { validateRequest } from '@/app/middleware/zodValidation';
+import {
+    createReservationSchema,
+    updateReservationSchema,
+    cancelReservationSchema,
+    checkInSchema,
+    checkOutSchema,
+    listReservationsQuerySchema,
+    idParamSchema,
+    bookingRefParamSchema,
+} from './reservation.validation';
+import rateLimit from 'express-rate-limit';
 
-const { Router } = require('express');
-const controller = require('./controllers/reservation.controller');
-const { authenticate, authenticateOptional } = require('../../middleware/auth.middleware');
-const { requireRoles } = require('../../guards/roles.guard');
-const { enforceTenantAccess } = require('../../guards/tenant.guard');
-const { auditLog } = require('../../middleware/audit.middleware');
-const { validateBody, validateQuery, validateParams } = require('../../common/pipes/validate.pipe');
-const { createReservationSchema, updateReservationSchema, cancelReservationSchema, checkInSchema, checkOutSchema, listReservationsQuerySchema } = require('./dto/reservation.dto');
-const { z } = require('zod');
-const rateLimit = require('express-rate-limit');
-
-const router = Router();
-
-const idParam = z.object({ id: z.string().uuid() });
+const router: IRouter = Router({ mergeParams: true });
 
 // Rate limit on public booking creation
 const createLimiter = rateLimit({
@@ -22,105 +22,100 @@ const createLimiter = rateLimit({
     message: { success: false, code: 'RATE_LIMITED', message: 'Too many booking attempts' },
 });
 
-// ─── Routes ───────────────────────────────────────────────────────────────────
+// ─── Public Routes ─────────────────────────────────────────────────────────────
 
 /**
- * POST /api/v1/reservations
+ * POST /
  * Public (guest booking from hotel website) or authenticated staff (walk-in / phone).
- * authenticateOptional: attaches user if token present, but doesn't block guests.
+ * TODO: add authenticateOptional + auditLog middleware
  */
-router.post('/', createLimiter, authenticateOptional, validateBody(createReservationSchema), auditLog('RESERVATION_CREATE', 'Reservation'), controller.create.bind(controller));
+router.post(
+    '/',
+    createLimiter,
+    validateRequest(createReservationSchema),
+    reservationController.create,
+);
 
 /**
- * GET /api/v1/reservations
+ * GET /ref/:bookingReference
+ * Public — guest can look up their own booking.
+ */
+router.get(
+    '/ref/:bookingReference',
+    validateRequest(bookingRefParamSchema, 'params'),
+    reservationController.getByRef,
+);
+
+// ─── Staff / Admin Routes ──────────────────────────────────────────────────────
+
+/**
+ * GET /
  * Staff only. Dashboard reservation list.
+ * TODO: add authenticate + requireRoles + enforceTenantAccess middleware
  */
 router.get(
     '/',
-    authenticate,
-    requireRoles('HOTEL_OWNER', 'HOTEL_MANAGER', 'RECEPTIONIST', 'ACCOUNTANT'),
-    enforceTenantAccess,
-    validateQuery(listReservationsQuerySchema),
-    controller.list.bind(controller),
+    validateRequest(listReservationsQuerySchema, 'query'),
+    reservationController.list,
 );
 
 /**
- * GET /api/v1/reservations/ref/:bookingReference
- * Public — guest can look up their own booking.
- * Must be declared BEFORE /:id route to avoid conflict.
- */
-router.get('/ref/:bookingReference', validateParams(z.object({ bookingReference: z.string().min(3).max(30) })), controller.getByRef.bind(controller));
-
-/**
- * GET /api/v1/reservations/:id
+ * GET /:id
  * Staff only. Full detail view.
+ * TODO: add authenticate + requireRoles + enforceTenantAccess middleware
  */
 router.get(
     '/:id',
-    authenticate,
-    requireRoles('HOTEL_OWNER', 'HOTEL_MANAGER', 'RECEPTIONIST', 'ACCOUNTANT'),
-    enforceTenantAccess,
-    validateParams(idParam),
-    controller.getById.bind(controller),
+    validateRequest(idParamSchema, 'params'),
+    reservationController.getById,
 );
 
 /**
- * PATCH /api/v1/reservations/:id
+ * PATCH /:id
  * Manager+. Update notes / services.
+ * TODO: add authenticate + requireRoles + enforceTenantAccess + auditLog middleware
  */
 router.patch(
     '/:id',
-    authenticate,
-    requireRoles('HOTEL_OWNER', 'HOTEL_MANAGER'),
-    enforceTenantAccess,
-    validateParams(idParam),
-    validateBody(updateReservationSchema),
-    auditLog('RESERVATION_UPDATE', 'Reservation'),
-    controller.update.bind(controller),
+    validateRequest(idParamSchema, 'params'),
+    validateRequest(updateReservationSchema),
+    reservationController.update,
 );
 
 /**
- * PATCH /api/v1/reservations/:id/cancel
+ * PATCH /:id/cancel
  * Manager+ or authenticated guest.
- * Guest cancellation handled in service layer with policy check.
+ * TODO: add authenticate + auditLog middleware
  */
 router.patch(
     '/:id/cancel',
-    authenticate,
-    validateParams(idParam),
-    validateBody(cancelReservationSchema),
-    auditLog('RESERVATION_CANCEL', 'Reservation'),
-    controller.cancel.bind(controller),
+    validateRequest(idParamSchema, 'params'),
+    validateRequest(cancelReservationSchema),
+    reservationController.cancel,
 );
 
 /**
- * PATCH /api/v1/reservations/:id/check-in
+ * PATCH /:id/check-in
  * Receptionist+ only. Physical check-in.
+ * TODO: add authenticate + requireRoles + enforceTenantAccess + auditLog middleware
  */
 router.patch(
     '/:id/check-in',
-    authenticate,
-    requireRoles('HOTEL_OWNER', 'HOTEL_MANAGER', 'RECEPTIONIST'),
-    enforceTenantAccess,
-    validateParams(idParam),
-    validateBody(checkInSchema),
-    auditLog('GUEST_CHECK_IN', 'Reservation'),
-    controller.checkIn.bind(controller),
+    validateRequest(idParamSchema, 'params'),
+    validateRequest(checkInSchema),
+    reservationController.checkIn,
 );
 
 /**
- * PATCH /api/v1/reservations/:id/check-out
+ * PATCH /:id/check-out
  * Receptionist+ only.
+ * TODO: add authenticate + requireRoles + enforceTenantAccess + auditLog middleware
  */
 router.patch(
     '/:id/check-out',
-    authenticate,
-    requireRoles('HOTEL_OWNER', 'HOTEL_MANAGER', 'RECEPTIONIST'),
-    enforceTenantAccess,
-    validateParams(idParam),
-    validateBody(checkOutSchema),
-    auditLog('GUEST_CHECK_OUT', 'Reservation'),
-    controller.checkOut.bind(controller),
+    validateRequest(idParamSchema, 'params'),
+    validateRequest(checkOutSchema),
+    reservationController.checkOut,
 );
 
-module.exports = router;
+export default router;
