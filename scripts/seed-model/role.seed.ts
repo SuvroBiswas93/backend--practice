@@ -4,7 +4,6 @@ export async function role() {
     // Insert Roles
     await prisma.role.createMany({
         data: [
-            { name: 'SUPER_ADMIN' },
             { name: 'HOTEL_OWNER' },
             { name: 'HOTEL_ADMIN' },
             { name: 'HOTEL_MANAGER' },

@@ -28,4 +28,3 @@ export function authorize(...roles: string[]) {
         next();
     };
 }
-// ব্যবহার: router.get('/api/hotels/:hotelId/reports', requirePermission('VIEW_REPORTS'), controller);

@@ -17,8 +17,9 @@ export const envSchema = z.object({
     SUPER_ADMIN_PASSWORD: z.string().min(8).optional().default('Admin@123'),
 
     // Redis
-    REDIS_URL: z.string(),
-    REDIS_PASSWORD: z.string().optional(),
+    REDIS_HOST: z.string().trim(),
+    REDIS_PORT: z.coerce.number(),
+    REDIS_PASSWORD: z.string(),
 
     // JWT
     JWT_SECRET: z.string().min(32),

@@ -2,6 +2,7 @@ import { UnauthorizedError } from '@/app/utils/errors/api-error';
 import { successResponse } from '@/app/utils/successResponse';
 import { asyncHandler } from '@utils';
 import type { NextFunction, Request, Response } from 'express';
+import { env } from 'process';
 import { authService } from './auth.service';
 import type { ChangePasswordBody, ForgotPasswordBody, LoginBody, RegisterBody, ResetPasswordBody } from './auth.validation';
 
@@ -12,8 +13,27 @@ function requestMeta(req: Request) {
     };
 }
 
+function setAccessTokenCookie(res: Response, accessToken: string): void {
+    res.cookie('accessToken', accessToken, {
+        httpOnly: true,
+        secure: env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/api/v1/auth',
+    });
+}
+
+function clearAccessTokenCookie(res: Response): void {
+    res.clearCookie('accessToken', {
+        httpOnly: true,
+        secure: env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/api/v1/auth',
+    });
+}
+
 const register = asyncHandler(async (req: Request, res: Response, _next: NextFunction) => {
     const result = await authService.register(req.body as RegisterBody, requestMeta(req));
+    setAccessTokenCookie(res, result.tokens.accessToken);
 
     return successResponse(res, {
         statusCode: 201,
@@ -24,6 +44,7 @@ const register = asyncHandler(async (req: Request, res: Response, _next: NextFun
 
 const login = asyncHandler(async (req: Request, res: Response, _next: NextFunction) => {
     const result = await authService.login(req.body as LoginBody, requestMeta(req));
+    setAccessTokenCookie(res, result.tokens.accessToken);
 
     return successResponse(res, {
         message: 'Logged in successfully',
@@ -33,6 +54,7 @@ const login = asyncHandler(async (req: Request, res: Response, _next: NextFuncti
 
 const logout = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
     await authService.logout();
+    clearAccessTokenCookie(res);
 
     return successResponse(res, {
         message: 'Logged out successfully',
@@ -52,7 +74,7 @@ const forgotPassword = asyncHandler(async (req: Request, res: Response, next: Ne
     const result = await authService.forgotPassword(req.body as ForgotPasswordBody);
 
     return successResponse(res, {
-        message: result.message,
+        message: result,
         data: result,
     });
 });

@@ -1,15 +1,19 @@
 import { prisma } from '../src/lib/prisma';
 import { role } from './seed-model/role.seed';
+import superAdmin from './seed-model/super-admin';
 import { users } from './seed-model/user.seed';
 
 const main = async () => {
     console.log('🌱 Starting database seeding with modular seeds...');
 
-    // 0. seed roles and permissions
+    // 0.1 seed roles and permissions
     await role();
 
-    // 1. Seed Users
-    const { owner, admin, staffUsers } = await users();
+    // 0.2 seed super admin
+    await superAdmin();
+
+    // 1. seed hotel owner, admin and staff users
+    await users();
 
     console.log('✅ Seed completed successfully!');
 };

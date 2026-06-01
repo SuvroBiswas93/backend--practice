@@ -20,19 +20,19 @@ model Hotel {
     updatedAt DateTime @updatedAt
 
     // Relations
-    amenities           HotelAmenity[]
-    address             Address?             @relation(fields: [addressId], references: [id])
-    socialLinks         SocialLink?          @relation(fields: [socialLinksId], references: [id])
-    domain              Domain?              @relation(fields: [domainId], references: [id])
-    theme               Theme?               @relation(fields: [themeId], references: [id])
-    userRoleAssignments UserRoleAssignment[]
-    guests              Guest[]
-    reservations        Reservation[]
-    hotelServices       HotelService[]
-    outlets             Outlet[]
-    staffMembers        StaffMember[]
-    images              Image[]
-    roomTypes           RoomType[]
+    amenities     HotelAmenity[]
+    address       Address?       @relation(fields: [addressId], references: [id])
+    socialLinks   SocialLink?    @relation(fields: [socialLinksId], references: [id])
+    domain        Domain?        @relation(fields: [domainId], references: [id])
+    theme         Theme?         @relation(fields: [themeId], references: [id])
+    guests        Guest[]
+    reservations  Reservation[]
+    hotelServices HotelService[]
+    outlets       Outlet[]
+    staffMembers  StaffMember[]
+    images        Image[]
+    roomTypes     RoomType[]
+    roles         Role[]
 }
 
 model HotelAmenity {

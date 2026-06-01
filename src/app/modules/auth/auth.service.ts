@@ -1,5 +1,6 @@
 import { AppError } from '@/app/utils';
 import { NotFoundError, UnauthorizedError, ValidationError } from '@/app/utils/errors/api-error';
+import type { User } from '@/generated/prisma/client';
 import { UserRole, UserStatus } from '@/generated/prisma/enums';
 import { env } from '@config/env.config';
 import { prisma } from '@db';
@@ -88,6 +89,28 @@ async function issueTokens(user: NonNullable<AuthUser>, meta: RequestMeta) {
     };
 }
 
+// !CREATE USER WITH DEFAULT ROLE
+async function createUserWithDefaultRole(data: RegisterBody) {
+    return prisma.$transaction(async (tx) => {
+        const user = await tx.user.create({ data });
+
+        const defaultRole = await tx.role.findFirst({
+            where: { name: UserRole.VIEWER },
+        });
+
+        if (!defaultRole) throw new AppError(400, 'Default role not found');
+
+        await tx.userRoleAssignment.create({
+            data: {
+                userId: user.id,
+                roleId: defaultRole.id,
+            },
+        });
+
+        return user;
+    });
+}
+
 //! REGISTER USER
 const register = async (data: RegisterBody, meta: RequestMeta = {}) => {
     const existing = await prisma.user.findUnique({
@@ -95,25 +118,19 @@ const register = async (data: RegisterBody, meta: RequestMeta = {}) => {
         select: { id: true },
     });
 
-    if (existing) {
-        throw new AppError(409, 'User already exists with this email');
-    }
+    if (existing) throw new AppError(409, 'User already exists with this email');
 
     const password = await bcrypt.hash(data.password, env.BCRYPT_SALT_ROUNDS);
 
-    const defaultRole = await prisma.role.findUnique({
-        where: { name: UserRole.VIEWER },
-        select: {
-            id: true,
-            name: true,
-        },
-    });
+    const body = {
+        ...data,
+        password,
+        role: UserRole.VIEWER,
+        status: UserStatus.PENDING_VERIFICATION,
+        provider: 'email',
+    } as User;
 
-    if (!defaultRole) throw new AppError(400, 'Default role not found');
-
-    const body = { ...data, password, roleId: defaultRole.id, status: UserStatus.PENDING_VERIFICATION, provider: 'email' };
-
-    const user = await prisma.user.create({ data: body });
+    const user = await createUserWithDefaultRole(body);
 
     if (!user) throw new AppError(500, 'Failed to create user');
 

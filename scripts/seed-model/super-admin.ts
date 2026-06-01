@@ -4,14 +4,9 @@ import { prisma } from '@db';
 import { faker } from '@faker-js/faker';
 import bcrypt from 'bcrypt';
 
-// check database if super admin already exists then do not create super admin
-
 const SUPER_ADMIN_PASSWORD = env.SUPER_ADMIN_PASSWORD || 'Admin@123';
 
 const superAdmin = async () => {
-    const role = await prisma.role.findUnique({ where: { name: UserRole.SUPER_ADMIN } });
-    if (role) return console.log('Super admin role already exists');
-
     const dbRole = await prisma.role.upsert({
         where: { name: UserRole.SUPER_ADMIN },
         update: { name: UserRole.SUPER_ADMIN },
@@ -42,7 +37,7 @@ const superAdmin = async () => {
 
     const hashedPassword = await bcrypt.hash(SUPER_ADMIN_PASSWORD, 12);
 
-    await prisma.user.upsert({
+    const superAdmin = await prisma.user.upsert({
         where: { email: env.SUPER_ADMIN_EMAIL },
         update: {
             firstName: faker.person.firstName(),
@@ -60,6 +55,15 @@ const superAdmin = async () => {
             emailVerified: true,
             emailVerifiedAt: new Date(),
             provider: 'email',
+            address: {
+                create: {
+                    street: faker.location.streetAddress(),
+                    city: faker.location.city(),
+                    state: faker.location.state(),
+                    postalCode: faker.location.zipCode(),
+                    country: faker.location.country(),
+                },
+            },
             userRoleAssignments: {
                 create: {
                     roleId: dbRole.id,
@@ -67,6 +71,8 @@ const superAdmin = async () => {
             },
         },
     });
+
+    return superAdmin;
 };
 
 export default superAdmin;
