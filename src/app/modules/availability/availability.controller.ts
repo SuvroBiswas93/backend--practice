@@ -28,7 +28,9 @@ class AvailabilityController {
      * Query: { checkIn, checkOut, adults, children, rooms, promoCode? }
      */
     async search(req: Request, res: Response, next: NextFunction): Promise<void> {
+        console.log("availability search", req.params);
         try {
+
             const hotelId = req.params['hotelId'] as string;
             const query = req.query as unknown as SearchAvailabilityDto;
 

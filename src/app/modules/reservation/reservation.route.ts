@@ -1,4 +1,4 @@
-import { Router, type IRouter } from 'express';
+import { Router, type IRouter, type Request, type Response, type NextFunction } from 'express';
 import { reservationController } from './reservation.controller';
 import { validateRequest } from '@/app/middleware/zodValidation';
 import {

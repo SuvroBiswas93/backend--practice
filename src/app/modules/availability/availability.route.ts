@@ -1,4 +1,4 @@
-import { Router, type IRouter } from 'express';
+import { Router, type IRouter, type NextFunction, type Response, type Request } from 'express';
 import { availabilityController } from './availability.controller';
 import { validateRequest } from '@/app/middleware/zodValidation';
 import {
@@ -29,7 +29,9 @@ import {
  *   PATCH  /price                     — set per-date price override
  */
 
-const router: IRouter = Router({ mergeParams: true }); // mergeParams = inherit hotelId from parent router
+const router: IRouter = Router({mergeParams: true});
+
+// router.use("/:hotelId/availability", (req: Request , res: Response, next: NextFunction ) => next())
 
 // ─── Public Routes ─────────────────────────────────────────────────────────────
 
