@@ -8,7 +8,8 @@
         "dev": "nodemon --exec pnpm tsx src/server.ts",
         "seed": "pnpm tsx scripts/seed.ts",
         "start": "node dist/server.js",
-        "build": "pnpm generate && tsc",
+        "build": "pnpm generate && tsup src/server.ts --format esm --clean --minify",
+        "build:bundle": "pnpm generate && tsc && tsc-alias",
         "migrate:dev": "pnpm tsx node_modules/prisma/build/index.js migrate dev --schema ./prisma",
         "drop:dev": "pnpm tsx node_modules/prisma/build/index.js migrate reset --force",
         "generate": "pnpm tsx node_modules/prisma/build/index.js generate"
@@ -88,6 +89,7 @@
         "nodemon": "^3.1.14",
         "prisma": "^7.8.0",
         "supertest": "^7.2.2",
+        "tsup": "^8.5.1",
         "tsx": "^4.22.0",
         "typescript": "^6.0.3"
     },

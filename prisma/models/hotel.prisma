@@ -2,35 +2,88 @@ model Hotel {
     id             String   @id @default(uuid())
     slug           String   @unique
     name           String
-    description    String   @db.Text
-    addressId      String
-    phone          String
-    email          String
-    locationLat    Decimal  @db.Decimal(10, 7)
-    locationLng    Decimal  @db.Decimal(10, 7)
-    logoUrl        String
-    faviconUrl     String
-    templateId     String
-    socialLinksId  String
-    domainId       String
-    subscriptionId String
-    themeId        String
-    createdAt      DateTime @default(now())
-    updatedAt      DateTime @updatedAt
+    description    String?
+    addressId      String?
+    phone          String?
+    email          String?
+    locationLat    Decimal?
+    locationLng    Decimal?
+    logoUrl        String?
+    faviconUrl     String?
+    templateId     String?
+    socialLinksId  String?
+    domainId       String?
+    subscriptionId String?
+    themeId        String?
 
-    rooms         Room[]
-    bookings      Booking[]
-    staffMembers  StaffMember[]
-    coupons       CouponCode[]
-    analytics     HotelAnalytics?
-    events        Event[]
-    galleries     Gallery[]
-    eventBookings EventBooking[]
-    eventHalls    EventHall[]
-    facilities    Facility[]
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-    @@index([slug])
-    @@index([templateId])
-    @@index([subscriptionId])
-    @@map("hotels")
+    // Relations
+    amenities      HotelAmenity[]
+    address        Address?        @relation(fields: [addressId], references: [id])
+    socialLinks    SocialLink?     @relation(fields: [socialLinksId], references: [id])
+    domain         Domain?         @relation(fields: [domainId], references: [id])
+    theme          Theme?          @relation(fields: [themeId], references: [id])
+    guests         Guest[]
+    reservations   Reservation[]
+    hotelServices  HotelService[]
+    outlets        Outlet[]
+    staffMembers   StaffMember[]
+    images         Image[]
+    roomTypes      RoomType[]
+    roles          Role[]
+    Halls          EventHall[]
+    coupones       CouponCode[]
+    facilities     Facility[]
+    hotelAnalytics HotelAnalytics?
+}
+
+model HotelAmenity {
+    id        String @id @default(uuid())
+    hotelId   String
+    amenityId String
+
+    createdAt DateTime @default(now())
+
+    hotel   Hotel   @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    amenity Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+    @@unique([hotelId, amenityId])
+    @@index([hotelId])
+    @@index([amenityId])
+}
+
+model Domain {
+    id         String   @id @default(uuid())
+    domainName String   @unique
+    isVerified Boolean  @default(false)
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+
+    hotels Hotel[]
+}
+
+model Theme {
+    id             String @id @default(uuid())
+    primaryColor   String
+    secondaryColor String
+    fontFamily     String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    hotels Hotel[]
+}
+
+model Outlet {
+    id      String @id @default(uuid())
+    hotelId String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+    @@index([hotelId])
 }

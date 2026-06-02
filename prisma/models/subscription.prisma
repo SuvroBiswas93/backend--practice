@@ -2,7 +2,6 @@ model Subscription {
     id String @id @default(uuid())
 
     userId String
-    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
     stripeSubscriptionId String @unique
     stripeCustomerId     String

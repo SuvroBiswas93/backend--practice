@@ -1,163 +1,100 @@
 generator client {
-    provider            = "prisma-client"
-    output              = "../src/generated/prisma"
-    importFileExtension = "ts"
+    provider           = "prisma-client"
+    output             = "../src/generated/prisma"
+    emitTranspiledCode = true
 }
 
 datasource db {
     provider = "postgresql"
 }
 
-enum UserRole {
-    SUPER_ADMIN
-    OWNER
-    ADMIN
-    MANAGER
-    RECEPTIONIST
-    VIEWER
+model Availability {
+    id             String   @id @default(uuid())
+    entityId       String
+    entityType     String
+    date           DateTime
+    available      Boolean  @default(true)
+    availableCount Int?     @default(1)
+    bookedCount    Int?     @default(0)
+    blockedCount   Int?     @default(0)
+    priceOverride  Decimal? @db.Decimal(10, 2)
+    reason         String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([entityId, date])
+    @@index([entityId, date])
+    @@map("availabilities")
 }
 
-enum UserStatus {
-    ACTIVE
-    INACTIVE
-    SUSPENDED
-    PENDING_VERIFICATION
+model Image {
+    id      String  @id @default(uuid())
+    url     String
+    roomId  String?
+    hotelId String?
+
+    room  Room?  @relation(fields: [roomId], references: [id])
+    hotel Hotel? @relation(fields: [hotelId], references: [id])
 }
 
-enum PlanTier {
-    STARTER
-    PRO
-    ENTERPRISE
+model Address {
+    id         String  @id @default(uuid())
+    street     String
+    city       String
+    state      String?
+    postalCode String?
+    country    String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    hotels Hotel[]
+    users  User[]
 }
 
-enum HousekeepingStatus {
-    CLEAN
-    DIRTY
-    INSPECTED
-    OUT_OF_SERVICE
+
+model SocialLink {
+    id        String   @id @default(uuid())
+    facebook  String?
+    instagram String?
+    twitter   String?
+    linkedin  String?
+    youtube   String?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    hotels Hotel[]
 }
 
-enum RoomBedType {
-    SINGLE
-    DOUBLE
-    QUEEN
-    KING
-    TWIN
-    FAMILY
-    SUITE
+model Gallery {
+    id      String      @id @default(uuid())
+    url     String
+    altText String?
+    type    GalleryType
+
+    updatedAt DateTime @default(now())
+
+    @@index([type])
+    @@map("galleries")
+}
+model Amenity {
+    id          String          @id @default(uuid())
+    name        String
+    slug        String          @unique
+    icon        String?
+    description String?
+    category    AmenityCategory
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    // Relations
+    hotelAmenities    HotelAmenity[]
+    roomTypeAmenities RoomTypeAmenity[]
 }
 
-enum RoomStatus {
-    ACTIVE
-    INACTIVE
-}
 
-enum BookingStatus {
-    PENDING
-    CONFIRMED
-    CHECKED_IN
-    CHECKED_OUT
-    CANCELLED
-    NO_SHOW
-    REFUNDED
-}
 
-enum PaymentStatus {
-    PENDING
-    PAID
-    PARTIALLY_PAID
-    REFUNDED
-    FAILED
-}
 
-enum EventType {
-    WEDDING
-    CORPORATE
-    CONCERT
-    BIRTHDAY
-    CONFERENCE
-    POOL_PARTY
-    LIVE_EVENT
-    OTHER
-}
 
-enum EventStatus {
-    DRAFT
-    PENDING_APPROVAL
-    APPROVED
-    SCHEDULED
-    LIVE
-    COMPLETED
-    ARCHIVED
-}
-
-enum EventHallAvailabilityStatus {
-    AVAILABLE
-    MAINTENANCE
-    CLOSED
-}
-
-enum HotelStatus {
-    ACTIVE
-    INACTIVE
-    SUSPENDED
-    MAINTENANCE
-}
-
-enum FacilityType {
-    SWIMMING_POOL
-    GYM
-    SPA
-    SAUNA
-    ROOFTOP_LOUNGE
-    TENNIS_COURT
-    RESTAURANT
-    BAR
-    CONFERENCE_ROOM
-    BUSINESS_CENTER
-    GARDEN
-    PARKING
-    CONCIERGE
-    OTHER
-}
-
-enum PricingType {
-    FREE
-    PER_HOUR
-    PER_SLOT
-    PER_DAY
-}
-
-enum FacilityAvailabilityStatus {
-    AVAILABLE
-    MAINTENANCE
-    CLOSED
-}
-
-enum SubscriptionStatus {
-    ACTIVE
-    CANCELLED
-    PAST_DUE
-    UNPAID
-    TRIALING
-    PAUSED
-}
-
-enum PaymentType {
-    CHARGE
-    REFUND
-    ADJUSTMENT
-}
-
-enum GalleryType {
-    HOTEL
-    ROOM
-    EVENT
-    FACILITY
-}
-
-enum MediaType {
-    IMAGE
-    VIDEO
-    TOUR_360
-}
