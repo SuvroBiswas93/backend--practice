@@ -1,0 +1,246 @@
+enum AmenityCategory {
+    ROOM
+    BATHROOM
+    HOTEL
+    FOOD
+    SAFETY
+    ENTERTAINMENT
+    WELLNESS
+    BUSINESS
+    ACCESSIBILITY
+}
+
+enum AvailabilityType {
+    ROOM
+    EVENT_HALL
+    OUTLET
+    HOTEL_SERVICE
+    ROOM_TYPE
+    RATE_PLAN
+    RESTAURANT
+}
+
+enum UserRole {
+    SUPER_ADMIN
+    HOTEL_OWNER
+    HOTEL_ADMIN
+    HOTEL_MANAGER
+    HOTEL_RECEPTIONIST
+    HOTEL_WAITER
+    HOTEL_CHEF
+    HOTEL_CASHIER
+    VIEWER
+}
+
+enum UserStatus {
+    ACTIVE
+    INACTIVE
+    SUSPENDED
+    PENDING_VERIFICATION
+}
+
+enum PlanTier {
+    STARTER
+    PRO
+    ENTERPRISE
+}
+
+enum HousekeepingStatus {
+    CLEAN
+    DIRTY
+    INSPECTED
+    OUT_OF_SERVICE
+}
+
+enum RoomBedType {
+    SINGLE
+    DOUBLE
+    QUEEN
+    KING
+    TWIN
+    FAMILY
+    SUITE
+}
+
+enum RoomStatus {
+    ACTIVE
+    INACTIVE
+}
+
+enum FacilityType {
+    POOL
+    SPA
+    GYM
+    PARKING
+    WIFI
+    RESTAURANT
+    BAR
+    BUSINESS_CENTER
+    CONFERENCE_ROOM
+    OTHER
+}
+
+enum FacilityAvailabilityStatus {
+    AVAILABLE
+    UNAVAILABLE
+    MAINTENANCE
+}
+
+enum GalleryType {
+    HOTEL
+    ROOM
+    FACILITY
+    EVENT
+}
+
+enum MediaType {
+    IMAGE
+    VIDEO
+}
+
+enum HotelStatus {
+    ACTIVE
+    INACTIVE
+    SUSPENDED
+}
+
+enum PaymentStatus {
+    PENDING
+    PAID
+    PARTIALLY_PAID
+    REFUNDED
+    FAILED
+}
+
+enum BookingStatus {
+    PENDING
+    CONFIRMED
+    CHECKED_IN
+    CHECKED_OUT
+    CANCELLED
+    NO_SHOW
+    REFUNDED
+}
+
+enum EventTypeV {
+    WEDDING
+    CORPORATE
+    CONCERT
+    BIRTHDAY
+    CONFERENCE
+    POOL_PARTY
+    LIVE_EVENT
+    OTHER
+}
+
+enum EventStatusV {
+    DRAFT
+    PENDING_APPROVAL
+    APPROVED
+    SCHEDULED
+    LIVE
+    COMPLETED
+    ARCHIVED
+}
+
+enum EventHallAvailabilityStatus {
+    AVAILABLE
+    MAINTENANCE
+    CLOSED
+}
+
+enum PricingType {
+    FREE
+    PER_HOUR
+    PER_SLOT
+    PER_DAY
+}
+
+enum SubscriptionStatus {
+    ACTIVE
+    CANCELLED
+    PAST_DUE
+    UNPAID
+    TRIALING
+    PAUSED
+}
+
+enum PaymentType {
+    CHARGE
+    REFUND
+    ADJUSTMENT
+}
+
+enum TableStatus {
+    AVAILABLE
+    RESERVED
+    OCCUPIED
+    CLEANING
+}
+
+enum ReservationStatus {
+    PENDING
+    CONFIRMED
+    CANCELLED
+    SEATED
+    NO_SHOW
+}
+
+enum MenuItemAvailability {
+    IN_STOCK
+    OUT_OF_STOCK
+    SEASONAL
+}
+
+enum OrderType {
+    DINE_IN
+    TAKEAWAY
+    ROOM_SERVICE
+    DELIVERY
+}
+
+enum OrderStatus {
+    DRAFT
+    PLACED
+    IN_KITCHEN
+    READY
+    SERVED
+    CANCELLED
+    CLOSED
+}
+
+enum OrderItemStatus {
+    QUEUED
+    COOKING
+    READY
+    SERVED
+    VOIDED
+}
+
+enum KitchenTicketStatus {
+    PENDING
+    COOKING
+    READY
+    SERVED
+}
+
+enum InvoiceStatus {
+    UNPAID
+    PARTIALLY_PAID
+    PAID
+    VOID
+}
+
+enum RestaurantPaymentMethod {
+    CASH
+    CARD
+    MOBILE_BANKING
+    ONLINE
+}
+
+enum StockMovementType {
+    PURCHASE_IN
+    WASTE_OUT
+    RECIPE_OUT
+    ADJUSTMENT
+}

@@ -1,19 +1,26 @@
-import availabilityRouter from '@modules/availability/route';
-// import  reservationRouter  from '@modules/reservation/reservation.route';
+import reservationRouter from '@/app/modules/reservation/reservation.routes';
 import authRouter from '@modules/auth/auth.routes';
+import availabilityRouter from '@modules/availability/availability.route';
+// import eventBookingRouter from '@modules/event-booking/event-booking.routes';
+// import eventHallRouter from '@modules/event-hall/event-hall.routes';
 import eventRouter from '@modules/event/event.routes';
-import galleryRouter from '@modules/gallery/gallery.routes';
 import hotelRouter from '@modules/hotel/hotel.routes';
+import rbacRouter from '@modules/rbac/rbac.route';
+import restaurantRouter from '@modules/restaurant/restaurant.routes';
 import roomRouter from '@modules/room/room.routes';
 import templateRouter from '@modules/template/template.routes';
-import reservationRouter from '@modules/reservation/route';
 import express from 'express';
+
 const router: express.Router = express.Router();
 
 const routes = [
     {
         path: '/auth',
         route: authRouter,
+    },
+    {
+        path: '/roles',
+        route: rbacRouter,
     },
     {
         path: '/hotels',
@@ -23,25 +30,45 @@ const routes = [
         path: '/rooms',
         route: roomRouter,
     },
-    {
-        path: '/hotels',
-        route: availabilityRouter,
-    },
-    {
-        path: '/hotels',
-        route: reservationRouter,
-    },
+    // {
+    //     path: '/hotels',
+    //     route: availabilityRouter,
+    // },
+    // {
+    //     path: '/hotels',
+    //     route: reservationRouter,
+    // },
     {
         path: '/events',
         route: eventRouter,
     },
     {
-        path: '/galleries',
-        route: galleryRouter,
+        path: '/hotels/:hotelId/availability',
+        route: availabilityRouter,
     },
+    {
+        path: '/hotels/:hotelId/reservations',
+        route: reservationRouter,
+    },
+    // {
+    //     path: '/event-bookings',
+    //     route: eventBookingRouter,
+    // },
+    // {
+    //     path: '/event-halls',
+    //     route: eventHallRouter,
+    // },
+    // {
+    //     path: '/galleries',
+    //     route: galleryRouter,
+    // },
     {
         path: '/templates',
         route: templateRouter,
+    },
+    {
+        path: '/restaurants',
+        route: restaurantRouter,
     },
 ];
 

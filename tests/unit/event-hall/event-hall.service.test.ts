@@ -21,7 +21,7 @@ jest.mock('@/lib/prisma', () => ({
 }));
 
 const { EventType } = require('../../../src/app/modules/event/event.interface');
-const { EventHallAvailabilityStatus } = require('../../../src/app/modules/event-hall/event-hall.interface');
+const { EventHallAvailabilityStatus, EventHallPriceType } = require('../../../src/app/modules/event-hall/event-hall.interface');
 const { eventHallService } = require('../../../src/app/modules/event-hall/event-hall.service');
 
 const hotelId = '11111111-1111-4111-8111-111111111111';
@@ -42,6 +42,10 @@ describe('event hall service', () => {
             name: 'Grand Ballroom',
             capacity: 500,
             supportedEventTypes: [EventType.WEDDING],
+            priceName: 'Full day package',
+            priceType: EventHallPriceType.PER_DAY,
+            pricing: { perDayPrice: 5000, currency: 'USD' },
+            availabilityDate: new Date('2026-06-10T00:00:00.000Z'),
         });
 
         expect(hall).toMatchObject({
@@ -50,6 +54,10 @@ describe('event hall service', () => {
             slug: 'grand-ballroom',
             facilities: [],
             images: [],
+            priceName: 'Full day package',
+            priceType: EventHallPriceType.PER_DAY,
+            pricing: { perDayPrice: 5000, currency: 'USD' },
+            availabilityDate: new Date('2026-06-10T00:00:00.000Z'),
             availabilityStatus: EventHallAvailabilityStatus.AVAILABLE,
         });
         expect(mockPrisma.eventHall.create).toHaveBeenCalledTimes(1);
@@ -81,9 +89,7 @@ describe('event hall service', () => {
             id: '33333333-3333-4333-8333-333333333333',
         });
 
-        await expect(eventHallService.deleteEventHall(hallId)).rejects.toThrow(
-            'Event hall cannot be deleted while active events are assigned',
-        );
+        await expect(eventHallService.deleteEventHall(hallId)).rejects.toThrow('Event hall cannot be deleted while active events are assigned');
         expect(mockPrisma.eventHall.delete).not.toHaveBeenCalled();
     });
 });

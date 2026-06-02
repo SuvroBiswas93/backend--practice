@@ -1,7 +1,7 @@
 import router from '@/app/routes';
 import { defineConfig } from '@config/app.config';
 import { swaggerSpec, swaggerUiOptions } from '@config/swagger.config';
-import { globalErrorHandler, notFoundHandler } from '@middleware/errorMiddleware';
+import { globalErrorHandler, notFoundHandler } from '@middleware';
 import type { Request, Response } from 'express';
 import express from 'express';
 import swaggerUi from 'swagger-ui-express';

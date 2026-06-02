@@ -6,9 +6,9 @@ import { createFacilitySchema, facilityIdSchema, facilityListQuerySchema, update
 const router: Router = express.Router();
 
 router.post('/', validateRequest(createFacilitySchema), createFacility);
-router.get('/', validateRequest(facilityListQuerySchema, 'query'), getFacilities);
-router.get('/:id', validateRequest(facilityIdSchema, 'params'), getFacilityById);
-router.patch('/:id', validateRequest(facilityIdSchema, 'params'), validateRequest(updateFacilitySchema), updateFacility);
-router.delete('/:id', validateRequest(facilityIdSchema, 'params'), deleteFacility);
+router.get('/', validateRequest({ query: facilityListQuerySchema }), getFacilities);
+router.get('/:id', validateRequest({ params: facilityIdSchema }), getFacilityById);
+router.patch('/:id', validateRequest({ params: facilityIdSchema, body: updateFacilitySchema }), updateFacility);
+router.delete('/:id', validateRequest({ params: facilityIdSchema }), deleteFacility);
 
 export default router;

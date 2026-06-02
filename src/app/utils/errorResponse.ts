@@ -15,7 +15,7 @@ interface ErrorResponse {
  * @param {any[]} errorSources - Error sources
  * @returns {void}
  */
-const errorResponse = ({ res, statusCode = 400, message, errorSources }: ErrorResponse) => {
+export const errorResponse = ({ res, statusCode = 400, message, errorSources }: ErrorResponse) => {
     return res.status(statusCode).json({
         success: false,
         statusCode,
@@ -23,5 +23,3 @@ const errorResponse = ({ res, statusCode = 400, message, errorSources }: ErrorRe
         ...(errorSources && { errorSources }),
     });
 };
-
-export default errorResponse;

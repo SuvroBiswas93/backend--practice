@@ -1,3 +1,6 @@
+export { authorize, requirePermission } from './auth';
+export { authenticate } from './authenticate';
+export { globalErrorHandler } from './errorMiddleware';
+export { notFoundHandler } from './notFoundMiddleware';
+export { allowPublicRoutes } from './publicRoutesMiddleware';
 export { validateRequest } from './zodValidation';
-export { authenticate, authorize } from './authenticate';
-export { notFoundHandler, globalErrorHandler } from './errorMiddleware';

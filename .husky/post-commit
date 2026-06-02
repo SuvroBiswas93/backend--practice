@@ -1,0 +1,14 @@
+#!/bin/sh
+
+# Show the latest commit summary
+git log -1 --pretty=format:"[%h] %s" --name-status
+echo ""
+
+# Motivational message with your name
+echo "✅ Commit successful!"
+echo "🚀 Great job, team! Every commit brings us closer to success."
+echo "💡 Keep pushing forward and building amazing things!"
+echo "👤 Message from frkSarkar"
+
+# Add a newline at the end
+echo ""

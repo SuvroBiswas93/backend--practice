@@ -1,18 +1,14 @@
 import express, { type Router } from 'express';
-import { approveEvent, archiveEvent, createEvent, deleteEvent, getEventBySlug, getEvents, getLiveEvents, publishEvent, updateEvent } from './event.controller';
-import { validateRequest } from '@/app/middleware/zodValidation';
-import { createEventSchema, eventIdSchema, eventListQuerySchema, eventSlugSchema, updateEventSchema } from './event.validation';
+import eventBookingRouter from './event-booking/event-booking.routes';
+import eventGalleryRouter from './event-gallery/gallery.routes';
+import eventHallRouter from './event-hall/event-hall.routes';
+import eventRootRouter from './root/event.routes';
 
 const router: Router = express.Router();
 
-router.post('/', validateRequest(createEventSchema), createEvent);
-router.get('/', validateRequest(eventListQuerySchema, 'query'), getEvents);
-router.get('/live', getLiveEvents);
-router.get('/:slug', validateRequest(eventSlugSchema, 'params'), getEventBySlug);
-router.patch('/:id', validateRequest(eventIdSchema, 'params'), validateRequest(updateEventSchema), updateEvent);
-router.delete('/:id', validateRequest(eventIdSchema, 'params'), deleteEvent);
-router.post('/:id/approve', validateRequest(eventIdSchema, 'params'), approveEvent);
-router.post('/:id/publish', validateRequest(eventIdSchema, 'params'), publishEvent);
-router.post('/:id/archive', validateRequest(eventIdSchema, 'params'), archiveEvent);
+router.use('/halls', eventHallRouter);
+router.use('/bookings', eventBookingRouter);
+router.use('/gallery', eventGalleryRouter);
+router.use('/', eventRootRouter);
 
 export default router;

@@ -28,8 +28,6 @@
  *               $ref: "#/components/schemas/User"
  */
 
-
-
 // // POST /api/auth/login No Login with credentials
 // router.post('/login', validateRequest(loginSchema), authController.login);
 /**
@@ -47,30 +45,6 @@
  *     responses:
  *       200:
  *         description: User logged in successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: "#/components/schemas/User"
- */
-
-
-// // POST /api/auth/refresh No Refresh access token
-// router.post('/refresh', authController.refresh);
-/**
- * @swagger
- * /api/auth/refresh:
- *   post:
- *     summary: Refresh access token
- *     tags: [Auth]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: "#/components/schemas/RefreshInput"
- *     responses:
- *       200:
- *         description: Access token refreshed successfully
  *         content:
  *           application/json:
  *             schema:

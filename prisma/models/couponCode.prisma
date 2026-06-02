@@ -1,34 +1,19 @@
 model CouponCode {
-    id      String @id @default(uuid())
-    hotelId String
-    hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-
-    code        String
-    description String?
-
+    id            String    @id @default(uuid())
+    code          String
+    description   String?
     discountType  String
-    discountValue Decimal @db.Decimal(10, 2)
-
-    maxUses            Int?
-    currentUses        Int  @default(0)
-    maxUsesPerCustomer Int? @default(1)
-
-    startDate DateTime?
-    endDate   DateTime?
-    minNights Int?      @default(1)
-    minAmount Decimal?  @db.Decimal(10, 2)
-
-    applicableRoomIds String[]
-
-    isActive  Boolean   @default(true)
-    deletedAt DateTime?
+    discountValue Decimal   @db.Decimal(10, 2)
+    maxUses       Int?
+    currentUses   Int       @default(0)
+    startDate     DateTime?
+    endDate       DateTime?
+    isActive      Boolean   @default(true)
+    deletedAt     DateTime?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
     reservations    Reservation[]
-
-    @@unique([hotelId, code])
-    @@index([hotelId])
     @@index([deletedAt])
 }

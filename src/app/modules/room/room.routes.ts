@@ -1,19 +1,7 @@
-
 import { Router } from 'express';
 import { validateRequest } from '@/app/middleware/zodValidation';
-import {
-    createRoomSchema,
-    updateRoomSchema,
-    roomIdParamsSchema,
-    toggleRoomStatusSchema,
-} from './room.validation.js';
-import {
-    createRoomHandler,
-    getAllRoomsHandler,
-    getRoomByIdHandler,
-    updateRoomHandler,
-    toggleRoomStatusHandler,
-} from './room.controller.js';
+import { createRoomSchema, updateRoomSchema, roomIdParamsSchema, toggleRoomStatusSchema } from './room.validation.js';
+import { createRoomHandler, getAllRoomsHandler, getRoomByIdHandler, updateRoomHandler, toggleRoomStatusHandler } from './room.controller.js';
 
 const router: Router = Router();
 
@@ -24,23 +12,12 @@ router.post('/', validateRequest(createRoomSchema), createRoomHandler);
 router.get('/', getAllRoomsHandler);
 
 // GET /api/v1/rooms/:id — Get a single room by ID (validates param UUID format)
-router.get('/:id', validateRequest(roomIdParamsSchema, 'params'), getRoomByIdHandler);
+router.get('/:id', validateRequest({ params: roomIdParamsSchema }), getRoomByIdHandler);
 
 // PUT /api/v1/rooms/:id — Full or partial update of a room
-router.put(
-    '/:id',
-    validateRequest(roomIdParamsSchema, 'params'),
-    validateRequest(updateRoomSchema),
-    updateRoomHandler,
-);
-
+router.put('/:id', validateRequest({ params: roomIdParamsSchema }), validateRequest(updateRoomSchema), updateRoomHandler);
 
 // PATCH /api/v1/rooms/:id/status — Update room status (ACTIVE/INACTIVE)
-router.patch(
-    '/:id/status',
-    validateRequest(roomIdParamsSchema, 'params'),
-    validateRequest(toggleRoomStatusSchema),
-    toggleRoomStatusHandler,
-);
+router.patch('/:id/status', validateRequest({ params: roomIdParamsSchema, body: toggleRoomStatusSchema }), toggleRoomStatusHandler);
 
 export default router;

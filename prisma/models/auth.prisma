@@ -1,0 +1,34 @@
+model Permission {
+    id    String @id @default(uuid())
+    name  String @unique
+    roles Role[]
+}
+
+model Role {
+    id        String   @id @default(uuid())
+    name      UserRole @unique
+    hotelId   String?
+    createdAt DateTime @default(now())
+
+    hotel       Hotel?               @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    permissions Permission[]
+    assignments UserRoleAssignment[]
+
+    @@index([hotelId])
+}
+
+model UserRoleAssignment {
+    id      String  @id @default(uuid())
+    userId  String
+    roleId  String
+    hotelId String?
+
+    assignedAt DateTime @default(now())
+    assignedBy String?
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+    role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+    @@unique([userId, roleId, hotelId])
+    @@index([userId, hotelId])
+}
