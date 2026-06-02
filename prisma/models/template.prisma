@@ -1,7 +1,7 @@
 model Template {
     id          String    @id @default(uuid())
     name        String
-    version     Json
+    version     String
     storagePath String
     config      Json
     status      String
@@ -9,4 +9,6 @@ model Template {
     deletedAt   DateTime?
     createdAt   DateTime  @default(now())
     updatedAt   DateTime  @updatedAt
+
+    @@index(name)
 }

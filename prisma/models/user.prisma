@@ -23,7 +23,7 @@ model User {
     userRoleAssignments UserRoleAssignment[]
     address             Address?             @relation(fields: [addressId], references: [id])
 
-    @@index([email, status, role])
+    @@index(email)
     @@map("users")
 }
 
