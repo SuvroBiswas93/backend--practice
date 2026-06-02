@@ -4,6 +4,7 @@ import { seedHotels } from './seed-model/hotel.seed';
 import { seedEventHalls } from './seed-model/event-hall.seed';
 import { seedEvents } from './seed-model/event.seed';
 import { seedGallery } from './seed-model/gallery.seed';
+import { seedEventBooking } from './seed-model/event-booking.seed';
 
 const main = async () => {
     console.log('🌱 Starting database seeding with modular seeds...');
@@ -32,10 +33,15 @@ const main = async () => {
         hotelName: hotel.name,
     });
 
+    /**
+     * Dependency 6: Event bookings for the created events
+     */
+    await seedEventBooking();
+
     console.log('✅ Seed completed successfully!');
     console.table({
         users: `${1 + 1 + staffUsers.length} total (1 owner, 1 admin, ${staffUsers.length} staff)`,
-        hotels: `${hotels.length} hotels created (${hotels.filter((h) => h.published).length} published)`,
+        hotels: `${hotels.length} hotels created`,
         eventHalls: `${eventHalls.length} halls created`,
         events: `${eventTitles.length} events created`,
         galleries: `${galleries.length} gallery items created`,

@@ -6,7 +6,7 @@ model RatePlan {
 
     // roomTypeId → Room.id  (Room acts as the RoomType concept)
     roomTypeId String
-    room       Room   @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+    // Relation to Room must be defined on the Room model as well.
 
     name        String   // "Room Only", "Bed & Breakfast", "All Inclusive", etc.
     description String?
@@ -14,7 +14,7 @@ model RatePlan {
     isActive    Boolean  @default(true)
 
     // Back-relations
-    reservationRooms ReservationRoom[]
+    // reservationRooms relation is omitted here until the opposite field is defined on ReservationRoom.
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt

@@ -1,3 +1,13 @@
+export enum EventStatusName {
+    DRAFT = 'DRAFT',
+    PENDING_APPROVAL = 'PENDING_APPROVAL',
+    APPROVED = 'APPROVED',
+    SCHEDULED = 'SCHEDULED',
+    LIVE = 'LIVE',
+    COMPLETED = 'COMPLETED',
+    ARCHIVED = 'ARCHIVED',
+}
+
 export enum EventType {
     WEDDING = 'WEDDING',
     CORPORATE = 'CORPORATE',
@@ -19,48 +29,40 @@ export enum EventStatus {
     ARCHIVED = 'ARCHIVED',
 }
 
-export interface OrganizerInfo {
-    name?: string;
-    phone?: string;
-    email?: string;
-}
-
 export interface CreateEventInput {
-    hotelId: string;
     hallId?: string | null;
     title: string;
-    type: EventType;
+    typeId: string;
+    statusId?: string;
     description?: string | null;
-    eventStatus?: EventStatus;
     startDate: Date;
     endDate: Date;
     capacity: number;
     ticketPrice: number;
     thumbnail?: string | null;
     gallery?: string[];
-    organizerInfo?: OrganizerInfo;
-    createdBy?: string | null;
+    organizerId?: string | null;
 }
 
 export interface UpdateEventInput {
-    hotelId?: string;
     hallId?: string | null;
     title?: string;
-    type?: EventType;
+    typeId?: string;
+    statusId?: string;
     description?: string | null;
-    eventStatus?: EventStatus;
     startDate?: Date;
     endDate?: Date;
     capacity?: number;
     ticketPrice?: number;
     thumbnail?: string | null;
     gallery?: string[];
-    organizerInfo?: OrganizerInfo;
+    organizerId?: string | null;
 }
 
 export interface EventListQuery {
-    hotelId?: string;
-    status?: EventStatus;
-    type?: EventType;
+    hallId?: string;
+    typeId?: string;
+    statusId?: string;
+    organizerId?: string;
     live?: boolean;
 }

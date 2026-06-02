@@ -1,62 +1,89 @@
 model Hotel {
-    id          String  @id @default(uuid())
-    slug        String  @unique
-    name        String
-    description String? @db.Text
-    address     String?
-    city        String?
-    country     String?
-    postalCode  String?
-    phone       String?
-    email       String?
-    website     String?
-
+    id             String   @id @default(uuid())
+    slug           String   @unique
+    name           String
+    description    String?
+    addressId      String?
+    phone          String?
+    email          String?
+    locationLat    Decimal?
+    locationLng    Decimal?
     logoUrl        String?
     faviconUrl     String?
-    primaryColor   String? @default("#3B82F6")
-    secondaryColor String? @default("#1E40AF")
-    fontFamily     String? @default("Inter")
+    templateId     String?
+    socialLinksId  String?
+    domainId       String?
+    subscriptionId String?
+    themeId        String?
 
-    themeConfig Json? @default("{}")
-    pagesConfig Json? @default("{}")
-    seoConfig   Json? @default("{}")
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-    status      HotelStatus @default(ACTIVE)
-    published   Boolean     @default(false)
-    publishedAt DateTime?
+    // Relations
+    amenities      HotelAmenity[]
+    address        Address?        @relation(fields: [addressId], references: [id])
+    socialLinks    SocialLink?     @relation(fields: [socialLinksId], references: [id])
+    domain         Domain?         @relation(fields: [domainId], references: [id])
+    theme          Theme?          @relation(fields: [themeId], references: [id])
+    guests         Guest[]
+    reservations   Reservation[]
+    hotelServices  HotelService[]
+    outlets        Outlet[]
+    staffMembers   StaffMember[]
+    images         Image[]
+    roomTypes      RoomType[]
+    roles          Role[]
+    Halls          EventHall[]
+    coupones       CouponCode[]
+    facilities     Facility[]
+    hotelAnalytics HotelAnalytics?
+}
 
-    customDomain   String? @unique
-    domainVerified Boolean @default(false)
-    vercelDomainId String?
+model HotelAmenity {
+    id        String @id @default(uuid())
+    hotelId   String
+    amenityId String
 
-    planTier      PlanTier  @default(STARTER)
-    planExpiresAt DateTime?
+    createdAt DateTime @default(now())
 
-    ownerId String
-    owner   User   @relation("HotelOwner", fields: [ownerId], references: [id])
+    hotel   Hotel   @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    amenity Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
 
-    rooms        Room[]
-    staffMembers StaffMember[]
-    coupons      CouponCode[]
-    analytics    HotelAnalytics?
-    events       Event[]
-    galleries    Gallery[]
+    @@unique([hotelId, amenityId])
+    @@index([hotelId])
+    @@index([amenityId])
+}
 
+model Domain {
+    id         String   @id @default(uuid())
+    domainName String   @unique
+    isVerified Boolean  @default(false)
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
 
-    // HMS/PMS relations
-    guests        Guest[]
-    reservations  Reservation[]
-    hotelServices HotelService[]
+    hotels Hotel[]
+}
 
-    createdAt  DateTime    @default(now())
-    updatedAt  DateTime    @updatedAt
-    eventHalls EventHall[]
+model Theme {
+    id             String @id @default(uuid())
+    primaryColor   String
+    secondaryColor String
+    fontFamily     String
 
-    @@index([slug])
-    @@index([ownerId])
-    @@index([status])
-    @@index([planTier])
-    @@index([customDomain])
-    @@map("hotels")
-    facilities Facility[]
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    hotels Hotel[]
+}
+
+model Outlet {
+    id      String @id @default(uuid())
+    hotelId String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+    @@index([hotelId])
 }

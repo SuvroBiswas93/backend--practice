@@ -1,39 +1,84 @@
 model Event {
-    id String @id @default(uuid())
-
-    hotelId String
-    hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-
-    hallId String?
-    hall   EventHall? @relation(fields: [hallId], references: [id], onDelete: SetNull)
-
+    id          String   @id @default(uuid())
+    hallId      String?
     title       String
-    slug        String
-    type        EventType
-    description String?     @db.Text
-    eventStatus EventStatus @default(DRAFT)
-
-    startDate DateTime
-    endDate   DateTime
-
+    slug        String   @unique
+    typeId      String
+    statusId    String
+    description String?  @db.Text
+    startDate   DateTime
+    endDate     DateTime
     capacity    Int
-    bookedSeats Int @default(0)
+    bookedSeats Int      @default(0)
+    ticketPrice Decimal  @db.Decimal(10, 2)
+    thumbnail   String?
+    organizerId String?
 
-    ticketPrice Decimal @db.Decimal(10, 2)
-
-    thumbnail     String?
-    gallery       String[]
-    organizerInfo Json?    @default("{}")
-
-    createdBy String?
-    creator   User?   @relation("EventCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+    type      EventType      @relation(fields: [typeId], references: [id])
+    status    EventStatus    @relation(fields: [statusId], references: [id])
+    hall      EventHall?     @relation(fields: [hallId], references: [id], onDelete: SetNull)
+    organizer Organizer?     @relation(fields: [organizerId], references: [id])
+    bookings  EventBooking[]
+    gallery   EventGallery[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    @@unique([hotelId, slug])
-    @@index([hotelId])
-    @@index([hotelId, hallId, startDate, endDate])
-    @@index([eventStatus])
+    @@index([statusId])
     @@index([startDate])
+}
+
+model EventHall {
+    id       String  @id @default(uuid())
+    hotelId  String
+    name     String
+    location String?
+    capacity Int?
+
+    hotel  Hotel   @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    events Event[]
+}
+
+model EventType {
+    id   String @id @default(uuid())
+    name String @unique
+
+    events Event[]
+}
+
+model EventStatus {
+    id   String @id @default(uuid())
+    name String @unique
+
+    events Event[]
+}
+
+model EventBooking {
+    id      String        @id @default(uuid())
+    eventId String
+    userId  String
+    seats   Int
+    amount  Decimal       @db.Decimal(10, 2)
+    status  BookingStatus // Confirmed, Pending, Cancelled
+
+    createdAt DateTime @default(now())
+
+    event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+model EventGallery {
+    id      String @id @default(uuid())
+    eventId String
+    image   String
+
+    event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+model Organizer {
+    id      String  @id @default(uuid())
+    name    String
+    email   String?
+    phone   String?
+    address String?
+    events  Event[]
 }

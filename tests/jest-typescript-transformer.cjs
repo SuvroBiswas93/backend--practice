@@ -1,14 +1,21 @@
-// Jest transformer for TypeScript using tsx (esbuild under the hood)
-const { transformSync } = require('esbuild');
+const ts = require('typescript');
 
 module.exports = {
     process(sourceText, sourcePath) {
-        const result = transformSync(sourceText, {
-            loader: 'ts',
-            format: 'esm',
-            sourcemap: 'inline',
-            sourcefile: sourcePath,
+        const result = ts.transpileModule(sourceText, {
+            compilerOptions: {
+                module: ts.ModuleKind.CommonJS,
+                esModuleInterop: true,
+                isolatedModules: true,
+                jsx: ts.JsxEmit.ReactJSX,
+                target: ts.ScriptTarget.ES2022,
+            },
+            fileName: sourcePath,
         });
-        return { code: result.code, map: result.map };
+
+        return {
+            code: result.outputText,
+            map: result.sourceMapText,
+        };
     },
 };

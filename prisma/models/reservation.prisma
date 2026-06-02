@@ -78,34 +78,7 @@ model Reservation {
 // Each row represents one room-type selection within a Reservation.
 // Physical rooms are only assigned at check-in via assignedRoomIds.
 
-model ReservationRoom {
-    id            String      @id @default(uuid())
-    reservationId String
-    reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
 
-    // roomTypeId → Room.id  (Room acts as RoomType in this system)
-    roomTypeId String
-    roomType   Room   @relation("ReservationRooms", fields: [roomTypeId], references: [id])
-
-    ratePlanId String
-    ratePlan   RatePlan @relation(fields: [ratePlanId], references: [id])
-
-    adults   Int
-    children Int @default(0)
-    quantity Int @default(1)
-
-    // Price locked at time of booking (minor currency units)
-    roomPrice Decimal @db.Decimal(12, 2)
-
-    // Physical rooms assigned at check-in (Room.id[])
-    assignedRoomIds String[]
-
-    createdAt DateTime @default(now())
-
-    @@index([reservationId])
-    @@index([roomTypeId])
-    @@map("reservation_rooms")
-}
 
 // ─── Reservation Service (add-ons / extra charges) ───────────────────────────
 // Covers both pre-booked services (linked to HotelService catalogue) and

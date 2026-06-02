@@ -1,157 +1,88 @@
-describe('Hotel Module', () => {
-    describe('Hotel Validation Tests', () => {
-        it('should validate hotel creation with valid data', () => {
-            expect(true).toBe(true);
-        });
+import { createHotelSchema, hotelListQuerySchema, updateHotelSchema } from '../../../src/app/modules/hotel/hotel.validation';
 
-        it('should reject hotel creation without required ownerId', () => {
-            expect(true).toBe(true);
-        });
+const relatedId = '22222222-2222-4222-8222-222222222222';
 
-        it('should reject hotel with invalid email format', () => {
-            expect(true).toBe(true);
-        });
+const validHotelPayload = {
+    name: 'Grand Palace Hotel',
+    description: 'A luxury 5-star hotel with event and room facilities.',
+    addressId: relatedId,
+    phone: '+8801700000000',
+    email: 'info@grandpalace.test',
+    locationLat: 23.7937,
+    locationLng: 90.4066,
+    logoUrl: 'https://cdn.example.com/logo.png',
+    faviconUrl: 'https://cdn.example.com/favicon.ico',
+    templateId: relatedId,
+    socialLinksId: relatedId,
+    domainId: relatedId,
+    subscriptionId: relatedId,
+    themeId: relatedId,
+};
 
-        it('should reject hotel with invalid website URL', () => {
-            expect(true).toBe(true);
-        });
+describe('hotel validation', () => {
+    it('accepts the documented hotel create payload', () => {
+        const result = createHotelSchema.safeParse(validHotelPayload);
 
-        it('should reject hotel with invalid hex color code', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should validate hotel name length (3-160 characters)', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should validate hotel description length (max 5000 characters)', () => {
-            expect(true).toBe(true);
-        });
+        expect(result.success).toBe(true);
     });
 
-    describe('Hotel Service Tests', () => {
-        it('should create hotel with unique slug', () => {
-            expect(true).toBe(true);
+    it('requires every field from the documented hotel schema', () => {
+        const result = createHotelSchema.safeParse({
+            name: 'Grand Palace Hotel',
         });
 
-        it('should prevent duplicate hotel names', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should validate owner exists before creation', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should generate slug from hotel name correctly', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should retrieve hotels by slug', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should retrieve hotels by ID', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should update hotel information', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should regenerate slug when hotel name changes', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should prevent deletion of hotels with active rooms', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should prevent deletion of hotels with active events', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should publish hotel with timestamp', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should unpublish hotel and clear timestamp', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should filter hotels by owner', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should filter hotels by city', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should filter hotels by published status', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should search hotels by name', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should paginate hotel results', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should include owner information in hotel response', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should include related resources in hotel details', () => {
-            expect(true).toBe(true);
-        });
+        expect(result.success).toBe(false);
     });
 
-    describe('Hotel Controller Tests', () => {
-        it('should handle hotel creation request correctly', () => {
-            expect(true).toBe(true);
+    it('rejects coordinates outside valid latitude and longitude ranges', () => {
+        const result = createHotelSchema.safeParse({
+            ...validHotelPayload,
+            locationLat: 120,
+            locationLng: 200,
         });
 
-        it('should return 404 when hotel not found by slug', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should return 404 when hotel not found by ID', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should handle validation errors in creation', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should handle validation errors in update', () => {
-            expect(true).toBe(true);
-        });
-
-        it('should return paginated results with metadata', () => {
-            expect(true).toBe(true);
-        });
+        expect(result.success).toBe(false);
     });
 
-    describe('Hotel Integration Tests', () => {
-        it('should create, update, publish, and retrieve hotel', () => {
-            expect(true).toBe(true);
+    it('rejects invalid FK-style IDs', () => {
+        const result = createHotelSchema.safeParse({
+            ...validHotelPayload,
+            addressId: 'not-a-uuid',
         });
 
-        it('should handle concurrent hotel operations', () => {
-            expect(true).toBe(true);
+        expect(result.success).toBe(false);
+    });
+
+    it('rejects invalid email and URLs', () => {
+        const result = createHotelSchema.safeParse({
+            ...validHotelPayload,
+            email: 'invalid-email',
+            logoUrl: 'invalid-url',
         });
 
-        it('should maintain slug uniqueness across operations', () => {
-            expect(true).toBe(true);
+        expect(result.success).toBe(false);
+    });
+
+    it('allows partial updates for documented hotel fields', () => {
+        const result = updateHotelSchema.safeParse({
+            locationLat: 24.8949,
+            locationLng: 91.8687,
+            themeId: relatedId,
         });
 
-        it('should preserve SEO config during updates', () => {
-            expect(true).toBe(true);
+        expect(result.success).toBe(true);
+    });
+
+    it('validates hotel list search and pagination defaults', () => {
+        const result = hotelListQuerySchema.safeParse({
+            search: 'palace',
         });
 
-        it('should correctly handle pagination boundaries', () => {
-            expect(true).toBe(true);
-        });
+        expect(result.success).toBe(true);
+
+        if (result.success) {
+            expect(result.data.page).toBe(1);
+            expect(result.data.limit).toBe(10);
+        }
     });
 });
