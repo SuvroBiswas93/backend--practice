@@ -42,14 +42,6 @@ const routes = [
         path: '/events',
         route: eventRouter,
     },
-    {
-        path: '/hotels/:hotelId/availability',
-        route: availabilityRouter,
-    },
-    {
-        path: '/hotels/:hotelId/reservations',
-        route: reservationRouter,
-    },
     // {
     //     path: '/event-bookings',
     //     route: eventBookingRouter,
