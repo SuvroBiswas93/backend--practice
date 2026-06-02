@@ -1,79 +1,42 @@
 import { Router } from 'express';
-import { validateRequest } from '@/app/middleware/zodValidation';
-import { uploadRoomPhoto } from './room.constants';
+import { validateRequest as v } from '@/app/middleware/zodValidation';
+import { uploadRoomImage } from './room.constants';
 import {
-    createRoomSchema,
-    updateRoomSchema,
-    roomIdParamsSchema,
-    toggleRoomStatusSchema,
-    reorderPhotosSchema,
-    photoIdParamsSchema,
+    createRoomTypeSchema, updateRoomTypeSchema, roomTypeIdParamsSchema,
+    amenityIdParamsSchema, createRoomSchema, updateRoomSchema, roomIdParamsSchema, imageIdParamsSchema,
 } from './room.validation.js';
 import {
-    createRoomHandler,
-    getAllRoomsHandler,
-    getRoomByIdHandler,
-    updateRoomHandler,
-    toggleRoomStatusHandler,
-    deleteRoomHandler,
-    uploadRoomPhotoHandler,
-    reorderRoomPhotosHandler,
-    deleteRoomPhotoHandler,
-    getRoomPhotosHandler,
+    createRoomTypeHandler, getRoomTypesHandler, getRoomTypeByIdHandler, updateRoomTypeHandler,
+    deleteRoomTypeHandler, addAmenityToRoomTypeHandler, removeAmenityFromRoomTypeHandler,
+    createRoomHandler, getRoomsByTypeHandler, getRoomByIdHandler, updateRoomHandler,
+    deleteRoomHandler, uploadRoomImageHandler, getRoomImagesHandler, deleteRoomImageHandler,
 } from './room.controller.js';
 
 const router: Router = Router();
 
-router.post('/', validateRequest(createRoomSchema), createRoomHandler);
+// ─── RoomType CRUD ──────────────────────────────────────────────────────────
+router.post('/room-types', v(createRoomTypeSchema), createRoomTypeHandler);
+router.get('/room-types', getRoomTypesHandler);
+router.get('/room-types/:id', v(roomTypeIdParamsSchema, 'params'), getRoomTypeByIdHandler);
+router.put('/room-types/:id', v(roomTypeIdParamsSchema, 'params'), v(updateRoomTypeSchema), updateRoomTypeHandler);
+router.delete('/room-types/:id', v(roomTypeIdParamsSchema, 'params'), deleteRoomTypeHandler);
 
-router.get('/', getAllRoomsHandler);
+// ─── RoomType Amenities ────────────────────────────────────────────────────
+router.post('/room-types/:id/amenities/:amenityId', v(amenityIdParamsSchema, 'params'), addAmenityToRoomTypeHandler);
+router.delete('/room-types/:id/amenities/:amenityId', v(amenityIdParamsSchema, 'params'), removeAmenityFromRoomTypeHandler);
 
-router.get('/:id', validateRequest(roomIdParamsSchema, 'params'), getRoomByIdHandler);
+// ─── Room CRUD ─────────────────────────────────────────────────────────────
+router.post('/room-types/:id/rooms', v(roomTypeIdParamsSchema, 'params'), v(createRoomSchema), createRoomHandler);
+router.get('/room-types/:id/rooms', v(roomTypeIdParamsSchema, 'params'), getRoomsByTypeHandler);
 
-router.put(
-    '/:id',
-    validateRequest(roomIdParamsSchema, 'params'),
-    validateRequest(updateRoomSchema),
-    updateRoomHandler,
-);
+// ─── Individual Room ───────────────────────────────────────────────────────
+router.get('/room/:id', v(roomIdParamsSchema, 'params'), getRoomByIdHandler);
+router.put('/room/:id', v(roomIdParamsSchema, 'params'), v(updateRoomSchema), updateRoomHandler);
+router.delete('/room/:id', v(roomIdParamsSchema, 'params'), deleteRoomHandler);
 
-router.patch(
-    '/:id/status',
-    validateRequest(roomIdParamsSchema, 'params'),
-    validateRequest(toggleRoomStatusSchema),
-    toggleRoomStatusHandler,
-);
-
-router.delete(
-    '/:id',
-    validateRequest(roomIdParamsSchema, 'params'),
-    deleteRoomHandler,
-);
-
-router.get(
-    '/:id/photos',
-    validateRequest(roomIdParamsSchema, 'params'),
-    getRoomPhotosHandler,
-);
-
-router.post(
-    '/:id/photos/upload',
-    validateRequest(roomIdParamsSchema, 'params'),
-    uploadRoomPhoto.single('photo'),
-    uploadRoomPhotoHandler,
-);
-
-router.put(
-    '/:id/photos/reorder',
-    validateRequest(roomIdParamsSchema, 'params'),
-    validateRequest(reorderPhotosSchema),
-    reorderRoomPhotosHandler,
-);
-
-router.delete(
-    '/:id/photos/:photoId',
-    validateRequest(photoIdParamsSchema, 'params'),
-    deleteRoomPhotoHandler,
-);
+// ─── Room Images ───────────────────────────────────────────────────────────
+router.get('/room/:id/images', v(roomIdParamsSchema, 'params'), getRoomImagesHandler);
+router.post('/room/:id/images', v(roomIdParamsSchema, 'params'), uploadRoomImage.single('image'), uploadRoomImageHandler);
+router.delete('/room/:id/images/:imageId', v(imageIdParamsSchema, 'params'), deleteRoomImageHandler);
 
 export default router;

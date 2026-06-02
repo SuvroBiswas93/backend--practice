@@ -1,18 +1,6 @@
 import type { Request, Response } from 'express';
-import { RoomStatus, type CreateRoomInput, type UpdateRoomInput } from './room.interface';
-import {
-    createRoom,
-    getRoomsForList,
-    getRoomById,
-    updateRoom,
-    toggleRoomStatus,
-    deleteRoom,
-    uploadRoomPhoto,
-    reorderRoomPhotos,
-    deleteRoomPhoto,
-    getRoomPhotos,
-    ensureDevHotel,
-} from './room.service';
+import type { CreateRoomTypeInput, CreateRoomInput } from './room.interface';
+import * as s from './room.service';
 import logger from '@config/winston.config';
 
 let devHotelId: string | null = null;
@@ -20,239 +8,107 @@ let devHotelId: string | null = null;
 async function getHotelId(req: Request): Promise<string> {
     const fromUser = (req as any).user?.hotelId;
     if (fromUser) return fromUser;
-    if (!devHotelId) {
-        devHotelId = await ensureDevHotel();
-    }
+    if (!devHotelId) devHotelId = await s.ensureDevHotel();
     return devHotelId;
 }
 
-export const createRoomHandler = async (req: Request, res: Response) => {
-    try {
-        const hotelId = await getHotelId(req);
-        const room = await createRoom(hotelId, req.body as CreateRoomInput);
+function respond(res: Response, status: number, data?: any, message?: string) {
+    const body: Record<string, any> = { success: status < 400 };
+    if (message) body.message = message;
+    if (data !== undefined) body.data = data;
+    res.status(status).json(body);
+}
 
-        res.status(201).json({
-            success: true,
-            message: 'Room created successfully',
-            data: room,
-        });
-    } catch (error) {
-        logger.error('Failed to create room', error);
-        res.status(400).json({
-            success: false,
-            message: 'Failed to create room',
-            error: error,
-        });
-    }
-};
-
-export const getAllRoomsHandler = async (req: Request, res: Response) => {
-    try {
-        const hotelId = await getHotelId(req);
-        const rooms = await getRoomsForList(hotelId);
-
-        res.status(200).json({
-            success: true,
-            message: 'Rooms fetched successfully',
-            data: rooms,
-        });
-    } catch (error) {
-        logger.error('Failed to fetch rooms', error);
-        res.status(400).json({
-            success: false,
-            message: 'Failed to fetch rooms',
-            error: error,
-        });
-    }
-};
-
-export const getRoomByIdHandler = async (req: Request, res: Response) => {
-    try {
-        const hotelId = await getHotelId(req);
-        const { id } = req.params;
-        const room = await getRoomById(hotelId, id as string);
-
-        if (!room) {
-            return res.status(404).json({
-                success: false,
-                message: 'Room not found',
-            });
+function wrap(fn: (req: Request, res: Response) => Promise<void>) {
+    return async (req: Request, res: Response) => {
+        try { await fn(req, res); }
+        catch (error: any) {
+            logger.error(error);
+            const status = error.message.includes('active reservations') ? 409
+                : error.message.includes('not found') ? 404 : 400;
+            respond(res, status, undefined, error.message);
         }
+    };
+}
 
-        res.status(200).json({
-            success: true,
-            message: 'Room fetched successfully',
-            data: room,
-        });
-    } catch (error) {
-        logger.error('Failed to fetch room', error);
-        res.status(400).json({
-            success: false,
-            message: 'Failed to fetch room',
-            error: error,
-        });
-    }
-};
+// ─── RoomType Handlers ──────────────────────────────────────────────────────
+export const createRoomTypeHandler = wrap(async (req, res) => {
+    const roomType = await s.createRoomType(await getHotelId(req), req.body as CreateRoomTypeInput);
+    respond(res, 201, roomType, 'Room type created successfully');
+});
 
-export const updateRoomHandler = async (req: Request, res: Response) => {
-    try {
-        const hotelId = await getHotelId(req);
-        const { id } = req.params;
+export const getRoomTypesHandler = wrap(async (req, res) => {
+    const roomTypes = await s.getRoomTypes(await getHotelId(req));
+    respond(res, 200, roomTypes, 'Room types fetched successfully');
+});
 
-        const room = await updateRoom(hotelId, id as string, req.body as UpdateRoomInput);
+export const getRoomTypeByIdHandler = wrap(async (req, res) => {
+    const roomType = await s.getRoomTypeById(await getHotelId(req), req.params.id);
+    if (!roomType) return respond(res, 404, undefined, 'Room type not found');
+    respond(res, 200, roomType, 'Room type fetched successfully');
+});
 
-        res.status(200).json({
-            success: true,
-            data: room,
-        });
-    } catch (error: any) {
-        logger.error('Failed to update room', error);
-        res.status(400).json({
-            success: false,
-            message: error.message,
-        });
-    }
-};
+export const updateRoomTypeHandler = wrap(async (req, res) => {
+    const roomType = await s.updateRoomType(await getHotelId(req), req.params.id, req.body);
+    respond(res, 200, roomType);
+});
 
-export const toggleRoomStatusHandler = async (req: Request, res: Response) => {
-    try {
-        const hotelId = await getHotelId(req);
+export const deleteRoomTypeHandler = wrap(async (req, res) => {
+    await s.deleteRoomType(await getHotelId(req), req.params.id);
+    respond(res, 200, undefined, 'Room type deleted successfully');
+});
 
-        const { id } = req.params;
-        const { status } = req.body;
+// ─── RoomType Amenity Handlers ─────────────────────────────────────────────
+export const addAmenityToRoomTypeHandler = wrap(async (req, res) => {
+    const result = await s.addAmenityToRoomType(await getHotelId(req), req.params.id, req.params.amenityId);
+    respond(res, 201, result, 'Amenity added to room type');
+});
 
-        const room = await toggleRoomStatus(hotelId, id as string, status as RoomStatus);
+export const removeAmenityFromRoomTypeHandler = wrap(async (req, res) => {
+    await s.removeAmenityFromRoomType(await getHotelId(req), req.params.id, req.params.amenityId);
+    respond(res, 200, undefined, 'Amenity removed from room type');
+});
 
-        res.status(200).json({
-            success: true,
-            data: room,
-        });
-    } catch (error: any) {
-        logger.error('Failed to toggle room status', error);
-        res.status(400).json({
-            success: false,
-            message: error.message,
-        });
-    }
-};
+// ─── Room Handlers ─────────────────────────────────────────────────────────
+export const createRoomHandler = wrap(async (req, res) => {
+    const room = await s.createRoom(req.params.id, req.body as CreateRoomInput);
+    respond(res, 201, room, 'Room created successfully');
+});
 
-export const deleteRoomHandler = async (req: Request, res: Response) => {
-    try {
-        const hotelId = await getHotelId(req);
-        const { id } = req.params;
+export const getRoomsByTypeHandler = wrap(async (req, res) => {
+    const rooms = await s.getRoomsByType(req.params.id);
+    respond(res, 200, rooms, 'Rooms fetched successfully');
+});
 
-        await deleteRoom(hotelId, id as string);
+export const getRoomByIdHandler = wrap(async (req, res) => {
+    const room = await s.getRoomById(await getHotelId(req), req.params.id);
+    if (!room) return respond(res, 404, undefined, 'Room not found');
+    respond(res, 200, room, 'Room fetched successfully');
+});
 
-        res.status(200).json({
-            success: true,
-            message: 'Room deleted successfully',
-        });
-    } catch (error: any) {
-        logger.error('Failed to delete room', error);
-        const status = error.message.includes('active bookings') ? 409 : 400;
-        res.status(status).json({
-            success: false,
-            message: error.message,
-        });
-    }
-};
+export const updateRoomHandler = wrap(async (req, res) => {
+    const room = await s.updateRoom(await getHotelId(req), req.params.id, req.body);
+    respond(res, 200, room);
+});
 
-export const uploadRoomPhotoHandler = async (req: Request, res: Response) => {
-    try {
-        const hotelId = await getHotelId(req);
-        const { id } = req.params;
-        const file = req.file;
+export const deleteRoomHandler = wrap(async (req, res) => {
+    await s.deleteRoom(await getHotelId(req), req.params.id);
+    respond(res, 200, undefined, 'Room deleted successfully');
+});
 
-        if (!file) {
-            return res.status(400).json({
-                success: false,
-                message: 'Photo file is required',
-            });
-        }
+// ─── Image Handlers ────────────────────────────────────────────────────────
+export const uploadRoomImageHandler = wrap(async (req, res) => {
+    if (!req.file) return respond(res, 400, undefined, 'Image file is required');
+    const image = await s.uploadRoomImage(await getHotelId(req), req.params.id, req.file.buffer, req.file.mimetype, req.file.originalname);
+    respond(res, 201, image, 'Image uploaded successfully');
+});
 
-        const caption = (req.body as any).caption as string | undefined;
+export const getRoomImagesHandler = wrap(async (req, res) => {
+    const images = await s.getRoomImages(await getHotelId(req), req.params.id);
+    respond(res, 200, images);
+});
 
-        const photo = await uploadRoomPhoto(
-            hotelId,
-            id as string,
-            file.buffer,
-            file.mimetype,
-            file.originalname,
-            caption,
-        );
-
-        res.status(201).json({
-            success: true,
-            message: 'Photo uploaded successfully',
-            data: photo,
-        });
-    } catch (error: any) {
-        logger.error('Failed to upload photo', error);
-        const status = error.message.includes('not found') ? 404 : 400;
-        res.status(status).json({
-            success: false,
-            message: error.message,
-        });
-    }
-};
-
-export const reorderRoomPhotosHandler = async (req: Request, res: Response) => {
-    try {
-        const hotelId = await getHotelId(req);
-        const { id } = req.params;
-
-        const photos = await reorderRoomPhotos(hotelId, id as string, req.body);
-
-        res.status(200).json({
-            success: true,
-            message: 'Photos reordered successfully',
-            data: photos,
-        });
-    } catch (error: any) {
-        logger.error('Failed to reorder photos', error);
-        res.status(400).json({
-            success: false,
-            message: error.message,
-        });
-    }
-};
-
-export const deleteRoomPhotoHandler = async (req: Request, res: Response) => {
-    try {
-        const hotelId = await getHotelId(req);
-        const { id, photoId } = req.params;
-
-        await deleteRoomPhoto(hotelId, id as string, photoId as string);
-
-        res.status(200).json({
-            success: true,
-            message: 'Photo deleted successfully',
-        });
-    } catch (error: any) {
-        logger.error('Failed to delete photo', error);
-        res.status(400).json({
-            success: false,
-            message: error.message,
-        });
-    }
-};
-
-export const getRoomPhotosHandler = async (req: Request, res: Response) => {
-    try {
-        const hotelId = await getHotelId(req);
-        const { id } = req.params;
-
-        const photos = await getRoomPhotos(hotelId, id as string);
-
-        res.status(200).json({
-            success: true,
-            data: photos,
-        });
-    } catch (error: any) {
-        logger.error('Failed to fetch photos', error);
-        res.status(400).json({
-            success: false,
-            message: error.message,
-        });
-    }
-};
+export const deleteRoomImageHandler = wrap(async (req, res) => {
+    await s.deleteRoomImage(await getHotelId(req), req.params.id, req.params.imageId);
+    respond(res, 200, undefined, 'Image deleted successfully');
+});
