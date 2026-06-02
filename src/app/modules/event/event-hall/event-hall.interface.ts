@@ -1,4 +1,4 @@
-import { EventType } from '@modules/event/event.interface';
+import { EventType } from '@/app/modules/event/root/event.interface';
 
 export enum EventHallAvailabilityStatus {
     AVAILABLE = 'AVAILABLE',

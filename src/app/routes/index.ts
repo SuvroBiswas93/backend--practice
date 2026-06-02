@@ -1,6 +1,5 @@
 import authRouter from '@modules/auth/auth.routes';
 import eventRouter from '@modules/event/event.routes';
-import galleryRouter from '@/app/modules/event/gallery/gallery.routes';
 import hotelRouter from '@modules/hotel/hotel.routes';
 import roomRouter from '@modules/room/room.routes';
 import templateRouter from '@modules/template/template.routes';
@@ -23,10 +22,6 @@ const routes = [
     {
         path: '/events',
         route: eventRouter,
-    },
-    {
-        path: '/galleries',
-        route: galleryRouter,
     },
     {
         path: '/templates',

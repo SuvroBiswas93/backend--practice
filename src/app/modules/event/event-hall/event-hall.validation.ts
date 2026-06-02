@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { EventType } from '@modules/event/event.interface';
+import { EventType } from '@/app/modules/event/root/event.interface';
 import { EventHallAvailabilityStatus, EventHallPriceType } from './event-hall.interface';
 
 const dateSchema = z.coerce.date();

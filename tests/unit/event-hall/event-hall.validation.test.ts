@@ -1,4 +1,4 @@
-import { EventType } from '../../../src/app/modules/event/event.interface';
+import { EventType } from '../../../src/app/modules/event/root/event.interface';
 import { EventHallAvailabilityStatus, EventHallPriceType } from '../../../src/app/modules/event/event-hall/event-hall.interface';
 import {
     createEventHallSchema,
