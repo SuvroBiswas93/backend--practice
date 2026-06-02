@@ -1,11 +1,11 @@
 import { EventType } from '../../../src/app/modules/event/event.interface';
-import { EventHallAvailabilityStatus, EventHallPriceType } from '../../../src/app/modules/event-hall/event-hall.interface';
+import { EventHallAvailabilityStatus, EventHallPriceType } from '../../../src/app/modules/event/event-hall/event-hall.interface';
 import {
     createEventHallSchema,
     eventHallAvailabilityQuerySchema,
     eventHallListQuerySchema,
     updateEventHallSchema,
-} from '../../../src/app/modules/event-hall/event-hall.validation';
+} from '../../../src/app/modules/event/event-hall/event-hall.validation';
 
 const hotelId = '11111111-1111-4111-8111-111111111111';
 

@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import type { Prisma } from '../../../generated/prisma/client';
+import type { Prisma } from '../../../../generated/prisma/client';
 import { EventStatus } from '@modules/event/event.interface';
 import {
     EventHallAvailabilityStatus,

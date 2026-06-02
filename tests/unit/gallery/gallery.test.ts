@@ -2,8 +2,8 @@ import type {
     CreateGalleryInput,
     GalleryListQuery,
     UpdateGalleryInput,
-} from '../../../src/app/modules/gallery/gallery.interface';
-import { GalleryType, MediaType } from '../../../src/app/modules/gallery/gallery.interface';
+} from '../../../src/app/modules/event/gallery/gallery.interface';
+import { GalleryType, MediaType } from '../../../src/app/modules/event/gallery/gallery.interface';
 
 const mockPrisma = {
     hotel: {

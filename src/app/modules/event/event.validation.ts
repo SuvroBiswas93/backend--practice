@@ -2,6 +2,11 @@ import { z } from 'zod';
 
 const dateSchema = z.coerce.date();
 const uuidSchema = (name: string) => z.string().trim().uuid(`${name} must be a valid UUID`);
+const urlSchema = z.string().trim().url('Invalid URL');
+const optionalUrlSchema = z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    urlSchema.nullable().optional(),
+);
 
 export const eventIdSchema = z.object({
     id: z.string().trim().uuid('Event id must be a valid UUID'),
@@ -21,8 +26,8 @@ const eventBodySchema = z.object({
     endDate: dateSchema,
     capacity: z.coerce.number().int().positive('Capacity must be greater than zero'),
     ticketPrice: z.coerce.number().nonnegative('Ticket price cannot be negative'),
-    thumbnail: z.url().nullable().optional(),
-    gallery: z.array(z.url()).default([]),
+    thumbnail: optionalUrlSchema,
+    gallery: z.array(urlSchema).default([]),
     organizerId: uuidSchema('Organizer id').nullable().optional(),
 });
 

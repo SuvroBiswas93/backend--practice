@@ -39,46 +39,60 @@
  *           type: string
  *           format: uuid
  *           nullable: true
+ *           example: 22222222-2222-4222-8222-222222222222
  *         title:
  *           type: string
  *           minLength: 3
  *           maxLength: 160
+ *           example: Luxury Wedding Night
  *         typeId:
  *           type: string
  *           format: uuid
+ *           example: 33333333-3333-4333-8333-333333333333
  *         statusId:
  *           type: string
  *           format: uuid
  *           description: Optional. Defaults to the EventStatus row named DRAFT.
+ *           example: 44444444-4444-4444-8444-444444444444
  *         description:
  *           type: string
  *           nullable: true
  *           maxLength: 5000
+ *           example: Premium wedding event with dinner and live music.
  *         startDate:
  *           type: string
  *           format: date-time
+ *           example: 2026-06-10T18:00:00.000Z
  *         endDate:
  *           type: string
  *           format: date-time
+ *           example: 2026-06-10T23:00:00.000Z
  *         capacity:
  *           type: integer
  *           minimum: 1
+ *           example: 300
  *         ticketPrice:
  *           type: number
  *           minimum: 0
+ *           example: 150
  *         thumbnail:
  *           type: string
  *           format: uri
  *           nullable: true
+ *           example: https://example.com/event-thumbnail.jpg
  *         gallery:
  *           type: array
  *           items:
  *             type: string
  *             format: uri
+ *           example:
+ *             - https://example.com/gallery-1.jpg
+ *             - https://example.com/gallery-2.jpg
  *         organizerId:
  *           type: string
  *           format: uuid
  *           nullable: true
+ *           example: 55555555-5555-4555-8555-555555555555
  *     EventUpdateInput:
  *       type: object
  *       properties:
@@ -232,6 +246,21 @@
  *         application/json:
  *           schema:
  *             $ref: '#/components/schemas/EventCreateInput'
+ *           example:
+ *             title: Luxury Wedding Night
+ *             typeId: 33333333-3333-4333-8333-333333333333
+ *             statusId: 44444444-4444-4444-8444-444444444444
+ *             hallId: 22222222-2222-4222-8222-222222222222
+ *             description: Premium wedding event with dinner and live music.
+ *             startDate: 2026-06-10T18:00:00.000Z
+ *             endDate: 2026-06-10T23:00:00.000Z
+ *             capacity: 300
+ *             ticketPrice: 150
+ *             thumbnail: https://example.com/event-thumbnail.jpg
+ *             gallery:
+ *               - https://example.com/gallery-1.jpg
+ *               - https://example.com/gallery-2.jpg
+ *             organizerId: 55555555-5555-4555-8555-555555555555
  *     responses:
  *       201:
  *         description: Event created successfully
