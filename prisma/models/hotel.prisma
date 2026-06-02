@@ -33,6 +33,7 @@ model Hotel {
     images        Image[]
     roomTypes     RoomType[]
     roles         Role[]
+    Halls         EventHall[]
 }
 
 model HotelAmenity {
@@ -48,4 +49,26 @@ model HotelAmenity {
     @@unique([hotelId, amenityId])
     @@index([hotelId])
     @@index([amenityId])
+}
+
+model Domain {
+    id         String   @id @default(uuid())
+    domainName String   @unique
+    isVerified Boolean  @default(false)
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+
+    hotels Hotel[]
+}
+
+model Theme {
+    id             String @id @default(uuid())
+    primaryColor   String
+    secondaryColor String
+    fontFamily     String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    hotels Hotel[]
 }

@@ -53,28 +53,6 @@ model Address {
     users  User[]
 }
 
-model Domain {
-    id         String   @id @default(uuid())
-    domainName String   @unique
-    isVerified Boolean  @default(false)
-    createdAt  DateTime @default(now())
-    updatedAt  DateTime @updatedAt
-
-    hotels Hotel[]
-}
-
-model Theme {
-    id             String @id @default(uuid())
-    primaryColor   String
-    secondaryColor String
-    fontFamily     String
-
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-
-    hotels Hotel[]
-}
-
 model SocialLink {
     id        String   @id @default(uuid())
     facebook  String?
@@ -86,4 +64,32 @@ model SocialLink {
     updatedAt DateTime @updatedAt
 
     hotels Hotel[]
+}
+
+model Gallery {
+    id      String      @id @default(uuid())
+    url     String
+    altText String?
+    type    GalleryType
+
+    updatedAt DateTime @default(now())
+
+    @@index([type])
+    @@map("galleries")
+}
+
+model Amenity {
+    id          String          @id @default(uuid())
+    name        String
+    slug        String          @unique
+    icon        String?
+    description String?
+    category    AmenityCategory
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    // Relations
+    hotelAmenities    HotelAmenity[]
+    roomTypeAmenities RoomTypeAmenity[]
 }

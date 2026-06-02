@@ -122,7 +122,7 @@ enum BookingStatus {
     REFUNDED
 }
 
-enum EventType {
+enum EventTypeV {
     WEDDING
     CORPORATE
     CONCERT
@@ -133,7 +133,7 @@ enum EventType {
     OTHER
 }
 
-enum EventStatus {
+enum EventStatusV {
     DRAFT
     PENDING_APPROVAL
     APPROVED

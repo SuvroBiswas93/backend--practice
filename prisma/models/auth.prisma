@@ -6,7 +6,7 @@ model Permission {
 
 model Role {
     id        String   @id @default(uuid())
-    name      String
+    name      UserRole @unique
     hotelId   String?
     createdAt DateTime @default(now())
 
@@ -14,7 +14,6 @@ model Role {
     permissions Permission[]
     assignments UserRoleAssignment[]
 
-    @@unique([name, hotelId])
     @@index([hotelId])
 }
 
