@@ -36,7 +36,7 @@ model Hotel {
     Halls          EventHall[]
     coupones       CouponCode[]
     facilities     Facility[]
-    hotelAnalytics HotelAnalytics?
+
 }
 
 model HotelAmenity {
@@ -76,14 +76,4 @@ model Theme {
     hotels Hotel[]
 }
 
-model Outlet {
-    id      String @id @default(uuid())
-    hotelId String
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-
-    hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-
-    @@index([hotelId])
-}
