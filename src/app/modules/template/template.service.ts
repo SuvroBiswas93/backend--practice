@@ -42,16 +42,27 @@ export const createNewTemplate = async (templateData: TemplateData) => {
 
     const { templateName, templateVersion, storagePath, config, status } = templateData;
 
-    if (!templateName || !templateVersion || !storagePath || !status || !config) {
+    if (!templateName || !templateVersion || !storagePath || !status) {
         throw new Error('Error: Cannot get all template data');
     }
+
+
+    console.log(config);
 
     return prisma.templates.create({
         data: {
             templateName,
             templateVersion,
             storagePath,
-            config: config as Prisma.InputJsonValue,
+            ...(config?.type
+                ? {
+                    config: {
+                        create: {
+                            type: config.type,
+                        },
+                    },
+                }
+                : {}),
             status,
         },
     });
@@ -60,7 +71,7 @@ export const createNewTemplate = async (templateData: TemplateData) => {
 
 export const updateTemplateWithId = async (templateData: TemplateUpdateData, id: string) => {
     const { templateName, templateVersion, storagePath, config, status } = templateData;
-    if (!id || !templateName || !templateVersion || !config || !status) {
+    if (!id || !templateName || !templateVersion || !status) {
         throw new Error('Please provide all required fields');
     }
 
@@ -69,7 +80,16 @@ export const updateTemplateWithId = async (templateData: TemplateUpdateData, id:
         data: {
             templateName,
             templateVersion,
-            config: config as Prisma.InputJsonValue,
+            ...(config?.type
+                ? {
+                    config: {
+                        upsert: {
+                            create: { type: config.type },
+                            update: { type: config.type },
+                        },
+                    },
+                }
+                : {}),
             status,
             ...(storagePath ? { storagePath } : {}),
         },

@@ -15,14 +15,14 @@ model EventBooking {
     totalPrice   Decimal @db.Decimal(10, 2)
 
     paymentStatus PaymentStatus @default(PENDING)
-    bookingStatus BookingStatus @default(PENDING)
+    // bookingStatus BookingStatus @default(PENDING)
 
     paymentRef String?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    @@index([eventId, bookingStatus])
+    // @@index([eventId, bookingStatus])
     @@index([userId, createdAt])
     @@index([hotelId, createdAt])
 }

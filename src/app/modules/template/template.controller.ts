@@ -56,12 +56,14 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
             size
         });
 
+        const { templateVersion,config,status } = bodyResult.data.templateData
+        console.log(config);
         const newTemplateResult = await createNewTemplate({
             templateName: structurizedTemplateName,
-            templateVersion: bodyResult.data.templateData.templateVersion,
+            templateVersion,
             storagePath: uploadResult.publicUrl,
-            config: {},
-            status: bodyResult.data.templateData.status
+            config,
+            status
         });
 
         return res.status(201).json({

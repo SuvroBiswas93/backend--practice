@@ -1,31 +1,31 @@
-#!/bin/sh
+# #!/bin/sh
 
-TARGET_BRANCH="development"
+# TARGET_BRANCH="development"
 
-echo "🔍 Checking if your local branch is up to date with origin/$TARGET_BRANCH..."
+# echo "🔍 Checking if your local branch is up to date with origin/$TARGET_BRANCH..."
 
-# Fetch latest changes from remote developer branch
-git fetch origin $TARGET_BRANCH
+# # Fetch latest changes from remote developer branch
+# git fetch origin $TARGET_BRANCH
 
-# Check if remote commit is ancestor of local HEAD
-if ! git merge-base --is-ancestor origin/$TARGET_BRANCH HEAD; then
-  echo "❌ Your branch is behind origin/$TARGET_BRANCH."
-  echo "🔄 Auto-pulling latest changes from origin/$TARGET_BRANCH..."
+# # Check if remote commit is ancestor of local HEAD
+# if ! git merge-base --is-ancestor origin/$TARGET_BRANCH HEAD; then
+#   echo "❌ Your branch is behind origin/$TARGET_BRANCH."
+#   echo "🔄 Auto-pulling latest changes from origin/$TARGET_BRANCH..."
 
-  # Try to pull and rebase automatically
-  git pull --rebase origin $TARGET_BRANCH
+#   # Try to pull and rebase automatically
+#   git pull --rebase origin $TARGET_BRANCH
 
-  if [ $? -ne 0 ]; then
-    echo "❌ Auto-pull failed due to conflicts. Please resolve manually."
-    echo "🚀 Message from frkSarkar: Stay synced, stay strong!"
-    exit 1
-  fi
+#   if [ $? -ne 0 ]; then
+#     echo "❌ Auto-pull failed due to conflicts. Please resolve manually."
+#     echo "🚀 Message from frkSarkar: Stay synced, stay strong!"
+#     exit 1
+#   fi
 
-  echo "✅ Successfully synced with origin/$TARGET_BRANCH."
-  echo "💡 Great job, team! Let's build amazing things together!"
-  exit 0
-fi
+#   echo "✅ Successfully synced with origin/$TARGET_BRANCH."
+#   echo "💡 Great job, team! Let's build amazing things together!"
+#   exit 0
+# fi
 
-echo "✅ Your branch is already up to date with origin/$TARGET_BRANCH."
-echo "💡 Great job, team! Let's build amazing things together!"
-exit 0
+# echo "✅ Your branch is already up to date with origin/$TARGET_BRANCH."
+# echo "💡 Great job, team! Let's build amazing things together!"
+# exit 0

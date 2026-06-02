@@ -175,3 +175,8 @@ enum TemplateStatus {
     INACTIVE
     DELETED
 }
+
+enum TemplateType {
+    DEFAULT
+    PREMIUM
+}
