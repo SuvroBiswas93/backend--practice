@@ -1,9 +1,12 @@
+import availabilityRouter from '@modules/availability/route';
+// import  reservationRouter  from '@modules/reservation/reservation.route';
 import authRouter from '@modules/auth/auth.routes';
 import eventRouter from '@modules/event/event.routes';
 import galleryRouter from '@modules/gallery/gallery.routes';
 import hotelRouter from '@modules/hotel/hotel.routes';
 import roomRouter from '@modules/room/room.routes';
 import templateRouter from '@modules/template/template.routes';
+import reservationRouter from '@modules/reservation/route';
 import express from 'express';
 const router: express.Router = express.Router();
 
@@ -19,6 +22,14 @@ const routes = [
     {
         path: '/rooms',
         route: roomRouter,
+    },
+    {
+        path: '/hotels',
+        route: availabilityRouter,
+    },
+    {
+        path: '/hotels',
+        route: reservationRouter,
     },
     {
         path: '/events',

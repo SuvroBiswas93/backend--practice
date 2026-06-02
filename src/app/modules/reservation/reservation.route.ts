@@ -15,6 +15,7 @@ import rateLimit from 'express-rate-limit';
 
 const router: IRouter = Router({ mergeParams: true });
 
+
 // Rate limit on public booking creation
 const createLimiter = rateLimit({
     windowMs: 10 * 60 * 1000, // 10 minutes

@@ -26,6 +26,8 @@ model CouponCode {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
+    reservations    Reservation[]
+
     @@unique([hotelId, code])
     @@index([hotelId])
     @@index([deletedAt])
