@@ -1,21 +1,55 @@
 import { prisma } from '@/lib/prisma';
 import type { Prisma } from '../../../generated/prisma/client';
-import { EventHallAvailabilityStatus } from '@modules/event-hall/event-hall.interface';
 import {
-    EventStatus,
+    EventStatusName,
     type CreateEventInput,
     type EventListQuery,
     type UpdateEventInput,
 } from './event.interface';
 
-const activeConflictStatuses = [EventStatus.APPROVED, EventStatus.SCHEDULED, EventStatus.LIVE];
+const activeConflictStatuses = [
+    EventStatusName.APPROVED,
+    EventStatusName.SCHEDULED,
+    EventStatusName.LIVE,
+];
 
-const createSlug = (title: string): string => {
-    return title
+const eventInclude = {
+    type: true,
+    status: true,
+    hall: true,
+    organizer: true,
+    gallery: true,
+} satisfies Prisma.EventInclude;
+
+const createSlugBase = (title: string): string => {
+    const slug = title
         .toLowerCase()
         .trim()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '');
+
+    return slug || 'event';
+};
+
+const createUniqueSlug = async (title: string, excludeEventId?: string): Promise<string> => {
+    const baseSlug = createSlugBase(title);
+    let slug = baseSlug;
+    let suffix = 1;
+
+    while (
+        await prisma.event.findFirst({
+            where: {
+                slug,
+                ...(excludeEventId && { id: { not: excludeEventId } }),
+            },
+            select: { id: true },
+        })
+    ) {
+        suffix += 1;
+        slug = `${baseSlug}-${suffix}`;
+    }
+
+    return slug;
 };
 
 const isEventLive = (startDate: Date, endDate: Date): boolean => {
@@ -26,23 +60,89 @@ const isEventLive = (startDate: Date, endDate: Date): boolean => {
 const serializeEvent = (event: any) => {
     return {
         ...event,
+        ticketPrice: event.ticketPrice?.toString?.() ?? event.ticketPrice,
         isLive: isEventLive(event.startDate, event.endDate),
     };
 };
 
-const ensureHotelExists = async (hotelId: string) => {
-    const hotel = await prisma.hotel.findUnique({
-        where: { id: hotelId },
+const ensureEventTypeExists = async (typeId: string) => {
+    const type = await prisma.eventType.findUnique({
+        where: { id: typeId },
         select: { id: true },
     });
 
-    if (!hotel) {
-        throw new Error('Hotel not found');
+    if (!type) {
+        throw new Error('Event type not found');
+    }
+};
+
+const ensureEventStatusExists = async (statusId: string) => {
+    const status = await prisma.eventStatus.findUnique({
+        where: { id: statusId },
+        select: { id: true },
+    });
+
+    if (!status) {
+        throw new Error('Event status not found');
+    }
+};
+
+const getStatusByName = async (name: EventStatusName) => {
+    const status = await prisma.eventStatus.findUnique({
+        where: { name },
+        select: { id: true, name: true },
+    });
+
+    if (!status) {
+        throw new Error(`Event status "${name}" not found`);
+    }
+
+    return status;
+};
+
+const getDefaultStatusId = async (statusId?: string): Promise<string> => {
+    if (statusId) {
+        await ensureEventStatusExists(statusId);
+        return statusId;
+    }
+
+    return (await getStatusByName(EventStatusName.DRAFT)).id;
+};
+
+const ensureOrganizerExists = async (organizerId: string | null | undefined) => {
+    if (!organizerId) return;
+
+    const organizer = await prisma.organizer.findUnique({
+        where: { id: organizerId },
+        select: { id: true },
+    });
+
+    if (!organizer) {
+        throw new Error('Organizer not found');
+    }
+};
+
+const ensureHallCanHostEvent = async (hallId: string | null | undefined, capacity: number) => {
+    if (!hallId) return;
+
+    const hall = await prisma.eventHall.findUnique({
+        where: { id: hallId },
+        select: {
+            id: true,
+            capacity: true,
+        },
+    });
+
+    if (!hall) {
+        throw new Error('Event hall not found');
+    }
+
+    if (hall.capacity !== null && capacity > hall.capacity) {
+        throw new Error('Event capacity exceeds event hall capacity');
     }
 };
 
 const ensureNoHallConflict = async (
-    hotelId: string,
     hallId: string | null | undefined,
     startDate: Date,
     endDate: Date,
@@ -52,9 +152,8 @@ const ensureNoHallConflict = async (
 
     const conflictingEvent = await prisma.event.findFirst({
         where: {
-            hotelId,
             hallId,
-            eventStatus: { in: activeConflictStatuses },
+            status: { name: { in: activeConflictStatuses } },
             startDate: { lt: endDate },
             endDate: { gt: startDate },
             ...(excludeEventId && { id: { not: excludeEventId } }),
@@ -67,69 +166,50 @@ const ensureNoHallConflict = async (
     }
 };
 
-const ensureHallCanHostEvent = async (
-    hotelId: string,
-    hallId: string | null | undefined,
-    type: string,
-    capacity: number
-) => {
-    if (!hallId) return;
+const replaceGallery = async (tx: Prisma.TransactionClient, eventId: string, gallery: string[]) => {
+    await tx.eventGallery.deleteMany({ where: { eventId } });
 
-    const hall = await prisma.eventHall.findUnique({
-        where: { id: hallId },
-        select: {
-            hotelId: true,
-            capacity: true,
-            supportedEventTypes: true,
-            availabilityStatus: true,
-        },
-    });
-
-    if (!hall || hall.hotelId !== hotelId) {
-        throw new Error('Event hall not found for this hotel');
-    }
-
-    if (hall.availabilityStatus !== EventHallAvailabilityStatus.AVAILABLE) {
-        throw new Error('Event hall is not available');
-    }
-
-    if (!hall.supportedEventTypes.some((supportedType) => supportedType === type)) {
-        throw new Error('Event hall does not support this event type');
-    }
-
-    if (capacity > hall.capacity) {
-        throw new Error('Event capacity exceeds event hall capacity');
+    if (gallery.length > 0) {
+        await tx.eventGallery.createMany({
+            data: gallery.map((image) => ({ eventId, image })),
+        });
     }
 };
 
 export const createEvent = async (data: CreateEventInput) => {
-    await ensureHotelExists(data.hotelId);
+    await ensureEventTypeExists(data.typeId);
 
-    const slug = createSlug(data.title);
+    const statusId = await getDefaultStatusId(data.statusId);
+    const slug = await createUniqueSlug(data.title);
 
-    await ensureHallCanHostEvent(data.hotelId, data.hallId, data.type, data.capacity);
-    await ensureNoHallConflict(data.hotelId, data.hallId, data.startDate, data.endDate);
+    await ensureOrganizerExists(data.organizerId);
+    await ensureHallCanHostEvent(data.hallId, data.capacity);
+    await ensureNoHallConflict(data.hallId, data.startDate, data.endDate);
 
     const createData: Prisma.EventUncheckedCreateInput = {
-        hotelId: data.hotelId,
         hallId: data.hallId ?? null,
         title: data.title,
         slug,
-        type: data.type,
+        typeId: data.typeId,
+        statusId,
         description: data.description ?? null,
-        eventStatus: data.eventStatus ?? EventStatus.DRAFT,
         startDate: data.startDate,
         endDate: data.endDate,
         capacity: data.capacity,
         ticketPrice: data.ticketPrice,
         thumbnail: data.thumbnail ?? null,
-        gallery: data.gallery ?? [],
-        organizerInfo: (data.organizerInfo ?? {}) as Prisma.InputJsonValue,
-        createdBy: data.createdBy ?? null,
+        organizerId: data.organizerId ?? null,
+        gallery:
+            data.gallery && data.gallery.length > 0
+                ? {
+                      create: data.gallery.map((image) => ({ image })),
+                  }
+                : undefined,
     };
 
     const event = await prisma.event.create({
         data: createData,
+        include: eventInclude,
     });
 
     return serializeEvent(event);
@@ -140,18 +220,20 @@ export const getEvents = async (query: EventListQuery) => {
 
     const events = await prisma.event.findMany({
         where: {
-            ...(query.hotelId && { hotelId: query.hotelId }),
-            ...(query.status && { eventStatus: query.status }),
-            ...(query.type && { type: query.type }),
+            ...(query.hallId && { hallId: query.hallId }),
+            ...(query.statusId && { statusId: query.statusId }),
+            ...(query.typeId && { typeId: query.typeId }),
+            ...(query.organizerId && { organizerId: query.organizerId }),
             ...(query.live && {
                 startDate: { lte: now },
                 endDate: { gte: now },
-                eventStatus: { in: [EventStatus.SCHEDULED, EventStatus.LIVE] },
+                status: { name: { in: [EventStatusName.SCHEDULED, EventStatusName.LIVE] } },
             }),
-            ...(!query.status && !query.live && {
-                eventStatus: { not: EventStatus.ARCHIVED },
+            ...(!query.statusId && !query.live && {
+                status: { name: { not: EventStatusName.ARCHIVED } },
             }),
         },
+        include: eventInclude,
         orderBy: { startDate: 'asc' },
     });
 
@@ -166,8 +248,9 @@ export const getEventBySlug = async (slug: string) => {
     const event = await prisma.event.findFirst({
         where: {
             slug,
-            eventStatus: { not: EventStatus.ARCHIVED },
+            status: { name: { not: EventStatusName.ARCHIVED } },
         },
+        include: eventInclude,
     });
 
     return event ? serializeEvent(event) : null;
@@ -182,36 +265,51 @@ export const updateEvent = async (eventId: string, data: UpdateEventInput) => {
         throw new Error('Event not found');
     }
 
-    const nextHotelId = data.hotelId ?? currentEvent.hotelId;
     const nextHallId = data.hallId === undefined ? currentEvent.hallId : data.hallId;
-    const nextType = data.type ?? currentEvent.type;
     const nextStartDate = data.startDate ?? currentEvent.startDate;
     const nextEndDate = data.endDate ?? currentEvent.endDate;
     const nextCapacity = data.capacity ?? currentEvent.capacity;
 
-    await ensureHotelExists(nextHotelId);
-    await ensureHallCanHostEvent(nextHotelId, nextHallId, nextType, nextCapacity);
-    await ensureNoHallConflict(nextHotelId, nextHallId, nextStartDate, nextEndDate, eventId);
+    if (data.typeId) {
+        await ensureEventTypeExists(data.typeId);
+    }
+
+    if (data.statusId) {
+        await ensureEventStatusExists(data.statusId);
+    }
+
+    await ensureOrganizerExists(data.organizerId);
+    await ensureHallCanHostEvent(nextHallId, nextCapacity);
+    await ensureNoHallConflict(nextHallId, nextStartDate, nextEndDate, eventId);
 
     const updateData: Prisma.EventUncheckedUpdateInput = {
-        ...(data.hotelId && { hotelId: data.hotelId }),
         ...(data.hallId !== undefined && { hallId: data.hallId }),
-        ...(data.title && { title: data.title, slug: createSlug(data.title) }),
-        ...(data.type && { type: data.type }),
+        ...(data.title && { title: data.title, slug: await createUniqueSlug(data.title, eventId) }),
+        ...(data.typeId && { typeId: data.typeId }),
+        ...(data.statusId && { statusId: data.statusId }),
         ...(data.description !== undefined && { description: data.description }),
-        ...(data.eventStatus && { eventStatus: data.eventStatus }),
         ...(data.startDate && { startDate: data.startDate }),
         ...(data.endDate && { endDate: data.endDate }),
         ...(data.capacity !== undefined && { capacity: data.capacity }),
         ...(data.ticketPrice !== undefined && { ticketPrice: data.ticketPrice }),
         ...(data.thumbnail !== undefined && { thumbnail: data.thumbnail }),
-        ...(data.gallery !== undefined && { gallery: data.gallery }),
-        ...(data.organizerInfo !== undefined && { organizerInfo: data.organizerInfo as Prisma.InputJsonValue }),
+        ...(data.organizerId !== undefined && { organizerId: data.organizerId }),
     };
 
-    const event = await prisma.event.update({
-        where: { id: eventId },
-        data: updateData,
+    const event = await prisma.$transaction(async (tx) => {
+        const updatedEvent = await tx.event.update({
+            where: { id: eventId },
+            data: updateData,
+        });
+
+        if (data.gallery !== undefined) {
+            await replaceGallery(tx, eventId, data.gallery);
+        }
+
+        return tx.event.findUniqueOrThrow({
+            where: { id: updatedEvent.id },
+            include: eventInclude,
+        });
     });
 
     return serializeEvent(event);
@@ -226,19 +324,22 @@ export const deleteEvent = async (eventId: string) => {
 export const approveEvent = async (eventId: string) => {
     const currentEvent = await prisma.event.findUnique({
         where: { id: eventId },
+        include: { status: true },
     });
 
     if (!currentEvent) {
         throw new Error('Event not found');
     }
 
-    if (currentEvent.eventStatus !== EventStatus.PENDING_APPROVAL) {
+    if (currentEvent.status.name !== EventStatusName.PENDING_APPROVAL) {
         throw new Error('Only pending approval events can be approved');
     }
 
+    const approvedStatus = await getStatusByName(EventStatusName.APPROVED);
     const event = await prisma.event.update({
         where: { id: eventId },
-        data: { eventStatus: EventStatus.APPROVED },
+        data: { statusId: approvedStatus.id },
+        include: eventInclude,
     });
 
     return serializeEvent(event);
@@ -247,28 +348,37 @@ export const approveEvent = async (eventId: string) => {
 export const publishEvent = async (eventId: string) => {
     const currentEvent = await prisma.event.findUnique({
         where: { id: eventId },
+        include: { status: true },
     });
 
     if (!currentEvent) {
         throw new Error('Event not found');
     }
 
-    if (currentEvent.eventStatus !== EventStatus.APPROVED && currentEvent.eventStatus !== EventStatus.SCHEDULED) {
+    if (
+        currentEvent.status.name !== EventStatusName.APPROVED &&
+        currentEvent.status.name !== EventStatusName.SCHEDULED
+    ) {
         throw new Error('Only approved events can be published');
     }
 
+    const scheduledStatus = await getStatusByName(EventStatusName.SCHEDULED);
     const event = await prisma.event.update({
         where: { id: eventId },
-        data: { eventStatus: EventStatus.SCHEDULED },
+        data: { statusId: scheduledStatus.id },
+        include: eventInclude,
     });
 
     return serializeEvent(event);
 };
 
 export const archiveEvent = async (eventId: string) => {
+    const archivedStatus = await getStatusByName(EventStatusName.ARCHIVED);
+
     const event = await prisma.event.update({
         where: { id: eventId },
-        data: { eventStatus: EventStatus.ARCHIVED },
+        data: { statusId: archivedStatus.id },
+        include: eventInclude,
     });
 
     return serializeEvent(event);
