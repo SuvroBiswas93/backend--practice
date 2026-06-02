@@ -1,22 +1,30 @@
 model Facility {
     id String @id @default(uuid())
 
-    // hotelId String
-    // hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    hotelId String
+    hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
 
     type               FacilityType
     title              String
     description        String?                    @db.Text
     images             String[]
-    pricing            Json                       @default("{\"priceType\": \"FREE\", \"amount\": 0}")
+    priceId            String
+    price              Price                      @relation(fields: [priceId], references: [id])
     availabilityStatus FacilityAvailabilityStatus @default(AVAILABLE)
     openingHours       Json?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    // @@index([hotelId])
+    @@index([hotelId])
     @@index([type])
     @@index([availabilityStatus])
     @@map("facilities")
+}
+
+model Price {
+    id         String     @id @default(uuid())
+    priceType  String
+    price      Decimal
+    facilities Facility[]
 }

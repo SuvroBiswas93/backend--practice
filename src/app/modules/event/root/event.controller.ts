@@ -1,5 +1,5 @@
 import { successResponse } from '@/app/utils/successResponse';
-import { errorResponse } from '@utils';
+import { errorResponse } from '@utils/errorResponse';
 import type { Request, Response } from 'express';
 import type { EventListQuery } from './event.interface';
 import { eventService } from './event.service';

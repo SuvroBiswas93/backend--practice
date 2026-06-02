@@ -1,12 +1,12 @@
 import { prisma } from '@/lib/prisma';
-import { Prisma } from '../../../generated/prisma/client';
+import { Prisma } from '../../../../generated/prisma/client';
 import {
     BookingStatusEnum,
     PaymentStatusEnum,
     type CreateEventBookingInput,
     type EventBookingListQuery,
-    type UpdateEventBookingInput,
     type PaginatedEventBookingResponse,
+    type UpdateEventBookingInput,
 } from './event-booking.interface';
 
 const ensureUserExists = async (userId: string) => {

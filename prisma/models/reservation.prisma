@@ -74,6 +74,10 @@ model Reservation {
     @@map("reservations")
 }
 
+// ─── Reservation Room ─────────────────────────────────────────────────────────
+// Each row represents one room-type selection within a Reservation.
+// Physical rooms are only assigned at check-in via assignedRoomIds.
+
 // ─── Reservation Service (add-ons / extra charges) ───────────────────────────
 // Covers both pre-booked services (linked to HotelService catalogue) and
 // ad-hoc charges added at check-out (no serviceId).

@@ -1,8 +1,9 @@
 import { prisma } from '@/lib/prisma';
-import type { Prisma } from '../../../generated/prisma/client';
-import { EventStatus } from '@modules/event/event.interface';
+import type { Prisma } from '../../../../generated/prisma/client';
+import { EventStatus } from '@/app/modules/event/root/event.interface';
 import {
     EventHallAvailabilityStatus,
+    EventHallPriceType,
     type CreateEventHallInput,
     type EventHallAvailabilityQuery,
     type EventHallListQuery,
@@ -70,7 +71,10 @@ export const createEventHall = async (data: CreateEventHallInput) => {
         supportedEventTypes: data.supportedEventTypes,
         facilities: data.facilities ?? [],
         images: data.images ?? [],
-        pricing: (data.pricing ?? {}) as Prisma.InputJsonValue,
+        priceName: data.priceName,
+        priceType: data.priceType,
+        pricing: data.pricing as Prisma.InputJsonValue,
+        availabilityDate: data.availabilityDate,
         availabilityStatus: data.availabilityStatus ?? EventHallAvailabilityStatus.AVAILABLE,
     };
 
@@ -131,7 +135,10 @@ export const updateEventHall = async (hallId: string, data: UpdateEventHallInput
         ...(data.supportedEventTypes && { supportedEventTypes: data.supportedEventTypes }),
         ...(data.facilities !== undefined && { facilities: data.facilities }),
         ...(data.images !== undefined && { images: data.images }),
+        ...(data.priceName !== undefined && { priceName: data.priceName }),
+        ...(data.priceType && { priceType: data.priceType }),
         ...(data.pricing !== undefined && { pricing: data.pricing as Prisma.InputJsonValue }),
+        ...(data.availabilityDate !== undefined && { availabilityDate: data.availabilityDate }),
         ...(data.availabilityStatus && { availabilityStatus: data.availabilityStatus }),
     };
 
