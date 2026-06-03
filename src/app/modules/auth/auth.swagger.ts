@@ -4,9 +4,6 @@
  *   description: Auth API
  */
 
-// // POST /api/auth/register No Register new hotel owner
-// router.post('/register', validateRequest(registerSchema), authController.register);
-
 /**
  * @swagger
  * /api/auth/register:
@@ -18,7 +15,19 @@
  *       content:
  *         application/json:
  *           schema:
- *             $ref: "#/components/schemas/RegisterInput"
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 description: User name
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 description: User email
+ *               password:
+ *                 type: string
+ *                 format: password
+ *                 description: User password
  *     responses:
  *       201:
  *         description: User registered successfully
@@ -32,7 +41,7 @@
 // router.post('/login', validateRequest(loginSchema), authController.login);
 /**
  * @swagger
- * /api/auth/login:
+ * /auth/login:
  *   post:
  *     summary: Login with credentials
  *     tags: [Auth]
@@ -41,44 +50,94 @@
  *       content:
  *         application/json:
  *           schema:
- *             $ref: "#/components/schemas/LoginInput"
+ *             type: object
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 description: User email
+ *               password:
+ *                 type: string
+ *                 format: password
+ *                 description: User password
  *     responses:
  *       200:
  *         description: User logged in successfully
  *         content:
  *           application/json:
  *             schema:
- *               $ref: "#/components/schemas/User"
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: User logged in successfully
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     accessToken:
+ *                       type: string
+ *                       description: Access token
+ *                     refreshToken:
+ *                       type: string
+ *                       description: Refresh token
+ *                     user:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                           description: User ID
+ *                         name:
+ *                           type: string
+ *                           description: User name
+ *                         email:
+ *                           type: string
+ *                           description: User email
+ *                         role:
+ *                           type: string
+ *                           description: User role
+ *                         avatar:
+ *                           type: string
+ *                           description: User avatar
+ *                         createdAt:
+ *                           type: string
+ *                           format: date-time
+ *                           description: User creation date
+ *                         updatedAt:
+ *                           type: string
+ *                           format: date-time
+ *                           description: User update date
  */
 
-// // POST /api/auth/logout Yes Logout and revoke tokens
-// router.post('/logout', authController.logout);
 /**
  * @swagger
- * /api/auth/logout:
+ * /auth/logout:
  *   post:
  *     summary: Logout and revoke tokens
  *     tags: [Auth]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: "#/components/schemas/LogoutInput"
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: User logged out successfully
  *         content:
  *           application/json:
  *             schema:
- *               $ref: "#/components/schemas/User"
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: User logged out successfully
  */
 
-// // GET /api/auth/verify-email/:token No Verify email address
-// router.get('/verify-email/:token', authController.verifyEmail);
 /**
  * @swagger
- * /api/auth/verify-email/{token}:
+ * /auth/verify-email/{token}:
  *   get:
  *     summary: Verify email address
  *     tags: [Auth]
@@ -95,14 +154,19 @@
  *         content:
  *           application/json:
  *             schema:
- *               $ref: "#/components/schemas/User"
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Email verified successfully
  */
 
-// // POST /api/auth/forgot-password No Request password reset
-// router.post('/forgot-password', authController.forgotPassword);
 /**
  * @swagger
- * /api/auth/forgot-password:
+ * /auth/forgot-password:
  *   post:
  *     summary: Request password reset
  *     tags: [Auth]
@@ -118,14 +182,19 @@
  *         content:
  *           application/json:
  *             schema:
- *               $ref: "#/components/schemas/User"
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Password reset requested successfully
  */
 
-// // POST /api/auth/reset-password No Reset with token
-// router.post('/reset-password', authController.resetPassword);
 /**
  * @swagger
- * /api/auth/reset-password:
+ * /auth/reset-password:
  *   post:
  *     summary: Reset password with token
  *     tags: [Auth]
@@ -141,14 +210,19 @@
  *         content:
  *           application/json:
  *             schema:
- *               $ref: "#/components/schemas/User"
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Password reset successfully
  */
 
-// // POST /api/auth/change-password Yes Change password
-// router.post('/change-password', authController.changePassword);
 /**
  * @swagger
- * /api/auth/change-password:
+ * /auth/change-password:
  *   post:
  *     summary: Change password
  *     tags: [Auth]
@@ -164,31 +238,69 @@
  *         content:
  *           application/json:
  *             schema:
- *               $ref: "#/components/schemas/User"
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Password changed successfully
  */
 
-// // GET /api/auth/me Yes Get current user profile
-// router.get('/me', authController.me);
 /**
  * @swagger
- * /api/auth/me:
+ * /auth/me:
  *   get:
  *     summary: Get current user profile
  *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: User profile retrieved successfully
  *         content:
  *           application/json:
  *             schema:
- *               $ref: "#/components/schemas/User"
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: User profile retrieved successfully
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                       description: User ID
+ *                     name:
+ *                       type: string
+ *                       description: User name
+ *                     email:
+ *                       type: string
+ *                       description: User email
+ *                     role:
+ *                       type: string
+ *                       description: User role
+ *                     avatar:
+ *                       type: string
+ *                       description: User avatar
+ *                     createdAt:
+ *                       type: string
+ *                       format: date-time
+ *                       description: User creation date
+ *                     updatedAt:
+ *                       type: string
+ *                       format: date-time
+ *                       description: User update date
  */
 
-// // GET /api/auth/google No Google OAuth login
-// router.get('/google', authController.google);
 /**
  * @swagger
- * /api/auth/google:
+ * /auth/google:
  *   get:
  *     summary: Google OAuth login
  *     tags: [Auth]
@@ -198,14 +310,45 @@
  *         content:
  *           application/json:
  *             schema:
- *               $ref: "#/components/schemas/User"
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: User logged in successfully
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                       description: User ID
+ *                     name:
+ *                       type: string
+ *                       description: User name
+ *                     email:
+ *                       type: string
+ *                       description: User email
+ *                     role:
+ *                       type: string
+ *                       description: User role
+ *                     avatar:
+ *                       type: string
+ *                       description: User avatar
+ *                     createdAt:
+ *                       type: string
+ *                       format: date-time
+ *                       description: User creation date
+ *                     updatedAt:
+ *                       type: string
+ *                       format: date-time
+ *                       description: User update date
  */
 
-// // GET /api/auth/google/callback No OAuth callback
-// router.get('/google/callback', authController.googleCallback);
 /**
  * @swagger
- * /api/auth/google/callback:
+ * /auth/google/callback:
  *   get:
  *     summary: OAuth callback
  *     tags: [Auth]
@@ -215,5 +358,38 @@
  *         content:
  *           application/json:
  *             schema:
- *               $ref: "#/components/schemas/User"
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: User logged in successfully
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                       description: User ID
+ *                     name:
+ *                       type: string
+ *                       description: User name
+ *                     email:
+ *                       type: string
+ *                       description: User email
+ *                     role:
+ *                       type: string
+ *                       description: User role
+ *                     avatar:
+ *                       type: string
+ *                       description: User avatar
+ *                     createdAt:
+ *                       type: string
+ *                       format: date-time
+ *                       description: User creation date
+ *                     updatedAt:
+ *                       type: string
+ *                       format: date-time
+ *                       description: User update date
  */
