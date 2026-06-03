@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { eventService } from '../event.service';
+import { eventService } from './event.service';
 import type { EventListQuery } from './event.interface';
 import type { CreateEventBody, UpdateEventBody } from './event.validation';
 import { successResponse } from '@/app/utils/successResponse';

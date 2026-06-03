@@ -7,7 +7,7 @@ import {
 } from './room.validation.js';
 import {
     createRoomTypeHandler, getRoomTypesHandler, getRoomTypeByIdHandler, updateRoomTypeHandler,
-    deleteRoomTypeHandler, addAmenityToRoomTypeHandler, removeAmenityFromRoomTypeHandler,
+    deleteRoomTypeHandler, listAmenitiesHandler, addAmenityToRoomTypeHandler, removeAmenityFromRoomTypeHandler,
     createRoomHandler, getRoomsByTypeHandler, getRoomByIdHandler, updateRoomHandler,
     deleteRoomHandler, uploadRoomImageHandler, getRoomImagesHandler, deleteRoomImageHandler,
 } from './room.controller.js';
@@ -22,6 +22,7 @@ router.put('/room-types/:id', v(roomTypeIdParamsSchema, 'params'), v(updateRoomT
 router.delete('/room-types/:id', v(roomTypeIdParamsSchema, 'params'), deleteRoomTypeHandler);
 
 // ─── RoomType Amenities ────────────────────────────────────────────────────
+router.get('/amenities', listAmenitiesHandler);
 router.post('/room-types/:id/amenities/:amenityId', v(amenityIdParamsSchema, 'params'), addAmenityToRoomTypeHandler);
 router.delete('/room-types/:id/amenities/:amenityId', v(amenityIdParamsSchema, 'params'), removeAmenityFromRoomTypeHandler);
 

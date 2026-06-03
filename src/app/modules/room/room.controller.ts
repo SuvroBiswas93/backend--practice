@@ -58,6 +58,12 @@ export const deleteRoomTypeHandler = wrap(async (req, res) => {
     respond(res, 200, undefined, 'Room type deleted successfully');
 });
 
+// ─── Amenity Handlers ───────────────────────────────────────────────────────
+export const listAmenitiesHandler = wrap(async (_req, res) => {
+    const amenities = await s.listAmenities();
+    respond(res, 200, amenities, 'Amenities fetched successfully');
+});
+
 // ─── RoomType Amenity Handlers ─────────────────────────────────────────────
 export const addAmenityToRoomTypeHandler = wrap(async (req, res) => {
     const result = await s.addAmenityToRoomType(await getHotelId(req), req.params.id, req.params.amenityId);
