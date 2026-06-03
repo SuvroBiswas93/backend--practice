@@ -1,8 +1,8 @@
-import type { Request, Response } from 'express';
-import { createReservation, getReservationsByOutlet, getReservationById, updateReservation } from './reservation.service';
-import type { CreateReservationInput, UpdateReservationInput } from './reservation.interface';
 import { successResponse } from '@/app/utils/successResponse';
-import errorResponse from '@/app/utils/errorResponse';
+import { errorResponse } from '@utils';
+import type { Request, Response } from 'express';
+import type { CreateReservationInput, UpdateReservationInput } from './reservation.interface';
+import { createReservation, getReservationById, getReservationsByOutlet, updateReservation } from './reservation.service';
 
 export const createReservationHandler = async (req: Request, res: Response) => {
     try {

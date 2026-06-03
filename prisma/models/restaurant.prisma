@@ -121,4 +121,3 @@ model TableReservation {
     @@index([outletId, reservationTime])
     @@map("restaurant_reservations")
 }
-

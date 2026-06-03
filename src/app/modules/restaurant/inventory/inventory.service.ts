@@ -1,11 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import type {
-    CreateIngredientInput,
-    CreateStockLocationInput,
-    CreateSupplierInput,
-    UpdateSupplierInput,
-    CreatePurchaseInput,
-} from './inventory.interface';
+import type { CreateIngredientInput, CreateStockLocationInput, CreateSupplierInput, UpdateSupplierInput, CreatePurchaseInput } from './inventory.interface';
 
 // --- Ingredients ---
 

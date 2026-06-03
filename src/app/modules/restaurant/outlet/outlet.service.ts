@@ -24,11 +24,7 @@ export const getOutletById = async (hotelId: string, outletId: string) => {
     });
 };
 
-export const updateOutlet = async (
-    hotelId: string,
-    outletId: string,
-    data: UpdateOutletInput
-) => {
+export const updateOutlet = async (hotelId: string, outletId: string, data: UpdateOutletInput) => {
     const outlet = await prisma.outlet.findFirst({
         where: { id: outletId, hotelId },
     });
@@ -46,10 +42,6 @@ export const updateOutlet = async (
     });
 };
 
-export const toggleOutletStatus = async (
-    hotelId: string,
-    outletId: string,
-    isActive: boolean
-) => {
+export const toggleOutletStatus = async (hotelId: string, outletId: string, isActive: boolean) => {
     return updateOutlet(hotelId, outletId, { isActive });
 };

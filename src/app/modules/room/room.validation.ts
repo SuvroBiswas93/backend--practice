@@ -20,7 +20,7 @@ export const createRoomSchema = z.object({
     maxStay: z.number().int().min(1).max(365).default(30),
     checkInTime: z.string().optional(),
     checkOutTime: z.string().optional(),
-    status: z.enum([ 'ACTIVE', 'INACTIVE']).default('ACTIVE'),
+    status: z.enum(['ACTIVE', 'INACTIVE']).default('ACTIVE'),
 });
 
 // Validates the request body for updating a room (all fields optional)

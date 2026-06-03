@@ -1,36 +1,16 @@
-import { Router } from 'express';
 import { validateRequest } from '@/app/middleware/zodValidation';
-import {
-    createMenuCategorySchema,
-    getMenuCategoriesParamsSchema,
-    createMenuItemSchema,
-    updateMenuItemSchema,
-    itemIdParamsSchema,
-} from './menu.validation.js';
-import {
-    createMenuCategoryHandler,
-    getMenuCategoriesHandler,
-    createMenuItemHandler,
-    getMenuItemsHandler,
-    updateMenuItemHandler,
-} from './menu.controller.js';
+import { Router } from 'express';
+import { createMenuCategoryHandler, createMenuItemHandler, getMenuCategoriesHandler, getMenuItemsHandler, updateMenuItemHandler } from './menu.controller.js';
+import { createMenuCategorySchema, createMenuItemSchema, getMenuCategoriesParamsSchema, itemIdParamsSchema, updateMenuItemSchema } from './menu.validation.js';
 
 const router: Router = Router();
 
 // --- Categories ---
 // POST /api/v1/restaurant/outlets/:outletId/categories
-router.post(
-    '/outlets/:outletId/categories',
-    validateRequest(createMenuCategorySchema),
-    createMenuCategoryHandler
-);
+router.post('/outlets/:outletId/categories', validateRequest(createMenuCategorySchema), createMenuCategoryHandler);
 
 // GET /api/v1/restaurant/outlets/:outletId/categories
-router.get(
-    '/outlets/:outletId/categories',
-    validateRequest(getMenuCategoriesParamsSchema, 'params'),
-    getMenuCategoriesHandler
-);
+router.get('/outlets/:outletId/categories', validateRequest({ params: getMenuCategoriesParamsSchema }), getMenuCategoriesHandler);
 
 // --- Items ---
 // POST /api/v1/restaurant/menu-items
@@ -40,11 +20,6 @@ router.post('/menu-items', validateRequest(createMenuItemSchema), createMenuItem
 router.get('/menu-items', getMenuItemsHandler);
 
 // PUT /api/v1/restaurant/menu-items/:id
-router.put(
-    '/menu-items/:id',
-    validateRequest(itemIdParamsSchema, 'params'),
-    validateRequest(updateMenuItemSchema),
-    updateMenuItemHandler
-);
+router.put('/menu-items/:id', validateRequest({ params: itemIdParamsSchema, body: updateMenuItemSchema }), updateMenuItemHandler);
 
 export default router;

@@ -1,59 +1,49 @@
 model User {
-    id           String  @id @default(uuid())
-    email        String  @unique
-    passwordHash String? // Nullable for OAuth users
-    firstName    String?
-    lastName     String?
-    avatarUrl    String?
+    id        String  @id @default(uuid())
+    email     String  @unique
+    password  String
+    firstName String
+    lastName  String
+    avatarUrl String?
+    addressId String?
+    provider  String? // 'google', 'email'
 
     // Auth
-    role            UserRole   @default(OWNER)
+    role            UserRole   @default(VIEWER)
     status          UserStatus @default(PENDING_VERIFICATION)
     emailVerified   Boolean    @default(false)
     emailVerifiedAt DateTime?
-
-    // OAuth
-    googleId String? @unique
-    provider String? // 'google', 'email'
-
-    // Security
-    passwordChangedAt        DateTime?
-    passwordResetToken       String?
-    passwordResetExpires     DateTime?
-    emailVerificationToken   String?
-    emailVerificationExpires DateTime?
-
-    // Two Factor Auth (Enterprise feature)
-    twoFactorEnabled Boolean @default(false)
-    twoFactorSecret  String?
-
-    // Login tracking
-    lastLoginAt   DateTime?
-    lastLoginIp   String?
-    loginAttempts Int       @default(0)
-    lockUntil     DateTime?
-
-    // Relations
-    ownedHotels        Hotel[]             @relation("HotelOwner")
-    staffAssignments   StaffMember[]
-    createdEvents      Event[]             @relation("EventCreator")
-    createdOrders      RestaurantOrder[]   @relation("OrderCreator")
-    restaurantPayments RestaurantPayment[] @relation("PaymentCreator")
-
-    // Subscription
-    stripeCustomerId String?        @unique
-    subscriptions    Subscription[]
-
-    // Gallery relation
-    galleries        Gallery[]
-
 
     // Timestamps
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    @@index([email])
-    @@index([status])
-    @@index([role])
+    // Relations
+    staffMembers        StaffMember[]
+    userRoleAssignments RoleAssignment[]
+    address             Address?         @relation(fields: [addressId], references: [id])
+
+    @@index(email)
     @@map("users")
+}
+
+model StaffMember {
+    id         String    @id @default(uuid())
+    hotelId    String
+    userId     String
+    role       UserRole  @default(HOTEL_RECEPTIONIST)
+    invitedBy  String?
+    invitedAt  DateTime  @default(now())
+    acceptedAt DateTime?
+    isActive   Boolean   @default(true)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([hotelId, userId])
+    @@index([hotelId])
+    @@index([userId])
 }

@@ -1,9 +1,9 @@
-import type { Request, Response } from 'express';
-import { hotelService } from './hotel.service';
-import type { HotelListQuery } from './hotel.interface';
-import type { CreateHotelBody, UpdateHotelBody } from './hotel.validation';
 import { successResponse } from '@/app/utils/successResponse';
-import errorResponse from '@/app/utils/errorResponse';
+import { errorResponse } from '@utils';
+import type { Request, Response } from 'express';
+import type { HotelListQuery } from './hotel.interface';
+import { hotelService } from './hotel.service';
+import type { CreateHotelBody, UpdateHotelBody } from './hotel.validation';
 
 export const createHotel = async (req: Request, res: Response) => {
     try {

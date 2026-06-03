@@ -1,47 +1,82 @@
-import errorResponse from '@utils/errorResponse';
+import { errorResponse } from '@utils';
 import type { NextFunction, Request, Response } from 'express';
-import { ZodObject } from 'zod';
+import { z } from 'zod';
 
-export type ValidationLocation = 'body' | 'query' | 'params';
+type ZodSchema = z.ZodType<any, z.ZodType, any>;
+type ValidationMiddleware = (req: Request, res: Response, next: NextFunction) => void | Promise<void>;
+
+type ValidationSchemas = {
+    body?: ZodSchema;
+    query?: ZodSchema;
+    params?: ZodSchema;
+};
+
+export function validateRequest(schema: ZodSchema): ValidationMiddleware;
+export function validateRequest(schemas: ValidationSchemas): ValidationMiddleware;
 
 /**
- * Middleware to validate request body, query, or params using Zod
- * @param {schema} - Zod schema
- * @param {location} - 'body', 'query', or 'params'
- * @returns - Middleware function
- * @example - used in routes app.use(validateRequest(createUserSchema, 'body'));
+ *   @description Middleware to validate request body, query, and params
+ *   @param input: ZodSchema | ValidationSchemas
+ *   @returns ValidationMiddleware
+ *   @example validateRequest(validateSchema) or validateRequest({ query: validateSchema, params: validateSchema });
  */
 
-// pls make sure request body, query, and params type extends ZodObject
+export function validateRequest(input: ZodSchema | ValidationSchemas): ValidationMiddleware {
+    const isDirectSchema = typeof (input as ZodSchema).safeParseAsync === 'function';
+    const schemas: ValidationSchemas = isDirectSchema ? { body: input as ZodSchema } : (input as ValidationSchemas);
 
-export const validateRequest = <T extends ZodObject>(schema: T, location: ValidationLocation = 'body') => {
     return async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const result = await schema.safeParseAsync(req[location]);
+            const locations = Object.keys(schemas) as Array<keyof ValidationSchemas>;
 
-            if (!result.success) {
-                const formattedErrors = result.error!.issues.map((err) => ({
-                    field: err.path.join('.') || 'root',
-                    message: err.message,
-                }));
+            const results = await Promise.all(
+                locations.map(async (loc) => {
+                    const schema = schemas[loc];
+                    if (!schema) return { loc, success: true, data: null, error: null };
 
-                return errorResponse({
+                    const result = await schema.safeParseAsync(req[loc]);
+                    return {
+                        loc,
+                        success: result.success,
+                        data: result.success ? result.data : null,
+                        error: result.error,
+                    };
+                }),
+            );
+
+            const errorSources: Array<{ field: string; message: string }> = [];
+            const validatedData: Partial<Record<keyof ValidationSchemas, unknown>> = {};
+
+            for (const res of results) {
+                if (!res.success) {
+                    res.error!.issues.forEach((issue) => {
+                        errorSources.push({
+                            field: `${res.loc}.${issue.path.join('.') || 'root'}`,
+                            message: issue.message,
+                        });
+                    });
+                } else if (res.data !== null) {
+                    validatedData[res.loc] = res.data;
+                }
+            }
+
+            if (errorSources.length > 0) {
+                errorResponse({
                     res,
                     statusCode: 400,
                     message: 'Validation failed',
-                    errorSources: formattedErrors,
+                    errorSources,
                 });
+                return;
             }
-            Object.defineProperty(req, location, {
-                value: result.data,
-                writable: true,
-                enumerable: true,
-                configurable: true,
-            });
+
+            if (validatedData.body) req.body = validatedData.body;
+            if (validatedData.query) req.query = validatedData.query as any;
+            if (validatedData.params) req.params = validatedData.params as any;
 
             next();
         } catch (error) {
             next(error);
         }
     };
-};
+}

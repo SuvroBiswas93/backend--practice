@@ -1,8 +1,8 @@
+import { successResponse } from '@/app/utils/successResponse';
+import { errorResponse } from '@utils';
 import type { Request, Response } from 'express';
 import { type CreateOutletInput, type UpdateOutletInput } from './outlet.interface';
-import { createOutlet, getOutletsForList, getOutletById, updateOutlet, toggleOutletStatus } from './outlet.service';
-import { successResponse } from '@/app/utils/successResponse';
-import errorResponse from '@/app/utils/errorResponse';
+import { createOutlet, getOutletById, getOutletsForList, toggleOutletStatus, updateOutlet } from './outlet.service';
 
 const getHotelId = (req: Request): string => {
     return (req as any).user?.hotelId || 'mock-hotel-123';

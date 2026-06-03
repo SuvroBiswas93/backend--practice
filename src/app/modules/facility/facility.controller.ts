@@ -1,9 +1,9 @@
-import type { Request, Response } from 'express';
-import { facilityService } from './facility.service';
-import type { FacilityListQuery } from './facility.interface';
-import type { CreateFacilityBody, UpdateFacilityBody } from './facility.validation';
 import { successResponse } from '@/app/utils/successResponse';
-import errorResponse from '@/app/utils/errorResponse';
+import { errorResponse } from '@utils';
+import type { Request, Response } from 'express';
+import type { FacilityListQuery } from './facility.interface';
+import { facilityService } from './facility.service';
+import type { CreateFacilityBody, UpdateFacilityBody } from './facility.validation';
 
 export const createFacility = async (req: Request, res: Response) => {
     try {

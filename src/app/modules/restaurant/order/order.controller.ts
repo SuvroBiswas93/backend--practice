@@ -1,16 +1,8 @@
-import type { Request, Response } from 'express';
-import {
-    createOrder,
-    getOrdersByOutlet,
-    getOrderById,
-    updateOrderStatus,
-    updateOrderItemStatus,
-    getKitchenTickets,
-    updateKitchenTicketStatus,
-} from './order.service';
-import type { CreateOrderInput, UpdateOrderStatusInput, UpdateOrderItemStatusInput, UpdateKitchenTicketStatusInput } from './order.interface';
 import { successResponse } from '@/app/utils/successResponse';
-import errorResponse from '@/app/utils/errorResponse';
+import { errorResponse } from '@utils';
+import type { Request, Response } from 'express';
+import type { CreateOrderInput, UpdateKitchenTicketStatusInput, UpdateOrderItemStatusInput, UpdateOrderStatusInput } from './order.interface';
+import { createOrder, getKitchenTickets, getOrderById, getOrdersByOutlet, updateKitchenTicketStatus, updateOrderItemStatus, updateOrderStatus } from './order.service';
 
 const getUserId = (req: Request): string => {
     return (req as any).user?.id || 'mock-user-123';
