@@ -1,5 +1,6 @@
 model Event {
     id          String   @id @default(uuid())
+    hotelId     String?
     hallId      String?
     title       String
     slug        String   @unique
@@ -29,14 +30,25 @@ model Event {
 }
 
 model EventHall {
-    id       String  @id @default(uuid())
-    hotelId  String
-    name     String
-    location String?
-    capacity Int?
+    id                  String                    @id @default(uuid())
+    hotelId             String
+    slug                String
+    name                String
+    location            String?
+    capacity            Int?
+    supportedEventTypes EventTypeV[]
+    facilities          String[]
+    images              String[]
+    priceName           String
+    priceType           PricingType
+    pricing             Json
+    availabilityDate    DateTime
+    availabilityStatus  EventHallAvailabilityStatus @default(AVAILABLE)
 
     hotel  Hotel   @relation(fields: [hotelId], references: [id], onDelete: Cascade)
     events Event[]
+
+    @@unique([hotelId, slug])
 }
 
 model EventType {
@@ -54,16 +66,22 @@ model EventStatus {
 }
 
 model EventBooking {
-    id      String        @id @default(uuid())
-    eventId String
-    userId  String
-    seats   Int
-    amount  Decimal       @db.Decimal(10, 2)
-    status  BookingStatus // Confirmed, Pending, Cancelled
+    id            String          @id @default(uuid())
+    eventId       String
+    userId        String
+    hotelId       String?
+    seats         Int
+    unitPrice     Decimal         @db.Decimal(10, 2)
+    totalPrice    Decimal         @db.Decimal(10, 2)
+    paymentStatus PaymentStatus
+    bookingStatus BookingStatus
+    paymentRef    String?
 
     createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-    event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+    event Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+    hotel Hotel? @relation(fields: [hotelId], references: [id])
 }
 
 model EventGallery {

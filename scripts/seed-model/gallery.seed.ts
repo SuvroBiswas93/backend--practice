@@ -1,4 +1,4 @@
-import { GalleryType, MediaType } from '../../src/app/modules/event/gallery/gallery.interface';
+import { GalleryType, MediaType } from '../../src/generated/prisma/enums';
 import { prisma } from '../../src/lib/prisma';
 
 interface SeedGalleryOptions {

@@ -33,6 +33,7 @@ model Hotel {
     roomTypes     RoomType[]
     roles         Role[]
     Halls         EventHall[]
+    eventBookings EventBooking[]
     coupones      CouponCode[]
     facilities    Facility[]
     outlets       Outlet[]

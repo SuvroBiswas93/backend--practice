@@ -28,7 +28,7 @@ const ensureEventExists = async (eventId: string) => {
             hotelId: true,
             capacity: true,
             bookedSeats: true,
-            eventStatus: true,
+            status: true,
             startDate: true,
             title: true,
             ticketPrice: true,

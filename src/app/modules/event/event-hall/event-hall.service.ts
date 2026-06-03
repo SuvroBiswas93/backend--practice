@@ -46,7 +46,7 @@ const ensureCapacityCanShrink = async (hallId: string, capacity: number) => {
     const largestEvent = await prisma.event.findFirst({
         where: {
             hallId,
-            eventStatus: { in: activeConflictStatuses },
+            status: { name: { in: activeConflictStatuses } },
         },
         orderBy: { capacity: 'desc' },
         select: { capacity: true, title: true },
@@ -152,7 +152,7 @@ export const deleteEventHall = async (hallId: string) => {
     const activeEvent = await prisma.event.findFirst({
         where: {
             hallId,
-            eventStatus: { in: activeConflictStatuses },
+            status: { name: { in: activeConflictStatuses } },
         },
         select: { id: true },
     });
@@ -178,7 +178,7 @@ export const getEventHallAvailability = async (hallId: string, query: EventHallA
     const conflictingEvents = await prisma.event.findMany({
         where: {
             hallId,
-            eventStatus: { in: activeConflictStatuses },
+            status: { name: { in: activeConflictStatuses } },
             startDate: { lt: query.endDate },
             endDate: { gt: query.startDate },
         },
@@ -186,7 +186,7 @@ export const getEventHallAvailability = async (hallId: string, query: EventHallA
         select: {
             id: true,
             title: true,
-            eventStatus: true,
+            status: true,
             startDate: true,
             endDate: true,
         },
