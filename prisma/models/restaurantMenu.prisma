@@ -3,7 +3,6 @@ model MenuCategory {
     outletId  String
     outlet    Outlet     @relation(fields: [outletId], references: [id], onDelete: Cascade)
     name      String
-    sortOrder Int        @default(0)
     isActive  Boolean    @default(true)
     menuItems MenuItem[]
 
@@ -15,13 +14,9 @@ model MenuItem {
     categoryId   String
     category     MenuCategory         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
     name         String
-    sku          String?
     price        Decimal              @db.Decimal(10, 2)
     imageUrl     String?
     availability MenuItemAvailability @default(IN_STOCK)
-    taxProfileId String?
-    createdAt    DateTime             @default(now())
-    updatedAt    DateTime             @updatedAt
 
     // Relations
     orderItems   RestaurantOrderItem[]

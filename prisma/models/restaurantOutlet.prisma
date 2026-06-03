@@ -13,7 +13,6 @@ model Outlet {
     menuCategories  MenuCategory[]
     orders          RestaurantOrder[]
     ingredients     Ingredient[]
-    stockLocations  StockLocation[]
     suppliers       Supplier[]
     purchases       Purchase[]
 
@@ -27,7 +26,6 @@ model DiningTable {
     tableNumber String
     capacity    Int
     status      TableStatus @default(AVAILABLE)
-    floor       String?
     createdAt   DateTime    @default(now())
     updatedAt   DateTime    @updatedAt
 
@@ -50,7 +48,6 @@ model TableReservation {
     reservationTime DateTime
     guestCount      Int
     status          ReservationStatus @default(PENDING)
-    notes           String?
     createdAt       DateTime          @default(now())
     updatedAt       DateTime          @updatedAt
 

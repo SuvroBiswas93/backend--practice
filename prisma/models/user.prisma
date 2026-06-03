@@ -36,10 +36,8 @@ model User {
     // Relations
     ownedHotels        Hotel[]             @relation("HotelOwner")
     staffAssignments   StaffMember[]
-    sessions           Session[]
     createdEvents      Event[]             @relation("EventCreator")
     createdOrders      RestaurantOrder[]   @relation("OrderCreator")
-    chefTickets        KitchenTicket[]     @relation("ChefTickets")
     restaurantPayments RestaurantPayment[] @relation("PaymentCreator")
 
     // Subscription
