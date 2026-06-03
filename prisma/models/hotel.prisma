@@ -20,23 +20,22 @@ model Hotel {
     updatedAt DateTime @updatedAt
 
     // Relations
-    amenities      HotelAmenity[]
-    address        Address?        @relation(fields: [addressId], references: [id])
-    socialLinks    SocialLink?     @relation(fields: [socialLinksId], references: [id])
-    domain         Domain?         @relation(fields: [domainId], references: [id])
-    theme          Theme?          @relation(fields: [themeId], references: [id])
-    guests         Guest[]
-    reservations   Reservation[]
-    hotelServices  HotelService[]
-    outlets        Outlet[]
-    staffMembers   StaffMember[]
-    images         Image[]
-    roomTypes      RoomType[]
-    roles          Role[]
-    Halls          EventHall[]
-    coupones       CouponCode[]
-    facilities     Facility[]
-
+    amenities     HotelAmenity[]
+    address       Address?       @relation(fields: [addressId], references: [id])
+    socialLinks   SocialLink?    @relation(fields: [socialLinksId], references: [id])
+    domain        Domain?        @relation(fields: [domainId], references: [id])
+    theme         Theme?         @relation(fields: [themeId], references: [id])
+    guests        Guest[]
+    reservations  Reservation[]
+    hotelServices HotelService[]
+    staffMembers  StaffMember[]
+    images        Image[]
+    roomTypes     RoomType[]
+    roles         Role[]
+    Halls         EventHall[]
+    coupones      CouponCode[]
+    facilities    Facility[]
+    outlets       Outlet[]
 }
 
 model HotelAmenity {
@@ -75,5 +74,3 @@ model Theme {
 
     hotels Hotel[]
 }
-
-
