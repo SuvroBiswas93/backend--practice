@@ -67,9 +67,9 @@ model EventBooking {
 }
 
 model EventGallery {
-    id      String @id @default(uuid())
-    eventId String
-    image   String
+    id       String @id @default(uuid())
+    eventId  String
+    imageUrl String
 
     event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
 }

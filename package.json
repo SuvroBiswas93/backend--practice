@@ -5,7 +5,7 @@
     "main": "server.js",
     "scripts": {
         "test:unit": "pnpm jest --watch",
-        "dev": "nodemon --exec pnpm tsx src/server.ts",
+        "dev": "pnpm generate && nodemon --exec pnpm tsx src/server.ts",
         "seed": "pnpm tsx scripts/seed.ts",
         "start": "node dist/server.js",
         "build": "pnpm generate && tsup src/server.ts --format esm --clean --minify",

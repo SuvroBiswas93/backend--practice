@@ -19,12 +19,12 @@ model User {
     updatedAt DateTime @updatedAt
 
     // Relations
-    staffMembers        StaffMember[]
-    userRoleAssignments RoleAssignment[]
-    address             Address?         @relation(fields: [addressId], references: [id])
+    staffMembers    StaffMember[]
+    roleAssignments RoleAssignment[]
+    address         Address?         @relation(fields: [addressId], references: [id])
 
     @@index(email)
-    @@map("users")
+    @@map("Users")
 }
 
 model StaffMember {

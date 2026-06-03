@@ -2,6 +2,8 @@ model Permission {
     id    String @id @default(uuid())
     name  String @unique
     roles Role[]
+
+    @@map("Permissions")
 }
 
 model Role {
@@ -15,12 +17,14 @@ model Role {
     assignments RoleAssignment[]
 
     @@index([hotelId])
+    @@map("Roles")
 }
 
 model RoleAssignment {
-    id     String @id @default(uuid())
-    userId String
-    roleId String
+    id      String  @id @default(uuid())
+    userId  String
+    roleId  String
+    hotelId String?
 
     user User @relation(fields: [userId], references: [id], onDelete: Cascade)
     role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
