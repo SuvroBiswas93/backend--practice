@@ -7,34 +7,10 @@ import bcrypt from 'bcrypt';
 const SUPER_ADMIN_PASSWORD = env.SUPER_ADMIN_PASSWORD || 'Admin@123';
 
 const superAdmin = async () => {
-    const dbRole = await prisma.role.upsert({
-        where: { name: UserRole.SUPER_ADMIN },
-        update: { name: UserRole.SUPER_ADMIN },
-        create: {
-            name: UserRole.SUPER_ADMIN,
-            permissions: {
-                create: [
-                    { name: 'CREATE_USER' },
-                    { name: 'READ_USER' },
-                    { name: 'UPDATE_USER' },
-                    { name: 'DELETE_USER' },
-                    { name: 'CREATE_ROLE' },
-                    { name: 'READ_ROLE' },
-                    { name: 'UPDATE_ROLE' },
-                    { name: 'DELETE_ROLE' },
-                    { name: 'CREATE_PERMISSION' },
-                    { name: 'READ_PERMISSION' },
-                    { name: 'UPDATE_PERMISSION' },
-                    { name: 'DELETE_PERMISSION' },
-                    { name: 'CREATE_HOTEL' },
-                    { name: 'READ_HOTEL' },
-                    { name: 'UPDATE_HOTEL' },
-                    { name: 'DELETE_HOTEL' },
-                ],
-            },
-        },
-    });
-
+    const dbRole = await prisma.role.findUnique({ where: { name: UserRole.SUPER_ADMIN } });
+    if (!dbRole) {
+        throw new Error('SUPER_ADMIN role not found');
+    }
     const hashedPassword = await bcrypt.hash(SUPER_ADMIN_PASSWORD, 12);
 
     const superAdmin = await prisma.user.upsert({
@@ -64,7 +40,7 @@ const superAdmin = async () => {
                     country: faker.location.country(),
                 },
             },
-            userRoleAssignments: {
+            roleAssignments: {
                 create: {
                     roleId: dbRole.id,
                 },

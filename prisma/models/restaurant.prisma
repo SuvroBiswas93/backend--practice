@@ -1,30 +1,30 @@
 model RestaurantInvoice {
-    id            String            @id @default(uuid())
+    id            String              @id @default(uuid())
     orderId       String
-    order         RestaurantOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-    invoiceNumber String            @unique
-    status        InvoiceStatus     @default(UNPAID)
-    issuedAt      DateTime          @default(now())
-    totalAmount   Decimal           @db.Decimal(10, 2)
-    createdAt     DateTime          @default(now())
-    updatedAt     DateTime          @updatedAt
+    order         RestaurantOrder     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    invoiceNumber String              @unique
+    status        InvoiceStatus       @default(UNPAID)
+    issuedAt      DateTime            @default(now())
+    totalAmount   Decimal             @db.Decimal(10, 2)
+    createdAt     DateTime            @default(now())
+    updatedAt     DateTime            @updatedAt
     payments      RestaurantPayment[]
 
     @@map("restaurant_invoices")
 }
 
 model RestaurantPayment {
-    id                 String                  @id @default(uuid())
-    invoiceId          String
-    invoice            RestaurantInvoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-    paymentMethod      RestaurantPaymentMethod
-    amount             Decimal                 @db.Decimal(10, 2)
-    providerReference  String?
-    paidAt             DateTime                @default(now())
-    createdByUserId    String
-    createdByUser      User                    @relation("PaymentCreator", fields: [createdByUserId], references: [id])
-    createdAt          DateTime                @default(now())
-    updatedAt          DateTime                @updatedAt
+    id                String                  @id @default(uuid())
+    invoiceId         String
+    invoice           RestaurantInvoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+    paymentMethod     RestaurantPaymentMethod
+    amount            Decimal                 @db.Decimal(10, 2)
+    providerReference String?
+    paidAt            DateTime                @default(now())
+    createdByUserId   String
+    // createdByUser     User                    @relation("PaymentCreator", fields: [createdByUserId], references: [id])
+    createdAt         DateTime                @default(now())
+    updatedAt         DateTime                @updatedAt
 
     @@map("restaurant_payments")
 }
@@ -48,44 +48,44 @@ model MenuItem {
     availability MenuItemAvailability @default(IN_STOCK)
 
     // Relations
-    orderItems   RestaurantOrderItem[]
+    orderItems RestaurantOrderItem[]
 
     @@map("restaurant_menu_items")
 }
 
 model RestaurantOrder {
-    id                  String          @id @default(uuid())
-    orderNumber         String
-    tableId             String?
-    table               DiningTable?    @relation(fields: [tableId], references: [id], onDelete: SetNull)
-    roomId              String?
-    room                Room?           @relation(fields: [roomId], references: [id], onDelete: SetNull)
-    orderType           OrderType       @default(DINE_IN)
-    status              OrderStatus     @default(DRAFT)
-    placedAt            DateTime?
-    closedAt            DateTime?
-    createdByUserId     String
-    createdBy           User            @relation("OrderCreator", fields: [createdByUserId], references: [id])
-    createdAt           DateTime        @default(now())
-    updatedAt           DateTime        @updatedAt
+    id              String       @id @default(uuid())
+    orderNumber     String
+    tableId         String?
+    table           DiningTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+    roomId          String?
+    // room            Room?        @relation(fields: [roomId], references: [id], onDelete: SetNull)
+    orderType       OrderType    @default(DINE_IN)
+    status          OrderStatus  @default(DRAFT)
+    placedAt        DateTime?
+    closedAt        DateTime?
+    createdByUserId String
+    // createdBy       User         @relation("OrderCreator", fields: [createdByUserId], references: [id])
+    createdAt       DateTime     @default(now())
+    updatedAt       DateTime     @updatedAt
 
     // Relations
-    orderItems     RestaurantOrderItem[]
-    invoices       RestaurantInvoice[]
+    orderItems RestaurantOrderItem[]
+    invoices   RestaurantInvoice[]
 
     @@map("restaurant_orders")
 }
 
 model RestaurantOrderItem {
-    id                 String          @id @default(uuid())
-    orderId            String
-    order              RestaurantOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
-    menuItemId         String
-    menuItem           MenuItem        @relation(fields: [menuItemId], references: [id])
-    quantity           Int
-    status             OrderItemStatus @default(QUEUED)
-    createdAt          DateTime        @default(now())
-    updatedAt          DateTime        @updatedAt
+    id         String          @id @default(uuid())
+    orderId    String
+    order      RestaurantOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    menuItemId String
+    menuItem   MenuItem        @relation(fields: [menuItemId], references: [id])
+    quantity   Int
+    status     OrderItemStatus @default(QUEUED)
+    createdAt  DateTime        @default(now())
+    updatedAt  DateTime        @updatedAt
 
     @@map("restaurant_order_items")
 }
@@ -107,7 +107,6 @@ model DiningTable {
 
 model TableReservation {
     id              String            @id @default(uuid())
-    outletId        String
     tableId         String?
     table           DiningTable?      @relation(fields: [tableId], references: [id], onDelete: SetNull)
     customerName    String
@@ -118,6 +117,6 @@ model TableReservation {
     createdAt       DateTime          @default(now())
     updatedAt       DateTime          @updatedAt
 
-    @@index([outletId, reservationTime])
+    @@index([reservationTime])
     @@map("restaurant_reservations")
 }

@@ -67,10 +67,10 @@ export const users = async () => {
                     country: faker.location.country(),
                 },
             },
-            userRoleAssignments: {
+            roleAssignments: {
                 create: {
-                    hotel: { connect: { id: hotel[0]!.id } },
-                    role: { connect: { name: UserRole.HOTEL_ADMIN } },
+                    hotelId: hotel[0]!.id,
+                    roleId: UserRole.HOTEL_ADMIN,
                 },
             },
         },

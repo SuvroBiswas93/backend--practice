@@ -1,7 +1,8 @@
-import { prisma } from '@db';
 import { UserRole } from '@/generated/prisma/enums';
+import { GLOBAL_PERMISSIONS, HOTEL_PERMISSIONS } from '@config/permissions';
+import { prisma } from '@db';
 
-export async function seedRoles() {
+export async function seedHotelAuthRoles() {
     const roles = [
         UserRole.HOTEL_OWNER,
         UserRole.HOTEL_ADMIN,
@@ -22,4 +23,44 @@ export async function seedRoles() {
     }
 
     console.log('✅ Roles seeded successfully');
+}
+
+export async function seedAuthPermissions() {
+    console.log('🌱 Seeding permissions...');
+
+    for (const name of GLOBAL_PERMISSIONS) {
+        await prisma.permission.upsert({
+            where: { name },
+            update: {},
+            create: { name },
+        });
+    }
+    for (const perms of Object.values(HOTEL_PERMISSIONS)) {
+        for (const name of perms) {
+            await prisma.permission.upsert({
+                where: { name },
+                update: {},
+                create: { name },
+            });
+        }
+    }
+
+    await prisma.permission.upsert({
+        where: { name: '*' },
+        update: {},
+        create: { name: '*' },
+    });
+
+    await prisma.role.upsert({
+        where: { name: UserRole.SUPER_ADMIN },
+        update: {},
+        create: {
+            name: UserRole.SUPER_ADMIN,
+            permissions: {
+                connect: [{ name: '*' }],
+            },
+        },
+    });
+
+    console.log('✅ Permissions & Super Admin seeded successfully');
 }

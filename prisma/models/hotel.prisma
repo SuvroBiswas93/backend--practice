@@ -35,7 +35,6 @@ model Hotel {
     Halls         EventHall[]
     coupones      CouponCode[]
     facilities    Facility[]
-    outlets       Outlet[]
 }
 
 model HotelAmenity {
