@@ -1,7 +1,7 @@
-import { prisma } from "../../../lib/prisma.js";
-import { env } from "../../config/env.config.js";
-import { AppError } from "../../middleware/errorMiddleware.js";
-import { reservationService } from "../reservation/reservation.service.js";
+import { prisma } from "@db";
+import { env } from "@config/env.config";
+import { AppError } from "@utils";
+import { reservationService } from "@modules/reservation/reservation.service";
 import SSLCommerzPayment from "sslcommerz-lts";
 import { v4 as uuidv4 } from "uuid";
 
@@ -29,11 +29,11 @@ class PaymentService {
     });
 
     if (!payment) {
-      throw new AppError("Payment record not found", 404);
+      throw new AppError(404,"Payment record not found");
     }
 
     if (payment.paymentStatus !== "PENDING") {
-      throw new AppError(`Payment is already ${payment.paymentStatus}`, 400);
+      throw new AppError(400, `Payment is already ${payment.paymentStatus}`);
     }
 
     const { reservation } = payment;
@@ -88,7 +88,7 @@ class PaymentService {
     if (apiResponse?.GatewayPageURL) {
       return apiResponse.GatewayPageURL;
     } else {
-      throw new AppError("Failed to generate payment gateway url", 500);
+      throw new AppError(500, "Failed to generate payment gateway url");
     }
   }
 
