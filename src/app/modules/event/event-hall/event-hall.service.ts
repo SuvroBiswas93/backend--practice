@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import type { Prisma } from '../../../../generated/prisma/client';
+import { AppError } from '@/app/utils/errors/AppError';
 import { EventStatus } from '@/app/modules/event/root/event.interface';
 import {
     EventHallAvailabilityStatus,
@@ -27,7 +28,7 @@ const ensureHotelExists = async (hotelId: string) => {
     });
 
     if (!hotel) {
-        throw new Error('Hotel not found');
+        throw new AppError(404, 'Hotel not found');
     }
 };
 
@@ -38,7 +39,7 @@ const ensureSlugIsAvailable = async (hotelId: string, slug: string, excludeHallI
     });
 
     if (existingHall && existingHall.id !== excludeHallId) {
-        throw new Error('Event hall with this name already exists for this hotel');
+        throw new AppError(409, 'Event hall with this name already exists for this hotel');
     }
 };
 
@@ -53,7 +54,7 @@ const ensureCapacityCanShrink = async (hallId: string, capacity: number) => {
     });
 
     if (largestEvent && largestEvent.capacity > capacity) {
-        throw new Error('Event hall capacity cannot be lower than an active event capacity');
+        throw new AppError(400, 'Event hall capacity cannot be lower than an active event capacity');
     }
 };
 
@@ -115,7 +116,7 @@ export const updateEventHall = async (hallId: string, data: UpdateEventHallInput
     });
 
     if (!currentHall) {
-        throw new Error('Event hall not found');
+        throw new AppError(404, 'Event hall not found');
     }
 
     const nextHotelId = data.hotelId ?? currentHall.hotelId;
@@ -158,7 +159,7 @@ export const deleteEventHall = async (hallId: string) => {
     });
 
     if (activeEvent) {
-        throw new Error('Event hall cannot be deleted while active events are assigned');
+        throw new AppError(400, 'Event hall cannot be deleted while active events are assigned');
     }
 
     await prisma.eventHall.delete({
@@ -172,7 +173,7 @@ export const getEventHallAvailability = async (hallId: string, query: EventHallA
     });
 
     if (!hall) {
-        throw new Error('Event hall not found');
+        throw new AppError(404, 'Event hall not found');
     }
 
     const conflictingEvents = await prisma.event.findMany({

@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import type { CreateEventTypeInput, EventTypeListQuery, UpdateEventTypeInput } from './event-type.interface';
+import { AppError } from '@/app/utils/errors/AppError';
 
 const ensureUniqueName = async (name: string, excludeId?: string) => {
     const existing = await prisma.eventType.findUnique({
@@ -8,7 +9,7 @@ const ensureUniqueName = async (name: string, excludeId?: string) => {
     });
 
     if (existing && existing.id !== excludeId) {
-        throw new Error('Event type with this name already exists');
+        throw new AppError(409, 'Event type with this name already exists');
     }
 };
 
@@ -35,7 +36,7 @@ export const getEventTypeById = async (id: string) => {
     });
 
     if (!eventType) {
-        throw new Error('Event type not found');
+        throw new AppError(404, 'Event type not found');
     }
 
     return eventType;

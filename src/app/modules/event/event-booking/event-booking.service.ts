@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { Prisma } from '../../../../generated/prisma/client';
+import { AppError } from '@/app/utils/errors/AppError';
 import {
     BookingStatusEnum,
     PaymentStatusEnum,
@@ -16,7 +17,7 @@ const ensureUserExists = async (userId: string) => {
     });
 
     if (!user) {
-        throw new Error('User not found');
+        throw new AppError(404, 'User not found');
     }
 };
 
@@ -36,7 +37,7 @@ const ensureEventExists = async (eventId: string) => {
     });
 
     if (!event) {
-        throw new Error('Event not found');
+        throw new AppError(404, 'Event not found');
     }
 
     return event;
@@ -51,7 +52,7 @@ const ensureSufficientSeats = async (eventId: string, requestedSeats: number): P
     const availableSeats = calculateAvailableSeats(event.capacity, event.bookedSeats);
 
     if (availableSeats < requestedSeats) {
-        throw new Error(`Not enough seats available for this event. Available: ${availableSeats}, Requested: ${requestedSeats}`);
+        throw new AppError(400, `Not enough seats available for this event. Available: ${availableSeats}, Requested: ${requestedSeats}`);
     }
 
     return { event, availableSeats };
@@ -88,7 +89,7 @@ export const createEventBooking = async (data: CreateEventBookingInput) => {
     });
 
     if (updatedEvent.count === 0) {
-        throw new Error('Booking failed: Not enough seats available (race condition)');
+        throw new AppError(400, 'Booking failed: Not enough seats available (race condition)');
     }
 
     const createData: Prisma.EventBookingUncheckedCreateInput = {
@@ -250,7 +251,7 @@ export const getEventBookingById = async (bookingId: string) => {
     });
 
     if (!booking) {
-        throw new Error('Booking not found');
+        throw new AppError(404, 'Booking not found');
     }
 
     return serializeEventBooking(booking);
@@ -268,11 +269,11 @@ export const cancelEventBooking = async (bookingId: string) => {
     });
 
     if (!booking) {
-        throw new Error('Booking not found');
+        throw new AppError(404, 'Booking not found');
     }
 
     if (booking.bookingStatus === BookingStatusEnum.CANCELLED) {
-        throw new Error('Booking is already cancelled');
+        throw new AppError(400, 'Booking is already cancelled');
     }
 
     // Decrement booked seats atomically
@@ -323,11 +324,11 @@ export const confirmEventBooking = async (bookingId: string, paymentRef?: string
     });
 
     if (!booking) {
-        throw new Error('Booking not found');
+        throw new AppError(404, 'Booking not found');
     }
 
     if (booking.bookingStatus === BookingStatusEnum.CONFIRMED) {
-        throw new Error('Booking is already confirmed');
+        throw new AppError(400, 'Booking is already confirmed');
     }
 
     const updatedBooking = await prisma.eventBooking.update({
@@ -364,7 +365,7 @@ export const updateEventBookingPaymentStatus = async (bookingId: string, data: U
     });
 
     if (!booking) {
-        throw new Error('Booking not found');
+        throw new AppError(404, 'Booking not found');
     }
 
     const updateData: Prisma.EventBookingUpdateInput = {

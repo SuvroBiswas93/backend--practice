@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import type { CreateEventStatusInput, EventStatusListQuery, UpdateEventStatusInput } from './event-status.interface';
+import { AppError } from '@/app/utils/errors/AppError';
 
 const ensureUniqueName = async (name: string, excludeId?: string) => {
     const existing = await prisma.eventStatus.findUnique({
@@ -8,7 +9,7 @@ const ensureUniqueName = async (name: string, excludeId?: string) => {
     });
 
     if (existing && existing.id !== excludeId) {
-        throw new Error('Event status with this name already exists');
+        throw new AppError(409, 'Event status with this name already exists');
     }
 };
 
@@ -35,7 +36,7 @@ export const getEventStatusById = async (id: string) => {
     });
 
     if (!eventStatus) {
-        throw new Error('Event status not found');
+        throw new AppError(404, 'Event status not found');
     }
 
     return eventStatus;
