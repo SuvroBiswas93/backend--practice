@@ -13,7 +13,8 @@ export const envSchema = z.object({
     DATABASE_URL: z.string(),
 
     // Redis
-    REDIS_URL: z.string(),
+    REDIS_HOST: z.string(),
+    REDIS_PORT: z.coerce.number().default(6379),
     REDIS_PASSWORD: z.string().optional(),
 
     // JWT
@@ -46,6 +47,11 @@ export const envSchema = z.object({
     // Supbase
     SUPABASE_ANON_KEY: z.jwt(),
     SUPABASE_PROJECT_URL: z.url().trim(),
+
+    // SSLCommerz
+    SSLCOMMERZ_STORE_ID: z.string(),
+    SSLCOMMERZ_STORE_PASSWORD: z.string(),
+    SSLCOMMERZ_IS_LIVE: z.enum(["true", "false"]).default("false").transform((val: string) => val === "true"),
 });
 
 const _env = envSchema.safeParse(process.env);
