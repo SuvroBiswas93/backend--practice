@@ -9,4 +9,6 @@ model CouponCode {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
     hotel     Hotel?   @relation(fields: [hotelId], references: [id])
+
+    reservations Reservation[]
 }

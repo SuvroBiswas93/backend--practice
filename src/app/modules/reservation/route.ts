@@ -1,9 +1,8 @@
-import reservationRouter from '@modules/reservation/reservation.route';
 import express from 'express';
+import reservationRootRouter from './root/reservation.routes';
 
 const route: express.Router = express.Router();
 
-route.use('/:hotelId/reservations', reservationRouter);
-
+route.use('/', reservationRootRouter);
 
 export default route;

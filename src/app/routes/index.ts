@@ -1,6 +1,5 @@
-import reservationRouter from '@/app/modules/reservation/reservation.routes';
+import reservationRouter from '@/app/modules/reservation/route';
 import authRouter from '@modules/auth/auth.routes';
-import availabilityRouter from '@modules/availability/availability.route';
 import eventRouter from '@modules/event/event.routes';
 import hotelRouter from '@modules/hotel/hotel.routes';
 import rbacRouter from '@modules/rbac/rbac.route';
@@ -28,25 +27,13 @@ const routes = [
         path: '/rooms',
         route: roomRouter,
     },
-    // {
-    //     path: '/hotels',
-    //     route: availabilityRouter,
-    // },
-    // {
-    //     path: '/hotels',
-    //     route: reservationRouter,
-    // },
+    {
+        path: '/reservations',
+        route: reservationRouter,
+    },
     {
         path: '/events',
         route: eventRouter,
-    },
-    {
-        path: '/hotels/:hotelId/availability',
-        route: availabilityRouter,
-    },
-    {
-        path: '/hotels/:hotelId/reservations',
-        route: reservationRouter,
     },
     {
         path: '/templates',
