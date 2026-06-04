@@ -6,10 +6,8 @@ import { Prisma } from '../../../generated/prisma/client.js';
 import { TEMPLATE_BUCKET, TEMPLATE_STATUS } from './template.constants';
 import type { Template, TemplateData, TemplateFile } from './template.interface';
 
-
 // Upload new template
 export const uploadNewTemplate = async (templateFile: TemplateFile) => {
-
     const { fileBuffer, mimeType, originalName, templateName } = templateFile;
 
     if (!fileBuffer || !mimeType || !originalName || !templateName) {
@@ -38,10 +36,7 @@ export const uploadNewTemplate = async (templateFile: TemplateFile) => {
     };
 };
 
-
-
 export const createNewTemplate = async (templateData: TemplateData) => {
-
     const { templateName, templateVersion, storagePath, config, status } = templateData;
 
     if (!templateName || !templateVersion || !storagePath || !status || !config) {
@@ -57,11 +52,11 @@ export const createNewTemplate = async (templateData: TemplateData) => {
             status,
         },
     });
-}
+};
 
 export const updateTemplate = async (template: Template) => {
     const { templateFile, templateData } = template;
-}
+};
 // export const getAllTemplates = async (): Promise<StorageTemplateItem[]> => {
 //     const { data, error } = await supabase.storage.from(templatesBucket).list('', {
 //         limit: 100,
@@ -89,6 +84,3 @@ export const updateTemplate = async (template: Template) => {
 
 //     return (data ?? []) as StorageTemplateItem[];
 // };
-
-
-

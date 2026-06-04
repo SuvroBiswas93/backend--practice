@@ -1,62 +1,76 @@
 model Hotel {
-    id          String  @id @default(uuid())
-    slug        String  @unique
-    name        String
-    description String? @db.Text
-    address     String?
-    city        String?
-    country     String?
-    postalCode  String?
-    phone       String?
-    email       String?
-    website     String?
-
+    id             String   @id @default(uuid())
+    slug           String   @unique
+    name           String
+    description    String?
+    addressId      String?
+    phone          String?
+    email          String?
+    locationLat    Decimal?
+    locationLng    Decimal?
     logoUrl        String?
     faviconUrl     String?
-    primaryColor   String? @default("#3B82F6")
-    secondaryColor String? @default("#1E40AF")
-    fontFamily     String? @default("Inter")
+    templateId     String?
+    socialLinksId  String?
+    domainId       String?
+    subscriptionId String?
+    themeId        String?
 
-    themeConfig Json? @default("{}")
-    pagesConfig Json? @default("{}")
-    seoConfig   Json? @default("{}")
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-    published   Boolean   @default(false)
-    publishedAt DateTime?
-    status      HotelStatus @default(ACTIVE)
-
-    customDomain   String? @unique
-    domainVerified Boolean @default(false)
-    vercelDomainId String?
-
-    planTier      PlanTier  @default(STARTER)
-    planExpiresAt DateTime?
-
-    ownerId String
-    owner   User   @relation("HotelOwner", fields: [ownerId], references: [id])
-
-    rooms        Room[]
-    staffMembers StaffMember[]
-    coupons      CouponCode[]
-    analytics    HotelAnalytics?
-    events       Event[]
-    galleries    Gallery[]
-
-
-    // HMS/PMS relations
+    // Relations
+    amenities     HotelAmenity[]
+    address       Address?       @relation(fields: [addressId], references: [id])
+    socialLinks   SocialLink?    @relation(fields: [socialLinksId], references: [id])
+    domain        Domain?        @relation(fields: [domainId], references: [id])
+    theme         Theme?         @relation(fields: [themeId], references: [id])
     guests        Guest[]
     reservations  Reservation[]
     hotelServices HotelService[]
+    staffMembers  StaffMember[]
+    images        Image[]
+    roomTypes     RoomType[]
+    roles         Role[]
+    Halls         EventHall[]
+    coupones      CouponCode[]
+    facilities    Facility[]
+    outlets       Outlet[]
+}
 
-    createdAt  DateTime    @default(now())
-    updatedAt  DateTime    @updatedAt
-    eventHalls EventHall[]
+model HotelAmenity {
+    id        String @id @default(uuid())
+    hotelId   String
+    amenityId String
 
-    @@index([slug])
-    @@index([ownerId])
-    @@index([status])
-    @@index([planTier])
-    @@index([customDomain])
-    @@map("hotels")
-    facilities Facility[]
+    createdAt DateTime @default(now())
+
+    hotel   Hotel   @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    amenity Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+    @@unique([hotelId, amenityId])
+    @@index([hotelId])
+    @@index([amenityId])
+}
+
+model Domain {
+    id         String   @id @default(uuid())
+    domainName String   @unique
+    isVerified Boolean  @default(false)
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+
+    hotels Hotel[]
+}
+
+model Theme {
+    id             String @id @default(uuid())
+    primaryColor   String
+    secondaryColor String
+    fontFamily     String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    hotels Hotel[]
 }

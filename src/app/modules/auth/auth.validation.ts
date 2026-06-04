@@ -1,95 +1,51 @@
 import { z } from 'zod';
 
+const passwordSchema = z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .regex(/[A-Z]/, 'Password must contain an uppercase letter')
+    .regex(/[a-z]/, 'Password must contain a lowercase letter')
+    .regex(/[0-9]/, 'Password must contain a number')
+    .regex(/[^A-Za-z0-9]/, 'Password must contain a special character');
+
 export const registerSchema = z.object({
-    email: z.string().email(),
-    password: z
-        .string()
-        .min(8)
-        .regex(/[A-Z]/, 'Must contain uppercase')
-        .regex(/[a-z]/, 'Must contain lowercase')
-        .regex(/[0-9]/, 'Must contain number')
-        .regex(/[^A-Za-z0-9]/, 'Must contain special char'),
-    firstName: z.string().min(2).max(50).optional(),
-    lastName: z.string().min(2).max(50).optional(),
-    phone: z
-        .string()
-        .regex(/^\+?[1-9]\d{1,14}$/)
-        .optional(),
-    avatarUrl: z.url().nullable(),
-    role: z.enum(['HOTEL_ADMIN', 'HOTEL_OWNER', 'SUPER_ADMIN', 'USER']),
-    status: z.enum(['ACTIVE', 'INACTIVE']),
-    provider: z.enum(['GOOGLE', 'EMAIL']),
+    email: z.email().trim().toLowerCase(),
+    password: passwordSchema,
+    firstName: z.string().trim().min(2).max(50),
+    lastName: z.string().trim().min(2).max(50),
+    avatarUrl: z.url().nullable().optional(),
 });
 
 export const loginSchema = z.object({
-    email: z.email(),
-    password: z.string().min(8, 'Password must be at least 8 characters'),
+    email: z.email().trim().toLowerCase(),
+    password: z.string().min(1, 'Password is required'),
 });
 
 export const logoutSchema = z.object({
-    email: z.string(),
-    password: z.string(),
+    accessToken: z.string().min(1).optional(),
 });
 
-export const refreshSchema = z.object({
-    email: z.string(),
-    password: z.string(),
-});
-
-export const verifyEmailSchema = z.object({
-    email: z.string(),
-    password: z.string(),
+export const verifyEmailParamsSchema = z.object({
+    token: z.string().min(32),
 });
 
 export const forgotPasswordSchema = z.object({
-    email: z.string(),
-    password: z.string(),
+    email: z.email().trim().toLowerCase(),
 });
 
 export const resetPasswordSchema = z.object({
-    email: z.string(),
-    password: z.string(),
+    token: z.string().min(32),
+    password: passwordSchema,
 });
 
 export const changePasswordSchema = z.object({
-    email: z.string(),
-    password: z.string(),
-});
-
-export const meSchema = z.object({
-    email: z.string(),
-    password: z.string(),
-});
-
-export const googleSchema = z.object({
-    email: z.string(),
-    password: z.string(),
-});
-
-export const googleCallbackSchema = z.object({
-    email: z.string(),
-    password: z.string(),
-});
-
-const updateProfileSchema = z.object({
-    firstName: z.string().min(2).max(50).optional(),
-    lastName: z.string().min(2).max(50).optional(),
-    phone: z
-        .string()
-        .regex(/^\+?[1-9]\d{1,14}$/)
-        .optional(),
-    avatarUrl: z.url().optional(),
+    currentPassword: z.string().min(1, 'Current password is required'),
+    newPassword: passwordSchema,
 });
 
 export type RegisterBody = z.infer<typeof registerSchema>;
 export type LoginBody = z.infer<typeof loginSchema>;
 export type LogoutBody = z.infer<typeof logoutSchema>;
-export type RefreshBody = z.infer<typeof refreshSchema>;
-export type VerifyEmailBody = z.infer<typeof verifyEmailSchema>;
 export type ForgotPasswordBody = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordBody = z.infer<typeof resetPasswordSchema>;
 export type ChangePasswordBody = z.infer<typeof changePasswordSchema>;
-export type MeBody = z.infer<typeof meSchema>;
-export type GoogleBody = z.infer<typeof googleSchema>;
-export type GoogleCallbackBody = z.infer<typeof googleCallbackSchema>;
-export type UpdateProfileBody = z.infer<typeof updateProfileSchema>;
