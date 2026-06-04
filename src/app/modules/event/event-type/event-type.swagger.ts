@@ -68,7 +68,7 @@
  */
 
 /** @swagger
- * /event-types:
+ * /events/types:
  *   post:
  *     summary: Create an event type
  *     tags: [Event Types]
@@ -98,7 +98,7 @@
  */
 
 /** @swagger
- * /event-types/{id}:
+ * /events/types/{id}:
  *   get:
  *     summary: Get event type by id
  *     tags: [Event Types]
