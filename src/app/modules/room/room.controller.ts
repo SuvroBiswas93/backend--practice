@@ -1,13 +1,6 @@
-
 import type { Request, Response } from 'express';
 import { type CreateRoomInput, type UpdateRoomInput, Status } from './room.interface';
-import {
-    createRoom,
-    getRoomsForList,
-    getRoomById,
-    updateRoom,
-    toggleRoomStatus,
-} from './room.service';
+import { createRoom, getRoomsForList, getRoomById, updateRoom, toggleRoomStatus } from './room.service';
 import logger from '@config/winston.config';
 
 // Extracts hotelId from the authenticated user's JWT payload.
@@ -107,8 +100,6 @@ export const updateRoomHandler = async (req: Request, res: Response) => {
         });
     }
 };
-
-
 
 // PATCH /api/v1/rooms/:id/status — Updates the room status (ACTIVE/INACTIVE)
 export const toggleRoomStatusHandler = async (req: Request, res: Response) => {

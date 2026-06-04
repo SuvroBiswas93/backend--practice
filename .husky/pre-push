@@ -12,8 +12,8 @@
 #   echo "❌ Your branch is behind origin/$TARGET_BRANCH."
 #   echo "🔄 Auto-pulling latest changes from origin/$TARGET_BRANCH..."
 
-#   # Try to pull and rebase automatically
-#   git pull --rebase origin $TARGET_BRANCH
+  # Try to pull and rebase automatically
+  git pull origin $TARGET_BRANCH
 
 #   if [ $? -ne 0 ]; then
 #     echo "❌ Auto-pull failed due to conflicts. Please resolve manually."

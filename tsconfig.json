@@ -7,8 +7,9 @@
             "@/*": ["src/*"],
             "@config/*": ["src/app/config/*"],
             "@modules/*": ["src/app/modules/*"],
-            "@middleware/*": ["src/app/middleware/*"],
+            "@middleware": ["src/app/middleware/index"],
             "@utils/*": ["src/app/utils/*"],
+            "@utils": ["src/app/utils/index"],
             "@types/*": ["src/types/*"],
             "@lib/*": ["src/lib/*"],
             "@db": ["src/lib/prisma.ts"]

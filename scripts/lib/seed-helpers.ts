@@ -4,11 +4,7 @@ import { DEMO_RATE_PLANS } from './demo-rooms';
 
 type PrismaLike = Pick<PrismaClient, 'roomPhoto' | 'ratePlan'>;
 
-export const seedRoomPhotos = async (
-    prisma: PrismaLike,
-    roomId: string,
-    photos: DemoRoomPhoto[],
-): Promise<number> => {
+export const seedRoomPhotos = async (prisma: PrismaLike, roomId: string, photos: DemoRoomPhoto[]): Promise<number> => {
     await prisma.roomPhoto.deleteMany({ where: { roomId } });
     if (photos.length === 0) return 0;
 
@@ -25,10 +21,7 @@ export const seedRoomPhotos = async (
     return photos.length;
 };
 
-export const seedRoomRatePlans = async (
-    prisma: PrismaLike,
-    roomId: string,
-): Promise<number> => {
+export const seedRoomRatePlans = async (prisma: PrismaLike, roomId: string): Promise<number> => {
     let count = 0;
 
     for (const template of DEMO_RATE_PLANS) {

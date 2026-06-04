@@ -13,6 +13,3 @@ router.patch('/:id', upload.none(), handleTemplateUpdate);
 router.delete('/:id', handleTemplateDelete);
 
 export default router;
-
-
-

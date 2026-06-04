@@ -1,6 +1,6 @@
-import { TEMPLATE_STATUS } from "./template.constants"
+import { TEMPLATE_STATUS } from './template.constants';
 
-type STATUS = typeof TEMPLATE_STATUS[number]
+type STATUS = (typeof TEMPLATE_STATUS)[number];
 
 export interface TemplateFile {
     fileBuffer: Buffer,
@@ -11,11 +11,11 @@ export interface TemplateFile {
 }
 
 export interface TemplateData {
-    templateName: string,
-    templateVersion: string,
-    storagePath: string,
-    config: Record<string, unknown>,
-    status: STATUS
+    templateName: string;
+    templateVersion: string;
+    storagePath: string;
+    config: Record<string, unknown>;
+    status: STATUS;
 }
 
 export interface TemplateUpdateData {
@@ -28,8 +28,8 @@ export interface TemplateUpdateData {
 
 
 export interface Template {
-    templateFile: TemplateFile,
-    templateData: TemplateData
+    templateFile: TemplateFile;
+    templateData: TemplateData;
 }
 
 export interface TemplateListParams {

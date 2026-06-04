@@ -1,4 +1,4 @@
-import { PrismaClient } from '@/generated/prisma/client';
+import { Prisma, PrismaClient } from '@/generated/prisma/client';
 import { env } from '@config/env.config.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 
@@ -24,3 +24,5 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 export const prisma = prismaClient;
+export type TPrisma = PrismaClient;
+export default Prisma;

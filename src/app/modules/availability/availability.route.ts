@@ -1,15 +1,15 @@
+import { validateRequest } from '@/app/middleware/zodValidation';
 import { Router, type IRouter } from 'express';
 import { availabilityController } from './availability.controller';
-import { validateRequest } from '@/app/middleware/zodValidation';
 import {
-    searchAvailabilitySchema,
+    blockDatesSchema,
     calendarQuerySchema,
     roomAvailabilityQuerySchema,
     roomIdParamSchema,
-    blockDatesSchema,
-    unblockDatesSchema,
-    setDatePriceSchema,
     searchAvailabilityPSchema,
+    searchAvailabilitySchema,
+    setDatePriceSchema,
+    unblockDatesSchema,
 } from './availability.validation';
 
 /**
@@ -38,34 +38,19 @@ const router: IRouter = Router({ mergeParams: true }); // mergeParams = inherit 
  * Example above matches the seeded 'Luxury Ocean View Suite' capacity.
  * TODO: add searchLimiter (rate limit) middleware
  */
-router.get(
-    '/search',
-    validateRequest(searchAvailabilityPSchema, 'params'),
-    validateRequest(searchAvailabilitySchema, 'query'),
-    availabilityController.search,
-);
+router.get('/search', validateRequest({ params: searchAvailabilityPSchema, query: searchAvailabilitySchema }), availabilityController.search);
 
 /**
  * GET /:roomId/daily?checkIn=2026-06-01&checkOut=2026-06-05
  * For room detail page date picker (shows blocked/booked days).
  */
-router.get(
-    '/:roomId/daily',
-    validateRequest(roomIdParamSchema, 'params'),
-    validateRequest(roomAvailabilityQuerySchema, 'query'),
-    availabilityController.getRoomDailyAvailability,
-);
+router.get('/:roomId/daily', validateRequest({ params: roomIdParamSchema, query: roomAvailabilityQuerySchema }), availabilityController.getRoomDailyAvailability);
 
 /**
  * GET /:roomId/check?checkIn=2026-06-01&checkOut=2026-06-05
  * Quick availability check — returns { isAvailable, blockedDates, bookedDates }.
  */
-router.get(
-    '/:roomId/check',
-    validateRequest(roomIdParamSchema, 'params'),
-    validateRequest(roomAvailabilityQuerySchema, 'query'),
-    availabilityController.checkRoomAvailability,
-);
+router.get('/:roomId/check', validateRequest({ params: roomIdParamSchema, query: roomAvailabilityQuerySchema }), availabilityController.checkRoomAvailability);
 
 // ─── Staff / Admin Routes ──────────────────────────────────────────────────────
 // TODO: add authenticate + requireRoles('OWNER', 'ADMIN', 'MANAGER', 'RECEPTIONIST') middleware
@@ -74,43 +59,27 @@ router.get(
  * GET /calendar?year=2026&month=5&roomId=...
  * Hotel dashboard calendar — full month occupancy view.
  */
-router.get(
-    '/calendar',
-    validateRequest(calendarQuerySchema, 'query'),
-    availabilityController.getCalendar,
-);
+router.get('/calendar', validateRequest({ query: calendarQuerySchema }), availabilityController.getCalendar);
 
 /**
  * POST /block
  * Body: { roomId, dates[], reason?, blockedBy? }
  * TODO: requireRoles('OWNER', 'ADMIN', 'MANAGER')
  */
-router.post(
-    '/block',
-    validateRequest(blockDatesSchema),
-    availabilityController.blockDates,
-);
+router.post('/block', validateRequest(blockDatesSchema), availabilityController.blockDates);
 
 /**
  * POST /unblock
  * Body: { roomId, dates[] }
  * TODO: requireRoles('OWNER', 'ADMIN', 'MANAGER')
  */
-router.post(
-    '/unblock',
-    validateRequest(unblockDatesSchema),
-    availabilityController.unblockDates,
-);
+router.post('/unblock', validateRequest(unblockDatesSchema), availabilityController.unblockDates);
 
 /**
  * PATCH /price
  * Body: { roomId, date, priceOverride }
  * TODO: requireRoles('OWNER', 'ADMIN', 'MANAGER')
  */
-router.patch(
-    '/price',
-    validateRequest(setDatePriceSchema),
-    availabilityController.setDatePrice,
-);
+router.patch('/price', validateRequest(setDatePriceSchema), availabilityController.setDatePrice);
 
 export default router;

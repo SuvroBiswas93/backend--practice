@@ -1,51 +1,65 @@
-model Room {
-    id      String @id @default(uuid())
-    hotelId String
-    hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+model RoomType {
+    id        String   @id @default(uuid())
+    hotelId   String
+    name      String // "Standard", "Deluxe"
+    slug      String
+    sizeSqf   Int?
+    pax       Int
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-    slug             String
-    name             String
-    description      String? @db.Text
-    shortDescription String?
+    // relations
+    rooms          Room[]
+    amenities      RoomTypeAmenity[]
+    availabilities RoomAvailability[]
 
-    pricePerNight Decimal  @db.Decimal(10, 2)
-    cleaningFee   Decimal? @db.Decimal(10, 2)
-    serviceFee    Decimal? @db.Decimal(10, 2)
-
-    maxGuests   Int @default(2)
-    maxAdults   Int @default(2)
-    maxChildren Int @default(0)
-
-    sizeSqm  Int?
-    bedType  String?
-    bedCount Int     @default(1)
-
-    photos RoomPhoto[]
-
-    amenities String[]
-
-    isActive  Boolean @default(true)
-    sortOrder Int     @default(0)
-
-    availabilityBlocks Availability[]
-
-    // HMS: room type selected in Reservations (assigned physically at check-in)
-    reservationRooms ReservationRoom[] @relation("ReservationRooms")
-
-    createdAt          DateTime           @default(now())
-    updatedAt          DateTime           @updatedAt
-    ratePlans          RatePlan[]
-    roomAvailabilities RoomAvailability[]
+    hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
 
     @@unique([hotelId, slug])
     @@index([hotelId])
-    @@index([isActive])
+    @@map("room_types")
+}
+
+model Room {
+    id         String   @id @default(uuid())
+    roomTypeId String
+    number     String // "101", "102"
+    floor      Int
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+
+    // relations
+    roomType         RoomType          @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+    reservationRooms ReservationRoom[]
+    images           Image[]
+
+    @@unique([roomTypeId, number])
+    @@index([roomTypeId])
+    @@map("rooms")
+}
+
+model ReservationRoom {
+    id            String   @id @default(uuid())
+    reservationId String
+    roomId        String
+    pricePerNight Decimal  @db.Decimal(10, 2)
+    adults        Int
+    children      Int
+    createdAt     DateTime @default(now())
+
+    // relations
+    reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+    room        Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+    @@unique([reservationId, roomId])
+    @@index([reservationId])
+    @@index([roomId])
+    @@map("reservation_rooms")
 }
 
 model RoomAvailability {
     id             String   @id @default(uuid())
     roomId         String
-    room           Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
     date           DateTime
     availableCount Int      @default(1)
     bookedCount    Int      @default(0)
@@ -53,22 +67,23 @@ model RoomAvailability {
     priceOverride  Decimal? @db.Decimal(10, 2)
     isBlocked      Boolean  @default(false)
     reason         String?
+    roomTypeId     String?
+
+    roomType RoomType? @relation(fields: [roomTypeId], references: [id])
 
     @@unique([roomId, date])
     @@index([roomId, date])
 }
 
-model RoomPhoto {
-    id     String @id @default(uuid())
-    roomId String
-    room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
-
-    url          String
-    thumbnailUrl String?
-    caption      String?
-    sortOrder    Int     @default(0)
+model RoomTypeAmenity {
+    id         String @id @default(uuid())
+    roomTypeId String
+    amenityId  String
 
     createdAt DateTime @default(now())
 
-    @@index([roomId])
+    roomType RoomType @relation(fields: [roomTypeId], references: [id])
+    amenity  Amenity  @relation(fields: [amenityId], references: [id])
+
+    @@unique([roomTypeId, amenityId])
 }

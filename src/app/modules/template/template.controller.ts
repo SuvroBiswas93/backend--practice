@@ -7,7 +7,6 @@ import { createNewTemplate, deleteTemplateById, getAllTemplatesFromDB, updateTem
 // Handle template upload
 export const handleTemplateUpload = async (req: Request, res: Response) => {
     try {
-
         // Parsing Body Result
         const bodyResult = templateUploadBodySchema.safeParse(req.body);
         const file = req.file;
@@ -34,7 +33,6 @@ export const handleTemplateUpload = async (req: Request, res: Response) => {
             mimeType: file.mimetype,
             size: file.size,
         });
-
 
         if (!fileResult.success) {
             return res.status(400).json({
@@ -250,4 +248,3 @@ export const handleTemplateDelete = async (req: Request, res: Response) => {
 //         });
 //     }
 // };
-

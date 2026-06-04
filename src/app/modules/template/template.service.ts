@@ -4,10 +4,8 @@ import { TEMPLATE_BUCKET } from './template.constants';
 import type { TemplateData, TemplateFile, TemplateListParams, TemplateUpdateData } from './template.interface';
 import type { Prisma } from '@/generated/prisma/client';
 
-
 // Upload new template
 export const uploadNewTemplate = async (templateFile: TemplateFile) => {
-
     const { fileBuffer, mimeType, originalName, templateName } = templateFile;
 
     if (!fileBuffer || !mimeType || !originalName || !templateName) {
@@ -36,10 +34,7 @@ export const uploadNewTemplate = async (templateFile: TemplateFile) => {
     };
 };
 
-
-
 export const createNewTemplate = async (templateData: TemplateData) => {
-
     const { templateName, templateVersion, storagePath, config, status } = templateData;
 
     if (!templateName || !templateVersion || !storagePath || !status) {
@@ -66,7 +61,7 @@ export const createNewTemplate = async (templateData: TemplateData) => {
             status,
         },
     });
-}
+};
 
 
 export const updateTemplateWithId = async (templateData: TemplateUpdateData, id: string) => {
@@ -178,6 +173,3 @@ export const getAllTemplatesFromDB = async (params: TemplateListParams) => {
 
 //     return (data ?? []) as StorageTemplateItem[];
 // };
-
-
-

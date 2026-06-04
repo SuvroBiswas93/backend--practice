@@ -11,9 +11,33 @@
  *         - ACTIVE
  *         - INACTIVE
  *         - DELETED
- *     TemplateVersion:
+ *     TemplateVersionInput:
+ *       type: object
+ *       required:
+ *         - major
+ *         - minor
+ *         - patch
+ *       properties:
+ *         major:
+ *           type: integer
+ *           minimum: 0
+ *           example: 1
+ *         minor:
+ *           type: integer
+ *           minimum: 0
+ *           example: 0
+ *         patch:
+ *           type: integer
+ *           minimum: 0
+ *           example: 0
+ *     TemplateVersionOutput:
  *       type: string
  *       example: 1.0.0
+ *     TemplateConfig:
+ *       type: object
+ *       additionalProperties: true
+ *       example:
+ *         type: booking
  *     TemplateCreateInput:
  *       type: object
  *       required:
@@ -26,32 +50,30 @@
  *           maxLength: 50
  *           example: luxury_booking
  *         templateVersion:
- *           $ref: '#/components/schemas/TemplateVersion'
+ *           $ref: '#/components/schemas/TemplateVersionInput'
  *         config:
- *           type: object
- *           additionalProperties: true
- *           example:
- *             theme: ocean
+ *           $ref: '#/components/schemas/TemplateConfig'
  *         status:
  *           $ref: '#/components/schemas/TemplateStatus'
  *     TemplateUpdateInput:
  *       type: object
+ *       required:
+ *         - templateName
+ *         - templateVersion
+ *         - status
  *       properties:
  *         templateName:
  *           type: string
  *           maxLength: 50
  *           example: luxury_booking
  *         templateVersion:
- *           $ref: '#/components/schemas/TemplateVersion'
+ *           $ref: '#/components/schemas/TemplateVersionInput'
  *         storagePath:
  *           type: string
  *           format: uri
  *           example: https://storage.example.com/templates/luxury_booking.zip
  *         config:
- *           type: object
- *           additionalProperties: true
- *           example:
- *             theme: ocean
+ *           $ref: '#/components/schemas/TemplateConfig'
  *         status:
  *           $ref: '#/components/schemas/TemplateStatus'
  *     Template:
@@ -63,13 +85,12 @@
  *         templateName:
  *           type: string
  *         templateVersion:
- *           $ref: '#/components/schemas/TemplateVersion'
+ *           $ref: '#/components/schemas/TemplateVersionOutput'
  *         storagePath:
  *           type: string
  *           format: uri
  *         config:
- *           type: object
- *           additionalProperties: true
+ *           $ref: '#/components/schemas/TemplateConfig'
  *         status:
  *           $ref: '#/components/schemas/TemplateStatus'
  *         deletedAt:
@@ -109,7 +130,20 @@
  *             $ref: '#/components/schemas/Template'
  *         meta:
  *           $ref: '#/components/schemas/TemplateMeta'
- *     TemplateSuccessResponse:
+ *     TemplateUploadRequest:
+ *       type: object
+ *       required:
+ *         - templateFile
+ *         - templateData
+ *       properties:
+ *         templateFile:
+ *           type: string
+ *           format: binary
+ *         templateData:
+ *           type: string
+ *           description: JSON string that matches TemplateCreateInput
+ *           example: '{"templateName":"luxury_booking","templateVersion":{"major":1,"minor":0,"patch":0},"config":{},"status":"ACTIVE"}'
+ *     TemplateUploadSuccessResponse:
  *       type: object
  *       properties:
  *         success:
@@ -136,6 +170,16 @@
  *                   type: string
  *             templateRecord:
  *               $ref: '#/components/schemas/Template'
+ *     TemplateUpdateSuccessResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *           example: true
+ *         message:
+ *           type: string
+ *         data:
+ *           $ref: '#/components/schemas/Template'
  *     TemplateDeleteSuccessResponse:
  *       type: object
  *       properties:
@@ -219,6 +263,12 @@
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/TemplateErrorResponse'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/TemplateErrorResponse'
  *   post:
  *     summary: Upload a new template
  *     tags: [Templates]
@@ -227,27 +277,22 @@
  *       content:
  *         multipart/form-data:
  *           schema:
- *             type: object
- *             required:
- *               - templateFile
- *               - templateData
- *             properties:
- *               templateFile:
- *                 type: string
- *                 format: binary
- *               templateData:
- *                 type: string
- *                 description: JSON string containing template metadata
- *                 example: '{"templateName":"luxury_booking","templateVersion":{"major":1,"minor":0,"patch":0},"config":{},"status":"ACTIVE"}'
+ *             $ref: '#/components/schemas/TemplateUploadRequest'
  *     responses:
  *       201:
  *         description: Template uploaded successfully
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/TemplateSuccessResponse'
+ *               $ref: '#/components/schemas/TemplateUploadSuccessResponse'
  *       400:
  *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/TemplateErrorResponse'
+ *       500:
+ *         description: Server error
  *         content:
  *           application/json:
  *             schema:
@@ -273,15 +318,24 @@
  *         application/json:
  *           schema:
  *             $ref: '#/components/schemas/TemplateUpdateInput'
+ *         multipart/form-data:
+ *           schema:
+ *             $ref: '#/components/schemas/TemplateUpdateInput'
  *     responses:
  *       200:
  *         description: Template updated successfully
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/Template'
+ *               $ref: '#/components/schemas/TemplateUpdateSuccessResponse'
  *       400:
  *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/TemplateErrorResponse'
+ *       500:
+ *         description: Server error
  *         content:
  *           application/json:
  *             schema:
@@ -304,8 +358,20 @@
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/TemplateDeleteSuccessResponse'
+ *       400:
+ *         description: Invalid template ID
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/TemplateErrorResponse'
  *       404:
  *         description: Template not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/TemplateErrorResponse'
+ *       500:
+ *         description: Server error
  *         content:
  *           application/json:
  *             schema:

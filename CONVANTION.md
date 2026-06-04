@@ -32,6 +32,7 @@ when importing files, use the following convention
 | **@lib/**        | src/lib/\*            |
 | **@types/**      | src/types/\*          |
 | **@utils/**      | src/app/utils/\*      |
+| **@utils**       | src/app/utils/index\* |
 | **@config/**     | src/app/config/\*     |
 | **@modules/**    | src/app/modules/\*    |
 | **@middleware/** | src/app/middleware/\* |
