@@ -1,8 +1,8 @@
+import { successResponse } from '@/app/utils/successResponse';
+import { errorResponse } from '@utils/errorResponse';
 import type { Request, Response } from 'express';
 import * as galleryService from './gallery.service';
 import type { CreateGalleryBody, GalleryListQueryParams, UpdateGalleryBody } from './gallery.validation';
-import { successResponse } from '@/app/utils/successResponse';
-import errorResponse from '@/app/utils/errorResponse';
 
 export const createGallery = async (req: Request, res: Response) => {
     try {

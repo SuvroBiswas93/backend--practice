@@ -11,11 +11,11 @@ export interface UserContext {
     isEmailVerified: boolean;
     isActive: boolean;
     avatarUrl: string | null;
-    hotelId?: string;           // Hotel owner এর জন্য
-    hotelOwnerId?: string;      // Staff member এর জন্য
+    hotelId?: string; // Hotel owner এর জন্য
+    hotelOwnerId?: string; // Staff member এর জন্য
     staffRole?: 'ADMIN' | 'VIEWER' | 'RECEPTIONIST';
     staffStatus?: 'PENDING' | 'ACTIVE' | 'REVOKED';
-    permissions?: Record<string, string[]>;  // Custom permissions
+    permissions?: Record<string, string[]>; // Custom permissions
     planLimits?: {
         maxRooms: number;
         maxPhotosPerRoom: number;

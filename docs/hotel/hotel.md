@@ -54,20 +54,20 @@ All schema fields except `id`, `slug`, `createdAt`, and `updatedAt` are required
 
 ```json
 {
-  "name": "Grand Palace Hotel",
-  "description": "A luxurious 5-star hotel",
-  "addressId": "22222222-2222-4222-8222-222222222222",
-  "phone": "+8801700000000",
-  "email": "info@grandpalace.com",
-  "locationLat": 23.7937,
-  "locationLng": 90.4066,
-  "logoUrl": "https://cdn.example.com/logo.png",
-  "faviconUrl": "https://cdn.example.com/favicon.ico",
-  "templateId": "22222222-2222-4222-8222-222222222222",
-  "socialLinksId": "22222222-2222-4222-8222-222222222222",
-  "domainId": "22222222-2222-4222-8222-222222222222",
-  "subscriptionId": "22222222-2222-4222-8222-222222222222",
-  "themeId": "22222222-2222-4222-8222-222222222222"
+    "name": "Grand Palace Hotel",
+    "description": "A luxurious 5-star hotel",
+    "addressId": "22222222-2222-4222-8222-222222222222",
+    "phone": "+8801700000000",
+    "email": "info@grandpalace.com",
+    "locationLat": 23.7937,
+    "locationLng": 90.4066,
+    "logoUrl": "https://cdn.example.com/logo.png",
+    "faviconUrl": "https://cdn.example.com/favicon.ico",
+    "templateId": "22222222-2222-4222-8222-222222222222",
+    "socialLinksId": "22222222-2222-4222-8222-222222222222",
+    "domainId": "22222222-2222-4222-8222-222222222222",
+    "subscriptionId": "22222222-2222-4222-8222-222222222222",
+    "themeId": "22222222-2222-4222-8222-222222222222"
 }
 ```
 

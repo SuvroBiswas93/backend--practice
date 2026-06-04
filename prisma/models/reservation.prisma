@@ -52,7 +52,7 @@ model Reservation {
     notes     String? @db.Text
     promoCode String?
 
-    createdBy String  // userId or "GUEST"
+    createdBy String // userId or "GUEST"
     updatedBy String?
 
     // Relations
@@ -77,8 +77,6 @@ model Reservation {
 // ─── Reservation Room ─────────────────────────────────────────────────────────
 // Each row represents one room-type selection within a Reservation.
 // Physical rooms are only assigned at check-in via assignedRoomIds.
-
-
 
 // ─── Reservation Service (add-ons / extra charges) ───────────────────────────
 // Covers both pre-booked services (linked to HotelService catalogue) and

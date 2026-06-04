@@ -20,10 +20,10 @@ model User {
 
     // Relations
     staffMembers        StaffMember[]
-    userRoleAssignments UserRoleAssignment[]
-    address             Address?             @relation(fields: [addressId], references: [id])
+    userRoleAssignments RoleAssignment[]
+    address             Address?         @relation(fields: [addressId], references: [id])
 
-    @@index([email, status, role])
+    @@index(email)
     @@map("users")
 }
 

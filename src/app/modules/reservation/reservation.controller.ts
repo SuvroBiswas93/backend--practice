@@ -3,14 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 import { successResponse } from '@utils/successResponse';
 import { reservationService } from './reservation.service';
 
-import type {
-    CreateReservationInput,
-    UpdateReservationInput,
-    CancelReservationInput,
-    CheckInInput,
-    CheckOutInput,
-    ListReservationsQuery,
-} from './reservation.validation';
+import type { CreateReservationInput, UpdateReservationInput, CancelReservationInput, CheckInInput, CheckOutInput, ListReservationsQuery } from './reservation.validation';
 
 class ReservationController {
     /**

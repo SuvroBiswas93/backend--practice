@@ -72,21 +72,21 @@ Example:
 
 ```json
 {
-  "hotelId": "11111111-1111-4111-8111-111111111111",
-  "name": "Grand Ballroom",
-  "capacity": 500,
-  "supportedEventTypes": ["WEDDING", "CORPORATE", "CONFERENCE"],
-  "facilities": ["Stage", "Projector", "SoundSystem"],
-  "images": ["https://example.com/hall.jpg"],
-  "priceName": "Full day package",
-  "priceType": "PER_DAY",
-  "pricing": {
-    "basePrice": 1000,
-    "perDayPrice": 5000,
-    "currency": "USD"
-  },
-  "availabilityDate": "2026-06-10",
-  "availabilityStatus": "AVAILABLE"
+    "hotelId": "11111111-1111-4111-8111-111111111111",
+    "name": "Grand Ballroom",
+    "capacity": 500,
+    "supportedEventTypes": ["WEDDING", "CORPORATE", "CONFERENCE"],
+    "facilities": ["Stage", "Projector", "SoundSystem"],
+    "images": ["https://example.com/hall.jpg"],
+    "priceName": "Full day package",
+    "priceType": "PER_DAY",
+    "pricing": {
+        "basePrice": 1000,
+        "perDayPrice": 5000,
+        "currency": "USD"
+    },
+    "availabilityDate": "2026-06-10",
+    "availabilityStatus": "AVAILABLE"
 }
 ```
 

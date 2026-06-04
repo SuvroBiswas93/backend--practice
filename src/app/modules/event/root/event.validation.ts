@@ -3,10 +3,7 @@ import { z } from 'zod';
 const dateSchema = z.coerce.date();
 const uuidSchema = (name: string) => z.string().trim().uuid(`${name} must be a valid UUID`);
 const urlSchema = z.string().trim().url('Invalid URL');
-const optionalUrlSchema = z.preprocess(
-    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
-    urlSchema.nullable().optional(),
-);
+const optionalUrlSchema = z.preprocess((value) => (typeof value === 'string' && value.trim() === '' ? undefined : value), urlSchema.nullable().optional());
 
 export const eventIdSchema = z.object({
     id: z.string().trim().uuid('Event id must be a valid UUID'),

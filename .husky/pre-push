@@ -13,7 +13,7 @@ if ! git merge-base --is-ancestor origin/$TARGET_BRANCH HEAD; then
   echo "🔄 Auto-pulling latest changes from origin/$TARGET_BRANCH..."
 
   # Try to pull and rebase automatically
-  git pull --rebase origin $TARGET_BRANCH
+  git pull origin $TARGET_BRANCH
 
   if [ $? -ne 0 ]; then
     echo "❌ Auto-pull failed due to conflicts. Please resolve manually."

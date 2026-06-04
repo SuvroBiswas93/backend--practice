@@ -1,14 +1,8 @@
+import { successResponse } from '@/app/utils/successResponse';
+import { errorResponse } from '@utils';
 import type { Request, Response } from 'express';
 import { eventHallService } from './event-hall.service';
-import type {
-    CreateEventHallBody,
-    EventHallAvailabilityQueryParams,
-    EventHallListQueryParams,
-    EventHallSlugQueryParams,
-    UpdateEventHallBody,
-} from './event-hall.validation';
-import { successResponse } from '@/app/utils/successResponse';
-import errorResponse from '@/app/utils/errorResponse';
+import type { CreateEventHallBody, EventHallAvailabilityQueryParams, EventHallListQueryParams, EventHallSlugQueryParams, UpdateEventHallBody } from './event-hall.validation';
 
 export const createEventHall = async (req: Request, res: Response) => {
     try {
@@ -86,10 +80,7 @@ export const deleteEventHall = async (req: Request, res: Response) => {
 
 export const getEventHallAvailability = async (req: Request, res: Response) => {
     try {
-        const availability = await eventHallService.getEventHallAvailability(
-            req.params.id as string,
-            req.query as unknown as EventHallAvailabilityQueryParams,
-        );
+        const availability = await eventHallService.getEventHallAvailability(req.params.id as string, req.query as unknown as EventHallAvailabilityQueryParams);
 
         return successResponse(res, {
             message: 'Event hall availability fetched successfully',

@@ -1,31 +1,9 @@
 model Subscription {
-    id String @id @default(uuid())
-
-    userId String
-
-    stripeSubscriptionId String @unique
-    stripeCustomerId     String
-    stripePriceId        String
-
-    planTier PlanTier
-    status   SubscriptionStatus @default(TRIALING)
-
-    currentPeriodStart DateTime
-    currentPeriodEnd   DateTime
-    cancelAtPeriodEnd  Boolean   @default(false)
-    canceledAt         DateTime?
-
-    trialStart DateTime?
-    trialEnd   DateTime?
-
-    roomCount  Int @default(0)
-    photoCount Int @default(0)
-    staffCount Int @default(0)
-
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-
-    @@index([userId])
-    @@index([stripeSubscriptionId])
-    @@index([status])
+    id        String    @id @default(uuid())
+    planName  String
+    startDate DateTime
+    endDate   DateTime?
+    isActive  Boolean   @default(true)
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
 }

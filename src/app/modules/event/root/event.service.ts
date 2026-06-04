@@ -1,17 +1,8 @@
 import { prisma } from '@/lib/prisma';
 import type { Prisma } from '../../../../generated/prisma/client';
-import {
-    EventStatusName,
-    type CreateEventInput,
-    type EventListQuery,
-    type UpdateEventInput,
-} from './event.interface';
+import { EventStatusName, type CreateEventInput, type EventListQuery, type UpdateEventInput } from './event.interface';
 
-const activeConflictStatuses = [
-    EventStatusName.APPROVED,
-    EventStatusName.SCHEDULED,
-    EventStatusName.LIVE,
-];
+const activeConflictStatuses = [EventStatusName.APPROVED, EventStatusName.SCHEDULED, EventStatusName.LIVE];
 
 const eventInclude = {
     type: true,
@@ -142,12 +133,7 @@ const ensureHallCanHostEvent = async (hallId: string | null | undefined, capacit
     }
 };
 
-const ensureNoHallConflict = async (
-    hallId: string | null | undefined,
-    startDate: Date,
-    endDate: Date,
-    excludeEventId?: string
-) => {
+const ensureNoHallConflict = async (hallId: string | null | undefined, startDate: Date, endDate: Date, excludeEventId?: string) => {
     if (!hallId) return;
 
     const conflictingEvent = await prisma.event.findFirst({
@@ -229,9 +215,10 @@ export const getEvents = async (query: EventListQuery) => {
                 endDate: { gte: now },
                 status: { name: { in: [EventStatusName.SCHEDULED, EventStatusName.LIVE] } },
             }),
-            ...(!query.statusId && !query.live && {
-                status: { name: { not: EventStatusName.ARCHIVED } },
-            }),
+            ...(!query.statusId &&
+                !query.live && {
+                    status: { name: { not: EventStatusName.ARCHIVED } },
+                }),
         },
         include: eventInclude,
         orderBy: { startDate: 'asc' },
@@ -355,10 +342,7 @@ export const publishEvent = async (eventId: string) => {
         throw new Error('Event not found');
     }
 
-    if (
-        currentEvent.status.name !== EventStatusName.APPROVED &&
-        currentEvent.status.name !== EventStatusName.SCHEDULED
-    ) {
+    if (currentEvent.status.name !== EventStatusName.APPROVED && currentEvent.status.name !== EventStatusName.SCHEDULED) {
         throw new Error('Only approved events can be published');
     }
 

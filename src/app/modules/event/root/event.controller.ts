@@ -1,9 +1,9 @@
-import type { Request, Response } from 'express';
-import { eventService } from './event.service';
-import type { EventListQuery } from './event.interface';
-import type { CreateEventBody, UpdateEventBody } from './event.validation';
 import { successResponse } from '@/app/utils/successResponse';
-import errorResponse from '@/app/utils/errorResponse';
+import { errorResponse } from '@utils/errorResponse';
+import type { Request, Response } from 'express';
+import type { EventListQuery } from './event.interface';
+import { eventService } from './event.service';
+import type { CreateEventBody, UpdateEventBody } from './event.validation';
 
 export const createEvent = async (req: Request, res: Response) => {
     try {
@@ -103,12 +103,7 @@ export const archiveEvent = async (req: Request, res: Response) => {
     return updateEventStatus(req, res, eventService.archiveEvent, 'Event archived successfully');
 };
 
-const updateEventStatus = async (
-    req: Request,
-    res: Response,
-    handler: (eventId: string) => Promise<unknown>,
-    successMessage: string
-) => {
+const updateEventStatus = async (req: Request, res: Response, handler: (eventId: string) => Promise<unknown>, successMessage: string) => {
     try {
         const event = await handler(req.params.id as string);
 
