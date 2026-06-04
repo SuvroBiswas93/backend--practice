@@ -1,7 +1,7 @@
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@db';
 import type { Prisma } from '../../../../generated/prisma/client';
-import { AppError } from '@/app/utils/errors/AppError';
-import { EventStatus } from '@/app/modules/event/root/event.interface';
+import { AppError } from '@utils';
+import { EventStatus } from '@modules/event/root/event.interface';
 import {
     EventHallAvailabilityStatus,
     EventHallPriceType,

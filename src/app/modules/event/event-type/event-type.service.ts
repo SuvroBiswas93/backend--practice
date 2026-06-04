@@ -1,6 +1,6 @@
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@db';
 import type { CreateEventTypeInput, EventTypeListQuery, UpdateEventTypeInput } from './event-type.interface';
-import { AppError } from '@/app/utils/errors/AppError';
+import { AppError } from '@utils';
 
 const ensureUniqueName = async (name: string, excludeId?: string) => {
     const existing = await prisma.eventType.findUnique({

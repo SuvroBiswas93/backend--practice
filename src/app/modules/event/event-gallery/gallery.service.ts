@@ -1,6 +1,6 @@
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@db';
 import type { CreateEventGalleryInput, EventGalleryListQuery, UpdateEventGalleryInput } from './gallery.interface';
-import { AppError } from '@/app/utils/errors/AppError';
+import { AppError } from '@utils';
 
 const galleryInclude = {
     event: {

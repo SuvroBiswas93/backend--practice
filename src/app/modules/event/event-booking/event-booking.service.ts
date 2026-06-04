@@ -1,6 +1,6 @@
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@db';
 import { Prisma } from '../../../../generated/prisma/client';
-import { AppError } from '@/app/utils/errors/AppError';
+import { AppError } from '@utils';
 import {
     BookingStatusEnum,
     PaymentStatusEnum,

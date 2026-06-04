@@ -1,6 +1,6 @@
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@db';
 import type { Prisma } from '../../../../generated/prisma/client';
-import { AppError } from '@/app/utils/errors/AppError';
+import { AppError } from '@utils';
 import { EventStatusName, type CreateEventInput, type EventListQuery, type UpdateEventInput } from './event.interface';
 
 const activeConflictStatuses = [EventStatusName.APPROVED, EventStatusName.SCHEDULED, EventStatusName.LIVE];
