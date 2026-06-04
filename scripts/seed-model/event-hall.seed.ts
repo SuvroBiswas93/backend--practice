@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import { EventHallAvailabilityStatus, EventType } from '../../src/generated/prisma/enums';
+import { EventHallAvailabilityStatus, EventTypeV, PricingType } from '../../src/generated/prisma/enums';
 import { prisma } from '../../src/lib/prisma';
 
 interface SeedEventHallsOptions {
@@ -25,13 +25,16 @@ export const seedEventHalls = async (options: SeedEventHallsOptions) => {
                 update: {
                     name,
                     capacity: faker.number.int({ min: 100, max: 500 }),
-                    supportedEventTypes: [EventType.WEDDING, EventType.CONFERENCE, EventType.CORPORATE, EventType.BIRTHDAY],
+                    supportedEventTypes: [EventTypeV.WEDDING, EventTypeV.CONFERENCE, EventTypeV.CORPORATE, EventTypeV.BIRTHDAY],
                     facilities: [faker.company.buzzPhrase(), faker.company.buzzPhrase(), faker.company.buzzPhrase()],
+                    priceName: 'Standard Pricing',
+                    priceType: PricingType.PER_DAY,
                     pricing: {
                         basePrice: faker.number.int({ min: 1000, max: 5000 }),
                         hourlyPrice: faker.number.int({ min: 100, max: 500 }),
                         perDayPrice: faker.number.int({ min: 3000, max: 10000 }),
                     },
+                    availabilityDate: new Date(),
                     availabilityStatus: EventHallAvailabilityStatus.AVAILABLE,
                 },
                 create: {
@@ -39,13 +42,17 @@ export const seedEventHalls = async (options: SeedEventHallsOptions) => {
                     name,
                     slug: hallSlugs[index]!,
                     capacity: faker.number.int({ min: 100, max: 500 }),
-                    supportedEventTypes: [EventType.WEDDING, EventType.CONFERENCE, EventType.CORPORATE, EventType.BIRTHDAY],
+                    supportedEventTypes: [EventTypeV.WEDDING, EventTypeV.CONFERENCE, EventTypeV.CORPORATE, EventTypeV.BIRTHDAY],
                     facilities: [faker.company.buzzPhrase(), faker.company.buzzPhrase(), faker.company.buzzPhrase()],
+                    images: [],
+                    priceName: 'Standard Pricing',
+                    priceType: PricingType.PER_DAY,
                     pricing: {
                         basePrice: faker.number.int({ min: 1000, max: 5000 }),
                         hourlyPrice: faker.number.int({ min: 100, max: 500 }),
                         perDayPrice: faker.number.int({ min: 3000, max: 10000 }),
                     },
+                    availabilityDate: new Date(),
                     availabilityStatus: EventHallAvailabilityStatus.AVAILABLE,
                 },
             }),

@@ -1,5 +1,6 @@
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@db';
 import type { CreateEventGalleryInput, EventGalleryListQuery, UpdateEventGalleryInput } from './gallery.interface';
+import { AppError } from '@utils';
 
 const galleryInclude = {
     event: {
@@ -18,7 +19,7 @@ const ensureEventExists = async (eventId: string) => {
     });
 
     if (!event) {
-        throw new Error('Event not found');
+        throw new AppError(404, 'Event not found');
     }
 };
 
@@ -51,7 +52,7 @@ export const getGalleryById = async (galleryId: string) => {
     });
 
     if (!gallery) {
-        throw new Error('Gallery not found');
+        throw new AppError(404, 'Gallery not found');
     }
 
     return gallery;
