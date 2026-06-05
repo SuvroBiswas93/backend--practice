@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { EventType } from '@/app/modules/event/root/event.interface';
+import { EventTypeV } from '@/generated/prisma/enums';
 import { EventHallAvailabilityStatus, EventHallPriceType } from './event-hall.interface';
 
-const dateSchema = z.coerce.date();
+const uuidSchema = (name: string) => z.string().trim().uuid(`${name} must be a valid UUID`);
 
 export const eventHallIdSchema = z.object({
-    id: z.string().trim().uuid('Event hall id must be a valid UUID'),
+    id: uuidSchema('Event hall id'),
 });
 
 export const eventHallSlugSchema = z.object({
@@ -23,17 +23,18 @@ const pricingSchema = z
     .strict();
 
 const eventHallBodySchema = z.object({
-    hotelId: z.string().trim().uuid('Hotel id must be a valid UUID'),
+    hotelId: uuidSchema('Hotel id'),
     name: z.string().trim().min(3, 'Name must be at least 3 characters').max(160),
-    capacity: z.coerce.number().int().positive('Capacity must be greater than zero'),
-    supportedEventTypes: z.array(z.enum(EventType)).min(1, 'At least one supported event type is required'),
+    location: z.string().trim().max(255).optional(),
+    capacity: z.coerce.number().int().positive('Capacity must be greater than zero').optional(),
+    supportedEventTypes: z.array(z.nativeEnum(EventTypeV)).min(1, 'At least one supported event type is required'),
     facilities: z.array(z.string().trim().min(1).max(80)).default([]),
-    images: z.array(z.url()).default([]),
+    images: z.array(z.string().url()).default([]),
     priceName: z.string().trim().min(1).max(80),
-    priceType: z.enum(EventHallPriceType),
+    priceType: z.nativeEnum(EventHallPriceType),
     pricing: pricingSchema,
-    availabilityDate: dateSchema,
-    availabilityStatus: z.enum(EventHallAvailabilityStatus).optional(),
+    availabilityDate: z.coerce.date(),
+    availabilityStatus: z.nativeEnum(EventHallAvailabilityStatus).optional(),
 });
 
 export const createEventHallSchema = eventHallBodySchema;
@@ -41,19 +42,19 @@ export const createEventHallSchema = eventHallBodySchema;
 export const updateEventHallSchema = eventHallBodySchema.partial();
 
 export const eventHallListQuerySchema = z.object({
-    hotelId: z.string().trim().uuid('Hotel id must be a valid UUID').optional(),
-    availabilityStatus: z.enum(EventHallAvailabilityStatus).optional(),
-    eventType: z.enum(EventType).optional(),
+    hotelId: uuidSchema('Hotel id').optional(),
+    availabilityStatus: z.nativeEnum(EventHallAvailabilityStatus).optional(),
+    supportedEventType: z.nativeEnum(EventTypeV).optional(),
 });
 
 export const eventHallSlugQuerySchema = z.object({
-    hotelId: z.string().trim().uuid('Hotel id must be a valid UUID').optional(),
+    hotelId: uuidSchema('Hotel id').optional(),
 });
 
 export const eventHallAvailabilityQuerySchema = z
     .object({
-        startDate: dateSchema,
-        endDate: dateSchema,
+        startDate: z.coerce.date(),
+        endDate: z.coerce.date(),
     })
     .refine((data) => data.endDate > data.startDate, {
         path: ['endDate'],

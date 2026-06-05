@@ -1,4 +1,4 @@
-import { EventType } from '@/app/modules/event/root/event.interface';
+import { EventTypeV } from '@/generated/prisma/enums';
 
 export enum EventHallAvailabilityStatus {
     AVAILABLE = 'AVAILABLE',
@@ -24,8 +24,9 @@ export interface EventHallPricing {
 export interface CreateEventHallInput {
     hotelId: string;
     name: string;
-    capacity: number;
-    supportedEventTypes: EventType[];
+    location?: string;
+    capacity?: number;
+    supportedEventTypes: EventTypeV[];
     facilities?: string[];
     images?: string[];
     priceName: string;
@@ -38,8 +39,9 @@ export interface CreateEventHallInput {
 export interface UpdateEventHallInput {
     hotelId?: string;
     name?: string;
+    location?: string;
     capacity?: number;
-    supportedEventTypes?: EventType[];
+    supportedEventTypes?: EventTypeV[];
     facilities?: string[];
     images?: string[];
     priceName?: string;
@@ -52,7 +54,7 @@ export interface UpdateEventHallInput {
 export interface EventHallListQuery {
     hotelId?: string;
     availabilityStatus?: EventHallAvailabilityStatus;
-    eventType?: EventType;
+    supportedEventType?: EventTypeV;
 }
 
 export interface EventHallAvailabilityQuery {

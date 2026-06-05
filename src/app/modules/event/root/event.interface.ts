@@ -19,16 +19,6 @@ export enum EventType {
     OTHER = 'OTHER',
 }
 
-export enum EventStatus {
-    DRAFT = 'DRAFT',
-    PENDING_APPROVAL = 'PENDING_APPROVAL',
-    APPROVED = 'APPROVED',
-    SCHEDULED = 'SCHEDULED',
-    LIVE = 'LIVE',
-    COMPLETED = 'COMPLETED',
-    ARCHIVED = 'ARCHIVED',
-}
-
 export interface CreateEventInput {
     hallId?: string | null;
     title: string;

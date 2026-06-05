@@ -1,9 +1,8 @@
 import { prisma } from '@db';
 import { Prisma } from '../../../../generated/prisma/client';
 import { AppError } from '@utils';
+import { BookingStatus, PaymentStatus } from '@/generated/prisma/enums';
 import {
-    BookingStatusEnum,
-    PaymentStatusEnum,
     type CreateEventBookingInput,
     type EventBookingListQuery,
     type PaginatedEventBookingResponse,
@@ -28,7 +27,6 @@ const ensureEventExists = async (eventId: string) => {
             id: true,
             hotelId: true,
             capacity: true,
-            bookedSeats: true,
             status: true,
             startDate: true,
             title: true,
@@ -43,13 +41,25 @@ const ensureEventExists = async (eventId: string) => {
     return event;
 };
 
-const calculateAvailableSeats = (capacity: number, bookedSeats: number): number => {
+const calculateBookedSeats = async (eventId: string): Promise<number> => {
+    const result = await prisma.eventBooking.aggregate({
+        where: {
+            eventId,
+            bookingStatus: { not: BookingStatus.CANCELLED },
+        },
+        _sum: { seats: true },
+    });
+    return result._sum.seats ?? 0;
+};
+
+const calculateAvailableSeats = async (eventId: string, capacity: number): Promise<number> => {
+    const bookedSeats = await calculateBookedSeats(eventId);
     return capacity - bookedSeats;
 };
 
 const ensureSufficientSeats = async (eventId: string, requestedSeats: number): Promise<{ event: any; availableSeats: number }> => {
     const event = await ensureEventExists(eventId);
-    const availableSeats = calculateAvailableSeats(event.capacity, event.bookedSeats);
+    const availableSeats = await calculateAvailableSeats(eventId, event.capacity);
 
     if (availableSeats < requestedSeats) {
         throw new AppError(400, `Not enough seats available for this event. Available: ${availableSeats}, Requested: ${requestedSeats}`);
@@ -73,25 +83,6 @@ export const createEventBooking = async (data: CreateEventBookingInput) => {
     const unitPrice = event.ticketPrice;
     const totalPrice = unitPrice.toNumber() * data.seats;
 
-    // Atomically increment booked seats only if we have enough capacity
-    const updatedEvent = await prisma.event.updateMany({
-        where: {
-            id: data.eventId,
-            bookedSeats: {
-                lte: event.capacity - data.seats,
-            },
-        },
-        data: {
-            bookedSeats: {
-                increment: data.seats,
-            },
-        },
-    });
-
-    if (updatedEvent.count === 0) {
-        throw new AppError(400, 'Booking failed: Not enough seats available (race condition)');
-    }
-
     const createData: Prisma.EventBookingUncheckedCreateInput = {
         userId: data.userId,
         eventId: data.eventId,
@@ -99,21 +90,13 @@ export const createEventBooking = async (data: CreateEventBookingInput) => {
         seats: data.seats,
         unitPrice: unitPrice,
         totalPrice: new Prisma.Decimal(totalPrice),
-        paymentStatus: PaymentStatusEnum.PENDING,
-        bookingStatus: BookingStatusEnum.PENDING,
+        paymentStatus: PaymentStatus.PENDING,
+        bookingStatus: BookingStatus.PENDING,
     };
 
     const booking = await prisma.eventBooking.create({
         data: createData,
         include: {
-            user: {
-                select: {
-                    id: true,
-                    email: true,
-                    firstName: true,
-                    lastName: true,
-                },
-            },
             event: {
                 select: {
                     id: true,
@@ -146,14 +129,6 @@ export const getEventBookings = async (query: EventBookingListQuery): Promise<Pa
             skip,
             take: limit,
             include: {
-                user: {
-                    select: {
-                        id: true,
-                        email: true,
-                        firstName: true,
-                        lastName: true,
-                    },
-                },
                 event: {
                     select: {
                         id: true,
@@ -225,14 +200,6 @@ export const getEventBookingById = async (bookingId: string) => {
     const booking = await prisma.eventBooking.findUnique({
         where: { id: bookingId },
         include: {
-            user: {
-                select: {
-                    id: true,
-                    email: true,
-                    firstName: true,
-                    lastName: true,
-                },
-            },
             event: {
                 select: {
                     id: true,
@@ -272,35 +239,17 @@ export const cancelEventBooking = async (bookingId: string) => {
         throw new AppError(404, 'Booking not found');
     }
 
-    if (booking.bookingStatus === BookingStatusEnum.CANCELLED) {
+    if (booking.bookingStatus === BookingStatus.CANCELLED) {
         throw new AppError(400, 'Booking is already cancelled');
     }
-
-    // Decrement booked seats atomically
-    await prisma.event.update({
-        where: { id: booking.eventId },
-        data: {
-            bookedSeats: {
-                decrement: booking.seats,
-            },
-        },
-    });
 
     const updatedBooking = await prisma.eventBooking.update({
         where: { id: bookingId },
         data: {
-            bookingStatus: BookingStatusEnum.CANCELLED,
-            paymentStatus: PaymentStatusEnum.REFUNDED,
+            bookingStatus: BookingStatus.CANCELLED,
+            paymentStatus: PaymentStatus.REFUNDED,
         },
         include: {
-            user: {
-                select: {
-                    id: true,
-                    email: true,
-                    firstName: true,
-                    lastName: true,
-                },
-            },
             event: {
                 select: {
                     id: true,
@@ -327,26 +276,18 @@ export const confirmEventBooking = async (bookingId: string, paymentRef?: string
         throw new AppError(404, 'Booking not found');
     }
 
-    if (booking.bookingStatus === BookingStatusEnum.CONFIRMED) {
+    if (booking.bookingStatus === BookingStatus.CONFIRMED) {
         throw new AppError(400, 'Booking is already confirmed');
     }
 
     const updatedBooking = await prisma.eventBooking.update({
         where: { id: bookingId },
         data: {
-            bookingStatus: BookingStatusEnum.CONFIRMED,
-            paymentStatus: PaymentStatusEnum.PAID,
+            bookingStatus: BookingStatus.CONFIRMED,
+            paymentStatus: PaymentStatus.PAID,
             paymentRef: paymentRef ?? undefined,
         },
         include: {
-            user: {
-                select: {
-                    id: true,
-                    email: true,
-                    firstName: true,
-                    lastName: true,
-                },
-            },
             event: {
                 select: {
                     id: true,
@@ -378,14 +319,6 @@ export const updateEventBookingPaymentStatus = async (bookingId: string, data: U
         where: { id: bookingId },
         data: updateData,
         include: {
-            user: {
-                select: {
-                    id: true,
-                    email: true,
-                    firstName: true,
-                    lastName: true,
-                },
-            },
             event: {
                 select: {
                     id: true,

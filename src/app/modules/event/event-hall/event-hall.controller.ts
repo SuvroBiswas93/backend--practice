@@ -38,6 +38,19 @@ export const getEventHallBySlug = asyncHandler(async (req: Request, res: Respons
     });
 });
 
+export const getEventHallById = asyncHandler(async (req: Request, res: Response) => {
+    const hall = await eventHallService.getEventHallById(req.params.id as string);
+
+    if (!hall) {
+        throw new AppError(404, 'Event hall not found');
+    }
+
+    return successResponse(res, {
+        message: 'Event hall fetched successfully',
+        data: hall,
+    });
+});
+
 export const updateEventHall = asyncHandler(async (req: Request, res: Response) => {
     const hall = await eventHallService.updateEventHall(req.params.id as string, req.body as UpdateEventHallBody);
 
