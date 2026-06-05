@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 
 import { StatusCodes } from 'http-status-codes';
 
-import { successResponse } from '@utils/successResponse';
+import { successResponse } from '@utils';
 import { availabilityService } from './availability.service';
 
 import type { BlockDatesDto, CalendarQueryDto, RoomAvailabilityQueryDto, RoomIdParamDto, SearchAvailabilityDto, SetDatePriceDto, UnblockDatesDto } from './availability.validation';

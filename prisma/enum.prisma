@@ -1,3 +1,10 @@
+enum AvailabilityStatus {
+    AVAILABLE
+    BLOCKED
+    MAINTENANCE
+    RESERVED
+}
+
 enum AmenityCategory {
     ROOM
     BATHROOM
@@ -8,16 +15,6 @@ enum AmenityCategory {
     WELLNESS
     BUSINESS
     ACCESSIBILITY
-}
-
-enum AvailabilityType {
-    ROOM
-    EVENT_HALL
-    OUTLET
-    HOTEL_SERVICE
-    ROOM_TYPE
-    RATE_PLAN
-    RESTAURANT
 }
 
 enum UserRole {
@@ -36,54 +33,7 @@ enum UserStatus {
     ACTIVE
     INACTIVE
     SUSPENDED
-    PENDING_VERIFICATION
-}
-
-enum PlanTier {
-    STARTER
-    PRO
-    ENTERPRISE
-}
-
-enum HousekeepingStatus {
-    CLEAN
-    DIRTY
-    INSPECTED
-    OUT_OF_SERVICE
-}
-
-enum RoomBedType {
-    SINGLE
-    DOUBLE
-    QUEEN
-    KING
-    TWIN
-    FAMILY
-    SUITE
-}
-
-enum RoomStatus {
-    ACTIVE
-    INACTIVE
-}
-
-enum FacilityType {
-    POOL
-    SPA
-    GYM
-    PARKING
-    WIFI
-    RESTAURANT
-    BAR
-    BUSINESS_CENTER
-    CONFERENCE_ROOM
-    OTHER
-}
-
-enum FacilityAvailabilityStatus {
-    AVAILABLE
-    UNAVAILABLE
-    MAINTENANCE
+    PENDING
 }
 
 enum GalleryType {
@@ -93,12 +43,8 @@ enum GalleryType {
     EVENT
 }
 
-enum MediaType {
-    IMAGE
-    VIDEO
-}
-
 enum HotelStatus {
+    PENDING
     ACTIVE
     INACTIVE
     SUSPENDED
@@ -122,53 +68,13 @@ enum BookingStatus {
     REFUNDED
 }
 
-enum EventTypeV {
-    WEDDING
-    CORPORATE
-    CONCERT
-    BIRTHDAY
-    CONFERENCE
-    POOL_PARTY
-    LIVE_EVENT
-    OTHER
-}
-
-enum EventStatusV {
-    DRAFT
-    PENDING_APPROVAL
-    APPROVED
-    SCHEDULED
-    LIVE
-    COMPLETED
-    ARCHIVED
-}
-
-enum EventHallAvailabilityStatus {
-    AVAILABLE
-    MAINTENANCE
-    CLOSED
-}
-
 enum PricingType {
     FREE
-    PER_HOUR
-    PER_SLOT
-    PER_DAY
-}
-
-enum SubscriptionStatus {
-    ACTIVE
-    CANCELLED
-    PAST_DUE
-    UNPAID
-    TRIALING
-    PAUSED
-}
-
-enum PaymentType {
-    CHARGE
-    REFUND
-    ADJUSTMENT
+    HOURLY
+    HALF_DAY
+    DAILY
+    WEEKEND
+    CUSTOM
 }
 
 enum TableStatus {
@@ -217,13 +123,6 @@ enum OrderItemStatus {
     VOIDED
 }
 
-enum KitchenTicketStatus {
-    PENDING
-    COOKING
-    READY
-    SERVED
-}
-
 enum InvoiceStatus {
     UNPAID
     PARTIALLY_PAID
@@ -236,11 +135,4 @@ enum RestaurantPaymentMethod {
     CARD
     MOBILE_BANKING
     ONLINE
-}
-
-enum StockMovementType {
-    PURCHASE_IN
-    WASTE_OUT
-    RECIPE_OUT
-    ADJUSTMENT
 }
