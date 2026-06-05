@@ -9,6 +9,7 @@ const getUserId = (req: Request): string => {
 };
 
 export const createInvoiceHandler = async (req: Request, res: Response) => {
+
     try {
         const invoice = await createInvoice(req.body as CreateInvoiceInput);
 

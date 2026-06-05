@@ -21,7 +21,9 @@ model User {
     // Relations
     staffMembers        StaffMember[]
     userRoleAssignments RoleAssignment[]
-    address             Address?         @relation(fields: [addressId], references: [id])
+    address             Address?            @relation(fields: [addressId], references: [id])
+    restaurantPayments  RestaurantPayment[] @relation("PaymentCreator")
+    restaurantOrders    RestaurantOrder[]   @relation("OrderCreator")
 
     @@index(email)
     @@map("users")

@@ -4,7 +4,6 @@ export interface CreateInvoiceInput {
 
 export interface CreatePaymentInput {
     invoiceId: string;
-    paymentMethod: string;
-    amount: number;
-    providerReference?: string | null;
+    paymentMethod: 'CASH' | 'CARD' | 'MOBILE_BANKING' | 'ONLINE';
+    amount: string;
 }
