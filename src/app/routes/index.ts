@@ -6,6 +6,7 @@ import rbacRouter from '@modules/rbac/rbac.routes';
 import restaurantRouter from '@modules/restaurant/restaurant.routes';
 import roomRouter from '@modules/room/room.routes';
 import templateRouter from '@modules/template/template.routes';
+import paymentRouter from '@modules/payment/payment.routes.js';
 import express from 'express';
 
 const router: express.Router = express.Router();
@@ -38,6 +39,10 @@ const routes = [
     {
         path: '/templates',
         route: templateRouter,
+    },
+    {
+        path: '/payments',
+        route: paymentRouter,
     },
     {
         path: '/restaurants',
