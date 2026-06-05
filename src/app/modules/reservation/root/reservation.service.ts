@@ -1,0 +1,251 @@
+import { prisma } from '@/lib/prisma';
+import type { Prisma } from '@/generated/prisma/client';
+import type { ReservationListQuery, UpdateReservationInput, UpdateReservationStatusInput } from './reservation.interface';
+
+// ─── Shared include block for full reservation details ────────────────────────
+
+const reservationInclude = {
+    guest: {
+        select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            phone: true,
+            nationality: true,
+        },
+    },
+    reservationRooms: {
+        include: {
+            room: {
+                select: {
+                    id: true,
+                    number: true,
+                    floor: true,
+                    roomType: {
+                        select: {
+                            id: true,
+                            name: true,
+                        },
+                    },
+                },
+            },
+        },
+    },
+    children: true,
+    currencies: true,
+    payments: {
+        select: {
+            id: true,
+            amount: true,
+            currency: true,
+            status: true,
+            createdAt: true,
+        },
+    },
+    services: {
+        include: {
+            hotelService: {
+                select: {
+                    id: true,
+                    name: true,
+                    category: true,
+                },
+            },
+        },
+    },
+    couponCode: {
+        select: {
+            id: true,
+        },
+    },
+} satisfies Prisma.ReservationInclude;
+
+// ─── Get All Reservations ─────────────────────────────────────────────────────
+
+export const getReservations = async (query: ReservationListQuery & { page?: number; limit?: number; search?: string }) => {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const skip = (page - 1) * limit;
+
+    const whereConditions: Prisma.ReservationWhereInput = {
+        deletedAt: null,
+        ...(query.guestId && { guestId: query.guestId }),
+        ...(query.status && { status: query.status }),
+        ...(query.search && {
+            OR: [
+                { guest: { firstName: { contains: query.search, mode: 'insensitive' } } },
+                { guest: { lastName: { contains: query.search, mode: 'insensitive' } } },
+                { guest: { email: { contains: query.search, mode: 'insensitive' } } },
+                { status: { contains: query.search, mode: 'insensitive' } },
+            ],
+        }),
+    };
+
+    const [reservations, total] = await Promise.all([
+        prisma.reservation.findMany({
+            where: whereConditions,
+            include: {
+                guest: {
+                    select: {
+                        id: true,
+                        firstName: true,
+                        lastName: true,
+                        email: true,
+                        phone: true,
+                    },
+                },
+                reservationRooms: {
+                    select: {
+                        id: true,
+                        pricePerNight: true,
+                        adults: true,
+                        children: true,
+                    },
+                },
+                payments: {
+                    select: {
+                        id: true,
+                        amount: true,
+                        status: true,
+                    },
+                },
+            },
+            skip,
+            take: limit,
+            orderBy: { createdAt: 'desc' },
+        }),
+        prisma.reservation.count({ where: whereConditions }),
+    ]);
+
+    return {
+        data: reservations,
+        pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit),
+        },
+    };
+};
+
+// ─── Get Reservation by ID ────────────────────────────────────────────────────
+
+export const getReservationById = async (reservationId: string) => {
+    return prisma.reservation.findFirst({
+        where: {
+            id: reservationId,
+            deletedAt: null,
+        },
+        include: reservationInclude,
+    });
+};
+
+// ─── Update Reservation ───────────────────────────────────────────────────────
+
+export const updateReservation = async (reservationId: string, data: UpdateReservationInput) => {
+    const reservation = await prisma.reservation.findFirst({
+        where: { id: reservationId, deletedAt: null },
+        select: { id: true, status: true },
+    });
+
+    if (!reservation) {
+        throw new Error('Reservation not found');
+    }
+
+    // Prevent update on terminal statuses
+    if (['CANCELLED', 'CHECKED_OUT', 'REFUNDED', 'NO_SHOW'].includes(reservation.status)) {
+        throw new Error(`Cannot update a reservation with status "${reservation.status}"`);
+    }
+
+    const updateData: Prisma.ReservationUncheckedUpdateInput = {
+        ...(data.guestCount !== undefined && { guestCount: data.guestCount }),
+        ...(data.discountAmount !== undefined && { discountAmount: data.discountAmount }),
+        ...(data.specialRequests !== undefined && { specialRequests: data.specialRequests }),
+        ...(data.subtotal !== undefined && { subtotal: data.subtotal }),
+        ...(data.couponCodeId !== undefined && { couponCodeId: data.couponCodeId }),
+        ...(data.totalPrice !== undefined && { totalPrice: data.totalPrice }),
+        ...(data.status !== undefined && { status: data.status }),
+        ...(data.paymentType !== undefined && { paymentType: data.paymentType }),
+        ...(data.cancelledAt !== undefined && { cancelledAt: new Date(data.cancelledAt) }),
+        ...(data.cancelledByUserId !== undefined && { cancelledByUserId: data.cancelledByUserId }),
+        ...(data.cancellationReason !== undefined && { cancellationReason: data.cancellationReason }),
+        ...(data.currencyId !== undefined && { currencyId: data.currencyId }),
+    };
+
+    return prisma.reservation.update({
+        where: { id: reservationId },
+        data: updateData,
+        include: reservationInclude,
+    });
+};
+
+// ─── Update Reservation Status ────────────────────────────────────────────────
+
+export const updateReservationStatus = async (reservationId: string, data: UpdateReservationStatusInput) => {
+    const reservation = await prisma.reservation.findFirst({
+        where: { id: reservationId, deletedAt: null },
+        select: { id: true, status: true },
+    });
+
+    if (!reservation) {
+        throw new Error('Reservation not found');
+    }
+
+    // Status transition guard
+    const terminalStatuses = ['CANCELLED', 'CHECKED_OUT', 'REFUNDED', 'NO_SHOW'];
+    if (terminalStatuses.includes(reservation.status)) {
+        throw new Error(`Cannot change status from "${reservation.status}"`);
+    }
+
+    const isCancellation = data.status === 'CANCELLED';
+
+    if (isCancellation && !data.cancellationReason) {
+        throw new Error('Cancellation reason is required when cancelling a reservation');
+    }
+
+    return prisma.reservation.update({
+        where: { id: reservationId },
+        data: {
+            status: data.status,
+            ...(isCancellation && {
+                cancelledAt: data.cancelledAt ? new Date(data.cancelledAt) : new Date(),
+                cancelledByUserId: data.cancelledByUserId,
+                cancellationReason: data.cancellationReason,
+            }),
+        },
+        include: reservationInclude,
+    });
+};
+
+// ─── Soft Delete Reservation ──────────────────────────────────────────────────
+
+export const deleteReservation = async (reservationId: string) => {
+    const reservation = await prisma.reservation.findFirst({
+        where: { id: reservationId, deletedAt: null },
+        select: { id: true, status: true },
+    });
+
+    if (!reservation) {
+        throw new Error('Reservation not found');
+    }
+
+    if (reservation.status === 'CHECKED_IN') {
+        throw new Error('Cannot delete a reservation that is currently checked in');
+    }
+
+    await prisma.reservation.update({
+        where: { id: reservationId },
+        data: { deletedAt: new Date() },
+    });
+};
+
+// ─── Service Object ───────────────────────────────────────────────────────────
+
+export const reservationService = {
+    getReservations,
+    getReservationById,
+    updateReservation,
+    updateReservationStatus,
+    deleteReservation,
+};

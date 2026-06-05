@@ -26,8 +26,7 @@ model Hotel {
     socialLinks   SocialLink?    @relation(fields: [socialLinksId], references: [id])
     domain        Domain?        @relation(fields: [domainId], references: [id])
     theme         Theme?         @relation(fields: [themeId], references: [id])
-    guests        Guest[]
-    reservations  Reservation[]
+    // reservations  Reservation[]
     hotelServices HotelService[]
     staffMembers  StaffMember[]
     images        Image[]
@@ -41,6 +40,28 @@ model Hotel {
     eventStatuses EventStatus[]
     events        Event[]
     organizers    Organizer[]
+}
+
+model HotelService {
+    id      String @id @default(uuid())
+    hotelId String
+    hotel   Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+    name        String
+    description String? @db.Text
+    category    String? // e.g. "SPA", "DINING", "TRANSPORT", "WELLNESS"
+    price       Decimal @db.Decimal(10, 2)
+    isActive    Boolean @default(true)
+
+    // Relations
+    reservationServices ReservationService[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([hotelId])
+    @@index([hotelId, isActive])
+    @@map("hotel_services")
 }
 
 model HotelAmenity {
