@@ -1,6 +1,6 @@
 /** @swagger
  * tags:
- *   name: Event Statuses
+ *   name: Event Status
  *   description: Event status management APIs
  *
  * components:
@@ -68,10 +68,10 @@
  */
 
 /** @swagger
- * /event-statuses:
+ * /events/status:
  *   post:
  *     summary: Create an event status
- *     tags: [Event Statuses]
+ *     tags: [Event Status]
  *     requestBody:
  *       required: true
  *       content:
@@ -85,7 +85,7 @@
  *         description: Event status with this name already exists
  *   get:
  *     summary: List event statuses
- *     tags: [Event Statuses]
+ *     tags: [Event Status]
  *     parameters:
  *       - in: query
  *         name: search
@@ -98,10 +98,10 @@
  */
 
 /** @swagger
- * /event-statuses/{id}:
+ * /events/status/{id}:
  *   get:
  *     summary: Get event status by id
- *     tags: [Event Statuses]
+ *     tags: [Event Status]
  *     parameters:
  *       - in: path
  *         name: id
@@ -116,7 +116,7 @@
  *         description: Event status not found
  *   patch:
  *     summary: Update an event status
- *     tags: [Event Statuses]
+ *     tags: [Event Status]
  *     parameters:
  *       - in: path
  *         name: id
@@ -139,7 +139,7 @@
  *         description: Event status not found
  *   delete:
  *     summary: Delete an event status
- *     tags: [Event Statuses]
+ *     tags: [Event Status]
  *     parameters:
  *       - in: path
  *         name: id

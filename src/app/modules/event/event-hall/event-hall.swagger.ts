@@ -263,7 +263,7 @@
  */
 
 /** @swagger
- * /event-halls:
+ * /events/halls:
  *   post:
  *     summary: Create an event hall
  *     description: Creates a hotel event hall. The service verifies that the hotel exists, generates a slug from the hall name, and keeps the slug unique per hotel.
@@ -327,7 +327,7 @@
  */
 
 /** @swagger
- * /event-halls/{id}/availability:
+ * /events/halls/{id}/availability:
  *   get:
  *     summary: Check event hall availability
  *     description: Checks whether a hall is AVAILABLE and has no active overlapping APPROVED, SCHEDULED, or LIVE events in the requested date range.
@@ -370,7 +370,7 @@
  */
 
 /** @swagger
- * /event-halls/{slug}:
+ * /events/halls/{slug}:
  *   get:
  *     summary: Get event hall by slug
  *     description: Returns an event hall by slug. Pass hotelId as a query parameter when multiple hotels may have the same hall slug.
@@ -412,7 +412,7 @@
  */
 
 /** @swagger
- * /event-halls/{id}:
+ * /events/halls/{id}:
  *   patch:
  *     summary: Update an event hall
  *     description: Updates an event hall by id. The service verifies hotel existence, slug uniqueness, and prevents reducing capacity below active assigned event capacity.
