@@ -109,10 +109,10 @@ export const users = async () => {
                             role: role ?? UserRole.HOTEL_RECEPTIONIST,
                         },
                     },
-                    userRoleAssignments: {
+                    roleAssignments: {
                         create: {
-                            hotel: { connect: { id: hotel[0]!.id } },
-                            role: { connect: { name: role ?? UserRole.VIEWER } },
+                            hotelId: hotel[0]!.id,
+                            roleId: role ?? UserRole.VIEWER,
                         },
                     },
                 },

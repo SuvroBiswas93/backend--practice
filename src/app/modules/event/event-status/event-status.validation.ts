@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const uuidSchema = (name: string) => z.string().trim().uuid(`${name} must be a valid UUID`);
+const uuidSchema = (name: string) => z.uuid(`${name} must be a valid UUID`);
 
 export const eventStatusIdSchema = z.object({
     id: uuidSchema('Event status id'),

@@ -7,7 +7,7 @@ import bcrypt from 'bcrypt';
 const SUPER_ADMIN_PASSWORD = env.SUPER_ADMIN_PASSWORD || 'Admin@123';
 
 const superAdmin = async () => {
-    const dbRole = await prisma.role.findUnique({ where: { name: UserRole.SUPER_ADMIN } });
+    const dbRole = await prisma.role.findFirst({ where: { name: UserRole.SUPER_ADMIN } });
     if (!dbRole) {
         throw new Error('SUPER_ADMIN role not found');
     }

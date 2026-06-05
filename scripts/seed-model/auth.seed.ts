@@ -16,7 +16,7 @@ export async function seedHotelAuthRoles() {
 
     for (const name of roles) {
         await prisma.role.upsert({
-            where: { name },
+            where: { id: name },
             update: {},
             create: { name },
         });
@@ -52,7 +52,7 @@ export async function seedAuthPermissions() {
     });
 
     await prisma.role.upsert({
-        where: { name: UserRole.SUPER_ADMIN },
+        where: { id: UserRole.SUPER_ADMIN },
         update: {},
         create: {
             name: UserRole.SUPER_ADMIN,

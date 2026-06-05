@@ -1,6 +1,6 @@
 import { prisma } from '@db';
-import type { CreateEventStatusInput, EventStatusListQuery, UpdateEventStatusInput } from './event-status.interface';
 import { AppError } from '@utils';
+import type { CreateEventStatusInput, EventStatusListQuery, UpdateEventStatusInput } from './event-status.interface';
 
 const ensureHotelExists = async (hotelId: string) => {
     const hotel = await prisma.hotel.findUnique({
@@ -46,6 +46,8 @@ export const createEventStatus = async (data: CreateEventStatusInput) => {
 };
 
 export const getEventStatuses = async (query: EventStatusListQuery) => {
+    console.log('🚀 ~ getEventStatuses ~ query:', query);
+
     return prisma.eventStatus.findMany({
         where: {
             ...(query.hotelId && { hotelId: query.hotelId }),
