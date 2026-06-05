@@ -1,23 +1,43 @@
 import { Router } from 'express';
-import { validateRequest } from '@/app/middleware/zodValidation';
-import { createRoomSchema, updateRoomSchema, roomIdParamsSchema, toggleRoomStatusSchema } from './room.validation.js';
-import { createRoomHandler, getAllRoomsHandler, getRoomByIdHandler, updateRoomHandler, toggleRoomStatusHandler } from './room.controller.js';
+import { validateRequest as v } from '@/app/middleware/zodValidation';
+import { uploadRoomImage } from './room.constants';
+import {
+    createRoomTypeSchema, updateRoomTypeSchema, roomTypeIdParamsSchema,
+    amenityIdParamsSchema, createRoomSchema, updateRoomSchema, roomIdParamsSchema, imageIdParamsSchema,
+} from './room.validation.js';
+import {
+    createRoomTypeHandler, getRoomTypesHandler, getRoomTypeByIdHandler, updateRoomTypeHandler,
+    deleteRoomTypeHandler, listAmenitiesHandler, addAmenityToRoomTypeHandler, removeAmenityFromRoomTypeHandler,
+    createRoomHandler, getRoomsByTypeHandler, getRoomByIdHandler, updateRoomHandler,
+    deleteRoomHandler, uploadRoomImageHandler, getRoomImagesHandler, deleteRoomImageHandler,
+} from './room.controller.js';
 
 const router: Router = Router();
 
-// POST /api/v1/rooms — Create a new room (validates request body)
-router.post('/', validateRequest(createRoomSchema), createRoomHandler);
+// ─── RoomType CRUD ──────────────────────────────────────────────────────────
+router.post('/room-types', v(createRoomTypeSchema), createRoomTypeHandler);
+router.get('/room-types', getRoomTypesHandler);
+router.get('/room-types/:id', v(roomTypeIdParamsSchema, 'params'), getRoomTypeByIdHandler);
+router.put('/room-types/:id', v(roomTypeIdParamsSchema, 'params'), v(updateRoomTypeSchema), updateRoomTypeHandler);
+router.delete('/room-types/:id', v(roomTypeIdParamsSchema, 'params'), deleteRoomTypeHandler);
 
-// GET /api/v1/rooms — List all active rooms for the current hotel
-router.get('/', getAllRoomsHandler);
+// ─── RoomType Amenities ────────────────────────────────────────────────────
+router.get('/amenities', listAmenitiesHandler);
+router.post('/room-types/:id/amenities/:amenityId', v(amenityIdParamsSchema, 'params'), addAmenityToRoomTypeHandler);
+router.delete('/room-types/:id/amenities/:amenityId', v(amenityIdParamsSchema, 'params'), removeAmenityFromRoomTypeHandler);
 
-// GET /api/v1/rooms/:id — Get a single room by ID (validates param UUID format)
-router.get('/:id', validateRequest({ params: roomIdParamsSchema }), getRoomByIdHandler);
+// ─── Room CRUD ─────────────────────────────────────────────────────────────
+router.post('/room-types/:id/rooms', v(roomTypeIdParamsSchema, 'params'), v(createRoomSchema), createRoomHandler);
+router.get('/room-types/:id/rooms', v(roomTypeIdParamsSchema, 'params'), getRoomsByTypeHandler);
 
-// PUT /api/v1/rooms/:id — Full or partial update of a room
-router.put('/:id', validateRequest({ params: roomIdParamsSchema }), validateRequest(updateRoomSchema), updateRoomHandler);
+// ─── Individual Room ───────────────────────────────────────────────────────
+router.get('/room/:id', v(roomIdParamsSchema, 'params'), getRoomByIdHandler);
+router.put('/room/:id', v(roomIdParamsSchema, 'params'), v(updateRoomSchema), updateRoomHandler);
+router.delete('/room/:id', v(roomIdParamsSchema, 'params'), deleteRoomHandler);
 
-// PATCH /api/v1/rooms/:id/status — Update room status (ACTIVE/INACTIVE)
-router.patch('/:id/status', validateRequest({ params: roomIdParamsSchema, body: toggleRoomStatusSchema }), toggleRoomStatusHandler);
+// ─── Room Images ───────────────────────────────────────────────────────────
+router.get('/room/:id/images', v(roomIdParamsSchema, 'params'), getRoomImagesHandler);
+router.post('/room/:id/images', v(roomIdParamsSchema, 'params'), uploadRoomImage.single('image'), uploadRoomImageHandler);
+router.delete('/room/:id/images/:imageId', v(imageIdParamsSchema, 'params'), deleteRoomImageHandler);
 
 export default router;
