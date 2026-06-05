@@ -6,7 +6,7 @@ import { createMenuCategory, createMenuItem, getMenuCategories, getMenuItemsByCa
 
 export const createMenuCategoryHandler = async (req: Request, res: Response) => {
     try {
-        const category = await createMenuCategory(req.params.outletId as string, req.body as CreateMenuCategoryInput);
+        const category = await createMenuCategory(req.body as CreateMenuCategoryInput);
 
         return successResponse(res, {
             statusCode: 201,
@@ -20,7 +20,7 @@ export const createMenuCategoryHandler = async (req: Request, res: Response) => 
 
 export const getMenuCategoriesHandler = async (req: Request, res: Response) => {
     try {
-        const categories = await getMenuCategories(req.params.outletId as string);
+        const categories = await getMenuCategories();
 
         return successResponse(res, {
             message: 'Menu categories fetched successfully',

@@ -1,11 +1,9 @@
 export interface CreateReservationInput {
-    outletId: string;
     tableId?: string | null;
     customerName: string;
     phone: string;
     reservationTime: string;
     guestCount: number;
-    notes?: string | null;
 }
 
 export interface UpdateReservationInput {
@@ -15,5 +13,4 @@ export interface UpdateReservationInput {
     reservationTime?: string;
     guestCount?: number;
     status?: string;
-    notes?: string | null;
 }

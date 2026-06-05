@@ -1,16 +1,16 @@
 import { validateRequest } from '@/app/middleware/zodValidation';
 import { Router } from 'express';
 import { createMenuCategoryHandler, createMenuItemHandler, getMenuCategoriesHandler, getMenuItemsHandler, updateMenuItemHandler } from './menu.controller.js';
-import { createMenuCategorySchema, createMenuItemSchema, getMenuCategoriesParamsSchema, itemIdParamsSchema, updateMenuItemSchema } from './menu.validation.js';
+import { createMenuCategorySchema, createMenuItemSchema, itemIdParamsSchema, updateMenuItemSchema } from './menu.validation.js';
 
 const router: Router = Router();
 
 // --- Categories ---
-// POST /api/v1/restaurant/outlets/:outletId/categories
-router.post('/outlets/:outletId/categories', validateRequest(createMenuCategorySchema), createMenuCategoryHandler);
+// POST /api/v1/restaurant/categories
+router.post('/categories', validateRequest(createMenuCategorySchema), createMenuCategoryHandler);
 
-// GET /api/v1/restaurant/outlets/:outletId/categories
-router.get('/outlets/:outletId/categories', validateRequest({ params: getMenuCategoriesParamsSchema }), getMenuCategoriesHandler);
+// GET /api/v1/restaurant/categories
+router.get('/categories', getMenuCategoriesHandler);
 
 // --- Items ---
 // POST /api/v1/restaurant/menu-items
