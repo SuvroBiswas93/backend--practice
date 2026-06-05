@@ -1,3 +1,10 @@
+enum RoomAvailabilityStatus {
+    AVAILABLE
+    BOOKED
+    BLOCKED
+    MAINTENANCE
+}
+
 enum AvailabilityStatus {
     AVAILABLE
     BLOCKED
