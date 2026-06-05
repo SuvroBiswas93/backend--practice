@@ -6,10 +6,10 @@ import { authenticate } from '@/app/middleware/authenticate';
 
 const router: Router = express.Router();
 
-router.post('/', authenticate, validateRequest(createEventTypeSchema), createEventType);
-router.get('/', authenticate, validateRequest({ query: eventTypeListQuerySchema }), getEventTypes);
-router.get('/:id', authenticate, validateRequest({ params: eventTypeIdSchema }), getEventTypeById);
-router.patch('/:id', authenticate, validateRequest({ params: eventTypeIdSchema, body: updateEventTypeSchema }), updateEventType);
-router.delete('/:id', authenticate, validateRequest({ params: eventTypeIdSchema }), deleteEventType);
+router.post('/', validateRequest(createEventTypeSchema), createEventType);
+router.get('/', validateRequest({ query: eventTypeListQuerySchema }), getEventTypes);
+router.get('/:id', validateRequest({ params: eventTypeIdSchema }), getEventTypeById);
+router.patch('/:id', validateRequest({ params: eventTypeIdSchema, body: updateEventTypeSchema }), updateEventType);
+router.delete('/:id',validateRequest({ params: eventTypeIdSchema }), deleteEventType);
 
 export default router;

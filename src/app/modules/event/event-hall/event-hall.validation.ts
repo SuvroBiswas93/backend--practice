@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { EventTypeV } from '@/generated/prisma/enums';
 import { EventHallAvailabilityStatus, EventHallPriceType } from './event-hall.interface';
 
 const uuidSchema = (name: string) => z.string().trim().uuid(`${name} must be a valid UUID`);
@@ -27,7 +26,7 @@ const eventHallBodySchema = z.object({
     name: z.string().trim().min(3, 'Name must be at least 3 characters').max(160),
     location: z.string().trim().max(255).optional(),
     capacity: z.coerce.number().int().positive('Capacity must be greater than zero').optional(),
-    supportedEventTypes: z.array(z.nativeEnum(EventTypeV)).min(1, 'At least one supported event type is required'),
+    supportedEventTypes: z.array(uuidSchema('Event type id')).min(1, 'At least one supported event type is required'),
     facilities: z.array(z.string().trim().min(1).max(80)).default([]),
     images: z.array(z.string().url()).default([]),
     priceName: z.string().trim().min(1).max(80),
@@ -44,7 +43,7 @@ export const updateEventHallSchema = eventHallBodySchema.partial();
 export const eventHallListQuerySchema = z.object({
     hotelId: uuidSchema('Hotel id').optional(),
     availabilityStatus: z.nativeEnum(EventHallAvailabilityStatus).optional(),
-    supportedEventType: z.nativeEnum(EventTypeV).optional(),
+    supportedEventType: uuidSchema('Event type id').optional(),
 });
 
 export const eventHallSlugQuerySchema = z.object({

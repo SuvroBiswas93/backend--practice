@@ -1,5 +1,3 @@
-import { EventTypeV } from '@/generated/prisma/enums';
-
 export enum EventHallAvailabilityStatus {
     AVAILABLE = 'AVAILABLE',
     MAINTENANCE = 'MAINTENANCE',
@@ -26,7 +24,7 @@ export interface CreateEventHallInput {
     name: string;
     location?: string;
     capacity?: number;
-    supportedEventTypes: EventTypeV[];
+    supportedEventTypes: string[];
     facilities?: string[];
     images?: string[];
     priceName: string;
@@ -41,7 +39,7 @@ export interface UpdateEventHallInput {
     name?: string;
     location?: string;
     capacity?: number;
-    supportedEventTypes?: EventTypeV[];
+    supportedEventTypes?: string[];
     facilities?: string[];
     images?: string[];
     priceName?: string;
