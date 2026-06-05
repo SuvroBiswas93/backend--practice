@@ -1,103 +1,166 @@
 /**
  * @swagger
  * tags:
- *   name: Gallery
- *   description: Hotel gallery and media management APIs
+ *   name: Event Gallery
+ *   description: Event gallery and media management APIs
  *
  * components:
  *   schemas:
- *     GalleryType:
- *       type: string
- *       enum:
- *         - HOTEL
- *         - ROOM
- *         - EVENT
- *         - FACILITY
- *
- *     MediaType:
- *       type: string
- *       enum:
- *         - IMAGE
- *         - VIDEO
- *         - TOUR_360
- *
- *     GalleryCreateInput:
- *       type: object
- *       required:
- *         - hotelId
- *         - type
- *         - mediaType
- *         - url
- *       properties:
- *         hotelId:
- *           type: string
- *           format: uuid
- *           example: 11111111-1111-4111-8111-111111111111
- *         type:
- *           $ref: '#/components/schemas/GalleryType'
- *         mediaType:
- *           $ref: '#/components/schemas/MediaType'
- *         url:
- *           type: string
- *           format: uri
- *           example: https://example.com/images/hotel.jpg
- *         publicId:
- *           type: string
- *           description: Cloudinary public ID
- *           example: hotel-builder/image-123
- *         caption:
- *           type: string
- *           maxLength: 500
- *           example: Beautiful hotel lobby
- *         altText:
- *           type: string
- *           maxLength: 200
- *           example: Hotel lobby with modern furniture
- *
- *     GalleryUpdateInput:
- *       type: object
- *       properties:
- *         type:
- *           $ref: '#/components/schemas/GalleryType'
- *         mediaType:
- *           $ref: '#/components/schemas/MediaType'
- *         url:
- *           type: string
- *           format: uri
- *         publicId:
- *           type: string
- *         caption:
- *           type: string
- *           maxLength: 500
- *         altText:
- *           type: string
- *           maxLength: 200
- *
- *     GalleryResponse:
+ *     EventGallery:
  *       type: object
  *       properties:
  *         id:
  *           type: string
  *           format: uuid
- *         hotelId:
+ *         eventId:
  *           type: string
  *           format: uuid
- *         type:
- *           $ref: '#/components/schemas/GalleryType'
- *         mediaType:
- *           $ref: '#/components/schemas/MediaType'
- *         url:
+ *         imageUrl:
  *           type: string
  *           format: uri
- *         publicId:
- *           type: string
- *         caption:
- *           type: string
- *         altText:
- *           type: string
- *         uploadedBy:
+ *         event:
+ *           type: object
+ *           properties:
+ *             id:
+ *               type: string
+ *               format: uuid
+ *             title:
+ *               type: string
+ *             slug:
+ *               type: string
+ *
+ *     EventGalleryCreateInput:
+ *       type: object
+ *       required:
+ *         - eventId
+ *         - imageUrl
+ *       properties:
+ *         eventId:
  *           type: string
  *           format: uuid
+ *           example: 11111111-1111-4111-8111-111111111111
+ *         imageUrl:
+ *           type: string
+ *           format: uri
+ *           example: https://example.com/images/event-photo.jpg
+ *
+ *     EventGalleryUpdateInput:
+ *       type: object
+ *       properties:
+ *         eventId:
+ *           type: string
+ *           format: uuid
+ *         imageUrl:
+ *           type: string
+ *           format: uri
+ *
+ *     EventGalleryResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *         message:
+ *           type: string
+ *         data:
+ *           $ref: '#/components/schemas/EventGallery'
+ *
+ *     EventGalleryListResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *         message:
+ *           type: string
+ *         data:
+ *           type: array
+ *           items:
+ *             $ref: '#/components/schemas/EventGallery'
+ */
+
+/**
+ * @swagger
+ * /events/gallery:
+ *   get:
+ *     summary: List event gallery items
+ *     tags: [Event Gallery]
+ *     parameters:
+ *       - in: query
+ *         name: eventId
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Filter by event ID
+ *     responses:
+ *       200:
+ *         description: Event gallery items fetched successfully
+ *   post:
+ *     summary: Create an event gallery item
+ *     tags: [Event Gallery]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/EventGalleryCreateInput'
+ *     responses:
+ *       201:
+ *         description: Event gallery item created successfully
+ *       404:
+ *         description: Event not found
+ *
+ * /events/gallery/{id}:
+ *   get:
+ *     summary: Get event gallery item by ID
+ *     tags: [Event Gallery]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Event gallery item fetched successfully
+ *       404:
+ *         description: Gallery item not found
+ *   patch:
+ *     summary: Update an event gallery item
+ *     tags: [Event Gallery]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/EventGalleryUpdateInput'
+ *     responses:
+ *       200:
+ *         description: Event gallery item updated successfully
+ *       404:
+ *         description: Gallery item or event not found
+ *   delete:
+ *     summary: Delete an event gallery item
+ *     tags: [Event Gallery]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Event gallery item deleted successfully
+ *       404:
+ *         description: Gallery item not found
+ */
  *         createdAt:
  *           type: string
  *           format: date-time

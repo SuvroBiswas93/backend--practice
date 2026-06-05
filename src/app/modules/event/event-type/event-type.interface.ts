@@ -1,4 +1,5 @@
 export interface CreateEventTypeInput {
+    hotelId: string;
     name: string;
 }
 
@@ -7,5 +8,6 @@ export interface UpdateEventTypeInput {
 }
 
 export interface EventTypeListQuery {
+    hotelId?: string;
     search?: string;
 }
