@@ -48,3 +48,13 @@ export const updateReservation = async (reservationId: string, data: UpdateReser
         },
     });
 };
+
+export const deleteReservation = async (reservationId: string) => {
+    const reservation = await prisma.tableReservation.findUnique({ where: { id: reservationId } });
+    if (!reservation) throw new Error('Reservation not found');
+
+    return prisma.tableReservation.delete({
+        where: { id: reservationId },
+    });
+};
+

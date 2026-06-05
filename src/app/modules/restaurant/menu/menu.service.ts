@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { type CreateMenuCategoryInput, type CreateMenuItemInput, type UpdateMenuItemInput } from './menu.interface';
+import { type CreateMenuCategoryInput, type CreateMenuItemInput, type UpdateMenuItemInput, type UpdateMenuCategoryInput } from './menu.interface';
 
 // --- Category ---
 
@@ -15,6 +15,38 @@ export const createMenuCategory = async (data: CreateMenuCategoryInput) => {
 export const getMenuCategories = async () => {
     return prisma.menuCategory.findMany({
         orderBy: { name: 'asc' },
+    });
+};
+
+export const updateMenuCategory = async (categoryId: string, data: UpdateMenuCategoryInput) => {
+    const category = await prisma.menuCategory.findUnique({
+        where: { id: categoryId },
+    });
+
+    if (!category) {
+        throw new Error('Menu category not found');
+    }
+
+    return prisma.menuCategory.update({
+        where: { id: categoryId },
+        data: {
+            ...(data.name !== undefined && { name: data.name }),
+            ...(data.isActive !== undefined && { isActive: data.isActive }),
+        },
+    });
+};
+
+export const deleteMenuCategory = async (categoryId: string) => {
+    const category = await prisma.menuCategory.findUnique({
+        where: { id: categoryId },
+    });
+
+    if (!category) {
+        throw new Error('Menu category not found');
+    }
+
+    return prisma.menuCategory.delete({
+        where: { id: categoryId },
     });
 };
 
@@ -58,3 +90,18 @@ export const updateMenuItem = async (itemId: string, data: UpdateMenuItemInput) 
         },
     });
 };
+
+export const deleteMenuItem = async (itemId: string) => {
+    const item = await prisma.menuItem.findUnique({
+        where: { id: itemId },
+    });
+
+    if (!item) {
+        throw new Error('Menu item not found');
+    }
+
+    return prisma.menuItem.delete({
+        where: { id: itemId },
+    });
+};
+

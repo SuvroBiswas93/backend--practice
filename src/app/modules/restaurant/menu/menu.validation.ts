@@ -31,3 +31,15 @@ export const updateMenuItemSchema = z.object({
 export const itemIdParamsSchema = z.object({
     id: z.uuid(),
 });
+
+export const updateMenuCategorySchema = z.object({
+    body: z.object({
+        name: z.string().min(2).optional(),
+        isActive: z.boolean().optional(),
+    }),
+});
+
+export const categoryIdParamsSchema = z.object({
+    id: z.uuid(),
+});
+

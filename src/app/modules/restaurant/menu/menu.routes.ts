@@ -1,25 +1,51 @@
 import { validateRequest } from '@/app/middleware/zodValidation';
 import { Router } from 'express';
-import { createMenuCategoryHandler, createMenuItemHandler, getMenuCategoriesHandler, getMenuItemsHandler, updateMenuItemHandler } from './menu.controller.js';
-import { createMenuCategorySchema, createMenuItemSchema, itemIdParamsSchema, updateMenuItemSchema } from './menu.validation.js';
+import {
+    createMenuCategoryHandler,
+    createMenuItemHandler,
+    getMenuCategoriesHandler,
+    getMenuItemsHandler,
+    updateMenuItemHandler,
+    updateMenuCategoryHandler,
+    deleteMenuCategoryHandler,
+    deleteMenuItemHandler,
+} from './menu.controller.js';
+import {
+    createMenuCategorySchema,
+    createMenuItemSchema,
+    itemIdParamsSchema,
+    updateMenuItemSchema,
+    updateMenuCategorySchema,
+    categoryIdParamsSchema,
+} from './menu.validation.js';
 
 const router: Router = Router();
 
 // --- Categories ---
-// POST /api/v1/restaurant/categories
+// POST /api/v1/restaurants/categories
 router.post('/categories', validateRequest(createMenuCategorySchema), createMenuCategoryHandler);
 
-// GET /api/v1/restaurant/categories
+// GET /api/v1/restaurants/categories
 router.get('/categories', getMenuCategoriesHandler);
 
+// PATCH /api/v1/restaurants/categories/:id
+router.patch('/categories/:id', validateRequest({ params: categoryIdParamsSchema, body: updateMenuCategorySchema }), updateMenuCategoryHandler);
+
+// DELETE /api/v1/restaurants/categories/:id
+router.delete('/categories/:id', validateRequest({ params: categoryIdParamsSchema }), deleteMenuCategoryHandler);
+
 // --- Items ---
-// POST /api/v1/restaurant/menu-items
+// POST /api/v1/restaurants/menu-items
 router.post('/menu-items', validateRequest(createMenuItemSchema), createMenuItemHandler);
 
-// GET /api/v1/restaurant/menu-items?categoryId=123
+// GET /api/v1/restaurants/menu-items?categoryId=123
 router.get('/menu-items', getMenuItemsHandler);
 
-// PUT /api/v1/restaurant/menu-items/:id
-router.put('/menu-items/:id', validateRequest({ params: itemIdParamsSchema, body: updateMenuItemSchema }), updateMenuItemHandler);
+// PATCH /api/v1/restaurants/menu-items/:id
+router.patch('/menu-items/:id', validateRequest({ params: itemIdParamsSchema, body: updateMenuItemSchema }), updateMenuItemHandler);
+
+// DELETE /api/v1/restaurants/menu-items/:id
+router.delete('/menu-items/:id', validateRequest({ params: itemIdParamsSchema }), deleteMenuItemHandler);
 
 export default router;
+

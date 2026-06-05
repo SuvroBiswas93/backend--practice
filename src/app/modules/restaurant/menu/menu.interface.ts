@@ -41,3 +41,9 @@ export interface UpdateMenuItemInput {
     imageUrl?: string | null;
     availability?: MenuItemAvailability;
 }
+
+export interface UpdateMenuCategoryInput {
+    name?: string;
+    isActive?: boolean;
+}
+

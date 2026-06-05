@@ -2,7 +2,7 @@ import { successResponse } from '@/app/utils/successResponse';
 import { errorResponse } from '@utils';
 import type { Request, Response } from 'express';
 import type { CreateReservationInput, UpdateReservationInput } from './reservation.interface';
-import { createReservation, getReservationById, getReservations, updateReservation } from './reservation.service';
+import { createReservation, getReservationById, getReservations, updateReservation, deleteReservation } from './reservation.service';
 
 export const createReservationHandler = async (req: Request, res: Response) => {
     try {
@@ -60,3 +60,17 @@ export const updateReservationHandler = async (req: Request, res: Response) => {
         return errorResponse({ res, message: error.message });
     }
 };
+
+export const deleteReservationHandler = async (req: Request, res: Response) => {
+    try {
+        const reservation = await deleteReservation(req.params.id as string);
+
+        return successResponse(res, {
+            message: 'Reservation deleted successfully',
+            data: reservation,
+        });
+    } catch (error: any) {
+        return errorResponse({ res, message: error.message });
+    }
+};
+

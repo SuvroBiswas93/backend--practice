@@ -33,3 +33,18 @@ export const updateTable = async (tableId: string, data: UpdateTableInput) => {
         },
     });
 };
+
+export const deleteTable = async (tableId: string) => {
+    const table = await prisma.diningTable.findUnique({
+        where: { id: tableId },
+    });
+
+    if (!table) {
+        throw new Error('Table not found');
+    }
+
+    return prisma.diningTable.delete({
+        where: { id: tableId },
+    });
+};
+

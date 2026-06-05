@@ -1,8 +1,8 @@
 import { successResponse } from '@/app/utils/successResponse';
 import { errorResponse } from '@utils';
 import type { Request, Response } from 'express';
-import { type CreateMenuCategoryInput, type CreateMenuItemInput, type UpdateMenuItemInput } from './menu.interface';
-import { createMenuCategory, createMenuItem, getMenuCategories, getMenuItemsByCategory, updateMenuItem } from './menu.service';
+import { type CreateMenuCategoryInput, type CreateMenuItemInput, type UpdateMenuItemInput, type UpdateMenuCategoryInput } from './menu.interface';
+import { createMenuCategory, createMenuItem, getMenuCategories, getMenuItemsByCategory, updateMenuItem, updateMenuCategory, deleteMenuCategory, deleteMenuItem } from './menu.service';
 
 export const createMenuCategoryHandler = async (req: Request, res: Response) => {
     try {
@@ -25,6 +25,32 @@ export const getMenuCategoriesHandler = async (req: Request, res: Response) => {
         return successResponse(res, {
             message: 'Menu categories fetched successfully',
             data: categories,
+        });
+    } catch (error: any) {
+        return errorResponse({ res, message: error.message });
+    }
+};
+
+export const updateMenuCategoryHandler = async (req: Request, res: Response) => {
+    try {
+        const category = await updateMenuCategory(req.params.id as string, req.body as UpdateMenuCategoryInput);
+
+        return successResponse(res, {
+            message: 'Menu category updated successfully',
+            data: category,
+        });
+    } catch (error: any) {
+        return errorResponse({ res, message: error.message });
+    }
+};
+
+export const deleteMenuCategoryHandler = async (req: Request, res: Response) => {
+    try {
+        const category = await deleteMenuCategory(req.params.id as string);
+
+        return successResponse(res, {
+            message: 'Menu category deleted successfully',
+            data: category,
         });
     } catch (error: any) {
         return errorResponse({ res, message: error.message });
@@ -75,3 +101,17 @@ export const updateMenuItemHandler = async (req: Request, res: Response) => {
         return errorResponse({ res, message: error.message });
     }
 };
+
+export const deleteMenuItemHandler = async (req: Request, res: Response) => {
+    try {
+        const item = await deleteMenuItem(req.params.id as string);
+
+        return successResponse(res, {
+            message: 'Menu item deleted successfully',
+            data: item,
+        });
+    } catch (error: any) {
+        return errorResponse({ res, message: error.message });
+    }
+};
+
