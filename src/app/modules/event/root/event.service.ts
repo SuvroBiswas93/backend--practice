@@ -80,7 +80,7 @@ const ensureEventStatusExists = async (statusId: string) => {
 };
 
 const getStatusByName = async (name: EventStatusName) => {
-    const status = await prisma.eventStatus.findUnique({
+    const status = await prisma.eventStatus.findFirst({
         where: { name },
         select: { id: true, name: true },
     });

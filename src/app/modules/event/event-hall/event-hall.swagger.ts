@@ -11,6 +11,13 @@
  *         - AVAILABLE
  *         - MAINTENANCE
  *         - CLOSED
+ *     EventHallPricingType:
+ *       type: string
+ *       enum:
+ *         - FREE
+ *         - PER_HOUR
+ *         - PER_SLOT
+ *         - PER_DAY
  *     EventHallPricing:
  *       type: object
  *       additionalProperties: false
@@ -27,13 +34,25 @@
  *           type: number
  *           minimum: 0
  *           example: 5000
+ *         amount:
+ *           type: number
+ *           minimum: 0
+ *           example: 2000
+ *         currency:
+ *           type: string
+ *           minLength: 3
+ *           maxLength: 3
+ *           example: USD
  *     EventHallCreateInput:
  *       type: object
  *       required:
  *         - hotelId
  *         - name
- *         - capacity
  *         - supportedEventTypes
+ *         - priceName
+ *         - priceType
+ *         - pricing
+ *         - availabilityDate
  *       properties:
  *         hotelId:
  *           type: string
@@ -44,6 +63,10 @@
  *           minLength: 3
  *           maxLength: 160
  *           example: Grand Ballroom
+ *         location:
+ *           type: string
+ *           maxLength: 255
+ *           example: Building A, Level 2
  *         capacity:
  *           type: integer
  *           minimum: 1
@@ -52,7 +75,8 @@
  *           type: array
  *           minItems: 1
  *           items:
- *             $ref: '#/components/schemas/EventType'
+ *             type: string
+ *             enum: [WEDDING, CORPORATE, CONCERT, BIRTHDAY, CONFERENCE, POOL_PARTY, LIVE_EVENT, OTHER]
  *           example:
  *             - WEDDING
  *             - CORPORATE
@@ -77,8 +101,19 @@
  *           default: []
  *           example:
  *             - https://example.com/halls/grand-ballroom.jpg
+ *         priceName:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 80
+ *           example: Standard Pricing
+ *         priceType:
+ *           $ref: '#/components/schemas/EventHallPricingType'
  *         pricing:
  *           $ref: '#/components/schemas/EventHallPricing'
+ *         availabilityDate:
+ *           type: string
+ *           format: date-time
+ *           example: 2026-06-10T00:00:00.000Z
  *         availabilityStatus:
  *           $ref: '#/components/schemas/EventHallAvailabilityStatus'
  *     EventHallUpdateInput:
@@ -91,6 +126,9 @@
  *           type: string
  *           minLength: 3
  *           maxLength: 160
+ *         location:
+ *           type: string
+ *           maxLength: 255
  *         capacity:
  *           type: integer
  *           minimum: 1
@@ -98,7 +136,8 @@
  *           type: array
  *           minItems: 1
  *           items:
- *             $ref: '#/components/schemas/EventType'
+ *             type: string
+ *             enum: [WEDDING, CORPORATE, CONCERT, BIRTHDAY, CONFERENCE, POOL_PARTY, LIVE_EVENT, OTHER]
  *         facilities:
  *           type: array
  *           items:
@@ -110,8 +149,17 @@
  *           items:
  *             type: string
  *             format: uri
+ *         priceName:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 80
+ *         priceType:
+ *           $ref: '#/components/schemas/EventHallPricingType'
  *         pricing:
  *           $ref: '#/components/schemas/EventHallPricing'
+ *         availabilityDate:
+ *           type: string
+ *           format: date-time
  *         availabilityStatus:
  *           $ref: '#/components/schemas/EventHallAvailabilityStatus'
  *     EventHall:
@@ -131,13 +179,19 @@
  *         slug:
  *           type: string
  *           example: grand-ballroom
+ *         location:
+ *           type: string
+ *           nullable: true
+ *           example: Building A, Level 2
  *         capacity:
  *           type: integer
+ *           nullable: true
  *           example: 500
  *         supportedEventTypes:
  *           type: array
  *           items:
- *             $ref: '#/components/schemas/EventType'
+ *             type: string
+ *             enum: [WEDDING, CORPORATE, CONCERT, BIRTHDAY, CONFERENCE, POOL_PARTY, LIVE_EVENT, OTHER]
  *           example:
  *             - WEDDING
  *             - CORPORATE
@@ -155,6 +209,11 @@
  *             format: uri
  *           example:
  *             - https://example.com/halls/grand-ballroom.jpg
+ *         priceName:
+ *           type: string
+ *           example: Standard Pricing
+ *         priceType:
+ *           $ref: '#/components/schemas/EventHallPricingType'
  *         pricing:
  *           type: object
  *           additionalProperties: true
@@ -162,6 +221,9 @@
  *             basePrice: 1000
  *             hourlyPrice: 150
  *             perDayPrice: 5000
+ *         availabilityDate:
+ *           type: string
+ *           format: date-time
  *         availabilityStatus:
  *           $ref: '#/components/schemas/EventHallAvailabilityStatus'
  *         createdAt:
@@ -306,9 +368,9 @@
  *         required: false
  *         description: Filter by hall availability status.
  *       - in: query
- *         name: eventType
+ *         name: supportedEventType
  *         schema:
- *           $ref: '#/components/schemas/EventType'
+ *           type: string
  *         required: false
  *         description: Filter halls that support this event type.
  *     responses:
@@ -413,6 +475,30 @@
 
 /** @swagger
  * /events/halls/{id}:
+ *   get:
+ *     summary: Get event hall by id
+ *     tags: [Event Halls]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         example: 22222222-2222-4222-8222-222222222222
+ *     responses:
+ *       200:
+ *         description: Event hall fetched successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/EventHallSuccessResponse'
+ *       404:
+ *         description: Event hall not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/EventHallErrorResponse'
  *   patch:
  *     summary: Update an event hall
  *     description: Updates an event hall by id. The service verifies hotel existence, slug uniqueness, and prevents reducing capacity below active assigned event capacity.

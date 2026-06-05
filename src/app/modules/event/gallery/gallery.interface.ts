@@ -1,11 +1,11 @@
 export interface CreateEventGalleryInput {
     eventId: string;
-    image: string;
+    imageUrl: string;
 }
 
 export interface UpdateEventGalleryInput {
     eventId?: string;
-    image?: string;
+    imageUrl?: string;
 }
 
 export interface EventGalleryListQuery {

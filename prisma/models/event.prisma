@@ -104,10 +104,6 @@ model Organizer {
     hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
 
     events Event[]
-
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-
     @@index([hotelId])
 }
 

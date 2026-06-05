@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const uuidSchema = (name: string) => z.string().trim().uuid(`${name} must be a valid UUID`);
-const imageSchema = z.string().trim().url('Image must be a valid URL');
+const imageUrlSchema = z.string().trim().url('Image URL must be a valid URL');
 
 export const galleryIdSchema = z.object({
     id: uuidSchema('Gallery id'),
@@ -9,7 +9,7 @@ export const galleryIdSchema = z.object({
 
 export const createGallerySchema = z.object({
     eventId: uuidSchema('Event id'),
-    image: imageSchema,
+    imageUrl: imageUrlSchema,
 });
 
 export const updateGallerySchema = createGallerySchema.partial();

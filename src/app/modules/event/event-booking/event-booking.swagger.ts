@@ -10,7 +10,11 @@
  *       enum:
  *         - PENDING
  *         - CONFIRMED
+ *         - CHECKED_IN
+ *         - CHECKED_OUT
  *         - CANCELLED
+ *         - NO_SHOW
+ *         - REFUNDED
  *     PaymentStatus:
  *       type: string
  *       enum:

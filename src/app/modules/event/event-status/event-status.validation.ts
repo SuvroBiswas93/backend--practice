@@ -7,14 +7,16 @@ export const eventStatusIdSchema = z.object({
 });
 
 const eventStatusBodySchema = z.object({
+    hotelId: uuidSchema('Hotel id'),
     name: z.string().trim().min(1, 'Name is required').max(100),
 });
 
 export const createEventStatusSchema = eventStatusBodySchema;
 
-export const updateEventStatusSchema = eventStatusBodySchema.partial();
+export const updateEventStatusSchema = eventStatusBodySchema.omit({ hotelId: true }).partial();
 
 export const eventStatusListQuerySchema = z.object({
+    hotelId: uuidSchema('Hotel id').optional(),
     search: z.string().trim().optional(),
 });
 

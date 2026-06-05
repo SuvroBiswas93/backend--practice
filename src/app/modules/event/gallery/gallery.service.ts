@@ -29,7 +29,7 @@ export const createGallery = async (data: CreateEventGalleryInput) => {
     return prisma.eventGallery.create({
         data: {
             eventId: data.eventId,
-            image: data.image,
+            imageUrl: data.imageUrl,
         },
         include: galleryInclude,
     });
@@ -69,7 +69,7 @@ export const updateGallery = async (galleryId: string, data: UpdateEventGalleryI
         where: { id: galleryId },
         data: {
             ...(data.eventId && { eventId: data.eventId }),
-            ...(data.image && { image: data.image }),
+            ...(data.imageUrl && { imageUrl: data.imageUrl }),
         },
         include: galleryInclude,
     });

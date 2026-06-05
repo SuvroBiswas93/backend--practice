@@ -11,13 +11,24 @@
  *         id:
  *           type: string
  *           format: uuid
+ *         hotelId:
+ *           type: string
+ *           format: uuid
  *         name:
  *           type: string
+ *         createdAt:
+ *           type: string
+ *           format: date-time
  *     EventTypeCreateInput:
  *       type: object
  *       required:
+ *         - hotelId
  *         - name
  *       properties:
+ *         hotelId:
+ *           type: string
+ *           format: uuid
+ *           example: 11111111-1111-4111-8111-111111111111
  *         name:
  *           type: string
  *           minLength: 1
@@ -82,11 +93,17 @@
  *       201:
  *         description: Event type created successfully
  *       400:
- *         description: Event type with this name already exists
+ *         description: Invalid input or event type with this name already exists for this hotel
  *   get:
  *     summary: List event types
  *     tags: [Event Types]
  *     parameters:
+ *       - in: query
+ *         name: hotelId
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Filter by hotel ID
  *       - in: query
  *         name: search
  *         schema:

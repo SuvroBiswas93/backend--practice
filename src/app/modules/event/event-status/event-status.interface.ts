@@ -1,4 +1,5 @@
 export interface CreateEventStatusInput {
+    hotelId: string;
     name: string;
 }
 
@@ -7,5 +8,6 @@ export interface UpdateEventStatusInput {
 }
 
 export interface EventStatusListQuery {
+    hotelId?: string;
     search?: string;
 }
