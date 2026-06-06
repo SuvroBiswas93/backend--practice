@@ -70,9 +70,9 @@ export function validateRequest(input: ZodSchema | ValidationSchemas): Validatio
                 return;
             }
 
-            if (validatedData.body) req.body = validatedData.body;
-            if (validatedData.query) req.query = validatedData.query as any;
-            if (validatedData.params) req.params = validatedData.params as any;
+           if (validatedData.body) Object.assign(req.body, validatedData.body);
+            if (validatedData.query) Object.assign(req.query, validatedData.query);
+            if (validatedData.params) Object.assign(req.params, validatedData.params);
 
             next();
         } catch (error) {

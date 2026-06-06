@@ -87,7 +87,7 @@ export const seedReservations = async () => {
         ),
     );
 
-    // Create payments
+    // Create payments (without reservationId for now — will update after reservation is created)
     const paymentConfigs = [
         { amount: 150, currency: 'USD', status: 'PAID' },
         { amount: 200, currency: 'USD', status: 'PENDING' },
@@ -104,62 +104,11 @@ export const seedReservations = async () => {
         ),
     );
 
-    // Create placeholder children and currency records (will be updated with reservationId later)
-    const placeholderChildren = await Promise.all([
-        prisma.children.create({
-            data: {
-                childrenCount: 1,
-                childrenAge: 8,
-                reservationId: '00000000-0000-0000-0000-000000000000', // placeholder
-            },
-        }),
-        prisma.children.create({
-            data: {
-                childrenCount: 2,
-                childrenAge: 5,
-                reservationId: '00000000-0000-0000-0000-000000000000', // placeholder
-            },
-        }),
-        prisma.children.create({
-            data: {
-                childrenCount: 0,
-                childrenAge: 0,
-                reservationId: '00000000-0000-0000-0000-000000000000', // placeholder
-            },
-        }),
-    ]);
-
-    const placeholderCurrencies = await Promise.all([
-        prisma.currency.create({
-            data: {
-                currencyType: 'USD',
-                currency: 'US Dollar',
-                reservationId: '00000000-0000-0000-0000-000000000000', // placeholder
-            },
-        }),
-        prisma.currency.create({
-            data: {
-                currencyType: 'EUR',
-                currency: 'Euro',
-                reservationId: '00000000-0000-0000-0000-000000000000', // placeholder
-            },
-        }),
-        prisma.currency.create({
-            data: {
-                currencyType: 'GBP',
-                currency: 'British Pound',
-                reservationId: '00000000-0000-0000-0000-000000000000', // placeholder
-            },
-        }),
-    ]);
-
-    // Create reservations with different statuses
+    // Reservation configs
     const reservationConfigs = [
         {
             roomId: rooms[0]!.id,
             guestId: guests[0]!.id,
-            childrenId: placeholderChildren[0]!.id,
-            currencyId: placeholderCurrencies[0]!.id,
             guestCount: 2,
             discountAmount: 15,
             specialRequests: 'Late check-in requested',
@@ -173,12 +122,12 @@ export const seedReservations = async () => {
             cancellationReason: '',
             childrenCount: 1,
             childrenAge: 8,
+            currencyType: 'USD',
+            currencyLabel: 'US Dollar',
         },
         {
             roomId: rooms[1]!.id,
             guestId: guests[1]!.id,
-            childrenId: placeholderChildren[1]!.id,
-            currencyId: placeholderCurrencies[0]!.id,
             guestCount: 4,
             discountAmount: 0,
             specialRequests: 'Extra pillows needed',
@@ -192,12 +141,12 @@ export const seedReservations = async () => {
             cancellationReason: '',
             childrenCount: 2,
             childrenAge: 5,
+            currencyType: 'USD',
+            currencyLabel: 'US Dollar',
         },
         {
             roomId: rooms[2]!.id,
             guestId: guests[2]!.id,
-            childrenId: placeholderChildren[2]!.id,
-            currencyId: placeholderCurrencies[1]!.id,
             guestCount: 1,
             discountAmount: 60,
             specialRequests: 'Allergies - nuts',
@@ -211,12 +160,12 @@ export const seedReservations = async () => {
             cancellationReason: '',
             childrenCount: 0,
             childrenAge: 0,
+            currencyType: 'EUR',
+            currencyLabel: 'Euro',
         },
         {
             roomId: rooms[3]!.id,
             guestId: guests[0]!.id,
-            childrenId: placeholderChildren[0]!.id,
-            currencyId: placeholderCurrencies[0]!.id,
             guestCount: 3,
             discountAmount: 0,
             specialRequests: 'Ground floor room preferred',
@@ -231,12 +180,12 @@ export const seedReservations = async () => {
             cancellationReason: 'Change of plans',
             childrenCount: 1,
             childrenAge: 8,
+            currencyType: 'USD',
+            currencyLabel: 'US Dollar',
         },
         {
             roomId: rooms[4]!.id,
             guestId: guests[1]!.id,
-            childrenId: placeholderChildren[1]!.id,
-            currencyId: placeholderCurrencies[2]!.id,
             guestCount: 2,
             discountAmount: 18,
             specialRequests: 'Early check-out',
@@ -250,6 +199,8 @@ export const seedReservations = async () => {
             cancellationReason: '',
             childrenCount: 2,
             childrenAge: 10,
+            currencyType: 'GBP',
+            currencyLabel: 'British Pound',
         },
     ];
 
@@ -263,12 +214,13 @@ export const seedReservations = async () => {
         });
 
         if (!existingReservation) {
+            // Step 1: Create reservation with placeholder childrenId/currencyId (plain strings, not FKs)
             const reservation = await prisma.reservation.create({
                 data: {
                     roomId: config.roomId,
                     guestId: config.guestId,
-                    childrenId: config.childrenId,
-                    currencyId: config.currencyId,
+                    childrenId: 'pending',   // plain string, not a FK — will update after
+                    currencyId: 'pending',   // plain string, not a FK — will update after
                     guestCount: config.guestCount,
                     discountAmount: config.discountAmount,
                     specialRequests: config.specialRequests,
@@ -280,13 +232,12 @@ export const seedReservations = async () => {
                     paymentType: config.paymentType,
                     cancelledAt: config.status === 'CANCELLED' ? config.cancelledAt : new Date('2024-01-01'),
                     cancellationReason: config.status === 'CANCELLED' ? config.cancellationReason : '',
-                    cancelledByUserId: config.status === 'CANCELLED' ? config.cancelledByUserId : undefined,
+                    cancelledByUserId: config.status === 'CANCELLED' ? (config.cancelledByUserId ?? null) : undefined,
                 },
             });
 
-            // Update children with reservationId
-            await prisma.children.update({
-                where: { id: config.childrenId },
+            // Step 2: Create children with actual reservationId (FK satisfied)
+            const children = await prisma.children.create({
                 data: {
                     reservationId: reservation.id,
                     childrenCount: config.childrenCount,
@@ -294,15 +245,25 @@ export const seedReservations = async () => {
                 },
             });
 
-            // Update currency with reservationId
-            await prisma.currency.update({
-                where: { id: config.currencyId },
+            // Step 3: Create currency with actual reservationId (FK satisfied)
+            const currency = await prisma.currency.create({
                 data: {
                     reservationId: reservation.id,
+                    currencyType: config.currencyType,
+                    currency: config.currencyLabel,
                 },
             });
 
-            // Create reservation room
+            // Step 4: Update reservation with actual childrenId and currencyId
+            await prisma.reservation.update({
+                where: { id: reservation.id },
+                data: {
+                    childrenId: children.id,
+                    currencyId: currency.id,
+                },
+            });
+
+            // Step 5: Create reservation room
             await prisma.reservationRoom.create({
                 data: {
                     reservationId: reservation.id,
@@ -313,7 +274,7 @@ export const seedReservations = async () => {
                 },
             });
 
-            // Update payment with reservationId
+            // Step 6: Update payment with reservationId
             await prisma.payment.update({
                 where: { id: config.paymentId },
                 data: { reservationId: reservation.id },
