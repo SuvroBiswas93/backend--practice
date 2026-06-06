@@ -14,10 +14,11 @@ export const eventSlugSchema = z.object({
 });
 
 const eventBodySchema = z.object({
+    hotelId: uuidSchema('Hotel id'),
     hallId: uuidSchema('Hall id').nullable().optional(),
     title: z.string().trim().min(3, 'Title must be at least 3 characters').max(160),
     typeId: uuidSchema('Event type id'),
-    statusId: uuidSchema('Event status id').optional(),
+    statusId: uuidSchema('Event status id'),
     description: z.string().trim().max(5000).nullable().optional(),
     startDate: dateSchema,
     endDate: dateSchema,

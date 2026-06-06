@@ -114,6 +114,17 @@ const ensureOrganizerExists = async (organizerId: string | null | undefined) => 
     }
 };
 
+const ensureHotelExists = async (hotelId: string) => {
+    const hotel = await prisma.hotel.findUnique({
+        where: { id: hotelId },
+        select: { id: true },
+    });
+
+    if (!hotel) {
+        throw new AppError(404, 'Hotel not found');
+    }
+};
+
 const ensureHallCanHostEvent = async (hallId: string | null | undefined, capacity: number) => {
     if (!hallId) return;
 
@@ -164,9 +175,10 @@ const replaceGallery = async (tx: Prisma.TransactionClient, eventId: string, gal
 };
 
 export const createEvent = async (data: CreateEventInput) => {
+    await ensureHotelExists(data.hotelId);
     await ensureEventTypeExists(data.typeId);
+    await ensureEventStatusExists(data.statusId);
 
-    const statusId = await getDefaultStatusId(data.statusId);
     const slug = await createUniqueSlug(data.title);
 
     await ensureOrganizerExists(data.organizerId);
@@ -174,11 +186,12 @@ export const createEvent = async (data: CreateEventInput) => {
     await ensureNoHallConflict(data.hallId, data.startDate, data.endDate);
 
     const createData: Prisma.EventUncheckedCreateInput = {
+        hotelId: data.hotelId,
         hallId: data.hallId ?? null,
         title: data.title,
         slug,
         typeId: data.typeId,
-        statusId,
+        statusId: data.statusId,
         description: data.description ?? null,
         startDate: data.startDate,
         endDate: data.endDate,
