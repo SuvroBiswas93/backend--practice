@@ -16,17 +16,17 @@ export const getRoomTypesHandler = asyncHandler(async (req, res) => {
 });
 
 export const getRoomTypeByIdHandler = asyncHandler(async (req, res) => {
-    const roomType = await s.getRoomTypeById(await getHotelId(req), req.params.id);
+    const roomType = await s.getRoomTypeById(await getHotelId(req), req.params.id as string);
     if (!roomType) throw new AppError(404, 'Room type not found');
     return successResponse(res, { statusCode: 200, message: 'Room type fetched successfully', data: roomType });
 });
 
 export const updateRoomTypeHandler = asyncHandler(async (req, res) => {
-    const roomType = await s.updateRoomType(await getHotelId(req), req.params.id, req.body);
+    const roomType = await s.updateRoomType(await getHotelId(req), req.params.id as string, req.body);
     return successResponse(res, { statusCode: 200, message: 'Room type updated successfully', data: roomType });
 });
 
 export const deleteRoomTypeHandler = asyncHandler(async (req, res) => {
-    await s.deleteRoomType(await getHotelId(req), req.params.id);
+    await s.deleteRoomType(await getHotelId(req), req.params.id as string);
     return successResponse(res, { statusCode: 200, message: 'Room type deleted successfully' });
 });
