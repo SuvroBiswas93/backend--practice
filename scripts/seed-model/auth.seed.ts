@@ -2,7 +2,9 @@ import { UserRole } from '@/generated/prisma/enums';
 import { GLOBAL_PERMISSIONS, HOTEL_PERMISSIONS } from '@config/permissions';
 import { prisma } from '@db';
 
-export async function seedHotelAuthRoles() {
+// role seed hotel spaceific
+
+export async function seedHotelAuthRoles(hotelId: string) {
     const roles = [
         UserRole.HOTEL_OWNER,
         UserRole.HOTEL_ADMIN,
@@ -18,7 +20,7 @@ export async function seedHotelAuthRoles() {
         await prisma.role.upsert({
             where: { id: name },
             update: {},
-            create: { name },
+            create: { name, hotelId },
         });
     }
 

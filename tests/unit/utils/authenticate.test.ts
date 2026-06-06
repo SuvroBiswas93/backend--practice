@@ -8,12 +8,12 @@ describe('authenticate middleware', () => {
             authorization: 'Bearer fake-token',
         },
         isPublicRoute: false,
-    };
+    } as unknown as Request;
 
     const mockResponse: Response = {
         status: jest.fn().mockReturnThis(),
         json: jest.fn(),
-    };
+    } as unknown as Response;
 
     const mockNext: NextFunction = jest.fn();
 
@@ -24,13 +24,14 @@ describe('authenticate middleware', () => {
 
         await authenticate(mockRequest, mockResponse, mockNext);
 
-        expect(mockResponse.status).toHaveBeenCalledWith(401);
-        expect(mockResponse.json).toHaveBeenCalledWith({
-            success: false,
-            status: 401,
-            message: 'Authentication required',
-        });
-        expect(mockNext).not.toHaveBeenCalled();
+        expect(mockNext).toHaveBeenCalledWith(
+            expect.objectContaining({
+                statusCode: 401,
+                message: 'Authentication required',
+            }),
+        );
+        expect(mockResponse.status).not.toHaveBeenCalled();
+        expect(mockResponse.json).not.toHaveBeenCalled();
     });
 
     it('should call next with an AppError if the token is invalid', async () => {
@@ -39,13 +40,14 @@ describe('authenticate middleware', () => {
 
         await authenticate(mockRequest, mockResponse, mockNext);
 
-        expect(mockResponse.status).toHaveBeenCalledWith(401);
-        expect(mockResponse.json).toHaveBeenCalledWith({
-            success: false,
-            status: 401,
-            message: 'Authentication required',
-        });
-        expect(mockNext).not.toHaveBeenCalled();
+        expect(mockNext).toHaveBeenCalledWith(
+            expect.objectContaining({
+                statusCode: 401,
+                message: 'Authentication required',
+            }),
+        );
+        expect(mockResponse.status).not.toHaveBeenCalled();
+        expect(mockResponse.json).not.toHaveBeenCalled();
     });
 
     it('should call next with an AppError if the token payload is invalid', async () => {

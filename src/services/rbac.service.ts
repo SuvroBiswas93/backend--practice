@@ -16,7 +16,7 @@ export async function getUserPermissions(prisma: TPrisma, userId: string, hotelI
     }
 
     const whereClause = !hotelId ? { userId, hotelId: null } : { userId, hotelId };
-    const assignments = await prisma.userRoleAssignment.findMany({
+    const assignments = await prisma.roleAssignment.findMany({
         where: whereClause,
         include: { role: { include: { permissions: true } } },
     });
