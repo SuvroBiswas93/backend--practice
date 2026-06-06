@@ -33,8 +33,8 @@ const reservationInclude = {
         },
     },
     children: true,
-    currencies: true,
-    payments: {
+    currency: true,
+    payment: {
         select: {
             id: true,
             amount: true,
@@ -103,13 +103,15 @@ export const getReservations = async (query: ReservationListQuery & { page?: num
                         children: true,
                     },
                 },
-                payments: {
+                payment: {
                     select: {
                         id: true,
                         amount: true,
                         status: true,
                     },
                 },
+                children: true,
+                currency: true,
             },
             skip,
             take: limit,
@@ -158,7 +160,7 @@ export const updateReservation = async (reservationId: string, data: UpdateReser
         throw new Error(`Cannot update a reservation with status "${reservation.status}"`);
     }
 
-    const updateData: Prisma.ReservationUncheckedUpdateInput = {
+    const updateData: Prisma.ReservationUpdateInput = {
         ...(data.roomId !== undefined && { roomId: data.roomId }),
         ...(data.guestId !== undefined && { guestId: data.guestId }),
         ...(data.childrenId !== undefined && { childrenId: data.childrenId }),
@@ -175,6 +177,71 @@ export const updateReservation = async (reservationId: string, data: UpdateReser
         ...(data.currencyId !== undefined && { currencyId: data.currencyId }),
         ...(data.cancelledByUserId !== undefined && { cancelledByUserId: data.cancelledByUserId }),
         ...(data.cancellationReason !== undefined && { cancellationReason: data.cancellationReason }),
+        
+        ...(data.guest && {
+            guest: {
+                update: {
+                    ...(data.guest.firstName !== undefined && { firstName: data.guest.firstName }),
+                    ...(data.guest.lastName !== undefined && { lastName: data.guest.lastName }),
+                    ...(data.guest.email !== undefined && { email: data.guest.email }),
+                    ...(data.guest.phone !== undefined && { phone: data.guest.phone }),
+                    ...(data.guest.nationality !== undefined && { nationality: data.guest.nationality }),
+                }
+            }
+        }),
+        ...(data.reservationRooms && data.reservationRooms.length > 0 && {
+            reservationRooms: {
+                update: data.reservationRooms.map(r => ({
+                    where: { id: r.id },
+                    data: {
+                        ...(r.pricePerNight !== undefined && { pricePerNight: r.pricePerNight }),
+                        ...(r.adults !== undefined && { adults: r.adults }),
+                        ...(r.children !== undefined && { children: r.children }),
+                    }
+                }))
+            }
+        }),
+        ...(data.children && data.children.length > 0 && {
+            children: {
+                update: data.children.map(c => ({
+                    where: { id: c.id },
+                    data: {
+                        ...(c.childrenCount !== undefined && { childrenCount: c.childrenCount }),
+                        ...(c.childrenAge !== undefined && { childrenAge: c.childrenAge }),
+                    }
+                }))
+            }
+        }),
+        ...(data.currency && {
+            currency: {
+                update: {
+                    ...(data.currency.currencyType !== undefined && { currencyType: data.currency.currencyType }),
+                    ...(data.currency.currency !== undefined && { currency: data.currency.currency }),
+                }
+            }
+        }),
+        ...(data.payment && {
+            payment: {
+                update: {
+                    ...(data.payment.amount !== undefined && { amount: data.payment.amount }),
+                    ...(data.payment.currency !== undefined && { currency: data.payment.currency }),
+                    ...(data.payment.status !== undefined && { status: data.payment.status }),
+                }
+            }
+        }),
+        ...(data.services && data.services.length > 0 && {
+            services: {
+                update: data.services.map(s => ({
+                    where: { id: s.id },
+                    data: {
+                        ...(s.serviceName !== undefined && { serviceName: s.serviceName }),
+                        ...(s.quantity !== undefined && { quantity: s.quantity }),
+                        ...(s.unitPrice !== undefined && { unitPrice: s.unitPrice }),
+                        ...(s.totalPrice !== undefined && { totalPrice: s.totalPrice }),
+                    }
+                }))
+            }
+        })
     };
 
     return prisma.reservation.update({

@@ -3,7 +3,7 @@
 // recognised). Linked to all their Reservations.
 
 model Guest {
-    id      String @id @default(uuid())
+    id              String @id @default(uuid())
     firstName      String
     lastName       String
     email          String
@@ -36,7 +36,7 @@ model Reservation {
     paymentId           String
     paymentType         String
     cancelledAt         DateTime
-    currencyId          String
+    currencyId          String?
     cancelledByUserId   String? //* eita kivabe dibo buji nai
     cancellationReason  String
 
@@ -46,8 +46,8 @@ model Reservation {
 
     reservationRooms    ReservationRoom[]
     children            Children[]
-    currencies          Currency[]
-    payments            Payment[]
+    currency            Currency?   @relation("CurrencyToReservation")
+    payment             Payment?    @relation("PaymentToReservation")
     services            ReservationService[]
 
     deletedAt DateTime?
@@ -140,7 +140,9 @@ model Currency {
     createdAt       DateTime @default(now())
     updatedAt       DateTime     @updatedAt
 
-    reservationId   String
-    reservation     Reservation @relation(fields: [reservationId], references: [id])
+    reservationId   String? @unique
+    hotelId         Hotel[]
+
+    reservation     Reservation? @relation("CurrencyToReservation", fields: [reservationId], references: [id])
 }
 

@@ -1,7 +1,7 @@
 import { prisma } from '@db';
 import { env } from '@config/env.config';
 import { AppError } from '@utils';
-import { reservationService } from '@modules/reservation/reservation.service';
+import { reservationService } from '@modules/reservation/root/reservation.service';
 import SSLCommerzPayment from 'sslcommerz-lts';
 import { v4 as uuidv4 } from 'uuid';
 

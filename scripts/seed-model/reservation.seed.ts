@@ -220,7 +220,6 @@ export const seedReservations = async () => {
                     roomId: config.roomId,
                     guestId: config.guestId,
                     childrenId: 'pending',   // plain string, not a FK — will update after
-                    currencyId: 'pending',   // plain string, not a FK — will update after
                     guestCount: config.guestCount,
                     discountAmount: config.discountAmount,
                     specialRequests: config.specialRequests,
@@ -259,7 +258,6 @@ export const seedReservations = async () => {
                 where: { id: reservation.id },
                 data: {
                     childrenId: children.id,
-                    currencyId: currency.id,
                 },
             });
 
