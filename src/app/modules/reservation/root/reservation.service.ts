@@ -161,6 +161,9 @@ export const updateReservation = async (reservationId: string, data: UpdateReser
     }
 
     const updateData: Prisma.ReservationUncheckedUpdateInput = {
+        ...(data.roomId !== undefined && { roomId: data.roomId }),
+        ...(data.guestId !== undefined && { guestId: data.guestId }),
+        ...(data.childrenId !== undefined && { childrenId: data.childrenId }),
         ...(data.guestCount !== undefined && { guestCount: data.guestCount }),
         ...(data.discountAmount !== undefined && { discountAmount: data.discountAmount }),
         ...(data.specialRequests !== undefined && { specialRequests: data.specialRequests }),
@@ -168,11 +171,12 @@ export const updateReservation = async (reservationId: string, data: UpdateReser
         ...(data.couponCodeId !== undefined && { couponCodeId: data.couponCodeId }),
         ...(data.totalPrice !== undefined && { totalPrice: data.totalPrice }),
         ...(data.status !== undefined && { status: data.status }),
+        ...(data.paymentId !== undefined && { paymentId: data.paymentId }),
         ...(data.paymentType !== undefined && { paymentType: data.paymentType }),
         ...(data.cancelledAt !== undefined && { cancelledAt: new Date(data.cancelledAt) }),
+        ...(data.currencyId !== undefined && { currencyId: data.currencyId }),
         ...(data.cancelledByUserId !== undefined && { cancelledByUserId: data.cancelledByUserId }),
         ...(data.cancellationReason !== undefined && { cancellationReason: data.cancellationReason }),
-        ...(data.currencyId !== undefined && { currencyId: data.currencyId }),
     };
 
     return prisma.reservation.update({
