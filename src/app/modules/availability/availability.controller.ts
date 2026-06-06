@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 
 import { StatusCodes } from 'http-status-codes';
 
-import { successResponse } from '@utils/successResponse';
+import { successResponse } from '@utils';
 import { availabilityService } from './availability.service';
 
 import type { BlockDatesDto, CalendarQueryDto, RoomAvailabilityQueryDto, RoomIdParamDto, SearchAvailabilityDto, SetDatePriceDto, UnblockDatesDto } from './availability.validation';
@@ -21,9 +21,8 @@ class AvailabilityController {
      */
 
     async search(req: Request, res: Response, next: NextFunction): Promise<void> {
-        console.log("availability search", req.params);
+        console.log('availability search', req.params);
         try {
-
             const hotelId = req.params['hotelId'] as string;
             const query = req.query as unknown as SearchAvailabilityDto;
 

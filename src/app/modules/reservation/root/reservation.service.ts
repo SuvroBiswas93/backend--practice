@@ -63,9 +63,7 @@ const reservationInclude = {
 
 // ─── Get All Reservations ─────────────────────────────────────────────────────
 
-export const getReservations = async (
-    query: ReservationListQuery & { page?: number; limit?: number; search?: string },
-) => {
+export const getReservations = async (query: ReservationListQuery & { page?: number; limit?: number; search?: string }) => {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
     const skip = (page - 1) * limit;

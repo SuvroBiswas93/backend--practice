@@ -1,22 +1,6 @@
-export enum BookingStatusEnum {
-    PENDING = 'PENDING',
-    CONFIRMED = 'CONFIRMED',
-    CANCELLED = 'CANCELLED',
-}
+import { BookingStatus, PaymentStatus } from '@/generated/prisma/enums';
 
-export enum PaymentStatusEnum {
-    PENDING = 'PENDING',
-    PAID = 'PAID',
-    FAILED = 'FAILED',
-    REFUNDED = 'REFUNDED',
-    PARTIALLY_PAID = 'PARTIALLY_PAID',
-}
-
-export interface OrganizerInfo {
-    name?: string;
-    phone?: string;
-    email?: string;
-}
+export { BookingStatus, PaymentStatus };
 
 export interface CreateEventBookingInput {
     userId: string;
@@ -25,16 +9,16 @@ export interface CreateEventBookingInput {
 }
 
 export interface UpdateEventBookingInput {
-    paymentStatus?: PaymentStatusEnum;
-    bookingStatus?: BookingStatusEnum;
+    paymentStatus?: PaymentStatus;
+    bookingStatus?: BookingStatus;
     paymentRef?: string | null;
 }
 
 export interface EventBookingListQuery {
     eventId?: string;
     hotelId?: string;
-    paymentStatus?: PaymentStatusEnum;
-    bookingStatus?: BookingStatusEnum;
+    paymentStatus?: PaymentStatus;
+    bookingStatus?: BookingStatus;
     page?: number;
     limit?: number;
 }

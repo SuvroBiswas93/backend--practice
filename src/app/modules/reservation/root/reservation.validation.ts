@@ -44,10 +44,7 @@ export const updateReservationSchema = reservationBodySchema;
 // ─── Status Update Schema ─────────────────────────────────────────────────────
 
 export const updateReservationStatusSchema = z.object({
-    status: z.enum(
-        ['PENDING', 'CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'CANCELLED', 'NO_SHOW', 'REFUNDED'] as const,
-        { message: 'Invalid reservation status' },
-    ),
+    status: z.enum(['PENDING', 'CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'CANCELLED', 'NO_SHOW', 'REFUNDED'] as const, { message: 'Invalid reservation status' }),
     cancelledAt: z.string().datetime({ message: 'cancelledAt must be a valid ISO datetime' }).optional(),
     cancelledByUserId: z.string().trim().uuid('cancelledByUserId must be a valid UUID').optional(),
     cancellationReason: z.string().trim().max(500, 'Cancellation reason too long').optional(),

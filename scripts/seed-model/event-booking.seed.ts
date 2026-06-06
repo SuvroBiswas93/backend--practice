@@ -17,9 +17,6 @@ export const seedEventBooking = async () => {
     // Get events
     const events = await prisma.event.findMany({
         take: 3,
-        include: {
-            hotel: true,
-        },
     });
 
     if (events.length === 0) {

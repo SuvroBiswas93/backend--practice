@@ -28,6 +28,17 @@ model Availability {
     @@map("availabilities")
 }
 
+model Facility {
+    id      String @id @default(uuid())
+    hotelId String
+    name    String
+
+    hotel Hotel               @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    halls EventHallFacility[]
+
+    @@unique([hotelId, name])
+}
+
 model Image {
     id      String  @id @default(uuid())
     url     String
@@ -92,4 +103,15 @@ model Amenity {
     // Relations
     hotelAmenities    HotelAmenity[]
     roomTypeAmenities RoomTypeAmenity[]
+}
+
+enum TemplateStatus {
+    ACTIVE
+    INACTIVE
+    DELETED
+}
+
+enum TemplateType {
+    DEFAULT
+    PREMIUM
 }
