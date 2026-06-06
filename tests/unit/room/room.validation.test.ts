@@ -1,238 +1,161 @@
-// ═══════════════════════════════════════════════════════════════════════════════════
-// Room Validation — Unit Tests
-// ═══════════════════════════════════════════════════════════════════════════════════
-// Tests Zod schemas for:
-//   - createRoomSchema:   field types, required checks, defaults
-//   - updateRoomSchema:   partial acceptance, optional fields
-//   - roomIdParamsSchema: UUID format
-//   - toggleRoomStatusSchema: enum validation
-//   - reorderPhotosSchema: photo array with sortOrder
-//   - photoIdParamsSchema: room + photo UUIDs
-// ═══════════════════════════════════════════════════════════════════════════════════
+import { createRoomTypeSchema, updateRoomTypeSchema, roomTypeIdParamsSchema } from '../../../src/app/modules/room/root/room-type.validation';
+import { amenityIdParamsSchema } from '../../../src/app/modules/room/amenity/amenity.validation';
+import { createRoomSchema, updateRoomSchema, roomIdParamsSchema } from '../../../src/app/modules/room/room-unit/room-unit.validation';
+import { imageIdParamsSchema } from '../../../src/app/modules/room/image/image.validation';
 
-import {
-    createRoomSchema,
-    updateRoomSchema,
-    roomIdParamsSchema,
-    toggleRoomStatusSchema,
-    reorderPhotosSchema,
-    photoIdParamsSchema,
-} from '@modules/room/room.validation';
+const uuid = () => '11111111-1111-4111-8111-111111111111';
 
-// ---------- helpers ----------
-const validCreateData = {
-    name: 'Presidential Suite',
-    pricePerNight: 500,
-    maxGuests: 4,
-    maxAdults: 3,
-    maxChildren: 2,
-};
-
-// ---------- suite ----------
 describe('RoomValidation', () => {
-    // ─── createRoomSchema ──────────────────────────────────────────────
-    describe('createRoomSchema', () => {
-        it('should accept valid room creation data', () => {
-            const result = createRoomSchema.safeParse(validCreateData);
+    describe('createRoomTypeSchema', () => {
+        it('accepts valid room type data', () => {
+            const result = createRoomTypeSchema.safeParse({ name: 'Deluxe', pax: 3, sizeSqf: 450 });
             expect(result.success).toBe(true);
         });
 
-        it('should reject missing required fields', () => {
-            const result = createRoomSchema.safeParse({});
+        it('accepts minimal data (no sizeSqf)', () => {
+            const result = createRoomTypeSchema.safeParse({ name: 'Standard', pax: 2 });
+            expect(result.success).toBe(true);
+        });
+
+        it('rejects missing required fields', () => {
+            const result = createRoomTypeSchema.safeParse({});
             expect(result.success).toBe(false);
             if (!result.success) {
-                expect(result.error.issues.map((i) => i.path[0])).toEqual(
-                    expect.arrayContaining(['name', 'pricePerNight', 'maxGuests', 'maxAdults', 'maxChildren']),
-                );
+                const paths = result.error.issues.map((i) => i.path[0]);
+                expect(paths).toEqual(expect.arrayContaining(['name', 'pax']));
             }
         });
 
-        it('should apply default values for optional numeric fields', () => {
-            const result = createRoomSchema.safeParse(validCreateData);
-            expect(result.success).toBe(true);
-            if (result.success) {
-                expect(result.data.bedCount).toBe(1);
-                expect(result.data.minStay).toBe(1);
-                expect(result.data.maxStay).toBe(30);
-                expect(result.data.status).toBe('ACTIVE');
-                expect(result.data.amenities).toEqual([]);
-            }
-        });
-
-        it('should reject pricePerNight that is zero or negative', () => {
-            const result = createRoomSchema.safeParse({ ...validCreateData, pricePerNight: 0 });
+        it('rejects name shorter than 2 characters', () => {
+            const result = createRoomTypeSchema.safeParse({ name: 'A', pax: 2 });
             expect(result.success).toBe(false);
         });
 
-        it('should reject name shorter than 2 characters', () => {
-            const result = createRoomSchema.safeParse({ ...validCreateData, name: 'A' });
+        it('rejects pax less than 1', () => {
+            const result = createRoomTypeSchema.safeParse({ name: 'Suite', pax: 0 });
             expect(result.success).toBe(false);
         });
 
-        it('should accept optional bedType values', () => {
-            const validBedTypes = ['SINGLE', 'DOUBLE', 'QUEEN', 'KING', 'TWIN', 'FAMILY', 'SUITE'];
-            for (const bedType of validBedTypes) {
-                const result = createRoomSchema.safeParse({ ...validCreateData, bedType });
-                expect(result.success).toBe(true);
-            }
-        });
-
-        it('should reject invalid bedType', () => {
-            const result = createRoomSchema.safeParse({ ...validCreateData, bedType: 'KING_SIZE' });
+        it('rejects pax greater than 100', () => {
+            const result = createRoomTypeSchema.safeParse({ name: 'Suite', pax: 101 });
             expect(result.success).toBe(false);
         });
 
-        it('should accept valid status values', () => {
-            const result1 = createRoomSchema.safeParse({ ...validCreateData, status: 'ACTIVE' });
-            expect(result1.success).toBe(true);
-
-            const result2 = createRoomSchema.safeParse({ ...validCreateData, status: 'INACTIVE' });
-            expect(result2.success).toBe(true);
-        });
-
-        it('should reject invalid status values', () => {
-            const result = createRoomSchema.safeParse({ ...validCreateData, status: 'ARCHIVED' });
-            expect(result.success).toBe(false);
-        });
-
-        it('should accept numeric string values that coerce to number', () => {
-            const result = createRoomSchema.safeParse({ ...validCreateData, pricePerNight: '500' });
-            // Zod strict mode - pricePerNight must be number
-            expect(result.success).toBe(false);
-        });
-
-        it('should reject maxGuests over 50', () => {
-            const result = createRoomSchema.safeParse({ ...validCreateData, maxGuests: 100 });
-            expect(result.success).toBe(false);
-        });
-
-        it('should accept amenities as an array of strings', () => {
-            const result = createRoomSchema.safeParse({
-                ...validCreateData,
-                amenities: ['Wi-Fi', 'Pool', 'Gym'],
-            });
-            expect(result.success).toBe(true);
-            if (result.success) {
-                expect(result.data.amenities).toHaveLength(3);
-            }
-        });
-
-        it('should reject amenities exceeding 30 items', () => {
-            const amenities = Array.from({ length: 31 }, (_, i) => `Amenity ${i}`);
-            const result = createRoomSchema.safeParse({ ...validCreateData, amenities });
+        it('rejects non-integer sizeSqf', () => {
+            const result = createRoomTypeSchema.safeParse({ name: 'Suite', pax: 2, sizeSqf: 'abc' });
             expect(result.success).toBe(false);
         });
     });
 
-    // ─── updateRoomSchema ──────────────────────────────────────────────
+    describe('updateRoomTypeSchema', () => {
+        it('accepts empty object (partial update)', () => {
+            const result = updateRoomTypeSchema.safeParse({});
+            expect(result.success).toBe(true);
+        });
+
+        it('accepts single field update', () => {
+            const result = updateRoomTypeSchema.safeParse({ name: 'New Name' });
+            expect(result.success).toBe(true);
+        });
+
+        it('rejects invalid field type', () => {
+            const result = updateRoomTypeSchema.safeParse({ pax: 'ten' });
+            expect(result.success).toBe(false);
+        });
+    });
+
+    describe('roomTypeIdParamsSchema', () => {
+        it('accepts a valid UUID', () => {
+            const result = roomTypeIdParamsSchema.safeParse({ id: uuid() });
+            expect(result.success).toBe(true);
+        });
+
+        it('rejects non-UUID strings', () => {
+            const result = roomTypeIdParamsSchema.safeParse({ id: 'not-a-uuid' });
+            expect(result.success).toBe(false);
+        });
+
+        it('rejects missing id', () => {
+            const result = roomTypeIdParamsSchema.safeParse({});
+            expect(result.success).toBe(false);
+        });
+    });
+
+    describe('amenityIdParamsSchema', () => {
+        it('accepts valid room type and amenity UUIDs', () => {
+            const result = amenityIdParamsSchema.safeParse({ id: uuid(), amenityId: uuid() });
+            expect(result.success).toBe(true);
+        });
+
+        it('rejects when amenityId is not a UUID', () => {
+            const result = amenityIdParamsSchema.safeParse({ id: uuid(), amenityId: 'bad-id' });
+            expect(result.success).toBe(false);
+        });
+    });
+
+    describe('createRoomSchema', () => {
+        it('accepts valid room data', () => {
+            const result = createRoomSchema.safeParse({ number: '101', floor: 1 });
+            expect(result.success).toBe(true);
+        });
+
+        it('rejects missing required fields', () => {
+            const result = createRoomSchema.safeParse({});
+            expect(result.success).toBe(false);
+            if (!result.success) {
+                const paths = result.error.issues.map((i) => i.path[0]);
+                expect(paths).toEqual(expect.arrayContaining(['number', 'floor']));
+            }
+        });
+
+        it('rejects floor less than 0', () => {
+            const result = createRoomSchema.safeParse({ number: '101', floor: -1 });
+            expect(result.success).toBe(false);
+        });
+
+        it('rejects empty room number', () => {
+            const result = createRoomSchema.safeParse({ number: '', floor: 1 });
+            expect(result.success).toBe(false);
+        });
+    });
+
     describe('updateRoomSchema', () => {
-        it('should accept empty objects (partial update)', () => {
+        it('accepts empty object', () => {
             const result = updateRoomSchema.safeParse({});
             expect(result.success).toBe(true);
         });
 
-        it('should accept single field updates', () => {
-            const result1 = updateRoomSchema.safeParse({ name: 'New Name' });
-            expect(result1.success).toBe(true);
-
-            const result2 = updateRoomSchema.safeParse({ pricePerNight: 300 });
-            expect(result2.success).toBe(true);
+        it('accepts partial update with only number', () => {
+            const result = updateRoomSchema.safeParse({ number: '102' });
+            expect(result.success).toBe(true);
         });
     });
 
-    // ─── roomIdParamsSchema ────────────────────────────────────────────
     describe('roomIdParamsSchema', () => {
-        it('should accept a valid UUID param', () => {
-            const result = roomIdParamsSchema.safeParse({ id: '550e8400-e29b-41d4-a716-446655440000' });
+        it('accepts a valid UUID', () => {
+            const result = roomIdParamsSchema.safeParse({ id: uuid() });
             expect(result.success).toBe(true);
         });
 
-        it('should reject non-UUID strings', () => {
-            const result = roomIdParamsSchema.safeParse({ id: 'not-a-uuid' });
-            expect(result.success).toBe(false);
-        });
-
-        it('should reject missing id param', () => {
-            const result = roomIdParamsSchema.safeParse({});
+        it('rejects invalid UUID', () => {
+            const result = roomIdParamsSchema.safeParse({ id: 'bad' });
             expect(result.success).toBe(false);
         });
     });
 
-    // ─── toggleRoomStatusSchema ────────────────────────────────────────
-    describe('toggleRoomStatusSchema', () => {
-        it('should accept valid room statuses', () => {
-            const result1 = toggleRoomStatusSchema.safeParse({ status: 'ACTIVE' });
-            expect(result1.success).toBe(true);
-
-            const result2 = toggleRoomStatusSchema.safeParse({ status: 'INACTIVE' });
-            expect(result2.success).toBe(true);
-        });
-
-        it('should reject invalid room statuses', () => {
-            const result = toggleRoomStatusSchema.safeParse({ status: 'ARCHIVED' });
-            expect(result.success).toBe(false);
-        });
-
-        it('should reject missing status', () => {
-            const result = toggleRoomStatusSchema.safeParse({});
-            expect(result.success).toBe(false);
-        });
-    });
-
-    // ─── reorderPhotosSchema ───────────────────────────────────────────
-    describe('reorderPhotosSchema', () => {
-        it('should accept a valid photo reorder array', () => {
-            const result = reorderPhotosSchema.safeParse({
-                photos: [
-                    { id: '550e8400-e29b-41d4-a716-446655440000', sortOrder: 0 },
-                    { id: '550e8400-e29b-41d4-a716-446655440001', sortOrder: 1 },
-                ],
-            });
+    describe('imageIdParamsSchema', () => {
+        it('accepts valid room and image UUIDs', () => {
+            const result = imageIdParamsSchema.safeParse({ id: uuid(), imageId: uuid() });
             expect(result.success).toBe(true);
         });
 
-        it('should reject empty photos array', () => {
-            const result = reorderPhotosSchema.safeParse({ photos: [] });
+        it('rejects when imageId is not a UUID', () => {
+            const result = imageIdParamsSchema.safeParse({ id: uuid(), imageId: 'bad' });
             expect(result.success).toBe(false);
         });
 
-        it('should reject photos items with non-UUID id', () => {
-            const result = reorderPhotosSchema.safeParse({
-                photos: [{ id: 'bad-id', sortOrder: 0 }],
-            });
-            expect(result.success).toBe(false);
-        });
-
-        it('should reject negative sortOrder', () => {
-            const result = reorderPhotosSchema.safeParse({
-                photos: [{ id: '550e8400-e29b-41d4-a716-446655440000', sortOrder: -1 }],
-            });
-            expect(result.success).toBe(false);
-        });
-    });
-
-    // ─── photoIdParamsSchema ────────────────────────────────────────────
-    describe('photoIdParamsSchema', () => {
-        it('should accept valid room and photo UUIDs', () => {
-            const result = photoIdParamsSchema.safeParse({
-                id: '550e8400-e29b-41d4-a716-446655440000',
-                photoId: '550e8400-e29b-41d4-a716-446655440001',
-            });
-            expect(result.success).toBe(true);
-        });
-
-        it('should reject when photoId is not a UUID', () => {
-            const result = photoIdParamsSchema.safeParse({
-                id: '550e8400-e29b-41d4-a716-446655440000',
-                photoId: 'bad-photo-id',
-            });
-            expect(result.success).toBe(false);
-        });
-
-        it('should reject missing photoId', () => {
-            const result = photoIdParamsSchema.safeParse({
-                id: '550e8400-e29b-41d4-a716-446655440000',
-            });
+        it('rejects missing imageId', () => {
+            const result = imageIdParamsSchema.safeParse({ id: uuid() });
             expect(result.success).toBe(false);
         });
     });

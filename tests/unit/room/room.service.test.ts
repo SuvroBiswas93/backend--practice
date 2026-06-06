@@ -2,18 +2,22 @@
 // Room Service — Unit Tests
 // ═══════════════════════════════════════════════════════════════════════════════════
 // Tests business logic for:
-//   - createRoom:   slug generation, field mapping, Decimal conversion
-//   - updateRoom:   field updates, slug regeneration on name change
-//   - toggleRoomStatus: status transitions ACTIVE ↔ INACTIVE
-//   - deleteRoom:   booking conflict check, room deletion
-//   - getRoomById:  single room retrieval
-//   - getRoomsForList: sorted room list
-//   - photo operations: CRUD, reorder
+//   - RoomType CRUD: create, list, get by id, update, delete (with reservation check)
+//   - Amenity listing + RoomType-Amenity management
+//   - Room CRUD: create, list by type, get by id, update, delete (with reservation check)
+//   - Image operations: upload (Supabase), list, delete
 // ═══════════════════════════════════════════════════════════════════════════════════
 
 // ---------- mocks ----------
-// Mock prisma before anything else imports the real module
 const mockPrisma = {
+    roomType: {
+        create: jest.fn(),
+        findMany: jest.fn(),
+        findFirst: jest.fn(),
+        update: jest.fn(),
+        delete: jest.fn(),
+        findUnique: jest.fn(),
+    },
     room: {
         create: jest.fn(),
         findMany: jest.fn(),
@@ -21,389 +25,490 @@ const mockPrisma = {
         update: jest.fn(),
         delete: jest.fn(),
     },
-    roomPhoto: {
+    roomTypeAmenity: {
+        create: jest.fn(),
+        findUnique: jest.fn(),
+        delete: jest.fn(),
+    },
+    amenity: {
+        findMany: jest.fn(),
+        findUnique: jest.fn(),
+    },
+    image: {
+        create: jest.fn(),
         findMany: jest.fn(),
         findFirst: jest.fn(),
-        create: jest.fn(),
-        update: jest.fn(),
         delete: jest.fn(),
-        aggregate: jest.fn(),
     },
     hotel: { findUnique: jest.fn(), upsert: jest.fn() },
     user: { upsert: jest.fn() },
+    staffMember: { upsert: jest.fn() },
 };
 
-jest.mock('@/lib/prisma', () => ({
-    prisma: mockPrisma,
-}));
+jest.doMock('@/lib/prisma', () => ({ prisma: mockPrisma }));
 
-// Mock supabase — room service uses it for photo storage ops
-jest.mock('@config/supabase.config', () => ({
+const mockStorageFrom = {
+    upload: jest.fn().mockResolvedValue({ error: null }),
+    getPublicUrl: jest.fn().mockReturnValue({ data: { publicUrl: 'https://supabase.co/room-images/test.jpg' } }),
+};
+
+jest.doMock('@config/supabase.config', () => ({
     supabase: {
         storage: {
-            from: jest.fn(() => ({
-                upload: jest.fn().mockResolvedValue({ error: null }),
-                getPublicUrl: jest.fn().mockReturnValue({
-                    data: { publicUrl: 'https://supabase.co/room-photos/test.jpg' },
-                }),
-                remove: jest.fn().mockResolvedValue({ error: null }),
-            })),
+            from: jest.fn(() => mockStorageFrom),
         },
     },
 }));
 
-import {
-    createRoom,
-    getRoomsForList,
-    getRoomById,
-    updateRoom,
-    toggleRoomStatus,
-    deleteRoom,
-    uploadRoomPhoto,
-    reorderRoomPhotos,
-    deleteRoomPhoto,
-    getRoomPhotos,
-} from '@modules/room/room.service';
+const { prisma } = require('@/lib/prisma');
+const rootService = require('../../../src/app/modules/room/root/room-type.service');
+const amenityService = require('../../../src/app/modules/room/amenity/amenity.service');
+const roomUnitService = require('../../../src/app/modules/room/room-unit/room-unit.service');
+const imageService = require('../../../src/app/modules/room/image/image.service');
+const roomService = { ...rootService, ...amenityService, ...roomUnitService, ...imageService };
 
-// ---------- helpers ----------
-const baseInput = {
-    name: 'Deluxe Room',
-    pricePerNight: 200,
-    maxGuests: 2,
-    maxAdults: 2,
-    maxChildren: 0,
+const hotelId = '11111111-1111-4111-8111-111111111111';
+const roomTypeId = '22222222-2222-4222-8222-222222222222';
+const roomId = '33333333-3333-4333-8333-333333333333';
+const amenityId = '44444444-4444-4444-8444-444444444444';
+const imageId = '55555555-5555-4555-8555-555555555555';
+
+const mockRoomTypeRecord = {
+    id: roomTypeId,
+    hotelId,
+    name: 'Deluxe',
+    slug: 'deluxe',
+    sizeSqf: 450,
+    pax: 3,
+    createdAt: new Date('2026-01-01'),
+    updatedAt: new Date('2026-01-01'),
+    amenities: [],
+    rooms: [],
+    _count: { rooms: 0, amenities: 0 },
 };
 
 const mockRoomRecord = {
-    id: 'room-uuid-1',
-    hotelId: 'hotel-uuid-1',
-    slug: 'deluxe-room',
-    name: 'Deluxe Room',
-    description: null,
-    shortDescription: null,
-    pricePerNight: '200.00',
-    cleaningFee: null,
-    serviceFee: null,
-    maxGuests: 2,
-    maxAdults: 2,
-    maxChildren: 0,
-    minStay: 1,
-    maxStay: 30,
-    sizeSqm: null,
-    bedType: null,
-    bedCount: 1,
-    amenities: [],
-    photos: [],
-    isActive: true,
-    status: 'ACTIVE',
-    sortOrder: 0,
+    id: roomId,
+    roomTypeId,
+    number: '101',
+    floor: 1,
     createdAt: new Date('2026-01-01'),
     updatedAt: new Date('2026-01-01'),
-    bookings: [],
 };
 
-// ---------- suite ----------
 describe('RoomService', () => {
     beforeEach(() => {
         jest.clearAllMocks();
     });
 
-    // ─── createRoom ────────────────────────────────────────────────────
-    describe('createRoom', () => {
-        it('should create a room with a generated slug from the name', async () => {
-            mockPrisma.room.create.mockResolvedValue(mockRoomRecord);
+    describe('createRoomType', () => {
+        it('creates a room type with generated slug', async () => {
+            mockPrisma.roomType.findFirst.mockResolvedValue(null);
+            mockPrisma.roomType.create.mockResolvedValue(mockRoomTypeRecord);
 
-            const result = await createRoom('hotel-uuid-1', baseInput);
+            const result = await roomService.createRoomType(hotelId, { name: 'Deluxe', pax: 3, sizeSqf: 450 });
 
-            expect(mockPrisma.room.create).toHaveBeenCalledWith(
+            expect(mockPrisma.roomType.create).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    data: expect.objectContaining({
-                        hotelId: 'hotel-uuid-1',
-                        slug: 'deluxe-room',
-                        name: 'Deluxe Room',
-                        pricePerNight: 200,
-                        status: 'ACTIVE',
-                    }),
+                    data: expect.objectContaining({ hotelId, name: 'Deluxe', slug: 'deluxe', pax: 3 }),
                 }),
             );
-            expect(result.id).toBe('room-uuid-1');
-            expect(result.slug).toBe('deluxe-room');
+            expect(result.id).toBe(roomTypeId);
+            expect(result.slug).toBe('deluxe');
         });
 
-        it('should convert pricePerNight Decimal to a number', async () => {
-            mockPrisma.room.create.mockResolvedValue({
-                ...mockRoomRecord,
-                pricePerNight: '150.50',
-            });
+        it('appends suffix on slug collision', async () => {
+            mockPrisma.roomType.findFirst.mockResolvedValue({ slug: 'deluxe' } as any);
+            mockPrisma.roomType.findMany.mockResolvedValue([{ slug: 'deluxe' }, { slug: 'deluxe-1' }]);
+            mockPrisma.roomType.create.mockResolvedValue({ ...mockRoomTypeRecord, slug: 'deluxe-2' });
 
-            const result = await createRoom('hotel-uuid-1', {
-                ...baseInput,
-                pricePerNight: 150.50,
-            });
+            const result = await roomService.createRoomType(hotelId, { name: 'Deluxe', pax: 2 });
 
-            expect(result.pricePerNight).toBe(150.5);
-        });
-
-        it('should default status to ACTIVE when not provided', async () => {
-            mockPrisma.room.create.mockResolvedValue(mockRoomRecord);
-
-            await createRoom('hotel-uuid-1', baseInput);
-
-            expect(mockPrisma.room.create).toHaveBeenCalledWith(
+            expect(mockPrisma.roomType.create).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    data: expect.objectContaining({ status: 'ACTIVE' }),
+                    data: expect.objectContaining({ slug: 'deluxe-2' }),
                 }),
             );
+            expect(result.slug).toBe('deluxe-2');
+        });
+
+        it('creates room type without sizeSqf', async () => {
+            mockPrisma.roomType.findFirst.mockResolvedValue(null);
+            mockPrisma.roomType.create.mockResolvedValue({ ...mockRoomTypeRecord, sizeSqf: null });
+
+            const result = await roomService.createRoomType(hotelId, { name: 'Standard', pax: 2 });
+
+            expect(result.sizeSqf).toBeNull();
         });
     });
 
-    // ─── getRoomsForList ───────────────────────────────────────────────
-    describe('getRoomsForList', () => {
-        it('should return a list of rooms ordered by sortOrder', async () => {
-            mockPrisma.room.findMany.mockResolvedValue([mockRoomRecord]);
+    describe('getRoomTypes', () => {
+        it('returns room types ordered by name', async () => {
+            mockPrisma.roomType.findMany.mockResolvedValue([mockRoomTypeRecord]);
 
-            const result = await getRoomsForList('hotel-uuid-1');
+            const result = await roomService.getRoomTypes(hotelId);
 
-            expect(mockPrisma.room.findMany).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    orderBy: { sortOrder: 'asc' },
-                }),
+            expect(mockPrisma.roomType.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({ orderBy: { name: 'asc' } }),
             );
             expect(result).toHaveLength(1);
-            expect(result[0]).toMatchObject({
-                id: 'room-uuid-1',
-                name: 'Deluxe Room',
-            });
+            expect(result[0]).toMatchObject({ id: roomTypeId, name: 'Deluxe' });
+        });
+
+        it('returns thumbnailUrl from first room image', async () => {
+            const recordWithImage = {
+                ...mockRoomTypeRecord,
+                rooms: [{ images: [{ url: 'https://example.com/thumb.jpg' }] }],
+            };
+            mockPrisma.roomType.findMany.mockResolvedValue([recordWithImage]);
+
+            const result = await roomService.getRoomTypes(hotelId);
+
+            expect(result[0].thumbnailUrl).toBe('https://example.com/thumb.jpg');
         });
     });
 
-    // ─── getRoomById ───────────────────────────────────────────────────
-    describe('getRoomById', () => {
-        it('should return the room when found', async () => {
-            mockPrisma.room.findFirst.mockResolvedValue(mockRoomRecord);
+    describe('getRoomTypeById', () => {
+        it('returns room type when found', async () => {
+            mockPrisma.roomType.findFirst.mockResolvedValue(mockRoomTypeRecord);
 
-            const result = await getRoomById('hotel-uuid-1', 'room-uuid-1');
+            const result = await roomService.getRoomTypeById(hotelId, roomTypeId);
 
             expect(result).not.toBeNull();
-            expect(result!.id).toBe('room-uuid-1');
+            expect(result!.id).toBe(roomTypeId);
         });
 
-        it('should return null when room is not found', async () => {
-            mockPrisma.room.findFirst.mockResolvedValue(null);
+        it('returns null when not found', async () => {
+            mockPrisma.roomType.findFirst.mockResolvedValue(null);
 
-            const result = await getRoomById('hotel-uuid-1', 'nonexistent');
+            const result = await roomService.getRoomTypeById(hotelId, 'nonexistent');
 
             expect(result).toBeNull();
         });
 
-        it('should scope the query by hotelId', async () => {
+        it('scopes by hotelId', async () => {
+            mockPrisma.roomType.findFirst.mockResolvedValue(null);
+
+            await roomService.getRoomTypeById('other-hotel', roomTypeId);
+
+            expect(mockPrisma.roomType.findFirst).toHaveBeenCalledWith(
+                expect.objectContaining({ where: { id: roomTypeId, hotelId: 'other-hotel' } }),
+            );
+        });
+    });
+
+    describe('updateRoomType', () => {
+        it('updates room type fields', async () => {
+            mockPrisma.roomType.findFirst.mockResolvedValue(mockRoomTypeRecord);
+            mockPrisma.roomType.update.mockResolvedValue({ ...mockRoomTypeRecord, name: 'Deluxe Suite', pax: 4 });
+
+            const result = await roomService.updateRoomType(hotelId, roomTypeId, { name: 'Deluxe Suite', pax: 4 });
+
+            expect(mockPrisma.roomType.update).toHaveBeenCalled();
+            expect(result.name).toBe('Deluxe Suite');
+            expect(result.pax).toBe(4);
+        });
+
+        it('regenerates slug when name changes', async () => {
+            mockPrisma.roomType.findFirst.mockResolvedValue(mockRoomTypeRecord);
+            mockPrisma.roomType.findMany.mockResolvedValue([]);
+            mockPrisma.roomType.update.mockResolvedValue({ ...mockRoomTypeRecord, name: 'Premium', slug: 'premium' });
+
+            const result = await roomService.updateRoomType(hotelId, roomTypeId, { name: 'Premium' });
+
+            expect(result.slug).toBe('premium');
+        });
+
+        it('throws when room type not found', async () => {
+            mockPrisma.roomType.findFirst.mockResolvedValue(null);
+
+            await expect(
+                roomService.updateRoomType(hotelId, 'nonexistent', { name: 'New' }),
+            ).rejects.toThrow('Room type not found or access denied');
+        });
+    });
+
+    describe('deleteRoomType', () => {
+        it('deletes room type when no active reservations', async () => {
+            mockPrisma.roomType.findFirst.mockResolvedValue({
+                ...mockRoomTypeRecord,
+                rooms: [{ reservationRooms: [] }],
+            });
+            mockPrisma.roomType.delete.mockResolvedValue(mockRoomTypeRecord);
+
+            await roomService.deleteRoomType(hotelId, roomTypeId);
+
+            expect(mockPrisma.roomType.delete).toHaveBeenCalledWith({ where: { id: roomTypeId } });
+        });
+
+        it('throws 409 when room type has active reservations', async () => {
+            mockPrisma.roomType.findFirst.mockResolvedValue({
+                ...mockRoomTypeRecord,
+                rooms: [{ reservationRooms: [{ id: 'res-1' }] }],
+            });
+
+            await expect(
+                roomService.deleteRoomType(hotelId, roomTypeId),
+            ).rejects.toThrow('Cannot delete room type with active reservations');
+        });
+
+        it('throws when room type not found', async () => {
+            mockPrisma.roomType.findFirst.mockResolvedValue(null);
+
+            await expect(
+                roomService.deleteRoomType(hotelId, 'nonexistent'),
+            ).rejects.toThrow('Room type not found or access denied');
+        });
+    });
+
+    describe('listAmenities', () => {
+        it('returns amenities ordered by category and name', async () => {
+            mockPrisma.amenity.findMany.mockResolvedValue([
+                { id: amenityId, name: 'Wi-Fi', slug: 'wi-fi', icon: null, category: 'Technology' },
+            ]);
+
+            const result = await roomService.listAmenities();
+
+            expect(mockPrisma.amenity.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({ orderBy: [{ category: 'asc' }, { name: 'asc' }] }),
+            );
+            expect(result).toHaveLength(1);
+        });
+    });
+
+    describe('addAmenityToRoomType', () => {
+        it('adds amenity to room type', async () => {
+            const amenity = { id: amenityId, name: 'Wi-Fi', slug: 'wi-fi', icon: null, category: 'Technology' };
+            mockPrisma.roomType.findFirst.mockResolvedValue(mockRoomTypeRecord);
+            mockPrisma.amenity.findUnique.mockResolvedValue(amenity);
+            mockPrisma.roomTypeAmenity.create.mockResolvedValue({
+                id: 'link-1', roomTypeId, amenityId, amenity,
+            });
+
+            const result = await roomService.addAmenityToRoomType(hotelId, roomTypeId, amenityId);
+
+            expect(result.amenity.name).toBe('Wi-Fi');
+        });
+
+        it('throws when amenity not found', async () => {
+            mockPrisma.roomType.findFirst.mockResolvedValue(mockRoomTypeRecord);
+            mockPrisma.amenity.findUnique.mockResolvedValue(null);
+
+            await expect(
+                roomService.addAmenityToRoomType(hotelId, roomTypeId, 'nonexistent'),
+            ).rejects.toThrow('Amenity not found');
+        });
+    });
+
+    describe('removeAmenityFromRoomType', () => {
+        it('removes amenity link', async () => {
+            mockPrisma.roomType.findFirst.mockResolvedValue(mockRoomTypeRecord);
+            mockPrisma.roomTypeAmenity.findUnique.mockResolvedValue({ id: 'link-1', roomTypeId, amenityId });
+
+            await roomService.removeAmenityFromRoomType(hotelId, roomTypeId, amenityId);
+
+            expect(mockPrisma.roomTypeAmenity.delete).toHaveBeenCalledWith({ where: { id: 'link-1' } });
+        });
+
+        it('throws when link not found', async () => {
+            mockPrisma.roomType.findFirst.mockResolvedValue(mockRoomTypeRecord);
+            mockPrisma.roomTypeAmenity.findUnique.mockResolvedValue(null);
+
+            await expect(
+                roomService.removeAmenityFromRoomType(hotelId, roomTypeId, amenityId),
+            ).rejects.toThrow('Amenity link not found');
+        });
+    });
+
+    describe('createRoom', () => {
+        it('creates a room under a room type', async () => {
+            mockPrisma.roomType.findUnique.mockResolvedValue(mockRoomTypeRecord);
+            mockPrisma.room.findFirst.mockResolvedValue(null);
+            mockPrisma.room.create.mockResolvedValue(mockRoomRecord);
+
+            const result = await roomService.createRoom(roomTypeId, { number: '101', floor: 1 });
+
+            expect(result.number).toBe('101');
+            expect(result.floor).toBe(1);
+        });
+
+        it('throws when room type not found', async () => {
+            mockPrisma.roomType.findUnique.mockResolvedValue(null);
+
+            await expect(
+                roomService.createRoom('nonexistent', { number: '101', floor: 1 }),
+            ).rejects.toThrow('Room type not found');
+        });
+
+        it('throws on duplicate room number', async () => {
+            mockPrisma.roomType.findUnique.mockResolvedValue(mockRoomTypeRecord);
+            mockPrisma.room.findFirst.mockResolvedValue(mockRoomRecord);
+
+            await expect(
+                roomService.createRoom(roomTypeId, { number: '101', floor: 1 }),
+            ).rejects.toThrow('already exists');
+        });
+    });
+
+    describe('getRoomsByType', () => {
+        it('returns rooms ordered by floor and number', async () => {
+            mockPrisma.room.findMany.mockResolvedValue([mockRoomRecord]);
+
+            const result = await roomService.getRoomsByType(roomTypeId);
+
+            expect(mockPrisma.room.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({ orderBy: [{ floor: 'asc' }, { number: 'asc' }] }),
+            );
+            expect(result).toHaveLength(1);
+        });
+    });
+
+    describe('getRoomById', () => {
+        it('returns room when found', async () => {
+            mockPrisma.room.findFirst.mockResolvedValue(mockRoomRecord);
+
+            const result = await roomService.getRoomById(hotelId, roomId);
+
+            expect(result).not.toBeNull();
+            expect(result!.id).toBe(roomId);
+        });
+
+        it('returns null when not found', async () => {
             mockPrisma.room.findFirst.mockResolvedValue(null);
 
-            await getRoomById('hotel-uuid-2', 'room-uuid-1');
+            const result = await roomService.getRoomById(hotelId, 'nonexistent');
+
+            expect(result).toBeNull();
+        });
+
+        it('scopes by hotelId', async () => {
+            mockPrisma.room.findFirst.mockResolvedValue(null);
+
+            await roomService.getRoomById(hotelId, roomId);
 
             expect(mockPrisma.room.findFirst).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    where: { id: 'room-uuid-1', hotelId: 'hotel-uuid-2' },
-                }),
+                expect.objectContaining({ where: { id: roomId, roomType: { hotelId } } }),
             );
         });
     });
 
-    // ─── updateRoom ────────────────────────────────────────────────────
     describe('updateRoom', () => {
-        it('should update a room and regenerate slug when name changes', async () => {
-            mockPrisma.room.findFirst.mockResolvedValue(mockRoomRecord);
-            const updatedRecord = {
-                ...mockRoomRecord,
-                name: 'Deluxe Suite',
-                slug: 'deluxe-suite',
-            };
-            mockPrisma.room.update.mockResolvedValue(updatedRecord);
+        it('updates room fields', async () => {
+            mockPrisma.room.findFirst
+                .mockResolvedValueOnce(mockRoomRecord)
+                .mockResolvedValueOnce(null);
+            mockPrisma.room.update.mockResolvedValue({ ...mockRoomRecord, number: '102', floor: 2 });
 
-            const result = await updateRoom('hotel-uuid-1', 'room-uuid-1', {
-                name: 'Deluxe Suite',
-            });
+            const result = await roomService.updateRoom(hotelId, roomId, { number: '102', floor: 2 });
 
-            expect(mockPrisma.room.update).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    data: expect.objectContaining({
-                        name: 'Deluxe Suite',
-                        slug: 'deluxe-suite',
-                    }),
-                }),
-            );
-            expect(result.name).toBe('Deluxe Suite');
-            expect(result.slug).toBe('deluxe-suite');
+            expect(result.number).toBe('102');
+            expect(result.floor).toBe(2);
         });
 
-        it('should throw when room is not found', async () => {
+        it('throws when room not found', async () => {
             mockPrisma.room.findFirst.mockResolvedValue(null);
 
             await expect(
-                updateRoom('hotel-uuid-1', 'nonexistent', { name: 'New' }),
+                roomService.updateRoom(hotelId, 'nonexistent', { number: '102' }),
             ).rejects.toThrow('Room not found or access denied');
         });
-    });
 
-    // ─── toggleRoomStatus ──────────────────────────────────────────────
-    describe('toggleRoomStatus', () => {
-        it('should update room status to INACTIVE', async () => {
-            mockPrisma.room.findFirst.mockResolvedValue(mockRoomRecord);
-            const inactiveRecord = { ...mockRoomRecord, status: 'INACTIVE' };
-            mockPrisma.room.update.mockResolvedValue(inactiveRecord);
+        it('throws on duplicate number within same room type', async () => {
+            mockPrisma.room.findFirst
+                .mockResolvedValueOnce(mockRoomRecord)
+                .mockResolvedValueOnce({ id: 'other-room', roomTypeId, number: '102' });
 
-            const result = await toggleRoomStatus('hotel-uuid-1', 'room-uuid-1', 'INACTIVE');
-
-            expect(mockPrisma.room.update).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    data: expect.objectContaining({ status: 'INACTIVE' }),
-                }),
-            );
-            expect(result.status).toBe('INACTIVE');
+            await expect(
+                roomService.updateRoom(hotelId, roomId, { number: '102' }),
+            ).rejects.toThrow('already exists');
         });
     });
 
-    // ─── deleteRoom ────────────────────────────────────────────────────
     describe('deleteRoom', () => {
-        it('should delete a room when there are no active bookings', async () => {
-            mockPrisma.room.findFirst.mockResolvedValue({
-                ...mockRoomRecord,
-                bookings: [],
-            });
-            mockPrisma.roomPhoto.findMany.mockResolvedValue([]);
+        it('deletes room when no active reservations', async () => {
+            mockPrisma.room.findFirst.mockResolvedValue({ ...mockRoomRecord, reservationRooms: [] });
             mockPrisma.room.delete.mockResolvedValue(mockRoomRecord);
 
-            await deleteRoom('hotel-uuid-1', 'room-uuid-1');
+            await roomService.deleteRoom(hotelId, roomId);
 
-            expect(mockPrisma.room.delete).toHaveBeenCalledWith(
-                expect.objectContaining({ where: { id: 'room-uuid-1' } }),
-            );
+            expect(mockPrisma.room.delete).toHaveBeenCalledWith({ where: { id: roomId } });
         });
 
-        it('should throw 409 when room has active bookings', async () => {
+        it('throws 409 when room has active reservations', async () => {
             mockPrisma.room.findFirst.mockResolvedValue({
                 ...mockRoomRecord,
-                bookings: [{ id: 'booking-1' }],
+                reservationRooms: [{ id: 'res-1' }],
             });
 
             await expect(
-                deleteRoom('hotel-uuid-1', 'room-uuid-1'),
-            ).rejects.toThrow('Cannot delete room with active bookings');
+                roomService.deleteRoom(hotelId, roomId),
+            ).rejects.toThrow('Cannot delete room with active reservations');
         });
 
-        it('should throw when room is not found', async () => {
+        it('throws when room not found', async () => {
             mockPrisma.room.findFirst.mockResolvedValue(null);
 
             await expect(
-                deleteRoom('hotel-uuid-1', 'nonexistent'),
+                roomService.deleteRoom(hotelId, 'nonexistent'),
             ).rejects.toThrow('Room not found or access denied');
         });
     });
 
-    // ─── uploadRoomPhoto ───────────────────────────────────────────────
-    describe('uploadRoomPhoto', () => {
-        it('should upload file to supabase and create a RoomPhoto record', async () => {
+    describe('uploadRoomImage', () => {
+        it('uploads image to supabase and creates record', async () => {
             mockPrisma.room.findFirst.mockResolvedValue(mockRoomRecord);
-            mockPrisma.roomPhoto.aggregate.mockResolvedValue({ _max: { sortOrder: 2 } });
-            mockPrisma.roomPhoto.create.mockResolvedValue({
-                id: 'photo-uuid-1',
-                roomId: 'room-uuid-1',
-                url: 'https://supabase.co/room-photos/test.jpg',
-                storagePath: 'rooms/room-uuid-1/file.jpg',
-                thumbnailUrl: null,
-                caption: 'Nice view',
-                sortOrder: 3,
-                createdAt: new Date(),
+            mockPrisma.image.create.mockResolvedValue({
+                id: imageId, url: 'https://supabase.co/room-images/test.jpg', roomId,
             });
 
-            const result = await uploadRoomPhoto(
-                'hotel-uuid-1',
-                'room-uuid-1',
-                Buffer.from('test'),
-                'image/jpeg',
-                'photo.jpg',
-                'Nice view',
+            const result = await roomService.uploadRoomImage(
+                hotelId, roomId, Buffer.from('test'), 'image/jpeg', 'photo.jpg',
             );
 
-            expect(result.sortOrder).toBe(3);
-            expect(result.caption).toBe('Nice view');
-            expect(result.url).toContain('supabase.co');
+            expect(result).toMatchObject({ id: imageId, roomId });
         });
 
-        it('should throw when room is not found', async () => {
+        it('throws when room not found', async () => {
             mockPrisma.room.findFirst.mockResolvedValue(null);
 
             await expect(
-                uploadRoomPhoto('hotel-uuid-1', 'bad-id', Buffer.from(''), 'image/jpeg', 'x.jpg'),
+                roomService.uploadRoomImage(hotelId, 'bad-id', Buffer.from(''), 'image/jpeg', 'x.jpg'),
             ).rejects.toThrow('Room not found or access denied');
         });
     });
 
-    // ─── reorderRoomPhotos ─────────────────────────────────────────────
-    describe('reorderRoomPhotos', () => {
-        it('should update sortOrder for each photo and return sorted list', async () => {
+    describe('getRoomImages', () => {
+        it('returns images for a room', async () => {
             mockPrisma.room.findFirst.mockResolvedValue(mockRoomRecord);
-            mockPrisma.roomPhoto.update.mockResolvedValue({});
-            mockPrisma.roomPhoto.findMany.mockResolvedValue([
-                { id: 'p1', roomId: 'room-uuid-1', url: 'a.jpg', sortOrder: 0, storagePath: null, thumbnailUrl: null, caption: null, createdAt: new Date() },
-                { id: 'p2', roomId: 'room-uuid-1', url: 'b.jpg', sortOrder: 1, storagePath: null, thumbnailUrl: null, caption: null, createdAt: new Date() },
+            mockPrisma.image.findMany.mockResolvedValue([
+                { id: imageId, url: 'https://supabase.co/img.jpg', roomId },
             ]);
 
-            const result = await reorderRoomPhotos('hotel-uuid-1', 'room-uuid-1', {
-                photos: [
-                    { id: 'p1', sortOrder: 1 },
-                    { id: 'p2', sortOrder: 0 },
-                ],
-            });
+            const result = await roomService.getRoomImages(hotelId, roomId);
 
-            expect(mockPrisma.roomPhoto.update).toHaveBeenCalledTimes(2);
-            expect(result).toHaveLength(2);
-            expect(result[0].sortOrder).toBe(0);
+            expect(result).toHaveLength(1);
+            expect(result[0].id).toBe(imageId);
         });
     });
 
-    // ─── deleteRoomPhoto ───────────────────────────────────────────────
-    describe('deleteRoomPhoto', () => {
-        it('should delete photo from storage and database', async () => {
+    describe('deleteRoomImage', () => {
+        it('deletes image', async () => {
             mockPrisma.room.findFirst.mockResolvedValue(mockRoomRecord);
-            mockPrisma.roomPhoto.findFirst.mockResolvedValue({
-                id: 'photo-uuid-1',
-                roomId: 'room-uuid-1',
-                storagePath: 'rooms/room-uuid-1/file.jpg',
-            });
-            mockPrisma.roomPhoto.delete.mockResolvedValue({});
+            mockPrisma.image.findFirst.mockResolvedValue({ id: imageId, roomId });
+            mockPrisma.image.delete.mockResolvedValue({});
 
-            await deleteRoomPhoto('hotel-uuid-1', 'room-uuid-1', 'photo-uuid-1');
+            await roomService.deleteRoomImage(hotelId, roomId, imageId);
 
-            expect(mockPrisma.roomPhoto.delete).toHaveBeenCalledWith(
-                expect.objectContaining({ where: { id: 'photo-uuid-1' } }),
-            );
+            expect(mockPrisma.image.delete).toHaveBeenCalledWith({ where: { id: imageId } });
         });
 
-        it('should throw when photo is not found', async () => {
+        it('throws when image not found', async () => {
             mockPrisma.room.findFirst.mockResolvedValue(mockRoomRecord);
-            mockPrisma.roomPhoto.findFirst.mockResolvedValue(null);
+            mockPrisma.image.findFirst.mockResolvedValue(null);
 
             await expect(
-                deleteRoomPhoto('hotel-uuid-1', 'room-uuid-1', 'bad-photo'),
-            ).rejects.toThrow('Photo not found');
-        });
-    });
-
-    // ─── getRoomPhotos ─────────────────────────────────────────────────
-    describe('getRoomPhotos', () => {
-        it('should return photos sorted by sortOrder', async () => {
-            mockPrisma.room.findFirst.mockResolvedValue(mockRoomRecord);
-            mockPrisma.roomPhoto.findMany.mockResolvedValue([
-                { id: 'p1', roomId: 'room-uuid-1', url: 'a.jpg', sortOrder: 0, storagePath: null, thumbnailUrl: null, caption: null, createdAt: new Date() },
-                { id: 'p2', roomId: 'room-uuid-1', url: 'b.jpg', sortOrder: 1, storagePath: null, thumbnailUrl: null, caption: null, createdAt: new Date() },
-            ]);
-
-            const result = await getRoomPhotos('hotel-uuid-1', 'room-uuid-1');
-
-            expect(result).toHaveLength(2);
-            expect(result[0].sortOrder).toBe(0);
-            expect(result[1].sortOrder).toBe(1);
+                roomService.deleteRoomImage(hotelId, roomId, 'bad-id'),
+            ).rejects.toThrow('Image not found');
         });
     });
 });

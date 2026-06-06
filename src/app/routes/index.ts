@@ -1,4 +1,3 @@
-import reservationRouter from '@/app/modules/reservation/reservation.routes';
 import authRouter from '@modules/auth/auth.routes';
 import availabilityRouter from '@modules/availability/availability.route';
 import eventRouter from '@modules/event/event.routes';
@@ -37,10 +36,6 @@ const routes = [
         route: availabilityRouter,
     },
     {
-        path: '/hotels/:hotelId/reservations',
-        route: reservationRouter,
-    },
-    {
         path: '/templates',
         route: templateRouter,
     },
@@ -55,3 +50,4 @@ routes.forEach((route) => {
 });
 
 export default router;
+
