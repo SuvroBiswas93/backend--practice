@@ -1,5 +1,6 @@
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@db';
 import type { Prisma } from '../../../../generated/prisma/client';
+import { AppError } from '@utils';
 import { EventStatusName, type CreateEventInput, type EventListQuery, type UpdateEventInput } from './event.interface';
 
 const activeConflictStatuses = [EventStatusName.APPROVED, EventStatusName.SCHEDULED, EventStatusName.LIVE];
@@ -63,7 +64,7 @@ const ensureEventTypeExists = async (typeId: string) => {
     });
 
     if (!type) {
-        throw new Error('Event type not found');
+        throw new AppError(404, 'Event type not found');
     }
 };
 
@@ -74,18 +75,18 @@ const ensureEventStatusExists = async (statusId: string) => {
     });
 
     if (!status) {
-        throw new Error('Event status not found');
+        throw new AppError(404, 'Event status not found');
     }
 };
 
 const getStatusByName = async (name: EventStatusName) => {
-    const status = await prisma.eventStatus.findUnique({
+    const status = await prisma.eventStatus.findFirst({
         where: { name },
         select: { id: true, name: true },
     });
 
     if (!status) {
-        throw new Error(`Event status "${name}" not found`);
+        throw new AppError(404, `Event status "${name}" not found`);
     }
 
     return status;
@@ -109,7 +110,7 @@ const ensureOrganizerExists = async (organizerId: string | null | undefined) => 
     });
 
     if (!organizer) {
-        throw new Error('Organizer not found');
+        throw new AppError(404, 'Organizer not found');
     }
 };
 
@@ -125,11 +126,11 @@ const ensureHallCanHostEvent = async (hallId: string | null | undefined, capacit
     });
 
     if (!hall) {
-        throw new Error('Event hall not found');
+        throw new AppError(404, 'Event hall not found');
     }
 
     if (hall.capacity !== null && capacity > hall.capacity) {
-        throw new Error('Event capacity exceeds event hall capacity');
+        throw new AppError(400, 'Event capacity exceeds event hall capacity');
     }
 };
 
@@ -148,7 +149,7 @@ const ensureNoHallConflict = async (hallId: string | null | undefined, startDate
     });
 
     if (conflictingEvent) {
-        throw new Error('Event hall is already booked for this time range');
+        throw new AppError(400, 'Event hall is already booked for this time range');
     }
 };
 
@@ -249,7 +250,7 @@ export const updateEvent = async (eventId: string, data: UpdateEventInput) => {
     });
 
     if (!currentEvent) {
-        throw new Error('Event not found');
+        throw new AppError(404, 'Event not found');
     }
 
     const nextHallId = data.hallId === undefined ? currentEvent.hallId : data.hallId;
@@ -315,11 +316,11 @@ export const approveEvent = async (eventId: string) => {
     });
 
     if (!currentEvent) {
-        throw new Error('Event not found');
+        throw new AppError(404, 'Event not found');
     }
 
     if (currentEvent.status.name !== EventStatusName.PENDING_APPROVAL) {
-        throw new Error('Only pending approval events can be approved');
+        throw new AppError(400, 'Only pending approval events can be approved');
     }
 
     const approvedStatus = await getStatusByName(EventStatusName.APPROVED);
@@ -339,11 +340,11 @@ export const publishEvent = async (eventId: string) => {
     });
 
     if (!currentEvent) {
-        throw new Error('Event not found');
+        throw new AppError(404, 'Event not found');
     }
 
     if (currentEvent.status.name !== EventStatusName.APPROVED && currentEvent.status.name !== EventStatusName.SCHEDULED) {
-        throw new Error('Only approved events can be published');
+        throw new AppError(400, 'Only approved events can be published');
     }
 
     const scheduledStatus = await getStatusByName(EventStatusName.SCHEDULED);

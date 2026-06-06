@@ -27,11 +27,47 @@ const templateDataUploadSchema = z
     })
     .strict();
 
-export const templateUploadBodySchema = z
-    .object({
-        templateData: z.preprocess(parseJsonIfString, templateDataUploadSchema),
-    })
-    .strict();
+// const templateDataUploadSchema = z.object({
+//     templateName: z
+//         .string()
+//         .trim()
+//         .min(1, 'Template name is required')
+//         .max(50, 'Template name must be 50 characters or fewer'),
+//     templateVersion: templateVersionSchema,
+//     config: z.preprocess(
+//         parseJsonIfString, z.record(z.string(), z.unknown()).default({})
+//     ),
+//     status: z.enum(TEMPLATE_STATUS),
+// }).strict();
+
+
+
+
+
+
+export const templateUploadBodySchema = z.object({
+    templateData: z.preprocess(parseJsonIfString, templateDataUploadSchema),
+}).strict();
+
+export const templateUpdateBodySchema = z.preprocess(
+    parseJsonIfString,
+    z.union([
+        templateUploadBodySchema,
+        templateDataUploadSchema,
+    ]),
+);
+
+export const templateListQuerySchema = z.object({
+    page: z.coerce.number().int().positive().optional(),
+    limit: z.coerce.number().int().positive().max(100).optional(),
+    status: z.enum(TEMPLATE_STATUS).optional(),
+    templateName: z.string().trim().min(1).optional(),
+    search: z.string().trim().min(1).optional(),
+    includeDeleted: z.coerce.boolean().optional(),
+    sortBy: z.enum(['createdAt', 'templateName', 'status']).optional(),
+    sortOrder: z.enum(['asc', 'desc']).optional(),
+}).strict();
+
 
 export const templateFileSchema = z.object({
     fileBuffer: z.instanceof(Buffer, { message: 'File buffer is required' }),
@@ -40,5 +76,21 @@ export const templateFileSchema = z.object({
     size: z.number().int('File size must be an integer').positive('File size must be greater than zero').max(TEMPLATE_UPLOAD_MAX_SIZE, 'File must be 10MB or smaller'),
 });
 
+
+export const updateTemplateIDfromParamsSchema = z.object({
+    id: z.uuid()
+})
+
+
+
+// export const templateValidationSchema = z.object({
+//     templateFile: templateFileSchema,
+//     templateData: templateDataUploadSchema,
+// })
+
+
+
+
+// export type TemplateValidationSchema = z.infer<typeof templateValidationSchema>;
 export type TemplateUploadBody = z.infer<typeof templateUploadBodySchema>;
 export type TemplateFileInfo = z.infer<typeof templateFileSchema>;

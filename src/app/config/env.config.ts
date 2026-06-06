@@ -52,6 +52,14 @@ export const envSchema = z.object({
     SUPABASE_ANON_KEY: z.jwt(),
     SUPABASE_PROJECT_URL: z.url().trim(),
     SUPABASE_SERVICE_ROLE_KEY: z.jwt().optional(),
+
+    // SSLCommerz
+    SSLCOMMERZ_STORE_ID: z.string(),
+    SSLCOMMERZ_STORE_PASSWORD: z.string(),
+    SSLCOMMERZ_IS_LIVE: z
+        .enum(['true', 'false'])
+        .default('false')
+        .transform((val: string) => val === 'true'),
 });
 
 const _env = envSchema.safeParse(process.env);

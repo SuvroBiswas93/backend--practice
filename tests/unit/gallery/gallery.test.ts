@@ -1,5 +1,5 @@
-import type { CreateGalleryInput, GalleryListQuery, UpdateGalleryInput } from '../../../src/app/modules/event/gallery/gallery.interface';
-import { GalleryType, MediaType } from '../../../src/app/modules/event/gallery/gallery.interface';
+import type { CreateEventGalleryInput, EventGalleryListQuery, UpdateEventGalleryInput } from '../../../src/app/modules/event/event-gallery/gallery.interface';
+import { GalleryType, MediaType } from '../../../src/generated/prisma/enums';
 
 const mockPrisma = {
     hotel: {
@@ -50,7 +50,7 @@ describe('Gallery Service', () => {
 
     describe('createGallery', () => {
         it('should create a gallery item successfully', async () => {
-            const input: CreateGalleryInput = {
+            const input: CreateEventGalleryInput = {
                 hotelId: mockHotelId,
                 type: GalleryType.HOTEL,
                 mediaType: MediaType.IMAGE,
@@ -90,7 +90,7 @@ describe('Gallery Service', () => {
         it('should throw error when hotel does not exist', async () => {
             jest.spyOn(prisma.hotel, 'findUnique').mockResolvedValueOnce(null);
 
-            const input: CreateGalleryInput = {
+            const input: CreateEventGalleryInput = {
                 hotelId: 'non-existent-id',
                 type: GalleryType.HOTEL,
                 mediaType: MediaType.IMAGE,
@@ -122,7 +122,7 @@ describe('Gallery Service', () => {
             jest.spyOn(prisma.gallery, 'findMany').mockResolvedValue(mockGalleries);
             jest.spyOn(prisma.gallery, 'count').mockResolvedValue(1);
 
-            const query: GalleryListQuery = {
+            const query: EventGalleryListQuery = {
                 hotelId: mockHotelId,
                 page: 1,
                 limit: 10,
@@ -136,7 +136,7 @@ describe('Gallery Service', () => {
         });
 
         it('should filter by type', async () => {
-            const query: GalleryListQuery = {
+            const query: EventGalleryListQuery = {
                 hotelId: mockHotelId,
                 type: GalleryType.ROOM,
                 page: 1,
@@ -189,7 +189,7 @@ describe('Gallery Service', () => {
     describe('updateGallery', () => {
         it('should update a gallery item', async () => {
             const galleryId = '33333333-3333-4333-8333-333333333333';
-            const updateInput: UpdateGalleryInput = {
+            const updateInput: UpdateEventGalleryInput = {
                 caption: 'Updated caption',
                 altText: 'Updated alt text',
             };
@@ -221,7 +221,7 @@ describe('Gallery Service', () => {
         it('should throw error when gallery not found', async () => {
             jest.spyOn(prisma.gallery, 'findUnique').mockResolvedValueOnce(null);
 
-            const updateInput: UpdateGalleryInput = {
+            const updateInput: UpdateEventGalleryInput = {
                 caption: 'Updated caption',
             };
 

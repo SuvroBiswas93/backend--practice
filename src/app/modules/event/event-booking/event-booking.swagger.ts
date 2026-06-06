@@ -10,7 +10,11 @@
  *       enum:
  *         - PENDING
  *         - CONFIRMED
+ *         - CHECKED_IN
+ *         - CHECKED_OUT
  *         - CANCELLED
+ *         - NO_SHOW
+ *         - REFUNDED
  *     PaymentStatus:
  *       type: string
  *       enum:
@@ -107,7 +111,7 @@
  *         metadata:
  *           $ref: '#/components/schemas/PaginationMetadata'
  *
- * /api/v1/event-bookings:
+ * /api/v1/events/bookings:
  *   post:
  *     summary: Create a new event booking
  *     tags:
@@ -211,7 +215,7 @@
  *                 data:
  *                   $ref: '#/components/schemas/PaginatedEventBookingResponse'
  *
- * /api/v1/event-bookings/me:
+ * /api/v1/events/bookings/me:
  *   get:
  *     summary: Get current user's event bookings
  *     tags:
@@ -244,7 +248,7 @@
  *       401:
  *         description: Unauthorized - User not authenticated
  *
- * /api/v1/event-bookings/{id}:
+ * /api/v1/events/bookings/{id}:
  *   get:
  *     summary: Get event booking by ID
  *     tags:
@@ -273,7 +277,7 @@
  *       404:
  *         description: Booking not found
  *
- * /api/v1/event-bookings/{id}/cancel:
+ * /api/v1/events/bookings/{id}/cancel:
  *   patch:
  *     summary: Cancel an event booking
  *     tags:
@@ -304,7 +308,7 @@
  *       404:
  *         description: Booking not found
  *
- * /api/v1/event-bookings/{id}/confirm:
+ * /api/v1/events/bookings/{id}/confirm:
  *   patch:
  *     summary: Confirm an event booking
  *     tags:

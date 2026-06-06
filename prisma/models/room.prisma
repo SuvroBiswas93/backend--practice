@@ -1,19 +1,17 @@
 model RoomType {
-    id        String   @id @default(uuid())
-    hotelId   String
-    name      String // "Standard", "Deluxe"
-    slug      String
-    sizeSqf   Int?
-    pax       Int
+    id      String @id @default(uuid())
+    hotelId String
+    name    String
+    slug    String
+    sizeSqf Int?
+    pax     Int
+
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    // relations
-    rooms          Room[]
-    amenities      RoomTypeAmenity[]
-    availabilities RoomAvailability[]
-
-    hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    rooms     Room[]
+    amenities RoomTypeAmenity[]
+    hotel     Hotel             @relation(fields: [hotelId], references: [id], onDelete: Cascade)
 
     @@unique([hotelId, slug])
     @@index([hotelId])
@@ -29,9 +27,10 @@ model Room {
     updatedAt  DateTime @updatedAt
 
     // relations
-    roomType         RoomType          @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
-    reservationRooms ReservationRoom[]
-    images           Image[]
+    roomType           RoomType           @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+    reservationRooms   ReservationRoom[]
+    images             Image[]
+    roomAvailabilities RoomAvailability[]
 
     @@unique([roomTypeId, number])
     @@index([roomTypeId])
@@ -58,21 +57,21 @@ model ReservationRoom {
 }
 
 model RoomAvailability {
-    id             String   @id @default(uuid())
-    roomId         String
-    date           DateTime
-    availableCount Int      @default(1)
-    bookedCount    Int      @default(0)
-    blockedCount   Int      @default(0)
-    priceOverride  Decimal? @db.Decimal(10, 2)
-    isBlocked      Boolean  @default(false)
-    reason         String?
-    roomTypeId     String?
+    id            String                 @id @default(uuid())
+    roomId        String
+    date          DateTime               @db.Date
+    status        RoomAvailabilityStatus @default(AVAILABLE)
+    priceOverride Decimal?               @db.Decimal(10, 2)
+    reason        String?
 
-    roomType RoomType? @relation(fields: [roomTypeId], references: [id])
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
 
     @@unique([roomId, date])
-    @@index([roomId, date])
+    @@index([roomId])
+    @@map("room_availabilities")
 }
 
 model RoomTypeAmenity {

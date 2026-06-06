@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BookingStatusEnum, PaymentStatusEnum } from './event-booking.interface';
+import { BookingStatus, PaymentStatus } from '@/generated/prisma/enums';
 
 export const eventBookingIdSchema = z.object({
     id: z.string().trim().uuid('Booking id must be a valid UUID'),
@@ -9,8 +9,8 @@ const eventBookingBodySchema = z.object({
     userId: z.string().trim().uuid('User id must be a valid UUID'),
     eventId: z.string().trim().uuid('Event id must be a valid UUID'),
     seats: z.coerce.number().int().positive('Seats must be greater than zero'),
-    paymentStatus: z.enum([PaymentStatusEnum.PENDING, PaymentStatusEnum.PAID, PaymentStatusEnum.FAILED, PaymentStatusEnum.REFUNDED, PaymentStatusEnum.PARTIALLY_PAID]).optional(),
-    bookingStatus: z.enum([BookingStatusEnum.PENDING, BookingStatusEnum.CONFIRMED, BookingStatusEnum.CANCELLED]).optional(),
+    paymentStatus: z.nativeEnum(PaymentStatus).optional(),
+    bookingStatus: z.nativeEnum(BookingStatus).optional(),
     paymentRef: z.string().trim().nullable().optional(),
 });
 
@@ -21,16 +21,16 @@ export const createEventBookingSchema = eventBookingBodySchema.pick({
 });
 
 export const updateEventBookingSchema = z.object({
-    paymentStatus: z.enum([PaymentStatusEnum.PENDING, PaymentStatusEnum.PAID, PaymentStatusEnum.FAILED, PaymentStatusEnum.REFUNDED, PaymentStatusEnum.PARTIALLY_PAID]).optional(),
-    bookingStatus: z.enum([BookingStatusEnum.PENDING, BookingStatusEnum.CONFIRMED, BookingStatusEnum.CANCELLED]).optional(),
+    paymentStatus: z.nativeEnum(PaymentStatus).optional(),
+    bookingStatus: z.nativeEnum(BookingStatus).optional(),
     paymentRef: z.string().trim().nullable().optional(),
 });
 
 export const eventBookingListQuerySchema = z.object({
     eventId: z.string().trim().uuid('Event id must be a valid UUID').optional(),
     hotelId: z.string().trim().uuid('Hotel id must be a valid UUID').optional(),
-    paymentStatus: z.enum([PaymentStatusEnum.PENDING, PaymentStatusEnum.PAID, PaymentStatusEnum.FAILED, PaymentStatusEnum.REFUNDED, PaymentStatusEnum.PARTIALLY_PAID]).optional(),
-    bookingStatus: z.enum([BookingStatusEnum.PENDING, BookingStatusEnum.CONFIRMED, BookingStatusEnum.CANCELLED]).optional(),
+    paymentStatus: z.nativeEnum(PaymentStatus).optional(),
+    bookingStatus: z.nativeEnum(BookingStatus).optional(),
     page: z
         .string()
         .transform((val) => parseInt(val, 10))

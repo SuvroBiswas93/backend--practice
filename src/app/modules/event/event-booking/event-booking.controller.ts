@@ -1,154 +1,81 @@
 import { successResponse } from '@/app/utils/successResponse';
-import { errorResponse } from '@utils';
+import { AppError } from '@utils';
 import type { Request, Response } from 'express';
 import type { EventBookingListQuery } from './event-booking.interface';
 import { eventBookingService } from './event-booking.service';
 import type { CancelEventBookingBody, CreateEventBookingBody, UpdateEventBookingBody } from './event-booking.validation';
+import { asyncHandler } from '@/app/utils/asyncHandler';
 
-export const createEventBooking = async (req: Request, res: Response) => {
-    try {
-        const booking = await eventBookingService.createEventBooking(req.body as CreateEventBookingBody);
+export const createEventBooking = asyncHandler(async (req: Request, res: Response) => {
+    const booking = await eventBookingService.createEventBooking(req.body as CreateEventBookingBody);
 
-        return successResponse(res, {
-            statusCode: 201,
-            message: 'Event booking created successfully',
-            data: booking,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
+    return successResponse(res, {
+        statusCode: 201,
+        message: 'Event booking created successfully',
+        data: booking,
+    });
+});
+
+export const getEventBookings = asyncHandler(async (req: Request, res: Response) => {
+    const bookings = await eventBookingService.getEventBookings(req.query as EventBookingListQuery);
+
+    return successResponse(res, {
+        message: 'Event bookings fetched successfully',
+        data: bookings,
+    });
+});
+
+export const getUserEventBookings = asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id;
+
+    if (!userId) {
+        throw new AppError(401, 'User not authenticated');
     }
-};
 
-export const getEventBookings = async (req: Request, res: Response) => {
-    try {
-        const bookings = await eventBookingService.getEventBookings(req.query as EventBookingListQuery);
+    const page = req.query.page ? parseInt(req.query.page as string) : 1;
+    const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
 
-        return successResponse(res, {
-            message: 'Event bookings fetched successfully',
-            data: bookings,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+    const bookings = await eventBookingService.getUserEventBookings(userId, page, limit);
 
-export const getUserEventBookings = async (req: Request, res: Response) => {
-    try {
-        const userId = req.user?.id;
+    return successResponse(res, {
+        message: 'User event bookings fetched successfully',
+        data: bookings,
+    });
+});
 
-        if (!userId) {
-            return errorResponse({
-                res,
-                statusCode: 401,
-                message: 'User not authenticated',
-            });
-        }
+export const getEventBookingById = asyncHandler(async (req: Request, res: Response) => {
+    const booking = await eventBookingService.getEventBookingById(req.params.id as string);
 
-        const page = req.query.page ? parseInt(req.query.page as string) : 1;
-        const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
+    return successResponse(res, {
+        message: 'Event booking fetched successfully',
+        data: booking,
+    });
+});
 
-        const bookings = await eventBookingService.getUserEventBookings(userId, page, limit);
+export const cancelEventBooking = asyncHandler(async (req: Request, res: Response) => {
+    const booking = await eventBookingService.cancelEventBooking(req.params.id as string);
 
-        return successResponse(res, {
-            message: 'User event bookings fetched successfully',
-            data: bookings,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+    return successResponse(res, {
+        message: 'Event booking cancelled successfully',
+        data: booking,
+    });
+});
 
-export const getEventBookingById = async (req: Request, res: Response) => {
-    try {
-        const booking = await eventBookingService.getEventBookingById(req.params.id as string);
+export const confirmEventBooking = asyncHandler(async (req: Request, res: Response) => {
+    const paymentRef = (req.body as CancelEventBookingBody).reason; // Using reason as reference for now
+    const booking = await eventBookingService.confirmEventBooking(req.params.id as string, paymentRef);
 
-        return successResponse(res, {
-            message: 'Event booking fetched successfully',
-            data: booking,
-        });
-    } catch (error: any) {
-        if (error.message === 'Booking not found') {
-            return errorResponse({
-                res,
-                statusCode: 404,
-                message: 'Event booking not found',
-            });
-        }
-        return errorResponse({ res, message: error.message });
-    }
-};
+    return successResponse(res, {
+        message: 'Event booking confirmed successfully',
+        data: booking,
+    });
+});
 
-export const cancelEventBooking = async (req: Request, res: Response) => {
-    try {
-        const booking = await eventBookingService.cancelEventBooking(req.params.id as string);
+export const updateEventBookingPaymentStatus = asyncHandler(async (req: Request, res: Response) => {
+    const booking = await eventBookingService.updateEventBookingPaymentStatus(req.params.id as string, req.body as UpdateEventBookingBody);
 
-        return successResponse(res, {
-            message: 'Event booking cancelled successfully',
-            data: booking,
-        });
-    } catch (error: any) {
-        if (error.message === 'Booking not found') {
-            return errorResponse({
-                res,
-                statusCode: 404,
-                message: 'Event booking not found',
-            });
-        }
-        if (error.message.includes('already cancelled')) {
-            return errorResponse({
-                res,
-                statusCode: 400,
-                message: error.message,
-            });
-        }
-        return errorResponse({ res, message: error.message });
-    }
-};
-
-export const confirmEventBooking = async (req: Request, res: Response) => {
-    try {
-        const paymentRef = (req.body as CancelEventBookingBody).reason; // Using reason as reference for now
-        const booking = await eventBookingService.confirmEventBooking(req.params.id as string, paymentRef);
-
-        return successResponse(res, {
-            message: 'Event booking confirmed successfully',
-            data: booking,
-        });
-    } catch (error: any) {
-        if (error.message === 'Booking not found') {
-            return errorResponse({
-                res,
-                statusCode: 404,
-                message: 'Event booking not found',
-            });
-        }
-        if (error.message.includes('already confirmed')) {
-            return errorResponse({
-                res,
-                statusCode: 400,
-                message: error.message,
-            });
-        }
-        return errorResponse({ res, message: error.message });
-    }
-};
-
-export const updateEventBookingPaymentStatus = async (req: Request, res: Response) => {
-    try {
-        const booking = await eventBookingService.updateEventBookingPaymentStatus(req.params.id as string, req.body as UpdateEventBookingBody);
-
-        return successResponse(res, {
-            message: 'Event booking payment status updated successfully',
-            data: booking,
-        });
-    } catch (error: any) {
-        if (error.message === 'Booking not found') {
-            return errorResponse({
-                res,
-                statusCode: 404,
-                message: 'Event booking not found',
-            });
-        }
-        return errorResponse({ res, message: error.message });
-    }
-};
+    return successResponse(res, {
+        message: 'Event booking payment status updated successfully',
+        data: booking,
+    });
+});

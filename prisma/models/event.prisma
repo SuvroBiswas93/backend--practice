@@ -1,84 +1,203 @@
-model Event {
-    id          String   @id @default(uuid())
-    hallId      String?
-    title       String
-    slug        String   @unique
-    typeId      String
-    statusId    String
-    description String?  @db.Text
-    startDate   DateTime
-    endDate     DateTime
-    capacity    Int
-    bookedSeats Int      @default(0)
-    ticketPrice Decimal  @db.Decimal(10, 2)
-    thumbnail   String?
-    organizerId String?
-
-    type      EventType      @relation(fields: [typeId], references: [id])
-    status    EventStatus    @relation(fields: [statusId], references: [id])
-    hall      EventHall?     @relation(fields: [hallId], references: [id], onDelete: SetNull)
-    organizer Organizer?     @relation(fields: [organizerId], references: [id])
-    bookings  EventBooking[]
-    gallery   EventGallery[]
-
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-
-    @@index([statusId])
-    @@index([startDate])
-}
-
 model EventHall {
     id       String  @id @default(uuid())
     hotelId  String
     name     String
+    slug     String
     location String?
     capacity Int?
 
-    hotel  Hotel   @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-    events Event[]
+    hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+    events     Event[]
+    facilities EventHallFacility[]
+    images     EventHallImage[]
+    eventTypes EventHallEventType[]
+    pricings   EventHallPricing[]
+
+    createdAt               DateTime                @default(now())
+    updatedAt               DateTime                @updatedAt
+    eventHallAvailabilities EventHallAvailability[]
+
+    @@unique([hotelId, slug])
+    @@index([hotelId])
+}
+
+model Event {
+    id      String  @id @default(uuid())
+    hotelId String
+    hallId  String?
+
+    title String
+    slug  String
+
+    description String? @db.Text
+
+    typeId      String
+    statusId    String
+    organizerId String?
+
+    startDate DateTime
+    endDate   DateTime
+
+    capacity Int
+
+    ticketPrice Decimal? @db.Decimal(10, 2)
+
+    thumbnail String?
+
+    hotel Hotel      @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    hall  EventHall? @relation(fields: [hallId], references: [id], onDelete: SetNull)
+
+    type   EventType   @relation(fields: [typeId], references: [id])
+    status EventStatus @relation(fields: [statusId], references: [id])
+
+    organizer Organizer? @relation(fields: [organizerId], references: [id])
+
+    bookings EventBooking[]
+    gallery  EventGallery[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([hotelId, slug])
+    @@index([hotelId])
+    @@index([startDate])
+    @@index([statusId])
 }
 
 model EventType {
-    id   String @id @default(uuid())
-    name String @unique
+    id      String @id @default(uuid())
+    hotelId String
+    name    String
+
+    hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
 
     events Event[]
-}
-
-model EventStatus {
-    id   String @id @default(uuid())
-    name String @unique
-
-    events Event[]
-}
-
-model EventBooking {
-    id      String        @id @default(uuid())
-    eventId String
-    userId  String
-    seats   Int
-    amount  Decimal       @db.Decimal(10, 2)
-    status  BookingStatus // Confirmed, Pending, Cancelled
+    halls  EventHallEventType[]
 
     createdAt DateTime @default(now())
 
-    event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+    @@unique([hotelId, name])
 }
 
-model EventGallery {
+model EventStatus {
     id      String @id @default(uuid())
-    eventId String
-    image   String
+    hotelId String
+    name    String
 
-    event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+    hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+    events Event[]
+
+    @@unique([hotelId, name])
 }
 
 model Organizer {
-    id      String  @id @default(uuid())
+    id      String @id @default(uuid())
+    hotelId String
+
     name    String
     email   String?
     phone   String?
     address String?
-    events  Event[]
+
+    hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+    events Event[]
+    @@index([hotelId])
+}
+
+model EventBooking {
+    id String @id @default(uuid())
+
+    hotelId String
+    eventId String
+    userId  String
+
+    seats Int
+
+    unitPrice  Decimal @db.Decimal(10, 2)
+    totalPrice Decimal @db.Decimal(10, 2)
+
+    paymentStatus PaymentStatus
+    bookingStatus BookingStatus
+
+    paymentRef String?
+
+    hotel Hotel @relation(fields: [hotelId], references: [id])
+    event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([eventId])
+    @@index([userId])
+}
+
+model EventGallery {
+    id       String @id @default(uuid())
+    eventId  String
+    imageUrl String
+
+    event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+    @@index([eventId])
+}
+
+model EventHallImage {
+    id       String @id @default(uuid())
+    hallId   String
+    imageUrl String
+
+    hall EventHall @relation(fields: [hallId], references: [id], onDelete: Cascade)
+
+    @@index([hallId])
+}
+
+model EventHallFacility {
+    hallId     String
+    facilityId String
+
+    hall     EventHall @relation(fields: [hallId], references: [id], onDelete: Cascade)
+    facility Facility  @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+    @@id([hallId, facilityId])
+}
+
+model EventHallEventType {
+    hallId String
+    typeId String
+
+    hall EventHall @relation(fields: [hallId], references: [id], onDelete: Cascade)
+    type EventType @relation(fields: [typeId], references: [id], onDelete: Cascade)
+
+    @@id([hallId, typeId])
+}
+
+model EventHallPricing {
+    id        String      @id @default(uuid())
+    hallId    String
+    name      String
+    priceType PricingType
+    amount    Decimal     @db.Decimal(10, 2)
+
+    hall EventHall @relation(fields: [hallId], references: [id], onDelete: Cascade)
+
+    @@index([hallId])
+}
+
+model EventHallAvailability {
+    id String @id @default(uuid())
+
+    hallId String
+
+    startDate DateTime
+    endDate   DateTime
+
+    status AvailabilityStatus
+
+    hall EventHall @relation(fields: [hallId], references: [id], onDelete: Cascade)
+
+    @@index([hallId])
+    @@index([startDate, endDate])
 }
