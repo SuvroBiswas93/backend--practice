@@ -8,7 +8,7 @@
  *     FacilityType:
  *       type: string
  *       enum:
- *         - SWIMMING_POOL
+ *         - POOL
  *         - GYM
  *         - SPA
  *         - SAUNA
@@ -22,54 +22,14 @@
  *         - PARKING
  *         - CONCIERGE
  *         - OTHER
- *     PricingType:
- *       type: string
- *       enum:
- *         - FREE
- *         - PER_HOUR
- *         - PER_SLOT
- *         - PER_DAY
- *     FacilityAvailabilityStatus:
- *       type: string
- *       enum:
- *         - AVAILABLE
- *         - MAINTENANCE
- *         - CLOSED
- *     FacilityPricing:
- *       type: object
- *       required:
- *         - priceType
- *         - amount
- *       properties:
- *         priceType:
- *           $ref: '#/components/schemas/PricingType'
- *         amount:
- *           type: number
- *           minimum: 0
- *           example: 50
- *     OpeningHours:
- *       type: object
- *       properties:
- *         days:
- *           type: array
- *           items:
- *             type: string
- *           example: ["Monday", "Tuesday", "Wednesday"]
- *         open:
- *           type: string
- *           pattern: "^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$"
- *           example: "09:00"
- *         close:
- *           type: string
- *           pattern: "^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$"
- *           example: "22:00"
  *     FacilityCreateInput:
  *       type: object
  *       required:
  *         - hotelId
  *         - type
  *         - title
- *         - pricing
+ *         - priceType
+ *         - price
  *       properties:
  *         hotelId:
  *           type: string
@@ -82,25 +42,30 @@
  *           minLength: 3
  *           maxLength: 160
  *           example: Olympic Swimming Pool
- *         description:
+ *         priceType:
  *           type: string
- *           nullable: true
- *           maxLength: 5000
- *           example: Beautiful Olympic-sized swimming pool with heated water
- *         images:
- *           type: array
- *           items:
- *             type: string
- *             format: url
- *           example:
- *             - https://cdn.example.com/pool-1.jpg
- *             - https://cdn.example.com/pool-2.jpg
- *         pricing:
- *           $ref: '#/components/schemas/FacilityPricing'
- *         availabilityStatus:
- *           $ref: '#/components/schemas/FacilityAvailabilityStatus'
- *         openingHours:
- *           $ref: '#/components/schemas/OpeningHours'
+ *           example: PER_DAY
+ *         price:
+ *           type: number
+ *           minimum: 0
+ *           example: 50
+ *     FacilityUpdateInput:
+ *       type: object
+ *       properties:
+ *         type:
+ *           $ref: '#/components/schemas/FacilityType'
+ *         title:
+ *           type: string
+ *           minLength: 3
+ *           maxLength: 160
+ *           example: Olympic Swimming Pool
+ *         priceType:
+ *           type: string
+ *           example: PER_DAY
+ *         price:
+ *           type: number
+ *           minimum: 0
+ *           example: 50
  *     Facility:
  *       type: object
  *       properties:
@@ -114,20 +79,10 @@
  *           $ref: '#/components/schemas/FacilityType'
  *         title:
  *           type: string
- *         description:
+ *         priceType:
  *           type: string
- *           nullable: true
- *         images:
- *           type: array
- *           items:
- *             type: string
- *         pricing:
- *           $ref: '#/components/schemas/FacilityPricing'
- *         availabilityStatus:
- *           $ref: '#/components/schemas/FacilityAvailabilityStatus'
- *         openingHours:
- *           type: object
- *           nullable: true
+ *         price:
+ *           type: number
  *         hotel:
  *           type: object
  *           properties:
@@ -138,14 +93,8 @@
  *               type: string
  *             slug:
  *               type: string
- *         createdAt:
- *           type: string
- *           format: date-time
- *         updatedAt:
- *           type: string
- *           format: date-time
  *
- * /api/v1/facilities:
+ * /facilities:
  *   post:
  *     tags:
  *       - Facilities
@@ -188,10 +137,6 @@
  *         in: query
  *         schema:
  *           $ref: '#/components/schemas/FacilityType'
- *       - name: availabilityStatus
- *         in: query
- *         schema:
- *           $ref: '#/components/schemas/FacilityAvailabilityStatus'
  *       - name: search
  *         in: query
  *         schema:
@@ -237,7 +182,7 @@
  *       500:
  *         description: Server error
  *
- * /api/v1/facilities/{id}:
+ * /facilities/{id}:
  *   get:
  *     tags:
  *       - Facilities
@@ -281,7 +226,7 @@
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/FacilityCreateInput'
+ *             $ref: '#/components/schemas/FacilityUpdateInput'
  *     responses:
  *       200:
  *         description: Facility updated successfully

@@ -8,6 +8,7 @@ import restaurantRouter from '@modules/restaurant/restaurant.routes';
 import roomRouter from '@modules/room/room.routes';
 import templateRouter from '@modules/template/template.routes';
 import paymentRouter from '@modules/payment/payment.routes.js';
+import facilityRouter from '@modules/facility/facility.routes.js';
 import express from 'express';
 
 const router: express.Router = express.Router();
@@ -52,6 +53,10 @@ const routes = [
     {
         path: '/restaurants',
         route: restaurantRouter,
+    },
+    {
+        path: '/facilities',
+        route: facilityRouter ,
     }
 ];
 

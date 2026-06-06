@@ -240,3 +240,7 @@ Recommended indexes for performance:
 6. Implement facility usage analytics
 7. Add facility staff assignment
 8. Implement peak/off-peak pricing
+
+## Seeding
+
+Initial mock facilities can be added to the database by running the `scripts/seed-model/facility.seed.ts` script. This script automatically populates a standard set of facilities (Olympic Swimming Pool, Fully Equipped Gym, Relaxing Spa & Wellness, and Gourmet Restaurant) for any provided `hotelId`. This is automatically invoked during the core hotel seeding process (`hotel.seed.ts`) to ensure robust initial data for testing.

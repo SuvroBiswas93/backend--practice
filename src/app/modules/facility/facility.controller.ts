@@ -1,5 +1,4 @@
-import { successResponse } from '@/app/utils/successResponse';
-import { errorResponse } from '@utils';
+import { errorResponse, successResponse } from '@utils';
 import type { Request, Response } from 'express';
 import type { FacilityListQuery } from './facility.interface';
 import { facilityService } from './facility.service';
