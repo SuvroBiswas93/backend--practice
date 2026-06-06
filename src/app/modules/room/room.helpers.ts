@@ -41,43 +41,21 @@ export async function assertRoom(hotelId: string, id: string, include?: any) {
     return r;
 }
 
-// ─── Dev Hotel Seeding ────────────────────────────────────────────────────────
-
-let _ensureDevHotelCache: string | null = null;
-const DEV_HOTEL_SLUG = 'dev-hotel';
-const DEV_OWNER_EMAIL = 'dev@hotel.com';
-
-export async function ensureDevHotel(): Promise<string> {
-    if (_ensureDevHotelCache) return _ensureDevHotelCache;
-    let hotel = await prisma.hotel.findUnique({ where: { slug: DEV_HOTEL_SLUG } });
-    if (!hotel) {
-        const owner = await prisma.user.upsert({
-            where: { email: DEV_OWNER_EMAIL },
-            update: {},
-            create: { email: DEV_OWNER_EMAIL, password: 'devpassword123', firstName: 'Dev', lastName: 'Owner', role: 'HOTEL_OWNER', status: 'ACTIVE', emailVerified: true },
-        });
-        hotel = await prisma.hotel.upsert({
-            where: { slug: DEV_HOTEL_SLUG },
-            update: {},
-            create: { slug: DEV_HOTEL_SLUG, name: 'Dev Hotel' },
-        });
-        await prisma.staffMember.upsert({
-            where: { hotelId_userId: { hotelId: hotel.id, userId: owner.id } },
-            update: {},
-            create: { hotelId: hotel.id, userId: owner.id, role: 'HOTEL_OWNER' },
-        });
-    }
-    _ensureDevHotelCache = hotel.id;
-    return hotel.id;
-}
-
 // ─── Controller Helpers ───────────────────────────────────────────────────────
 
-let _getHotelIdCache: string | null = null;
-
 export async function getHotelId(req: Request): Promise<string> {
-    const fromUser = (req as any).user?.hotelId;
-    if (fromUser) return fromUser;
-    if (!_getHotelIdCache) _getHotelIdCache = await ensureDevHotel();
-    return _getHotelIdCache;
+    const userId = req.user?.id;
+    if (!userId) throw new AppError(StatusCodes.UNAUTHORIZED, 'Authentication required');
+
+    const staff = await prisma.staffMember.findFirst({
+        where: { userId, isActive: true },
+        select: { hotelId: true },
+        orderBy: { invitedAt: 'asc' },
+    });
+
+    if (!staff) {
+        throw new AppError(StatusCodes.FORBIDDEN, 'User is not associated with any hotel');
+    }
+
+    return staff.hotelId;
 }

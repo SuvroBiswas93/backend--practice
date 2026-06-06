@@ -39,7 +39,7 @@ Current behavior
 - Manages **rooms** (physical instances with number/floor) under a room type.
 - Auto-generates a URL-safe `slug` from the room type name; appends `-1`, `-2` etc. on collision.
 - Validates all input with Zod schemas in the validation layer.
-- Auto-seeds a dev hotel (`dev-hotel`) + owner (`dev@hotel.com`) on first request if no user context exists.
+- Resolves the active `hotelId` from the authenticated user's active `StaffMember` membership (returns 401 if unauthenticated, 403 if the user belongs to no hotel).
 - Stores room images in Supabase Storage (`room-images` bucket) with DB record.
 - Prevents deleting a room type or room that has active reservations (PENDING, CONFIRMED).
 - Enforces unique room numbers within a room type.
