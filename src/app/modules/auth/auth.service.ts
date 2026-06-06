@@ -40,7 +40,7 @@ async function findUserForAuth(email: string) {
 
 async function getTokenRole(user: NonNullable<AuthUser>): Promise<{ id: string; name?: string }> {
     const roleName = user.role;
-    const role = await prisma.role.findUnique({
+    const role = await prisma.role.findFirst({
         where: { name: roleName },
         select: { id: true },
     });
@@ -100,7 +100,7 @@ async function createUserWithDefaultRole(data: RegisterBody) {
 
         if (!defaultRole) throw new AppError(400, 'Default role not found');
 
-        await tx.userRoleAssignment.create({
+        await tx.roleAssignment.create({
             data: {
                 userId: user.id,
                 roleId: defaultRole.id,
@@ -126,7 +126,7 @@ const register = async (data: RegisterBody, meta: RequestMeta = {}) => {
         ...data,
         password,
         role: UserRole.VIEWER,
-        status: UserStatus.PENDING_VERIFICATION,
+        status: UserStatus.PENDING,
         provider: 'email',
     } as User;
 
@@ -156,7 +156,7 @@ const login = async (data: LoginBody, meta: RequestMeta = {}) => {
         throw new AppError(401, 'Invalid email or password');
     }
 
-    if (user.status !== UserStatus.ACTIVE && user.status !== UserStatus.PENDING_VERIFICATION) {
+    if (user.status !== UserStatus.ACTIVE && user.status !== UserStatus.PENDING) {
         throw new AppError(403, 'Account is not active');
     }
 
