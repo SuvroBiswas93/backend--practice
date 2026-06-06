@@ -3,7 +3,6 @@ import type { Prisma } from '../../../../generated/prisma/client';
 import { AppError } from '@utils';
 import {
     EventHallAvailabilityStatus,
-    EventHallPriceType,
     type CreateEventHallInput,
     type EventHallAvailabilityQuery,
     type EventHallListQuery,
@@ -67,16 +66,8 @@ export const createEventHall = async (data: CreateEventHallInput) => {
         hotelId: data.hotelId,
         name: data.name,
         slug,
-        location: data.location,
-        capacity: data.capacity,
-        supportedEventTypes: data.supportedEventTypes,
-        facilities: data.facilities ?? [],
-        images: data.images ?? [],
-        priceName: data.priceName,
-        priceType: data.priceType as any,
-        pricing: data.pricing as Prisma.InputJsonValue,
-        availabilityDate: data.availabilityDate,
-        availabilityStatus: (data.availabilityStatus ?? EventHallAvailabilityStatus.AVAILABLE) as any,
+        ...(data.location !== undefined && { location: data.location }),
+        ...(data.capacity !== undefined && { capacity: data.capacity }),
     };
 
     return prisma.eventHall.create({
@@ -146,14 +137,6 @@ export const updateEventHall = async (hallId: string, data: UpdateEventHallInput
         ...(data.name && { name: data.name, slug: nextSlug }),
         ...(data.location !== undefined && { location: data.location }),
         ...(data.capacity !== undefined && { capacity: data.capacity }),
-        ...(data.supportedEventTypes && { supportedEventTypes: data.supportedEventTypes as any }),
-        ...(data.facilities !== undefined && { facilities: data.facilities }),
-        ...(data.images !== undefined && { images: data.images }),
-        ...(data.priceName !== undefined && { priceName: data.priceName }),
-        ...(data.priceType && { priceType: data.priceType as any }),
-        ...(data.pricing !== undefined && { pricing: data.pricing as Prisma.InputJsonValue }),
-        ...(data.availabilityDate !== undefined && { availabilityDate: data.availabilityDate }),
-        ...(data.availabilityStatus && { availabilityStatus: data.availabilityStatus as any }),
     };
 
     return prisma.eventHall.update({

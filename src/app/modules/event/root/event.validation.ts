@@ -22,7 +22,7 @@ const eventBodySchema = z.object({
     startDate: dateSchema,
     endDate: dateSchema,
     capacity: z.coerce.number().int().positive('Capacity must be greater than zero'),
-    ticketPrice: z.coerce.number().nonnegative('Ticket price cannot be negative'),
+    ticketPrice: z.coerce.number().nonnegative('Ticket price cannot be negative').optional(),
     thumbnail: optionalUrlSchema,
     gallery: z.array(urlSchema).default([]),
     organizerId: uuidSchema('Organizer id').nullable().optional(),

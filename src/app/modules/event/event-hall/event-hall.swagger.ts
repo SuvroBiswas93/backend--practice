@@ -48,11 +48,6 @@
  *       required:
  *         - hotelId
  *         - name
- *         - supportedEventTypes
- *         - priceName
- *         - priceType
- *         - pricing
- *         - availabilityDate
  *       properties:
  *         hotelId:
  *           type: string
@@ -71,51 +66,6 @@
  *           type: integer
  *           minimum: 1
  *           example: 500
- *         supportedEventTypes:
- *           type: array
- *           minItems: 1
- *           items:
- *             type: string
- *             enum: [WEDDING, CORPORATE, CONCERT, BIRTHDAY, CONFERENCE, POOL_PARTY, LIVE_EVENT, OTHER]
- *           example:
- *             - WEDDING
- *             - CORPORATE
- *             - CONFERENCE
- *         facilities:
- *           type: array
- *           items:
- *             type: string
- *             minLength: 1
- *             maxLength: 80
- *           default: []
- *           example:
- *             - Stage
- *             - Projector
- *             - SoundSystem
- *             - AC
- *         images:
- *           type: array
- *           items:
- *             type: string
- *             format: uri
- *           default: []
- *           example:
- *             - https://example.com/halls/grand-ballroom.jpg
- *         priceName:
- *           type: string
- *           minLength: 1
- *           maxLength: 80
- *           example: Standard Pricing
- *         priceType:
- *           $ref: '#/components/schemas/EventHallPricingType'
- *         pricing:
- *           $ref: '#/components/schemas/EventHallPricing'
- *         availabilityDate:
- *           type: string
- *           format: date-time
- *           example: 2026-06-10T00:00:00.000Z
- *         availabilityStatus:
- *           $ref: '#/components/schemas/EventHallAvailabilityStatus'
  *     EventHallUpdateInput:
  *       type: object
  *       properties:
@@ -132,36 +82,6 @@
  *         capacity:
  *           type: integer
  *           minimum: 1
- *         supportedEventTypes:
- *           type: array
- *           minItems: 1
- *           items:
- *             type: string
- *             enum: [WEDDING, CORPORATE, CONCERT, BIRTHDAY, CONFERENCE, POOL_PARTY, LIVE_EVENT, OTHER]
- *         facilities:
- *           type: array
- *           items:
- *             type: string
- *             minLength: 1
- *             maxLength: 80
- *         images:
- *           type: array
- *           items:
- *             type: string
- *             format: uri
- *         priceName:
- *           type: string
- *           minLength: 1
- *           maxLength: 80
- *         priceType:
- *           $ref: '#/components/schemas/EventHallPricingType'
- *         pricing:
- *           $ref: '#/components/schemas/EventHallPricing'
- *         availabilityDate:
- *           type: string
- *           format: date-time
- *         availabilityStatus:
- *           $ref: '#/components/schemas/EventHallAvailabilityStatus'
  *     EventHall:
  *       type: object
  *       properties:
@@ -187,45 +107,6 @@
  *           type: integer
  *           nullable: true
  *           example: 500
- *         supportedEventTypes:
- *           type: array
- *           items:
- *             type: string
- *             enum: [WEDDING, CORPORATE, CONCERT, BIRTHDAY, CONFERENCE, POOL_PARTY, LIVE_EVENT, OTHER]
- *           example:
- *             - WEDDING
- *             - CORPORATE
- *         facilities:
- *           type: array
- *           items:
- *             type: string
- *           example:
- *             - Stage
- *             - Projector
- *         images:
- *           type: array
- *           items:
- *             type: string
- *             format: uri
- *           example:
- *             - https://example.com/halls/grand-ballroom.jpg
- *         priceName:
- *           type: string
- *           example: Standard Pricing
- *         priceType:
- *           $ref: '#/components/schemas/EventHallPricingType'
- *         pricing:
- *           type: object
- *           additionalProperties: true
- *           example:
- *             basePrice: 1000
- *             hourlyPrice: 150
- *             perDayPrice: 5000
- *         availabilityDate:
- *           type: string
- *           format: date-time
- *         availabilityStatus:
- *           $ref: '#/components/schemas/EventHallAvailabilityStatus'
  *         createdAt:
  *           type: string
  *           format: date-time
