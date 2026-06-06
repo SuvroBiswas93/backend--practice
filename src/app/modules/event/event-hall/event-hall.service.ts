@@ -1,9 +1,8 @@
 import { prisma } from '@db';
+import { AppError, generateSlug } from '@utils';
 import type { Prisma } from '../../../../generated/prisma/client';
-import { AppError } from '@utils';
 import {
     EventHallAvailabilityStatus,
-    EventHallPriceType,
     type CreateEventHallInput,
     type EventHallAvailabilityQuery,
     type EventHallListQuery,
@@ -11,14 +10,6 @@ import {
 } from './event-hall.interface';
 
 const activeConflictStatuses = ['APPROVED', 'SCHEDULED', 'LIVE'];
-
-const createSlug = (name: string): string => {
-    return name
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-};
 
 const ensureHotelExists = async (hotelId: string) => {
     const hotel = await prisma.hotel.findUnique({
@@ -60,7 +51,7 @@ const ensureCapacityCanShrink = async (hallId: string, capacity: number) => {
 export const createEventHall = async (data: CreateEventHallInput) => {
     await ensureHotelExists(data.hotelId);
 
-    const slug = createSlug(data.name);
+    const slug = generateSlug(data.name);
     await ensureSlugIsAvailable(data.hotelId, slug);
 
     const createData: Prisma.EventHallUncheckedCreateInput = {
@@ -69,19 +60,9 @@ export const createEventHall = async (data: CreateEventHallInput) => {
         slug,
         location: data.location,
         capacity: data.capacity,
-        supportedEventTypes: data.supportedEventTypes,
-        facilities: data.facilities ?? [],
-        images: data.images ?? [],
-        priceName: data.priceName,
-        priceType: data.priceType as any,
-        pricing: data.pricing as Prisma.InputJsonValue,
-        availabilityDate: data.availabilityDate,
-        availabilityStatus: (data.availabilityStatus ?? EventHallAvailabilityStatus.AVAILABLE) as any,
     };
 
-    return prisma.eventHall.create({
-        data: createData,
-    });
+    return prisma.eventHall.create({ data: createData });
 };
 
 export const getEventHalls = async (query: EventHallListQuery) => {
@@ -90,10 +71,6 @@ export const getEventHalls = async (query: EventHallListQuery) => {
             ...(query.hotelId && { hotelId: query.hotelId }),
             ...(query.availabilityStatus && { availabilityStatus: query.availabilityStatus as any }),
             ...(query.supportedEventType && { supportedEventTypes: { has: query.supportedEventType as any } }),
-        },
-        include: {
-            hotel: true,
-            events: true,
         },
         orderBy: [{ hotelId: 'asc' }, { name: 'asc' }],
     });
@@ -132,7 +109,7 @@ export const updateEventHall = async (hallId: string, data: UpdateEventHallInput
     }
 
     const nextHotelId = data.hotelId ?? currentHall.hotelId;
-    const nextSlug = data.name ? createSlug(data.name) : currentHall.slug;
+    const nextSlug = data.name ? generateSlug(data.name) : currentHall.slug;
 
     await ensureHotelExists(nextHotelId);
     await ensureSlugIsAvailable(nextHotelId, nextSlug, hallId);

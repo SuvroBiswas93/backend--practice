@@ -143,3 +143,14 @@ enum RestaurantPaymentMethod {
     MOBILE_BANKING
     ONLINE
 }
+
+enum TemplateStatus {
+    ACTIVE
+    INACTIVE
+    DELETED
+}
+
+enum TemplateType {
+    DEFAULT
+    PREMIUM
+}

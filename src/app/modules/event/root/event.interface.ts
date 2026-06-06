@@ -20,6 +20,7 @@ export enum EventType {
 }
 
 export interface CreateEventInput {
+    hotelId: string;
     hallId?: string | null;
     title: string;
     typeId: string;
@@ -35,6 +36,7 @@ export interface CreateEventInput {
 }
 
 export interface UpdateEventInput {
+    hotelId?: string;
     hallId?: string | null;
     title?: string;
     typeId?: string;
@@ -50,6 +52,7 @@ export interface UpdateEventInput {
 }
 
 export interface EventListQuery {
+    hotelId?: string;
     hallId?: string;
     typeId?: string;
     statusId?: string;

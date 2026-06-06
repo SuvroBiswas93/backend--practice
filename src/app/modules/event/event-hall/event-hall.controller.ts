@@ -1,9 +1,9 @@
+import { asyncHandler } from '@/app/utils/asyncHandler';
 import { successResponse } from '@/app/utils/successResponse';
 import { AppError } from '@utils';
 import type { Request, Response } from 'express';
 import { eventHallService } from './event-hall.service';
 import type { CreateEventHallBody, EventHallAvailabilityQueryParams, EventHallListQueryParams, EventHallSlugQueryParams, UpdateEventHallBody } from './event-hall.validation';
-import { asyncHandler } from '@/app/utils/asyncHandler';
 
 export const createEventHall = asyncHandler(async (req: Request, res: Response) => {
     const hall = await eventHallService.createEventHall(req.body as CreateEventHallBody);

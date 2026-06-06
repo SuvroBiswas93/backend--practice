@@ -1,7 +1,11 @@
 const mockPrisma = {
+    hotel: {
+        findUnique: jest.fn(),
+    },
     eventStatus: {
         create: jest.fn(),
         delete: jest.fn(),
+        findFirst: jest.fn(),
         findMany: jest.fn(),
         findUnique: jest.fn(),
         update: jest.fn(),
@@ -15,6 +19,7 @@ jest.mock('@/lib/prisma', () => ({
 const { eventStatusService } = require('../../../src/app/modules/event/event-status/event-status.service');
 
 const eventStatusId = '11111111-1111-4111-8111-111111111111';
+const hotelId = '22222222-2222-4222-8222-222222222222';
 
 describe('event status service', () => {
     beforeEach(() => {
@@ -23,10 +28,11 @@ describe('event status service', () => {
 
     describe('createEventStatus', () => {
         it('creates an event status successfully', async () => {
-            mockPrisma.eventStatus.findUnique.mockResolvedValue(null);
+            mockPrisma.hotel.findUnique.mockResolvedValue({ id: hotelId });
+            mockPrisma.eventStatus.findFirst.mockResolvedValue(null);
             mockPrisma.eventStatus.create.mockImplementation(async ({ data }) => ({ id: eventStatusId, ...data }));
 
-            const result = await eventStatusService.createEventStatus({ name: 'DRAFT' });
+            const result = await eventStatusService.createEventStatus({ hotelId, name: 'DRAFT' });
 
             expect(result).toMatchObject({
                 id: eventStatusId,
@@ -36,9 +42,10 @@ describe('event status service', () => {
         });
 
         it('rejects duplicate name', async () => {
-            mockPrisma.eventStatus.findUnique.mockResolvedValue({ id: eventStatusId, name: 'DRAFT' });
+            mockPrisma.hotel.findUnique.mockResolvedValue({ id: hotelId });
+            mockPrisma.eventStatus.findFirst.mockResolvedValue({ id: eventStatusId, name: 'DRAFT' });
 
-            await expect(eventStatusService.createEventStatus({ name: 'DRAFT' })).rejects.toThrow('Event status with this name already exists');
+            await expect(eventStatusService.createEventStatus({ hotelId, name: 'DRAFT' })).rejects.toThrow('Event status with this name already exists');
             expect(mockPrisma.eventStatus.create).not.toHaveBeenCalled();
         });
     });
@@ -47,7 +54,7 @@ describe('event status service', () => {
         it('returns all event statuses', async () => {
             mockPrisma.eventStatus.findMany.mockResolvedValue([
                 { id: eventStatusId, name: 'DRAFT' },
-                { id: '22222222-2222-4222-8222-222222222222', name: 'LIVE' },
+                { id: '33333333-3333-4333-8333-333333333333', name: 'LIVE' },
             ]);
 
             const result = await eventStatusService.getEventStatuses({});
@@ -88,9 +95,8 @@ describe('event status service', () => {
 
     describe('updateEventStatus', () => {
         it('updates an event status successfully', async () => {
-            mockPrisma.eventStatus.findUnique
-                .mockResolvedValueOnce({ id: eventStatusId, name: 'DRAFT' })
-                .mockResolvedValueOnce(null);
+            mockPrisma.eventStatus.findUnique.mockResolvedValue({ id: eventStatusId, name: 'DRAFT', hotelId });
+            mockPrisma.eventStatus.findFirst.mockResolvedValue(null);
             mockPrisma.eventStatus.update.mockImplementation(async ({ data }) => ({ id: eventStatusId, ...data }));
 
             const result = await eventStatusService.updateEventStatus(eventStatusId, { name: 'PENDING_APPROVAL' });
@@ -100,9 +106,8 @@ describe('event status service', () => {
         });
 
         it('rejects duplicate name on update', async () => {
-            mockPrisma.eventStatus.findUnique
-                .mockResolvedValueOnce({ id: eventStatusId, name: 'DRAFT' })
-                .mockResolvedValueOnce({ id: '22222222-2222-4222-8222-222222222222', name: 'LIVE' });
+            mockPrisma.eventStatus.findUnique.mockResolvedValue({ id: eventStatusId, name: 'DRAFT', hotelId });
+            mockPrisma.eventStatus.findFirst.mockResolvedValue({ id: '33333333-3333-4333-8333-333333333333', name: 'LIVE' });
 
             await expect(eventStatusService.updateEventStatus(eventStatusId, { name: 'LIVE' })).rejects.toThrow('Event status with this name already exists');
             expect(mockPrisma.eventStatus.update).not.toHaveBeenCalled();

@@ -104,14 +104,3 @@ model Amenity {
     hotelAmenities    HotelAmenity[]
     roomTypeAmenities RoomTypeAmenity[]
 }
-
-enum TemplateStatus {
-    ACTIVE
-    INACTIVE
-    DELETED
-}
-
-enum TemplateType {
-    DEFAULT
-    PREMIUM
-}

@@ -28,6 +28,7 @@
  *     EventCreateInput:
  *       type: object
  *       required:
+ *         - hotelId
  *         - title
  *         - typeId
  *         - startDate
@@ -35,6 +36,10 @@
  *         - capacity
  *         - ticketPrice
  *       properties:
+ *         hotelId:
+ *           type: string
+ *           format: uuid
+ *           example: 11111111-1111-4111-8111-111111111111
  *         hallId:
  *           type: string
  *           format: uuid
@@ -96,6 +101,9 @@
  *     EventUpdateInput:
  *       type: object
  *       properties:
+ *         hotelId:
+ *           type: string
+ *           format: uuid
  *         hallId:
  *           type: string
  *           format: uuid
@@ -143,6 +151,9 @@
  *       type: object
  *       properties:
  *         id:
+ *           type: string
+ *           format: uuid
+ *         hotelId:
  *           type: string
  *           format: uuid
  *         hallId:
@@ -245,6 +256,7 @@
  *           schema:
  *             $ref: '#/components/schemas/EventCreateInput'
  *           example:
+ *             hotelId: 11111111-1111-4111-8111-111111111111
  *             title: Luxury Wedding Night
  *             typeId: 33333333-3333-4333-8333-333333333333
  *             statusId: 44444444-4444-4444-8444-444444444444
@@ -266,6 +278,11 @@
  *     summary: List events
  *     tags: [Events]
  *     parameters:
+ *       - in: query
+ *         name: hotelId
+ *         schema:
+ *           type: string
+ *           format: uuid
  *       - in: query
  *         name: hallId
  *         schema:

@@ -23,7 +23,7 @@ const createSlugBase = (title: string): string => {
     return slug || 'event';
 };
 
-const createUniqueSlug = async (title: string, excludeEventId?: string): Promise<string> => {
+const createUniqueSlug = async (hotelId: string, title: string, excludeEventId?: string): Promise<string> => {
     const baseSlug = createSlugBase(title);
     let slug = baseSlug;
     let suffix = 1;
@@ -31,6 +31,7 @@ const createUniqueSlug = async (title: string, excludeEventId?: string): Promise
     while (
         await prisma.event.findFirst({
             where: {
+                hotelId,
                 slug,
                 ...(excludeEventId && { id: { not: excludeEventId } }),
             },
@@ -158,7 +159,7 @@ const replaceGallery = async (tx: Prisma.TransactionClient, eventId: string, gal
 
     if (gallery.length > 0) {
         await tx.eventGallery.createMany({
-            data: gallery.map((image) => ({ eventId, image })),
+            data: gallery.map((image) => ({ eventId, imageUrl: image })),
         });
     }
 };
@@ -167,13 +168,14 @@ export const createEvent = async (data: CreateEventInput) => {
     await ensureEventTypeExists(data.typeId);
 
     const statusId = await getDefaultStatusId(data.statusId);
-    const slug = await createUniqueSlug(data.title);
+    const slug = await createUniqueSlug(data.hotelId, data.title);
 
     await ensureOrganizerExists(data.organizerId);
     await ensureHallCanHostEvent(data.hallId, data.capacity);
     await ensureNoHallConflict(data.hallId, data.startDate, data.endDate);
 
     const createData: Prisma.EventUncheckedCreateInput = {
+        hotelId: data.hotelId,
         hallId: data.hallId ?? null,
         title: data.title,
         slug,
@@ -189,7 +191,7 @@ export const createEvent = async (data: CreateEventInput) => {
         gallery:
             data.gallery && data.gallery.length > 0
                 ? {
-                      create: data.gallery.map((image) => ({ image })),
+                      create: data.gallery.map((image) => ({ imageUrl: image })),
                   }
                 : undefined,
     };
@@ -207,6 +209,7 @@ export const getEvents = async (query: EventListQuery) => {
 
     const events = await prisma.event.findMany({
         where: {
+            ...(query.hotelId && { hotelId: query.hotelId }),
             ...(query.hallId && { hallId: query.hallId }),
             ...(query.statusId && { statusId: query.statusId }),
             ...(query.typeId && { typeId: query.typeId }),
@@ -272,7 +275,7 @@ export const updateEvent = async (eventId: string, data: UpdateEventInput) => {
 
     const updateData: Prisma.EventUncheckedUpdateInput = {
         ...(data.hallId !== undefined && { hallId: data.hallId }),
-        ...(data.title && { title: data.title, slug: await createUniqueSlug(data.title, eventId) }),
+        ...(data.title && { title: data.title, slug: await createUniqueSlug(currentEvent.hotelId, data.title, eventId) }),
         ...(data.typeId && { typeId: data.typeId }),
         ...(data.statusId && { statusId: data.statusId }),
         ...(data.description !== undefined && { description: data.description }),

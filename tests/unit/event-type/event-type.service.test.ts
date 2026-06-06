@@ -1,7 +1,11 @@
 const mockPrisma = {
+    hotel: {
+        findUnique: jest.fn(),
+    },
     eventType: {
         create: jest.fn(),
         delete: jest.fn(),
+        findFirst: jest.fn(),
         findMany: jest.fn(),
         findUnique: jest.fn(),
         update: jest.fn(),
@@ -15,6 +19,7 @@ jest.mock('@/lib/prisma', () => ({
 const { eventTypeService } = require('../../../src/app/modules/event/event-type/event-type.service');
 
 const eventTypeId = '11111111-1111-4111-8111-111111111111';
+const hotelId = '22222222-2222-4222-8222-222222222222';
 
 describe('event type service', () => {
     beforeEach(() => {
@@ -23,10 +28,11 @@ describe('event type service', () => {
 
     describe('createEventType', () => {
         it('creates an event type successfully', async () => {
-            mockPrisma.eventType.findUnique.mockResolvedValue(null);
+            mockPrisma.hotel.findUnique.mockResolvedValue({ id: hotelId });
+            mockPrisma.eventType.findFirst.mockResolvedValue(null);
             mockPrisma.eventType.create.mockImplementation(async ({ data }) => ({ id: eventTypeId, ...data }));
 
-            const result = await eventTypeService.createEventType({ name: 'WEDDING' });
+            const result = await eventTypeService.createEventType({ hotelId, name: 'WEDDING' });
 
             expect(result).toMatchObject({
                 id: eventTypeId,
@@ -36,9 +42,10 @@ describe('event type service', () => {
         });
 
         it('rejects duplicate name', async () => {
-            mockPrisma.eventType.findUnique.mockResolvedValue({ id: eventTypeId, name: 'WEDDING' });
+            mockPrisma.hotel.findUnique.mockResolvedValue({ id: hotelId });
+            mockPrisma.eventType.findFirst.mockResolvedValue({ id: eventTypeId, name: 'WEDDING' });
 
-            await expect(eventTypeService.createEventType({ name: 'WEDDING' })).rejects.toThrow('Event type with this name already exists');
+            await expect(eventTypeService.createEventType({ hotelId, name: 'WEDDING' })).rejects.toThrow('Event type with this name already exists');
             expect(mockPrisma.eventType.create).not.toHaveBeenCalled();
         });
     });
@@ -47,7 +54,7 @@ describe('event type service', () => {
         it('returns all event types', async () => {
             mockPrisma.eventType.findMany.mockResolvedValue([
                 { id: eventTypeId, name: 'WEDDING' },
-                { id: '22222222-2222-4222-8222-222222222222', name: 'CORPORATE' },
+                { id: '33333333-3333-4333-8333-333333333333', name: 'CORPORATE' },
             ]);
 
             const result = await eventTypeService.getEventTypes({});
@@ -88,9 +95,8 @@ describe('event type service', () => {
 
     describe('updateEventType', () => {
         it('updates an event type successfully', async () => {
-            mockPrisma.eventType.findUnique
-                .mockResolvedValueOnce({ id: eventTypeId, name: 'WEDDING' })
-                .mockResolvedValueOnce(null);
+            mockPrisma.eventType.findUnique.mockResolvedValue({ id: eventTypeId, name: 'WEDDING', hotelId });
+            mockPrisma.eventType.findFirst.mockResolvedValue(null);
             mockPrisma.eventType.update.mockImplementation(async ({ data }) => ({ id: eventTypeId, ...data }));
 
             const result = await eventTypeService.updateEventType(eventTypeId, { name: 'CORPORATE' });
@@ -100,9 +106,8 @@ describe('event type service', () => {
         });
 
         it('rejects duplicate name on update', async () => {
-            mockPrisma.eventType.findUnique
-                .mockResolvedValueOnce({ id: eventTypeId, name: 'WEDDING' })
-                .mockResolvedValueOnce({ id: '22222222-2222-4222-8222-222222222222', name: 'CORPORATE' });
+            mockPrisma.eventType.findUnique.mockResolvedValue({ id: eventTypeId, name: 'WEDDING', hotelId });
+            mockPrisma.eventType.findFirst.mockResolvedValue({ id: '33333333-3333-4333-8333-333333333333', name: 'CORPORATE' });
 
             await expect(eventTypeService.updateEventType(eventTypeId, { name: 'CORPORATE' })).rejects.toThrow('Event type with this name already exists');
             expect(mockPrisma.eventType.update).not.toHaveBeenCalled();

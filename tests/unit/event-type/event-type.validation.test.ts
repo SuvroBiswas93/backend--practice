@@ -1,9 +1,12 @@
 import { createEventTypeSchema, eventTypeListQuerySchema, updateEventTypeSchema } from '../../../src/app/modules/event/event-type/event-type.validation';
 
+const hotelId = '11111111-1111-4111-8111-111111111111';
+
 describe('event type validation', () => {
     describe('createEventTypeSchema', () => {
         it('accepts a valid create payload', () => {
             const result = createEventTypeSchema.safeParse({
+                hotelId,
                 name: 'WEDDING',
             });
 
@@ -12,6 +15,7 @@ describe('event type validation', () => {
 
         it('rejects empty name', () => {
             const result = createEventTypeSchema.safeParse({
+                hotelId,
                 name: '',
             });
 
@@ -19,13 +23,16 @@ describe('event type validation', () => {
         });
 
         it('rejects missing name', () => {
-            const result = createEventTypeSchema.safeParse({});
+            const result = createEventTypeSchema.safeParse({
+                hotelId,
+            });
 
             expect(result.success).toBe(false);
         });
 
         it('rejects name exceeding 100 characters', () => {
             const result = createEventTypeSchema.safeParse({
+                hotelId,
                 name: 'A'.repeat(101),
             });
 
@@ -34,6 +41,7 @@ describe('event type validation', () => {
 
         it('accepts name with exactly 100 characters', () => {
             const result = createEventTypeSchema.safeParse({
+                hotelId,
                 name: 'A'.repeat(100),
             });
 
@@ -42,6 +50,7 @@ describe('event type validation', () => {
 
         it('trims whitespace from name', () => {
             const result = createEventTypeSchema.safeParse({
+                hotelId,
                 name: '  WEDDING  ',
             });
 

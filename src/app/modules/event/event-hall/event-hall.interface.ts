@@ -1,3 +1,5 @@
+import type { EventType } from '../root/event.interface';
+
 export enum EventHallAvailabilityStatus {
     AVAILABLE = 'AVAILABLE',
     MAINTENANCE = 'MAINTENANCE',
@@ -24,14 +26,6 @@ export interface CreateEventHallInput {
     name: string;
     location?: string;
     capacity?: number;
-    supportedEventTypes: string[];
-    facilities?: string[];
-    images?: string[];
-    priceName: string;
-    priceType: EventHallPriceType;
-    pricing: EventHallPricing;
-    availabilityDate: Date;
-    availabilityStatus?: EventHallAvailabilityStatus;
 }
 
 export interface UpdateEventHallInput {
@@ -52,7 +46,7 @@ export interface UpdateEventHallInput {
 export interface EventHallListQuery {
     hotelId?: string;
     availabilityStatus?: EventHallAvailabilityStatus;
-    supportedEventType?: EventTypeV;
+    supportedEventType?: EventType;
 }
 
 export interface EventHallAvailabilityQuery {

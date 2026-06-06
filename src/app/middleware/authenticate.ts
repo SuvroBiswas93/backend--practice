@@ -22,6 +22,14 @@ const jwtSchema = z.object({
     exp: z.number(),
 });
 
+/**
+ * @description This function is used to authenticate the user.
+ * @param {Request} req - Request object
+ * @param {Response} res - Response object
+ * @param {NextFunction} next - Next function
+ * @returns {Promise<void>} - Promise
+ */
+
 export const authenticate = asyncHandler(async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
     const authHeader = req.headers.authorization;
     const token = authHeader?.replace('Bearer ', '') || req.cookies?.accessToken;

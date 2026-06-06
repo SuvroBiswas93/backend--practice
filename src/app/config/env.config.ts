@@ -4,7 +4,11 @@ dotenv.config();
 
 export const envSchema = z.object({
     // Server
-    NODE_ENV: z.enum(['development', 'staging', 'production']),
+    NODE_ENV: z.enum(['development', 'staging', 'production', 'dev', 'test']).transform((val) => {
+        if (val === 'dev') return 'development';
+        if (val === 'test') return 'development';
+        return val;
+    }),
     PORT: z.coerce.number().default(3000),
     API_URL: z.url().trim(),
     FRONTEND_URL: z.url().trim(),
@@ -55,10 +59,7 @@ export const envSchema = z.object({
     // SSLCommerz
     SSLCOMMERZ_STORE_ID: z.string(),
     SSLCOMMERZ_STORE_PASSWORD: z.string(),
-    SSLCOMMERZ_IS_LIVE: z
-        .enum(['true', 'false'])
-        .default('false')
-        .transform((val: string) => val === 'true'),
+    SSLCOMMERZ_IS_LIVE: z.preprocess((val) => val === 'true', z.boolean()),
 });
 
 const _env = envSchema.safeParse(process.env);

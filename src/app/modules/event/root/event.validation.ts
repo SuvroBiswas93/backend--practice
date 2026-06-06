@@ -14,6 +14,7 @@ export const eventSlugSchema = z.object({
 });
 
 const eventBodySchema = z.object({
+    hotelId: uuidSchema('Hotel id'),
     hallId: uuidSchema('Hall id').nullable().optional(),
     title: z.string().trim().min(3, 'Title must be at least 3 characters').max(160),
     typeId: uuidSchema('Event type id'),
@@ -33,18 +34,22 @@ export const createEventSchema = eventBodySchema.refine((data) => data.endDate >
     message: 'End date must be after start date',
 });
 
-export const updateEventSchema = eventBodySchema.partial().refine(
-    (data) => {
-        if (!data.startDate || !data.endDate) return true;
-        return data.endDate > data.startDate;
-    },
-    {
-        path: ['endDate'],
-        message: 'End date must be after start date',
-    },
-);
+export const updateEventSchema = eventBodySchema
+    .omit({ hotelId: true })
+    .partial()
+    .refine(
+        (data) => {
+            if (!data.startDate || !data.endDate) return true;
+            return data.endDate > data.startDate;
+        },
+        {
+            path: ['endDate'],
+            message: 'End date must be after start date',
+        },
+    );
 
 export const eventListQuerySchema = z.object({
+    hotelId: uuidSchema('Hotel id').optional(),
     hallId: uuidSchema('Hall id').optional(),
     typeId: uuidSchema('Event type id').optional(),
     statusId: uuidSchema('Event status id').optional(),

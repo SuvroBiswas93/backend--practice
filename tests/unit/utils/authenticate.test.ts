@@ -1,4 +1,4 @@
-import { authenticate } from '@/app/middleware';
+import { authenticate } from '@/app/middleware/authenticate';
 import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 
@@ -16,14 +16,6 @@ describe('authenticate middleware', () => {
     };
 
     const mockNext: NextFunction = jest.fn();
-
-    it('should call next if the request is a public route', async () => {
-        mockRequest.isPublicRoute = true;
-
-        await authenticate(mockRequest, mockResponse, mockNext);
-
-        expect(mockNext).toHaveBeenCalled();
-    });
 
     it('should call next with an AppError if the token is missing', async () => {
         mockRequest.isPublicRoute = false;

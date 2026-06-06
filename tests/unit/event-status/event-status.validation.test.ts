@@ -1,9 +1,12 @@
 import { createEventStatusSchema, eventStatusListQuerySchema, updateEventStatusSchema } from '../../../src/app/modules/event/event-status/event-status.validation';
 
+const hotelId = '11111111-1111-4111-8111-111111111111';
+
 describe('event status validation', () => {
     describe('createEventStatusSchema', () => {
         it('accepts a valid create payload', () => {
             const result = createEventStatusSchema.safeParse({
+                hotelId,
                 name: 'DRAFT',
             });
 
@@ -12,6 +15,7 @@ describe('event status validation', () => {
 
         it('rejects empty name', () => {
             const result = createEventStatusSchema.safeParse({
+                hotelId,
                 name: '',
             });
 
@@ -19,13 +23,16 @@ describe('event status validation', () => {
         });
 
         it('rejects missing name', () => {
-            const result = createEventStatusSchema.safeParse({});
+            const result = createEventStatusSchema.safeParse({
+                hotelId,
+            });
 
             expect(result.success).toBe(false);
         });
 
         it('rejects name exceeding 100 characters', () => {
             const result = createEventStatusSchema.safeParse({
+                hotelId,
                 name: 'A'.repeat(101),
             });
 
@@ -34,6 +41,7 @@ describe('event status validation', () => {
 
         it('accepts name with exactly 100 characters', () => {
             const result = createEventStatusSchema.safeParse({
+                hotelId,
                 name: 'A'.repeat(100),
             });
 
@@ -42,6 +50,7 @@ describe('event status validation', () => {
 
         it('trims whitespace from name', () => {
             const result = createEventStatusSchema.safeParse({
+                hotelId,
                 name: '  DRAFT  ',
             });
 

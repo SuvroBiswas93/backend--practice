@@ -46,8 +46,6 @@ export const createEventStatus = async (data: CreateEventStatusInput) => {
 };
 
 export const getEventStatuses = async (query: EventStatusListQuery) => {
-    console.log('🚀 ~ getEventStatuses ~ query:', query);
-
     return prisma.eventStatus.findMany({
         where: {
             ...(query.hotelId && { hotelId: query.hotelId }),

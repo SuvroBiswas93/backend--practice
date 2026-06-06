@@ -20,9 +20,8 @@ jest.mock('@/lib/prisma', () => ({
     prisma: mockPrisma,
 }));
 
-const { EventType } = require('../../../src/app/modules/event/event.interface');
-const { EventHallAvailabilityStatus, EventHallPriceType } = require('../../../src/app/modules/event-hall/event-hall.interface');
-const { eventHallService } = require('../../../src/app/modules/event-hall/event-hall.service');
+const { EventHallAvailabilityStatus, EventHallPriceType } = require('../../../src/app/modules/event/event-hall/event-hall.interface');
+const { eventHallService } = require('../../../src/app/modules/event/event-hall/event-hall.service');
 
 const hotelId = '11111111-1111-4111-8111-111111111111';
 const hallId = '22222222-2222-4222-8222-222222222222';
@@ -32,7 +31,7 @@ describe('event hall service', () => {
         jest.clearAllMocks();
     });
 
-    it('creates an event hall with a generated slug and defaults', async () => {
+    it('creates an event hall with a generated slug', async () => {
         mockPrisma.hotel.findUnique.mockResolvedValue({ id: hotelId });
         mockPrisma.eventHall.findUnique.mockResolvedValue(null);
         mockPrisma.eventHall.create.mockImplementation(async ({ data }) => ({ id: hallId, ...data }));
@@ -41,24 +40,12 @@ describe('event hall service', () => {
             hotelId,
             name: 'Grand Ballroom',
             capacity: 500,
-            supportedEventTypes: [EventType.WEDDING],
-            priceName: 'Full day package',
-            priceType: EventHallPriceType.PER_DAY,
-            pricing: { perDayPrice: 5000, currency: 'USD' },
-            availabilityDate: new Date('2026-06-10T00:00:00.000Z'),
         });
 
         expect(hall).toMatchObject({
             hotelId,
             name: 'Grand Ballroom',
             slug: 'grand-ballroom',
-            facilities: [],
-            images: [],
-            priceName: 'Full day package',
-            priceType: EventHallPriceType.PER_DAY,
-            pricing: { perDayPrice: 5000, currency: 'USD' },
-            availabilityDate: new Date('2026-06-10T00:00:00.000Z'),
-            availabilityStatus: EventHallAvailabilityStatus.AVAILABLE,
         });
         expect(mockPrisma.eventHall.create).toHaveBeenCalledTimes(1);
     });
