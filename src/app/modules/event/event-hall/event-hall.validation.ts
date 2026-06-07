@@ -11,16 +11,6 @@ export const eventHallSlugSchema = z.object({
     slug: z.string().trim().min(1, 'Event hall slug is required'),
 });
 
-const pricingSchema = z
-    .object({
-        basePrice: z.coerce.number().nonnegative('Base price cannot be negative').optional(),
-        hourlyPrice: z.coerce.number().nonnegative('Hourly price cannot be negative').optional(),
-        perDayPrice: z.coerce.number().nonnegative('Per day price cannot be negative').optional(),
-        amount: z.coerce.number().nonnegative('Amount cannot be negative').optional(),
-        currency: z.string().trim().length(3, 'Currency must be an ISO 4217 code').optional(),
-    })
-    .strict();
-
 const eventHallBodySchema = z.object({
     hotelId: uuidSchema('Hotel id'),
     name: z.string().trim().min(3, 'Name must be at least 3 characters').max(160),

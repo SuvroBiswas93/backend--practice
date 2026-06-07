@@ -1,6 +1,6 @@
 import { prisma } from '@db';
-import type { Prisma } from '../../../../generated/prisma/client';
 import { AppError } from '@utils';
+import type { Prisma } from '../../../../generated/prisma/client';
 import { EventStatusName, type CreateEventInput, type EventListQuery, type UpdateEventInput } from './event.interface';
 
 const activeConflictStatuses = [EventStatusName.APPROVED, EventStatusName.SCHEDULED, EventStatusName.LIVE];
@@ -115,6 +115,17 @@ const ensureOrganizerExists = async (organizerId: string | null | undefined) => 
     }
 };
 
+const ensureHotelExists = async (hotelId: string) => {
+    const hotel = await prisma.hotel.findUnique({
+        where: { id: hotelId },
+        select: { id: true },
+    });
+
+    if (!hotel) {
+        throw new AppError(404, 'Hotel not found');
+    }
+};
+
 const ensureHallCanHostEvent = async (hallId: string | null | undefined, capacity: number) => {
     if (!hallId) return;
 
@@ -165,10 +176,11 @@ const replaceGallery = async (tx: Prisma.TransactionClient, eventId: string, gal
 };
 
 export const createEvent = async (data: CreateEventInput) => {
+    await ensureHotelExists(data.hotelId);
     await ensureEventTypeExists(data.typeId);
+    await ensureEventStatusExists(data.statusId);
 
-    const statusId = await getDefaultStatusId(data.statusId);
-    const slug = await createUniqueSlug(data.hotelId, data.title);
+    const slug = await createUniqueSlug(data.title);
 
     await ensureOrganizerExists(data.organizerId);
     await ensureHallCanHostEvent(data.hallId, data.capacity);
@@ -180,7 +192,7 @@ export const createEvent = async (data: CreateEventInput) => {
         title: data.title,
         slug,
         typeId: data.typeId,
-        statusId,
+        statusId: data.statusId,
         description: data.description ?? null,
         startDate: data.startDate,
         endDate: data.endDate,

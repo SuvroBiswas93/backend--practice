@@ -13,6 +13,8 @@ export enum EventHallPriceType {
     PER_DAY = 'PER_DAY',
 }
 
+export type EventTypeV = string;
+
 export interface EventHallPricing {
     basePrice?: number;
     hourlyPrice?: number;
@@ -33,14 +35,6 @@ export interface UpdateEventHallInput {
     name?: string;
     location?: string;
     capacity?: number;
-    supportedEventTypes?: string[];
-    facilities?: string[];
-    images?: string[];
-    priceName?: string;
-    priceType?: EventHallPriceType;
-    pricing?: EventHallPricing;
-    availabilityDate?: Date;
-    availabilityStatus?: EventHallAvailabilityStatus;
 }
 
 export interface EventHallListQuery {

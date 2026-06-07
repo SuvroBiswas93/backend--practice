@@ -24,12 +24,12 @@ export interface CreateEventInput {
     hallId?: string | null;
     title: string;
     typeId: string;
-    statusId?: string;
+    statusId: string;
     description?: string | null;
     startDate: Date;
     endDate: Date;
     capacity: number;
-    ticketPrice: number;
+    ticketPrice?: number;
     thumbnail?: string | null;
     gallery?: string[];
     organizerId?: string | null;
