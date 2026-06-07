@@ -31,9 +31,13 @@ class PaymentService {
             throw new AppError(404, 'Payment record not found');
         }
 
-        if (payment.paymentStatus !== 'PENDING') {
-            throw new AppError(400, `Payment is already ${payment.paymentStatus}`);
-        }
+    if (payment.paymentStatus !== "PENDING") {
+      throw new AppError(400, `Payment is already ${payment.paymentStatus}`);
+    }
+
+    if (!payment.reservation || !payment.reservation.guest) {
+      throw new AppError(404, "Reservation or guest not found for this payment");
+    }
 
         const { reservation } = payment;
         const { guest } = reservation;
@@ -108,9 +112,9 @@ class PaymentService {
                 where: { transactionId: tran_id },
             });
 
-            if (!payment) {
-                return false;
-            }
+      if (!payment || !payment.reservationId) {
+        return false;
+      }
 
             // Update payment record
             await prisma.payment.update({

@@ -51,6 +51,10 @@ const options: swaggerJsdoc.Options = {
                 name: 'Availability',
                 description: 'Availability routes',
             },
+            {
+                name: 'Facilities',
+                description: 'Facility management routes',
+            },
         ],
     },
     apis: [

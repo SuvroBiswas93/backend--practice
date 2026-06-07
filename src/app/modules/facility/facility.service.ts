@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import type { Prisma } from '../../../generated/prisma/client';
-import { FacilityAvailabilityStatus, type CreateFacilityInput, type FacilityListQuery, type UpdateFacilityInput } from './facility.interface';
+import { type CreateFacilityInput, type FacilityListQuery, type UpdateFacilityInput } from './facility.interface';
 
 const ensureHotelExists = async (hotelId: string) => {
     const hotel = await prisma.hotel.findUnique({
@@ -20,11 +20,8 @@ export const createFacility = async (data: CreateFacilityInput) => {
         hotelId: data.hotelId,
         type: data.type,
         title: data.title,
-        description: data.description ?? null,
-        images: data.images ?? [],
-        pricing: data.pricing as unknown as Prisma.InputJsonValue,
-        availabilityStatus: data.availabilityStatus ?? FacilityAvailabilityStatus.AVAILABLE,
-        openingHours: (data.openingHours ?? null) as unknown as Prisma.InputJsonValue,
+        priceType: data.priceType,
+        price: data.price,
     };
 
     return prisma.facility.create({
@@ -49,9 +46,8 @@ export const getFacilities = async (query: FacilityListQuery & { page?: number; 
     const whereConditions: Prisma.FacilityWhereInput = {
         ...(query.hotelId && { hotelId: query.hotelId }),
         ...(query.type && { type: query.type }),
-        ...(query.availabilityStatus && { availabilityStatus: query.availabilityStatus }),
         ...(query.search && {
-            OR: [{ title: { contains: query.search, mode: 'insensitive' } }, { description: { contains: query.search, mode: 'insensitive' } }],
+            title: { contains: query.search, mode: 'insensitive' }
         }),
     };
 
@@ -69,7 +65,6 @@ export const getFacilities = async (query: FacilityListQuery & { page?: number; 
                     },
                 },
             },
-            orderBy: { createdAt: 'desc' },
         }),
         prisma.facility.count({ where: whereConditions }),
     ]);
@@ -112,11 +107,8 @@ export const updateFacility = async (facilityId: string, data: UpdateFacilityInp
     const updateData: Prisma.FacilityUncheckedUpdateInput = {
         ...(data.type && { type: data.type }),
         ...(data.title && { title: data.title }),
-        ...(data.description !== undefined && { description: data.description }),
-        ...(data.images !== undefined && { images: data.images }),
-        ...(data.pricing && { pricing: data.pricing as unknown as Prisma.InputJsonValue }),
-        ...(data.availabilityStatus && { availabilityStatus: data.availabilityStatus }),
-        ...(data.openingHours !== undefined && { openingHours: data.openingHours as unknown as Prisma.InputJsonValue }),
+        ...(data.priceType && { priceType: data.priceType }),
+        ...(data.price !== undefined && { price: data.price }),
     };
 
     return prisma.facility.update({
