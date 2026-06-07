@@ -1,4 +1,3 @@
-import { UserRole } from '@/generated/prisma/enums';
 import { faker } from '@faker-js/faker';
 import { prisma } from '../../src/lib/prisma';
 
@@ -66,18 +65,6 @@ export default async function seedHotels(options: SeedHotelsOptions) {
                     locationLng: faker.location.longitude(),
                     logoUrl: faker.image.avatar(),
                     faviconUrl: faker.image.avatar(),
-                    userRoleAssignments: {
-                        create: [
-                            {
-                                user: { connect: { id: ownerId } },
-                                role: {
-                                    connect: {
-                                        name: UserRole.HOTEL_OWNER,
-                                    },
-                                },
-                            },
-                        ],
-                    },
                 },
             }),
         ),

@@ -55,7 +55,10 @@ export const envSchema = z.object({
     // SSLCommerz
     SSLCOMMERZ_STORE_ID: z.string(),
     SSLCOMMERZ_STORE_PASSWORD: z.string(),
-    SSLCOMMERZ_IS_LIVE: z.enum(["true", "false"]).default("false").transform((val: string) => val === "true"),
+    SSLCOMMERZ_IS_LIVE: z
+        .enum(['true', 'false'])
+        .default('false')
+        .transform((val: string) => val === 'true'),
 });
 
 const _env = envSchema.safeParse(process.env);

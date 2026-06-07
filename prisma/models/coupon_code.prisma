@@ -1,0 +1,14 @@
+model CouponCode {
+    id            String  @id @default(uuid())
+    code          String  @unique
+    discountType  String
+    discountValue Decimal @db.Decimal(10, 2)
+    hotelId       String?
+    isActive      Boolean @default(true)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    hotel     Hotel?   @relation(fields: [hotelId], references: [id])
+
+    reservations Reservation[]
+}

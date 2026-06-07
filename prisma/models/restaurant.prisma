@@ -21,129 +21,17 @@ model RestaurantPayment {
     amount            Decimal                 @db.Decimal(10, 2)
     providerReference String?
     paidAt            DateTime                @default(now())
-    // createdByUserId    String
-    // createdByUser      User                    @relation("PaymentCreator", fields: [createdByUserId], references: [id])
+    createdByUserId   String
+    // createdByUser     User                    @relation("PaymentCreator", fields: [createdByUserId], references: [id])
     createdAt         DateTime                @default(now())
     updatedAt         DateTime                @updatedAt
 
     @@map("restaurant_payments")
 }
 
-model Ingredient {
-    id        String   @id @default(uuid())
-    outletId  String
-    outlet    Outlet   @relation(fields: [outletId], references: [id], onDelete: Cascade)
-    name      String
-    unit      String // e.g. "kg", "pcs", "litres"
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-
-    // Relations
-    stockBalances  StockBalance[]
-    stockMovements StockMovement[]
-    purchaseItems  PurchaseItem[]
-
-    @@map("restaurant_ingredients")
-}
-
-model StockLocation {
-    id        String   @id @default(uuid())
-    outletId  String
-    outlet    Outlet   @relation(fields: [outletId], references: [id], onDelete: Cascade)
-    name      String // e.g. "Kitchen Store", "Cold Room"
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-
-    // Relations
-    stockBalances  StockBalance[]
-    stockMovements StockMovement[]
-
-    @@map("restaurant_stock_locations")
-}
-
-model StockBalance {
-    id              String        @id @default(uuid())
-    ingredientId    String
-    ingredient      Ingredient    @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
-    stockLocationId String
-    stockLocation   StockLocation @relation(fields: [stockLocationId], references: [id], onDelete: Cascade)
-    quantityOnHand  Decimal       @default(0.0) @db.Decimal(10, 4)
-    createdAt       DateTime      @default(now())
-    updatedAt       DateTime      @updatedAt
-
-    @@unique([ingredientId, stockLocationId])
-    @@map("restaurant_stock_balances")
-}
-
-model StockMovement {
-    id              String            @id @default(uuid())
-    ingredientId    String
-    ingredient      Ingredient        @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
-    stockLocationId String
-    stockLocation   StockLocation     @relation(fields: [stockLocationId], references: [id], onDelete: Cascade)
-    type            StockMovementType
-    quantity        Decimal           @db.Decimal(10, 4)
-    referenceType   String? // e.g. "purchase", "order", "adjustment"
-    referenceId     String?
-    createdAt       DateTime          @default(now())
-
-    @@map("restaurant_stock_movements")
-}
-
-model Supplier {
-    id        String   @id @default(uuid())
-    outletId  String
-    outlet    Outlet   @relation(fields: [outletId], references: [id], onDelete: Cascade)
-    name      String
-    contact   String?
-    phone     String?
-    email     String?
-    address   String?
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-
-    // Relations
-    purchases Purchase[]
-
-    @@map("restaurant_suppliers")
-}
-
-model Purchase {
-    id             String         @id @default(uuid())
-    outletId       String
-    outlet         Outlet         @relation(fields: [outletId], references: [id], onDelete: Cascade)
-    supplierId     String
-    supplier       Supplier       @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-    purchaseNumber String         @unique
-    purchaseDate   DateTime
-    totalAmount    Decimal        @db.Decimal(10, 2)
-    status         String         @default("COMPLETED")
-    createdAt      DateTime       @default(now())
-    updatedAt      DateTime       @updatedAt
-    items          PurchaseItem[]
-
-    @@map("restaurant_purchases")
-}
-
-model PurchaseItem {
-    id           String     @id @default(uuid())
-    purchaseId   String
-    purchase     Purchase   @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
-    ingredientId String
-    ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
-    quantity     Decimal    @db.Decimal(10, 4)
-    unitPrice    Decimal    @db.Decimal(10, 2)
-    lineTotal    Decimal    @db.Decimal(10, 2)
-
-    @@map("restaurant_purchase_items")
-}
-
 model MenuCategory {
     id        String     @id @default(uuid())
-    outletId  String
-    outlet    Outlet     @relation(fields: [outletId], references: [id], onDelete: Cascade)
     name      String
-    sortOrder Int        @default(0)
     isActive  Boolean    @default(true)
     menuItems MenuItem[]
 
@@ -155,13 +43,9 @@ model MenuItem {
     categoryId   String
     category     MenuCategory         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
     name         String
-    sku          String?
     price        Decimal              @db.Decimal(10, 2)
     imageUrl     String?
     availability MenuItemAvailability @default(IN_STOCK)
-    taxProfileId String?
-    createdAt    DateTime             @default(now())
-    updatedAt    DateTime             @updatedAt
 
     // Relations
     orderItems RestaurantOrderItem[]
@@ -170,103 +54,47 @@ model MenuItem {
 }
 
 model RestaurantOrder {
-    id                  String       @id @default(uuid())
-    outletId            String
-    outlet              Outlet       @relation(fields: [outletId], references: [id], onDelete: Cascade)
-    orderNumber         String
-    customerId          String?
-    tableId             String?
-    table               DiningTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
-    // roomId              String?
-    // room                Room?           @relation(fields: [roomId], references: [id], onDelete: SetNull)
-    orderType           OrderType    @default(DINE_IN)
-    status              OrderStatus  @default(DRAFT)
-    subtotalAmount      Decimal      @db.Decimal(10, 2)
-    taxAmount           Decimal      @db.Decimal(10, 2)
-    discountAmount      Decimal      @default(0.0) @db.Decimal(10, 2)
-    serviceChargeAmount Decimal      @default(0.0) @db.Decimal(10, 2)
-    totalAmount         Decimal      @db.Decimal(10, 2)
-    notes               String?
-    placedAt            DateTime?
-    closedAt            DateTime?
-    // createdByUserId     String
-    // createdBy           User            @relation("OrderCreator", fields: [createdByUserId], references: [id])
-    createdAt           DateTime     @default(now())
-    updatedAt           DateTime     @updatedAt
+    id              String       @id @default(uuid())
+    orderNumber     String
+    tableId         String?
+    table           DiningTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+    roomId          String?
+    // room            Room?        @relation(fields: [roomId], references: [id], onDelete: SetNull)
+    orderType       OrderType    @default(DINE_IN)
+    status          OrderStatus  @default(DRAFT)
+    placedAt        DateTime?
+    closedAt        DateTime?
+    createdByUserId String
+    // createdBy       User         @relation("OrderCreator", fields: [createdByUserId], references: [id])
+    createdAt       DateTime     @default(now())
+    updatedAt       DateTime     @updatedAt
 
     // Relations
-    orderItems     RestaurantOrderItem[]
-    kitchenTickets KitchenTicket[]
-    invoices       RestaurantInvoice[]
+    orderItems RestaurantOrderItem[]
+    invoices   RestaurantInvoice[]
 
-    @@unique([outletId, orderNumber])
-    @@index([outletId, status, placedAt])
     @@map("restaurant_orders")
 }
 
 model RestaurantOrderItem {
-    id                String          @id @default(uuid())
-    orderId           String
-    order             RestaurantOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
-    menuItemId        String
-    menuItem          MenuItem        @relation(fields: [menuItemId], references: [id])
-    itemNameSnapshot  String
-    unitPriceSnapshot Decimal         @db.Decimal(10, 2)
-    quantity          Int
-    lineTotal         Decimal         @db.Decimal(10, 2)
-    status            OrderItemStatus @default(QUEUED)
-    notes             String?
-    createdAt         DateTime        @default(now())
-    updatedAt         DateTime        @updatedAt
+    id         String          @id @default(uuid())
+    orderId    String
+    order      RestaurantOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    menuItemId String
+    menuItem   MenuItem        @relation(fields: [menuItemId], references: [id])
+    quantity   Int
+    status     OrderItemStatus @default(QUEUED)
+    createdAt  DateTime        @default(now())
+    updatedAt  DateTime        @updatedAt
 
     @@map("restaurant_order_items")
 }
 
-model KitchenTicket {
-    id        String              @id @default(uuid())
-    orderId   String
-    order     RestaurantOrder     @relation(fields: [orderId], references: [id], onDelete: Cascade)
-    status    KitchenTicketStatus @default(PENDING)
-    startedAt DateTime?
-    readyAt   DateTime?
-    // assignedChefUserId  String?
-    // assignedChef        User?               @relation("ChefTickets", fields: [assignedChefUserId], references: [id], onDelete: SetNull)
-    createdAt DateTime            @default(now())
-    updatedAt DateTime            @updatedAt
-
-    @@map("restaurant_kitchen_tickets")
-}
-
-model Outlet {
-    id        String   @id @default(uuid())
-    hotelId   String
-    hotel     Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-    name      String
-    isActive  Boolean  @default(true)
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-
-    // Relations
-    tables         DiningTable[]
-    reservations   TableReservation[]
-    menuCategories MenuCategory[]
-    orders         RestaurantOrder[]
-    ingredients    Ingredient[]
-    stockLocations StockLocation[]
-    suppliers      Supplier[]
-    purchases      Purchase[]
-
-    @@map("restaurant_outlets")
-}
-
 model DiningTable {
     id          String      @id @default(uuid())
-    outletId    String
-    outlet      Outlet      @relation(fields: [outletId], references: [id], onDelete: Cascade)
     tableNumber String
     capacity    Int
     status      TableStatus @default(AVAILABLE)
-    floor       String?
     createdAt   DateTime    @default(now())
     updatedAt   DateTime    @updatedAt
 
@@ -274,14 +102,11 @@ model DiningTable {
     reservations TableReservation[]
     orders       RestaurantOrder[]
 
-    @@unique([outletId, tableNumber])
     @@map("restaurant_tables")
 }
 
 model TableReservation {
     id              String            @id @default(uuid())
-    outletId        String
-    outlet          Outlet            @relation(fields: [outletId], references: [id], onDelete: Cascade)
     tableId         String?
     table           DiningTable?      @relation(fields: [tableId], references: [id], onDelete: SetNull)
     customerName    String
@@ -289,10 +114,9 @@ model TableReservation {
     reservationTime DateTime
     guestCount      Int
     status          ReservationStatus @default(PENDING)
-    notes           String?
     createdAt       DateTime          @default(now())
     updatedAt       DateTime          @updatedAt
 
-    @@index([outletId, reservationTime])
+    @@index([reservationTime])
     @@map("restaurant_reservations")
 }

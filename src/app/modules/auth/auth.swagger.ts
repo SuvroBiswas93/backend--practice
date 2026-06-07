@@ -34,7 +34,46 @@
  *         content:
  *           application/json:
  *             schema:
- *               $ref: "#/components/schemas/User"
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: User registered successfully
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                       description: User ID
+ *                     name:
+ *                       type: string
+ *                       description: User name
+ *                     email:
+ *                       type: string
+ *                       description: User email
+ *                     role:
+ *                       type: string
+ *                       description: User role
+ *                     avatar:
+ *                       type: string
+ *                       description: User avatar
+ *                     createdAt:
+ *                       type: string
+ *                       format: date-time
+ *                       description: User creation date
+ *                     updatedAt:
+ *                       type: string
+ *                       format: date-time
+ *                       description: User update date
+ *                     accessToken:
+ *                       type: string
+ *                       description: User access token
+ *                     refreshToken:
+ *                       type: string
+ *                       description: User refresh token
  */
 
 // // POST /api/auth/login No Login with credentials

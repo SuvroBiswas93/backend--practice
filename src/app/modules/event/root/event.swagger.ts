@@ -170,8 +170,6 @@
  *           format: date-time
  *         capacity:
  *           type: integer
- *         bookedSeats:
- *           type: integer
  *         ticketPrice:
  *           type: string
  *           example: "150.00"

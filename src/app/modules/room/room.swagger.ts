@@ -1,28 +1,32 @@
 /**
  * @swagger
  * tags:
+ *   - name: Room Types
+ *     description: Room category management
  *   - name: Rooms
- *     description: Room management endpoints
+ *     description: Physical room management
+ *   - name: Room Images
+ *     description: Room image management
  */
 
 /**
  * @swagger
- * /rooms:
+ * /rooms/room-types:
  *   get:
- *     summary: List all active rooms for the authenticated hotel
- *     tags: [Rooms]
+ *     summary: List all room types for the authenticated hotel
+ *     tags: [Room Types]
  *     responses:
  *       200:
- *         description: List of rooms successfully retrieved
+ *         description: List of room types successfully retrieved
  *         content:
  *           application/json:
  *             schema:
  *               type: array
  *               items:
- *                 $ref: '#/components/schemas/RoomListItem'
+ *                 $ref: '#/components/schemas/RoomTypeListItem'
  *   post:
- *     summary: Create a new room
- *     tags: [Rooms]
+ *     summary: Create a new room type
+ *     tags: [Room Types]
  *     requestBody:
  *       required: true
  *       content:
@@ -31,89 +35,190 @@
  *             type: object
  *             required:
  *               - name
- *               - pricePerNight
- *               - maxGuests
- *               - maxAdults
- *               - maxChildren
+ *               - pax
  *             properties:
  *               name:
  *                 type: string
- *                 example: "Presidential Suite"
- *               description:
- *                 type: string
- *                 example: "A spacious suite with ocean view."
- *               shortDescription:
- *                 type: string
- *                 example: "Spacious ocean-view suite"
- *               pricePerNight:
- *                 type: number
- *                 example: 500
- *               cleaningFee:
- *                 type: number
- *                 example: 50
- *               serviceFee:
- *                 type: number
- *                 example: 25
- *               maxGuests:
+ *                 example: "Deluxe"
+ *               sizeSqf:
  *                 type: integer
- *                 example: 4
- *               maxAdults:
+ *                 example: 450
+ *               pax:
  *                 type: integer
  *                 example: 3
- *               maxChildren:
- *                 type: integer
- *                 example: 2
- *               sizeSqm:
- *                 type: integer
- *                 example: 85
- *               bedType:
- *                 type: string
- *                 enum: [SINGLE, DOUBLE, QUEEN, KING, TWIN, FAMILY, SUITE]
- *                 example: "KING"
- *               bedCount:
- *                 type: integer
- *                 example: 2
- *               amenities:
- *                 type: array
- *                 items:
- *                   type: string
- *                 example: ["Wi-Fi", "Mini Bar", "Ocean View"]
- *               photos:
- *                 type: array
- *                 items:
- *                   type: string
- *                   format: url
- *                 example: ["https://example.com/room1.jpg"]
- *               minStay:
- *                 type: integer
- *                 example: 1
- *               maxStay:
- *                 type: integer
- *                 example: 30
- *               checkInTime:
- *                 type: string
- *                 example: "15:00"
- *               checkOutTime:
- *                 type: string
- *                 example: "11:00"
- *               status:
- *                 type: string
- *                 enum: [ACTIVE, INACTIVE]
- *                 example: "ACTIVE"
  *     responses:
  *       201:
- *         description: Room created successfully
+ *         description: Room type created successfully
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/Room'
+ *               $ref: '#/components/schemas/RoomType'
  *       400:
  *         description: Validation error
- */
-
-/**
- * @swagger
- * /rooms/{id}:
+ *
+ * /rooms/room-types/{id}:
+ *   get:
+ *     summary: Get a room type by ID
+ *     tags: [Room Types]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Room type details retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/RoomType'
+ *       404:
+ *         description: Room type not found
+ *   put:
+ *     summary: Update a room type
+ *     tags: [Room Types]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               sizeSqf:
+ *                 type: integer
+ *               pax:
+ *                 type: integer
+ *     responses:
+ *       200:
+ *         description: Room type updated successfully
+ *       400:
+ *         description: Validation error
+ *       404:
+ *         description: Room type not found
+ *   delete:
+ *     summary: Delete a room type
+ *     tags: [Room Types]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Room type deleted successfully
+ *       409:
+ *         description: Cannot delete room type with active reservations
+ *       404:
+ *         description: Room type not found
+ *
+ * /rooms/room-types/{id}/amenities/{amenityId}:
+ *   post:
+ *     summary: Add an amenity to a room type
+ *     tags: [Room Types]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: path
+ *         name: amenityId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       201:
+ *         description: Amenity added successfully
+ *       404:
+ *         description: Room type or amenity not found
+ *   delete:
+ *     summary: Remove an amenity from a room type
+ *     tags: [Room Types]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: path
+ *         name: amenityId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Amenity removed successfully
+ *       404:
+ *         description: Room type or amenity link not found
+ *
+ * /rooms/room-types/{id}/rooms:
+ *   get:
+ *     summary: List all rooms for a room type
+ *     tags: [Rooms]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: List of rooms retrieved successfully
+ *   post:
+ *     summary: Create a room under a room type
+ *     tags: [Rooms]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - roomTypeId
+ *               - number
+ *               - floor
+ *             properties:
+ *               roomTypeId:
+ *                 type: string
+ *                 format: uuid
+ *               number:
+ *                 type: string
+ *                 example: "101"
+ *               floor:
+ *                 type: integer
+ *                 example: 1
+ *     responses:
+ *       201:
+ *         description: Room created successfully
+ *       400:
+ *         description: Validation error or duplicate room number
+ *
+ * /rooms/room/{id}:
  *   get:
  *     summary: Get a room by ID
  *     tags: [Rooms]
@@ -124,18 +229,13 @@
  *         schema:
  *           type: string
  *           format: uuid
- *         description: The room UUID
  *     responses:
  *       200:
  *         description: Room details retrieved successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Room'
  *       404:
  *         description: Room not found
  *   put:
- *     summary: Update a room (full or partial)
+ *     summary: Update a room
  *     tags: [Rooms]
  *     parameters:
  *       - in: path
@@ -144,7 +244,6 @@
  *         schema:
  *           type: string
  *           format: uuid
- *         description: The room UUID
  *     requestBody:
  *       required: true
  *       content:
@@ -152,70 +251,19 @@
  *           schema:
  *             type: object
  *             properties:
- *               name:
+ *               number:
  *                 type: string
- *                 example: "Updated Suite Name"
- *               pricePerNight:
- *                 type: number
- *                 example: 550
- *               description:
- *                 type: string
- *               shortDescription:
- *                 type: string
- *               cleaningFee:
- *                 type: number
- *               serviceFee:
- *                 type: number
- *               maxGuests:
- *                 type: integer
- *               maxAdults:
- *                 type: integer
- *               maxChildren:
- *                 type: integer
- *               sizeSqm:
- *                 type: integer
- *               bedType:
- *                 type: string
- *                 enum: [SINGLE, DOUBLE, QUEEN, KING, TWIN, FAMILY, SUITE]
- *               bedCount:
- *                 type: integer
- *               amenities:
- *                 type: array
- *                 items:
- *                   type: string
- *               photos:
- *                 type: array
- *                 items:
- *                   type: string
- *                   format: url
- *               minStay:
- *                 type: integer
- *               maxStay:
- *                 type: integer
- *               checkInTime:
- *                 type: string
- *               checkOutTime:
- *                 type: string
- *               status:
- *                 type: string
- *                 enum: [ACTIVE, INACTIVE]
- *               isActive:
- *                 type: boolean
- *               sortOrder:
+ *               floor:
  *                 type: integer
  *     responses:
  *       200:
  *         description: Room updated successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Room'
  *       400:
- *         description: Validation error
+ *         description: Validation error or duplicate room number
  *       404:
  *         description: Room not found
- *   patch:
- *     summary: Toggle room active/inactive status
+ *   delete:
+ *     summary: Delete a room
  *     tags: [Rooms]
  *     parameters:
  *       - in: path
@@ -224,38 +272,86 @@
  *         schema:
  *           type: string
  *           format: uuid
- *         description: The room UUID
+ *     responses:
+ *       200:
+ *         description: Room deleted successfully
+ *       409:
+ *         description: Cannot delete room with active reservations
+ *       404:
+ *         description: Room not found
+ *
+ * /rooms/room/{id}/images:
+ *   get:
+ *     summary: Get all images for a room
+ *     tags: [Room Images]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Images retrieved successfully
+ *   post:
+ *     summary: Upload an image for a room (multipart)
+ *     tags: [Room Images]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
  *             type: object
  *             required:
- *               - isActive
+ *               - image
  *             properties:
- *               isActive:
- *                 type: boolean
- *                 description: Set to true to activate, false to deactivate
- *                 example: false
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *                 description: Image file (jpeg, png, webp, avif)
+ *     responses:
+ *       201:
+ *         description: Image uploaded successfully
+ *       400:
+ *         description: Invalid file or validation error
+ *
+ * /rooms/room/{id}/images/{imageId}:
+ *   delete:
+ *     summary: Delete a room image
+ *     tags: [Room Images]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: path
+ *         name: imageId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *     responses:
  *       200:
- *         description: Room status toggled successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Room'
- *       400:
- *         description: Validation error
+ *         description: Image deleted successfully
  *       404:
- *         description: Room not found
+ *         description: Image not found
  */
 
 /**
  * @swagger
  * components:
  *   schemas:
- *     Room:
+ *     RoomType:
  *       type: object
  *       properties:
  *         id:
@@ -264,63 +360,14 @@
  *         hotelId:
  *           type: string
  *           format: uuid
- *         slug:
- *           type: string
  *         name:
  *           type: string
- *         description:
+ *         slug:
  *           type: string
- *           nullable: true
- *         shortDescription:
- *           type: string
- *           nullable: true
- *         pricePerNight:
- *           type: number
- *         cleaningFee:
- *           type: number
- *           nullable: true
- *         serviceFee:
- *           type: number
- *           nullable: true
- *         maxGuests:
- *           type: integer
- *         maxAdults:
- *           type: integer
- *         maxChildren:
- *           type: integer
- *         minStay:
- *           type: integer
- *         maxStay:
- *           type: integer
- *         sizeSqm:
+ *         sizeSqf:
  *           type: integer
  *           nullable: true
- *         checkInTime:
- *           type: string
- *           nullable: true
- *         checkOutTime:
- *           type: string
- *           nullable: true
- *         bedType:
- *           type: string
- *           enum: [SINGLE, DOUBLE, QUEEN, KING, TWIN, FAMILY, SUITE]
- *         bedCount:
- *           type: integer
- *         amenities:
- *           type: array
- *           items:
- *             type: string
- *         photos:
- *           type: array
- *           items:
- *             type: string
- *             format: url
- *         isActive:
- *           type: boolean
- *         status:
- *           type: string
- *           enum: [ACTIVE, INACTIVE]
- *         sortOrder:
+ *         pax:
  *           type: integer
  *         createdAt:
  *           type: string
@@ -328,7 +375,15 @@
  *         updatedAt:
  *           type: string
  *           format: date-time
- *     RoomListItem:
+ *         rooms:
+ *           type: array
+ *           items:
+ *             $ref: '#/components/schemas/Room'
+ *         amenities:
+ *           type: array
+ *           items:
+ *             $ref: '#/components/schemas/RoomTypeAmenity'
+ *     RoomTypeListItem:
  *       type: object
  *       properties:
  *         id:
@@ -338,20 +393,76 @@
  *           type: string
  *         slug:
  *           type: string
- *         pricePerNight:
- *           type: number
- *         bedType:
- *           type: string
- *           enum: [SINGLE, DOUBLE, QUEEN, KING, TWIN, FAMILY, SUITE]
- *         maxGuests:
+ *         sizeSqf:
  *           type: integer
- *         photos:
- *           type: array
- *           items:
- *             type: string
- *         status:
- *           type: string
- *           enum: [ACTIVE, INACTIVE]
- *         sortOrder:
+ *           nullable: true
+ *         pax:
  *           type: integer
+ *         roomCount:
+ *           type: integer
+ *         amenityCount:
+ *           type: integer
+ *         thumbnailUrl:
+ *           type: string
+ *           nullable: true
+ *     Room:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *           format: uuid
+ *         roomTypeId:
+ *           type: string
+ *           format: uuid
+ *         number:
+ *           type: string
+ *         floor:
+ *           type: integer
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *     RoomTypeAmenity:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *           format: uuid
+ *         roomTypeId:
+ *           type: string
+ *           format: uuid
+ *         amenityId:
+ *           type: string
+ *           format: uuid
+ *         amenity:
+ *           $ref: '#/components/schemas/AmenityBrief'
+ *     AmenityBrief:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *           format: uuid
+ *         name:
+ *           type: string
+ *         slug:
+ *           type: string
+ *         icon:
+ *           type: string
+ *           nullable: true
+ *         category:
+ *           type: string
+ *     RoomImage:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *           format: uuid
+ *         url:
+ *           type: string
+ *           format: url
+ *         roomId:
+ *           type: string
+ *           format: uuid
  */
