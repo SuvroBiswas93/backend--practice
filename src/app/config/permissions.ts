@@ -4,6 +4,13 @@ export const GLOBAL_PERMISSIONS = [
     'user:read',
     'user:update',
     'user:delete',
+
+    // Template Management
+    'template:create',
+    'template:read',
+    'template:update',
+    'template:delete',
+
     // Role & Permission Management (RBAC)
     'role:create',
     'role:read',
@@ -13,11 +20,13 @@ export const GLOBAL_PERMISSIONS = [
     'permission:read',
     'permission:update',
     'permission:delete',
+
     // Hotel Management (System Level)
     'hotel:create',
     'hotel:read',
     'hotel:update',
     'hotel:delete',
+
     // System
     'audit:read',
     'system:config',

@@ -3,7 +3,7 @@
 // recognised). Linked to all their Reservations.
 
 model Guest {
-    id              String @id @default(uuid())
+    id             String  @id @default(uuid())
     firstName      String
     lastName       String
     email          String
@@ -13,6 +13,7 @@ model Guest {
 
     // Relations
     reservations Reservation[]
+
     @@index([email])
     @@map("guests")
 }
@@ -22,33 +23,32 @@ model Guest {
 // include add-on services, and track its full payment lifecycle.
 
 model Reservation {
-    id                  String  @id @default(uuid())
-    roomId              String
-    guestId             String
-    childrenId          String
-    guestCount          Int
-    discountAmount      Decimal
-    specialRequests     String
-    subtotal            Decimal
-    couponCodeId        String
-    totalPrice          Decimal
-    status              String
-    paymentId           String
-    paymentType         String
-    cancelledAt         DateTime
-    currencyId          String?
-    cancelledByUserId   String? //* eita kivabe dibo buji nai
-    cancellationReason  String
+    id                 String   @id @default(uuid())
+    roomId             String
+    guestId            String
+    childrenId         String
+    guestCount         Int
+    discountAmount     Decimal
+    specialRequests    String
+    subtotal           Decimal
+    couponCodeId       String
+    totalPrice         Decimal
+    status             String
+    paymentId          String
+    paymentType        String
+    cancelledAt        DateTime
+    currencyId         String?
+    cancelledByUserId  String?
+    cancellationReason String
 
-    couponCode  CouponCode  @relation(fields: [couponCodeId], references: [id])
-    guest       Guest       @relation(fields: [guestId], references: [id])
+    couponCode CouponCode @relation(fields: [couponCodeId], references: [id])
+    guest      Guest      @relation(fields: [guestId], references: [id])
 
-
-    reservationRooms    ReservationRoom[]
-    children            Children[]
-    currency            Currency?   @relation("CurrencyToReservation")
-    payment             Payment?    @relation("PaymentToReservation")
-    services            ReservationService[]
+    payments         Payment[]
+    reservationRooms ReservationRoom[]
+    children         Children[]
+    currency         Currency?            @relation("CurrencyToReservation")
+    services         ReservationService[]
 
     deletedAt DateTime?
     createdAt DateTime  @default(now())
@@ -57,33 +57,6 @@ model Reservation {
     @@index([guestId])
     @@index([deletedAt])
     @@map("reservations")
-
-    // children    Children    @relation(fields: [childrenId], references: [id])
-    // room        Room        @relation(fields: [roomId], references: [id])
-    // payment     Payment     @relation(fields: [paymentId], references: [id])
-    // currency    Currency    @relation(fields: [currencyId], references: [id])
-    // checkIn     DateTime
-    // checkOut    DateTime
-    // totalNights Int
-
-    // totalAmount       Decimal           @db.Decimal(12, 2)
-    // reservationStatus ReservationStatus @default(PENDING)
-    // paymentStatus     PaymentStatus     @default(PENDING)
-
-    // source    String  @default("WEBSITE") // ReservationSource enum value as string
-    // notes     String? @db.Text
-    // promoCode String?
-
-    // createdBy String  // userId or "GUEST"
-    // updatedBy String?
-
-    // Relations
-    // rooms    ReservationRoom[]
-    // payments Payment[]
-
-    // Soft delete / audit trail
-    // @@index([reservationStatus])
-    // @@index([checkIn, checkOut])
 }
 
 // ─── Reservation Room ─────────────────────────────────────────────────────────
@@ -119,30 +92,26 @@ model ReservationService {
 // Defines the add-on services a hotel offers (spa, airport transfer, etc.).
 // Referenced by ReservationService when a guest pre-books an add-on.
 
-
-
-
 model Children {
-    id              String      @id     @default(uuid())
-    childrenCount   Int
-    childrenAge     Int
-    createdAt       DateTime    @default(now())
-    updatedAt       DateTime    @updatedAt
+    id            String      @id @default(uuid())
+    childrenCount Int
+    childrenAge   Int
+    createdAt     DateTime    @default(now())
+    updatedAt     DateTime    @updatedAt
     // reservations    Reservation[]
-    reservationId   String
-    reservation     Reservation @relation(fields: [reservationId], references: [id])
+    reservationId String
+    reservation   Reservation @relation(fields: [reservationId], references: [id])
 }
 
 model Currency {
-    id              String  @id  @default(uuid())
-    currencyType    String
-    currency        String
-    createdAt       DateTime @default(now())
-    updatedAt       DateTime     @updatedAt
+    id           String   @id @default(uuid())
+    currencyType String
+    currency     String
+    createdAt    DateTime @default(now())
+    updatedAt    DateTime @updatedAt
 
-    reservationId   String? @unique
-    hotelId         Hotel[]
+    reservationId String? @unique
+    hotelId       Hotel[]
 
-    reservation     Reservation? @relation("CurrencyToReservation", fields: [reservationId], references: [id])
+    reservation Reservation? @relation("CurrencyToReservation", fields: [reservationId], references: [id])
 }
-
