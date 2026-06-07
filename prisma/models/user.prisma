@@ -19,9 +19,11 @@ model User {
     updatedAt DateTime @updatedAt
 
     // Relations
-    staffMembers    StaffMember[]
-    roleAssignments RoleAssignment[]
-    address         Address?         @relation(fields: [addressId], references: [id])
+    staffMembers        StaffMember[]
+    userRoleAssignments RoleAssignment[]
+    address             Address?            @relation(fields: [addressId], references: [id])
+    restaurantPayments  RestaurantPayment[] @relation("PaymentCreator")
+    restaurantOrders    RestaurantOrder[]   @relation("OrderCreator")
 
     @@index(email)
     @@map("Users")

@@ -11,16 +11,34 @@ const generateInvoiceNumber = (): string => {
 export const createInvoice = async (data: CreateInvoiceInput) => {
     const order = await prisma.restaurantOrder.findUnique({
         where: { id: data.orderId },
+        include: {
+            orderItems: {
+                include: {
+                    menuItem: true,
+                },
+            },
+        },
     });
 
     if (!order) throw new Error('Order not found');
+
+    const subtotal = order.orderItems.reduce((sum, item) => {
+        return sum + item.quantity * Number(item.unitPrice || item.menuItem.price);
+    }, 0);
+
+    const taxAmount = 0; // Default tax amount
+    const discountAmount = 0; // Default discount amount
+    const totalAmount = subtotal + taxAmount - discountAmount;
 
     return prisma.restaurantInvoice.create({
         data: {
             orderId: data.orderId,
             invoiceNumber: generateInvoiceNumber(),
             status: 'UNPAID',
-            totalAmount: order.totalAmount,
+            subtotal,
+            taxAmount,
+            discountAmount,
+            totalAmount,
         },
     });
 };
@@ -40,8 +58,11 @@ export const getInvoiceById = async (invoiceId: string) => {
             order: {
                 select: {
                     orderNumber: true,
-                    totalAmount: true,
-                    orderItems: true,
+                    orderItems: {
+                        include: {
+                            menuItem: true,
+                        },
+                    },
                 },
             },
         },
@@ -56,18 +77,19 @@ export const createPayment = async (createdByUserId: string, data: CreatePayment
 
     if (!invoice) throw new Error('Invoice not found');
 
+    const paymentAmount = Number(data.amount);
+
     const payment = await prisma.restaurantPayment.create({
         data: {
             invoiceId: data.invoiceId,
             paymentMethod: data.paymentMethod as any,
-            amount: data.amount,
-            providerReference: data.providerReference ?? null,
+            amount: paymentAmount,
             createdByUserId,
         },
     });
 
     // Update invoice status based on total payments
-    const totalPaid = invoice.payments.reduce((sum, p) => sum + Number(p.amount), 0) + data.amount;
+    const totalPaid = invoice.payments.reduce((sum, p) => sum + Number(p.amount), 0) + paymentAmount;
     const invoiceTotal = Number(invoice.totalAmount);
 
     let newStatus: string;

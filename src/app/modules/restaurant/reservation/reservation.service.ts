@@ -2,23 +2,20 @@ import { prisma } from '@/lib/prisma';
 import type { CreateReservationInput, UpdateReservationInput } from './reservation.interface';
 
 export const createReservation = async (data: CreateReservationInput) => {
-    return prisma.reservation.create({
+    return prisma.tableReservation.create({
         data: {
-            outletId: data.outletId,
             tableId: data.tableId ?? null,
             customerName: data.customerName,
             phone: data.phone,
             reservationTime: new Date(data.reservationTime),
             guestCount: data.guestCount,
             status: 'PENDING',
-            notes: data.notes ?? null,
         },
     });
 };
 
-export const getReservationsByOutlet = async (outletId: string) => {
-    return prisma.reservation.findMany({
-        where: { outletId },
+export const getReservations = async () => {
+    return prisma.tableReservation.findMany({
         include: {
             table: { select: { id: true, tableNumber: true, capacity: true } },
         },
@@ -27,7 +24,7 @@ export const getReservationsByOutlet = async (outletId: string) => {
 };
 
 export const getReservationById = async (reservationId: string) => {
-    return prisma.reservation.findUnique({
+    return prisma.tableReservation.findUnique({
         where: { id: reservationId },
         include: {
             table: true,
@@ -36,10 +33,10 @@ export const getReservationById = async (reservationId: string) => {
 };
 
 export const updateReservation = async (reservationId: string, data: UpdateReservationInput) => {
-    const reservation = await prisma.reservation.findUnique({ where: { id: reservationId } });
+    const reservation = await prisma.tableReservation.findUnique({ where: { id: reservationId } });
     if (!reservation) throw new Error('Reservation not found');
 
-    return prisma.reservation.update({
+    return prisma.tableReservation.update({
         where: { id: reservationId },
         data: {
             ...(data.tableId !== undefined && { tableId: data.tableId }),
@@ -48,7 +45,15 @@ export const updateReservation = async (reservationId: string, data: UpdateReser
             ...(data.reservationTime !== undefined && { reservationTime: new Date(data.reservationTime) }),
             ...(data.guestCount !== undefined && { guestCount: data.guestCount }),
             ...(data.status !== undefined && { status: data.status as any }),
-            ...(data.notes !== undefined && { notes: data.notes }),
         },
+    });
+};
+
+export const deleteReservation = async (reservationId: string) => {
+    const reservation = await prisma.tableReservation.findUnique({ where: { id: reservationId } });
+    if (!reservation) throw new Error('Reservation not found');
+
+    return prisma.tableReservation.delete({
+        where: { id: reservationId },
     });
 };

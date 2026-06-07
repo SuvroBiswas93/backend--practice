@@ -2,7 +2,7 @@ import { successResponse } from '@/app/utils/successResponse';
 import { errorResponse } from '@utils';
 import type { Request, Response } from 'express';
 import type { CreateOrderInput, UpdateKitchenTicketStatusInput, UpdateOrderItemStatusInput, UpdateOrderStatusInput } from './order.interface';
-import { createOrder, getKitchenTickets, getOrderById, getOrdersByOutlet, updateKitchenTicketStatus, updateOrderItemStatus, updateOrderStatus } from './order.service';
+import { createOrder, getOrderById, getOrders, updateOrderItemStatus, updateOrderStatus } from './order.service';
 
 const getUserId = (req: Request): string => {
     return (req as any).user?.id || 'mock-user-123';
@@ -23,9 +23,9 @@ export const createOrderHandler = async (req: Request, res: Response) => {
     }
 };
 
-export const getOrdersByOutletHandler = async (req: Request, res: Response) => {
+export const getOrdersHandler = async (req: Request, res: Response) => {
     try {
-        const orders = await getOrdersByOutlet(req.params.outletId as string);
+        const orders = await getOrders();
 
         return successResponse(res, {
             message: 'Orders fetched successfully',
@@ -73,32 +73,6 @@ export const updateOrderItemStatusHandler = async (req: Request, res: Response) 
         return successResponse(res, {
             message: 'Order item status updated successfully',
             data: item,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
-
-export const getKitchenTicketsHandler = async (req: Request, res: Response) => {
-    try {
-        const tickets = await getKitchenTickets(req.params.outletId as string);
-
-        return successResponse(res, {
-            message: 'Kitchen tickets fetched successfully',
-            data: tickets,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
-
-export const updateKitchenTicketStatusHandler = async (req: Request, res: Response) => {
-    try {
-        const ticket = await updateKitchenTicketStatus(req.params.id as string, req.body as UpdateKitchenTicketStatusInput);
-
-        return successResponse(res, {
-            message: 'Kitchen ticket updated successfully',
-            data: ticket,
         });
     } catch (error: any) {
         return errorResponse({ res, message: error.message });

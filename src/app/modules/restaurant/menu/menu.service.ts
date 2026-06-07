@@ -1,23 +1,52 @@
 import { prisma } from '@/lib/prisma';
-import { type CreateMenuCategoryInput, type CreateMenuItemInput, type UpdateMenuItemInput } from './menu.interface';
+import { type CreateMenuCategoryInput, type CreateMenuItemInput, type UpdateMenuItemInput, type UpdateMenuCategoryInput } from './menu.interface';
 
 // --- Category ---
 
-export const createMenuCategory = async (outletId: string, data: CreateMenuCategoryInput) => {
+export const createMenuCategory = async (data: CreateMenuCategoryInput) => {
     return prisma.menuCategory.create({
         data: {
-            outletId,
             name: data.name,
-            sortOrder: data.sortOrder ?? 0,
             isActive: data.isActive ?? true,
         },
     });
 };
 
-export const getMenuCategories = async (outletId: string) => {
+export const getMenuCategories = async () => {
     return prisma.menuCategory.findMany({
-        where: { outletId },
-        orderBy: { sortOrder: 'asc' },
+        orderBy: { name: 'asc' },
+    });
+};
+
+export const updateMenuCategory = async (categoryId: string, data: UpdateMenuCategoryInput) => {
+    const category = await prisma.menuCategory.findUnique({
+        where: { id: categoryId },
+    });
+
+    if (!category) {
+        throw new Error('Menu category not found');
+    }
+
+    return prisma.menuCategory.update({
+        where: { id: categoryId },
+        data: {
+            ...(data.name !== undefined && { name: data.name }),
+            ...(data.isActive !== undefined && { isActive: data.isActive }),
+        },
+    });
+};
+
+export const deleteMenuCategory = async (categoryId: string) => {
+    const category = await prisma.menuCategory.findUnique({
+        where: { id: categoryId },
+    });
+
+    if (!category) {
+        throw new Error('Menu category not found');
+    }
+
+    return prisma.menuCategory.delete({
+        where: { id: categoryId },
     });
 };
 
@@ -28,11 +57,9 @@ export const createMenuItem = async (data: CreateMenuItemInput) => {
         data: {
             categoryId: data.categoryId,
             name: data.name,
-            sku: data.sku ?? null,
             price: data.price,
             imageUrl: data.imageUrl ?? null,
             availability: data.availability ?? 'IN_STOCK',
-            taxProfileId: data.taxProfileId ?? null,
         },
     });
 };
@@ -57,11 +84,23 @@ export const updateMenuItem = async (itemId: string, data: UpdateMenuItemInput) 
         data: {
             ...(data.categoryId !== undefined && { categoryId: data.categoryId }),
             ...(data.name !== undefined && { name: data.name }),
-            ...(data.sku !== undefined && { sku: data.sku }),
             ...(data.price !== undefined && { price: data.price }),
             ...(data.imageUrl !== undefined && { imageUrl: data.imageUrl }),
             ...(data.availability !== undefined && { availability: data.availability }),
-            ...(data.taxProfileId !== undefined && { taxProfileId: data.taxProfileId }),
         },
+    });
+};
+
+export const deleteMenuItem = async (itemId: string) => {
+    const item = await prisma.menuItem.findUnique({
+        where: { id: itemId },
+    });
+
+    if (!item) {
+        throw new Error('Menu item not found');
+    }
+
+    return prisma.menuItem.delete({
+        where: { id: itemId },
     });
 };

@@ -1,22 +1,21 @@
 import { z } from 'zod';
 
 export const createInvoiceSchema = z.object({
-    orderId: z.string().uuid(),
+    orderId: z.uuid(),
 });
 
 export const createPaymentSchema = z.object({
-    invoiceId: z.string().uuid(),
+    invoiceId: z.uuid(),
     paymentMethod: z.enum(['CASH', 'CARD', 'MOBILE_BANKING', 'ONLINE']),
-    amount: z.number().positive(),
-    providerReference: z.string().nullable().optional(),
+    amount: z.string().regex(/^\d+(\.\d{1,2})?$/),
 });
 
 export const invoiceIdParamsSchema = z.object({
-    id: z.string().uuid(),
+    id: z.uuid(),
 });
 
 export const orderIdParamsSchema = z.object({
-    orderId: z.string().uuid(),
+    orderId: z.uuid(),
 });
 
 export type CreateInvoiceBody = z.infer<typeof createInvoiceSchema>;

@@ -27,10 +27,10 @@ model Room {
     updatedAt  DateTime @updatedAt
 
     // relations
-    roomType           RoomType           @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
-    reservationRooms   ReservationRoom[]
-    images             Image[]
-    roomAvailabilities RoomAvailability[]
+    roomType         RoomType          @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+    reservationRooms ReservationRoom[]
+    images           Image[]
+    restaurantOrders RestaurantOrder[]
 
     @@unique([roomTypeId, number])
     @@index([roomTypeId])

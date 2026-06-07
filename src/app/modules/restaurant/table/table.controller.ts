@@ -2,7 +2,7 @@ import { successResponse } from '@/app/utils/successResponse';
 import { errorResponse } from '@utils';
 import type { Request, Response } from 'express';
 import { type CreateTableInput, type UpdateTableInput } from './table.interface';
-import { createTable, getTablesByOutlet, updateTable } from './table.service';
+import { createTable, getTables, updateTable, deleteTable } from './table.service';
 
 export const createTableHandler = async (req: Request, res: Response) => {
     try {
@@ -20,12 +20,7 @@ export const createTableHandler = async (req: Request, res: Response) => {
 
 export const getTablesHandler = async (req: Request, res: Response) => {
     try {
-        const { outletId } = req.query;
-        if (!outletId) {
-            return errorResponse({ res, message: 'outletId query param is required' });
-        }
-
-        const tables = await getTablesByOutlet(outletId as string);
+        const tables = await getTables();
 
         return successResponse(res, {
             message: 'Tables fetched successfully',
@@ -42,6 +37,19 @@ export const updateTableHandler = async (req: Request, res: Response) => {
 
         return successResponse(res, {
             message: 'Table updated successfully',
+            data: table,
+        });
+    } catch (error: any) {
+        return errorResponse({ res, message: error.message });
+    }
+};
+
+export const deleteTableHandler = async (req: Request, res: Response) => {
+    try {
+        const table = await deleteTable(req.params.id as string);
+
+        return successResponse(res, {
+            message: 'Table deleted successfully',
             data: table,
         });
     } catch (error: any) {

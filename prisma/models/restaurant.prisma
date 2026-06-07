@@ -1,30 +1,34 @@
 model RestaurantInvoice {
-    id            String              @id @default(uuid())
-    orderId       String
-    order         RestaurantOrder     @relation(fields: [orderId], references: [id], onDelete: Cascade)
-    invoiceNumber String              @unique
-    status        InvoiceStatus       @default(UNPAID)
-    issuedAt      DateTime            @default(now())
-    totalAmount   Decimal             @db.Decimal(10, 2)
-    createdAt     DateTime            @default(now())
-    updatedAt     DateTime            @updatedAt
-    payments      RestaurantPayment[]
+    id             String              @id @default(uuid())
+    orderId        String
+    order          RestaurantOrder     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    invoiceNumber  String              @unique
+    status         InvoiceStatus       @default(UNPAID)
+    issuedAt       DateTime            @default(now())
+    subtotal       Decimal             @db.Decimal(10, 2)
+    taxAmount      Decimal             @default(0) @db.Decimal(10, 2)
+    discountAmount Decimal             @default(0) @db.Decimal(10, 2)
+    totalAmount    Decimal             @db.Decimal(10, 2)
+    createdAt      DateTime            @default(now())
+    updatedAt      DateTime            @updatedAt
+    payments       RestaurantPayment[]
 
+    @@index([status])
     @@map("restaurant_invoices")
 }
 
 model RestaurantPayment {
-    id                String                  @id @default(uuid())
-    invoiceId         String
-    invoice           RestaurantInvoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-    paymentMethod     RestaurantPaymentMethod
-    amount            Decimal                 @db.Decimal(10, 2)
-    providerReference String?
-    paidAt            DateTime                @default(now())
-    createdByUserId   String
-    // createdByUser     User                    @relation("PaymentCreator", fields: [createdByUserId], references: [id])
-    createdAt         DateTime                @default(now())
-    updatedAt         DateTime                @updatedAt
+    id              String                  @id @default(uuid())
+    invoiceId       String
+    invoice         RestaurantInvoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+    paymentMethod   RestaurantPaymentMethod
+    amount          Decimal                 @db.Decimal(10, 2)
+    transactionId   String?
+    paidAt          DateTime                @default(now())
+    createdByUserId String
+    createdByUser   User                    @relation("PaymentCreator", fields: [createdByUserId], references: [id])
+    createdAt       DateTime                @default(now())
+    updatedAt       DateTime                @updatedAt
 
     @@map("restaurant_payments")
 }
@@ -39,33 +43,34 @@ model MenuCategory {
 }
 
 model MenuItem {
-    id           String               @id @default(uuid())
+    id           String                @id @default(uuid())
     categoryId   String
-    category     MenuCategory         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+    category     MenuCategory          @relation(fields: [categoryId], references: [id], onDelete: Cascade)
     name         String
-    price        Decimal              @db.Decimal(10, 2)
+    price        Decimal               @db.Decimal(10, 2)
     imageUrl     String?
-    availability MenuItemAvailability @default(IN_STOCK)
-
+    description  String?
+    availability MenuItemAvailability  @default(IN_STOCK)
+    isActive     Boolean               @default(true)
     // Relations
-    orderItems RestaurantOrderItem[]
+    orderItems   RestaurantOrderItem[]
 
     @@map("restaurant_menu_items")
 }
 
 model RestaurantOrder {
     id              String       @id @default(uuid())
-    orderNumber     String
+    orderNumber     String       @unique
     tableId         String?
     table           DiningTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
     roomId          String?
-    // room            Room?        @relation(fields: [roomId], references: [id], onDelete: SetNull)
+    room            Room?        @relation(fields: [roomId], references: [id], onDelete: SetNull)
     orderType       OrderType    @default(DINE_IN)
     status          OrderStatus  @default(DRAFT)
     placedAt        DateTime?
     closedAt        DateTime?
     createdByUserId String
-    // createdBy       User         @relation("OrderCreator", fields: [createdByUserId], references: [id])
+    createdBy       User         @relation("OrderCreator", fields: [createdByUserId], references: [id])
     createdAt       DateTime     @default(now())
     updatedAt       DateTime     @updatedAt
 
@@ -73,6 +78,7 @@ model RestaurantOrder {
     orderItems RestaurantOrderItem[]
     invoices   RestaurantInvoice[]
 
+    @@index([status])
     @@map("restaurant_orders")
 }
 
@@ -83,6 +89,7 @@ model RestaurantOrderItem {
     menuItemId String
     menuItem   MenuItem        @relation(fields: [menuItemId], references: [id])
     quantity   Int
+    unitPrice  Decimal         @db.Decimal(10, 2)
     status     OrderItemStatus @default(QUEUED)
     createdAt  DateTime        @default(now())
     updatedAt  DateTime        @updatedAt
@@ -92,7 +99,7 @@ model RestaurantOrderItem {
 
 model DiningTable {
     id          String      @id @default(uuid())
-    tableNumber String
+    tableNumber String      @unique
     capacity    Int
     status      TableStatus @default(AVAILABLE)
     createdAt   DateTime    @default(now())
@@ -117,6 +124,6 @@ model TableReservation {
     createdAt       DateTime          @default(now())
     updatedAt       DateTime          @updatedAt
 
-    @@index([reservationTime])
+    @@index([reservationTime, status])
     @@map("restaurant_reservations")
 }
