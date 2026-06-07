@@ -51,8 +51,8 @@ const routes = [
     },
     {
         path: '/facilities',
-        route: facilityRouter ,
-    }
+        route: facilityRouter,
+    },
 ];
 
 routes.forEach((route) => {

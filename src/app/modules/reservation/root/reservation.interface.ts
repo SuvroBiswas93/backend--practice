@@ -9,6 +9,9 @@ export interface ReservationListQuery {
 }
 
 export interface UpdateReservationInput {
+    roomId?: string;
+    guestId?: string;
+    childrenId?: string;
     guestCount?: number;
     discountAmount?: number;
     specialRequests?: string;
@@ -16,11 +19,12 @@ export interface UpdateReservationInput {
     couponCodeId?: string;
     totalPrice?: number;
     status?: string;
+    paymentId?: string;
     paymentType?: string;
     cancelledAt?: string;
+    currencyId?: string;
     cancelledByUserId?: string;
     cancellationReason?: string;
-    currencyId?: string;
 }
 
 export interface UpdateReservationStatusInput {

@@ -19,6 +19,9 @@ export const reservationListQuerySchema = z.object({
 // ─── Update Body Schema ───────────────────────────────────────────────────────
 
 const reservationBodySchema = z.object({
+    roomId: z.string().trim().uuid('Room id must be a valid UUID').optional(),
+    guestId: z.string().trim().uuid('Guest id must be a valid UUID').optional(),
+    childrenId: z.string().trim().uuid('Children id must be a valid UUID').optional(),
     guestCount: z.coerce.number().int().positive('Guest count must be a positive integer').optional(),
     discountAmount: z.coerce.number().min(0, 'Discount cannot be negative').optional(),
     specialRequests: z.string().trim().max(1000, 'Special requests too long').optional(),
@@ -26,11 +29,12 @@ const reservationBodySchema = z.object({
     couponCodeId: z.string().trim().uuid('Coupon code id must be a valid UUID').optional(),
     totalPrice: z.coerce.number().min(0, 'Total price cannot be negative').optional(),
     status: z.enum(['PENDING', 'CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'CANCELLED', 'NO_SHOW', 'REFUNDED']).optional(),
-    paymentType: z.enum(['CHARGE', 'REFUND', 'ADJUSTMENT']).optional(),
+    paymentId: z.string().trim().uuid('Payment id must be a valid UUID').optional(),
+    paymentType: z.string().trim().optional(),
     cancelledAt: z.string().datetime({ message: 'cancelledAt must be a valid ISO datetime' }).optional(),
+    currencyId: z.string().trim().uuid('Currency id must be a valid UUID').optional(),
     cancelledByUserId: z.string().trim().uuid('cancelledByUserId must be a valid UUID').optional(),
     cancellationReason: z.string().trim().max(500, 'Cancellation reason too long').optional(),
-    currencyId: z.string().trim().uuid('Currency id must be a valid UUID').optional(),
 });
 
 export const updateReservationSchema = reservationBodySchema;
