@@ -35,10 +35,6 @@ class PaymentService {
             throw new AppError(400, `Payment is already ${payment.paymentStatus}`);
         }
 
-        if (!payment.reservation || !payment.reservation.guest) {
-            throw new AppError(404, 'Reservation or guest not found for this payment');
-        }
-
         const { reservation } = payment;
         const { guest } = reservation;
 
@@ -112,7 +108,7 @@ class PaymentService {
                 where: { transactionId: tran_id },
             });
 
-            if (!payment || !payment.reservationId) {
+            if (!payment) {
                 return false;
             }
 
