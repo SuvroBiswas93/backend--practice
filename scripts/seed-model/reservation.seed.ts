@@ -257,7 +257,6 @@ export const seedReservations = async () => {
                 where: { id: reservation.id },
                 data: {
                     childrenId: children.id,
-                    currencyId: currency.id,
                 },
             });
 

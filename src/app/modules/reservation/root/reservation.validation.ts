@@ -35,6 +35,67 @@ const reservationBodySchema = z.object({
     currencyId: z.string().trim().uuid('Currency id must be a valid UUID').optional(),
     cancelledByUserId: z.string().trim().uuid('cancelledByUserId must be a valid UUID').optional(),
     cancellationReason: z.string().trim().max(500, 'Cancellation reason too long').optional(),
+
+    // Nested updates
+    guest: z
+        .object({
+            firstName: z.string().trim().optional(),
+            lastName: z.string().trim().optional(),
+            email: z.string().email().optional(),
+            phone: z.string().trim().optional(),
+            nationality: z.string().trim().optional(),
+        })
+        .optional(),
+
+    reservationRooms: z
+        .array(
+            z.object({
+                id: z.string().uuid(),
+                pricePerNight: z.coerce.number().min(0).optional(),
+                adults: z.coerce.number().int().min(0).optional(),
+                children: z.coerce.number().int().min(0).optional(),
+            }),
+        )
+        .optional(),
+
+    children: z
+        .array(
+            z.object({
+                id: z.string().uuid(),
+                childrenCount: z.coerce.number().int().min(0).optional(),
+                childrenAge: z.coerce.number().int().min(0).optional(),
+            }),
+        )
+        .optional(),
+
+    currency: z
+        .object({
+            id: z.string().uuid(),
+            currencyType: z.string().trim().optional(),
+            currency: z.string().trim().optional(),
+        })
+        .optional(),
+
+    payment: z
+        .object({
+            id: z.string().uuid(),
+            amount: z.coerce.number().min(0).optional(),
+            currency: z.string().trim().optional(),
+            status: z.string().trim().optional(),
+        })
+        .optional(),
+
+    services: z
+        .array(
+            z.object({
+                id: z.string().uuid(),
+                serviceName: z.string().trim().optional(),
+                quantity: z.coerce.number().int().min(0).optional(),
+                unitPrice: z.coerce.number().min(0).optional(),
+                totalPrice: z.coerce.number().min(0).optional(),
+            }),
+        )
+        .optional(),
 });
 
 export const updateReservationSchema = reservationBodySchema;

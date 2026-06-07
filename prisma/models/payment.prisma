@@ -6,10 +6,11 @@ model Payment {
     transactionId   String?       @unique
     method          String?
     gatewayResponse Json?
-    
-    reservationId   String?
-    reservation     Reservation?  @relation(fields: [reservationId], references: [id])
 
-    createdAt       DateTime      @default(now())
-    updatedAt       DateTime      @updatedAt
+    reservationId String?
+    reservation   Reservation? @relation(fields: [reservationId], references: [id])
+
+    createdAt    DateTime      @default(now())
+    updatedAt    DateTime      @updatedAt
+    reservations Reservation[]
 }
