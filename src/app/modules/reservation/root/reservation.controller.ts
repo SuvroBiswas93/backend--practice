@@ -36,8 +36,9 @@ export const getReservations = async (req: Request, res: Response) => {
 // ─── Get Reservation by ID ────────────────────────────────────────────────────
 
 export const getReservationById = async (req: Request, res: Response) => {
+    console.log("RESERVATION HIT")
     try {
-        const reservation = await reservationService.getReservationById(req.params.id);
+        const reservation = await reservationService.getReservationById(req.params.id as string);
 
         if (!reservation) {
             return errorResponse({
@@ -60,7 +61,10 @@ export const getReservationById = async (req: Request, res: Response) => {
 
 export const updateReservation = async (req: Request, res: Response) => {
     try {
-        const reservation = await reservationService.updateReservation(req.params.id, req.body as UpdateReservationBody);
+        const reservation = await reservationService.updateReservation(
+            req.params.id as string,
+            req.body as UpdateReservationBody,
+        );
 
         return successResponse(res, {
             message: 'Reservation updated successfully',
@@ -75,7 +79,10 @@ export const updateReservation = async (req: Request, res: Response) => {
 
 export const updateReservationStatus = async (req: Request, res: Response) => {
     try {
-        const reservation = await reservationService.updateReservationStatus(req.params.id, req.body as UpdateReservationStatusBody);
+        const reservation = await reservationService.updateReservationStatus(
+            req.params.id as string,
+            req.body as UpdateReservationStatusBody,
+        );
 
         return successResponse(res, {
             message: 'Reservation status updated successfully',
@@ -90,7 +97,7 @@ export const updateReservationStatus = async (req: Request, res: Response) => {
 
 export const deleteReservation = async (req: Request, res: Response) => {
     try {
-        await reservationService.deleteReservation(req.params.id);
+        await reservationService.deleteReservation(req.params.id as string);
 
         return successResponse(res, {
             message: 'Reservation deleted successfully',
