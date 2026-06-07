@@ -1,7 +1,7 @@
 import type { TPrisma } from '@db';
 
 export async function assignRoleToUser(prisma: TPrisma, { userId, roleId, hotelId }: any) {
-    return prisma.userRoleAssignment.create({
+    return prisma.roleAssignment.create({
         data: { userId, roleId, hotelId },
     });
 }

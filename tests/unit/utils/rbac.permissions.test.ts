@@ -23,4 +23,8 @@ describe('hasPermission - nested cases', () => {
         expect(hasPermission([], 'room:status:update')).toBe(false);
         expect(hasPermission(['reservation:create'], 'room:status:update')).toBe(false);
     });
+    test('super admin wildcard matches everything', () => {
+        expect(hasPermission(['*'], 'room:status:update')).toBe(true);
+        expect(hasPermission(['*'], 'any:permission:any')).toBe(true);
+    });
 });
