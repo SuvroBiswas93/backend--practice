@@ -1,15 +1,18 @@
 /** @swagger
  * tags:
- *   - name: Reservations
- *     description: Table reservation management
+ *   name: Reservations
+ *   description: Dining table reservation management APIs
  *
  * components:
  *   schemas:
  *     ReservationStatus:
  *       type: string
- *       enum: [PENDING, CONFIRMED, CANCELLED, SEATED, NO_SHOW]
- *       example: PENDING
- *
+ *       enum:
+ *         - PENDING
+ *         - CONFIRMED
+ *         - CANCELLED
+ *         - SEATED
+ *         - NO_SHOW
  *     Reservation:
  *       type: object
  *       properties:
@@ -25,11 +28,11 @@
  *           example: John Doe
  *         phone:
  *           type: string
- *           example: '+8801700000000'
+ *           example: "+8801700000000"
  *         reservationTime:
  *           type: string
  *           format: date-time
- *           example: '2026-06-10T19:00:00Z'
+ *           example: "2026-06-10T19:00:00.000Z"
  *         guestCount:
  *           type: integer
  *           example: 4
@@ -38,15 +41,22 @@
  *         createdAt:
  *           type: string
  *           format: date-time
- *
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
  *     CreateReservationInput:
  *       type: object
- *       required: [customerName, phone, reservationTime, guestCount]
+ *       required:
+ *         - customerName
+ *         - phone
+ *         - reservationTime
+ *         - guestCount
  *       properties:
  *         tableId:
  *           type: string
  *           format: uuid
  *           nullable: true
+ *           example: 11111111-1111-4111-8111-111111111111
  *         customerName:
  *           type: string
  *           minLength: 2
@@ -54,16 +64,15 @@
  *         phone:
  *           type: string
  *           minLength: 5
- *           example: '+8801700000000'
+ *           example: "+8801700000000"
  *         reservationTime:
  *           type: string
  *           format: date-time
- *           example: '2026-06-10T19:00:00Z'
+ *           example: "2026-06-10T19:00:00.000Z"
  *         guestCount:
  *           type: integer
  *           minimum: 1
  *           example: 4
- *
  *     UpdateReservationInput:
  *       type: object
  *       properties:
@@ -85,47 +94,48 @@
  *           minimum: 1
  *         status:
  *           $ref: '#/components/schemas/ReservationStatus'
- *
  *     ReservationSuccessResponse:
  *       type: object
  *       properties:
  *         success:
  *           type: boolean
- *           example: true
  *         message:
  *           type: string
  *         data:
  *           $ref: '#/components/schemas/Reservation'
- *
  *     ReservationListSuccessResponse:
  *       type: object
  *       properties:
  *         success:
  *           type: boolean
- *           example: true
  *         message:
  *           type: string
  *         data:
  *           type: array
  *           items:
  *             $ref: '#/components/schemas/Reservation'
- *
+ *     ReservationDeleteSuccessResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *           example: true
+ *         message:
+ *           type: string
  *     ReservationErrorResponse:
  *       type: object
  *       properties:
  *         success:
  *           type: boolean
- *           example: false
  *         message:
  *           type: string
- *           example: Something went wrong
  */
 
 /** @swagger
  * /restaurants/reservations:
  *   post:
- *     tags: [Reservations]
  *     summary: Create a reservation
+ *     tags: [Reservations]
  *     requestBody:
  *       required: true
  *       content:
@@ -133,60 +143,45 @@
  *           schema:
  *             $ref: '#/components/schemas/CreateReservationInput'
  *     responses:
- *       '201':
+ *       201:
  *         description: Reservation created successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ReservationSuccessResponse'
- *       '400':
- *         description: Validation error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ReservationErrorResponse'
- *
+ *       400:
+ *         description: Invalid reservation data
  *   get:
+ *     summary: List all reservations
  *     tags: [Reservations]
- *     summary: Get all reservations
  *     responses:
- *       '200':
+ *       200:
  *         description: Reservations fetched successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ReservationListSuccessResponse'
- *
+ */
+
+/** @swagger
  * /restaurants/reservations/{id}:
- *   parameters:
- *     - name: id
- *       in: path
- *       required: true
- *       schema:
- *         type: string
- *         format: uuid
- *       description: Reservation UUID
- *
  *   get:
+ *     summary: Get reservation by id
  *     tags: [Reservations]
- *     summary: Get a reservation by ID
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *     responses:
- *       '200':
+ *       200:
  *         description: Reservation fetched successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ReservationSuccessResponse'
- *       '404':
+ *       404:
  *         description: Reservation not found
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ReservationErrorResponse'
- *
  *   patch:
- *     tags: [Reservations]
  *     summary: Update a reservation
+ *     tags: [Reservations]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *     requestBody:
  *       required: true
  *       content:
@@ -194,41 +189,27 @@
  *           schema:
  *             $ref: '#/components/schemas/UpdateReservationInput'
  *     responses:
- *       '200':
+ *       200:
  *         description: Reservation updated successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ReservationSuccessResponse'
- *       '400':
- *         description: Validation error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ReservationErrorResponse'
- *       '404':
+ *       400:
+ *         description: Invalid update data
+ *       404:
  *         description: Reservation not found
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ReservationErrorResponse'
- *
  *   delete:
- *     tags: [Reservations]
  *     summary: Delete a reservation
+ *     tags: [Reservations]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *     responses:
- *       '200':
+ *       200:
  *         description: Reservation deleted successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ReservationSuccessResponse'
- *       '404':
+ *       404:
  *         description: Reservation not found
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ReservationErrorResponse'
  */
 
 export const reservationSwagger = {};

@@ -1,15 +1,17 @@
 /** @swagger
  * tags:
- *   - name: Tables
- *     description: Dining table management
- * 
+ *   name: Tables
+ *   description: Dining table management APIs
+ *
  * components:
  *   schemas:
  *     TableStatus:
  *       type: string
- *       enum: [AVAILABLE, RESERVED, OCCUPIED, CLEANING]
- *       example: AVAILABLE
- * 
+ *       enum:
+ *         - AVAILABLE
+ *         - RESERVED
+ *         - OCCUPIED
+ *         - CLEANING
  *     DiningTable:
  *       type: object
  *       properties:
@@ -30,10 +32,11 @@
  *         updatedAt:
  *           type: string
  *           format: date-time
- * 
  *     CreateTableInput:
  *       type: object
- *       required: [tableNumber, capacity]
+ *       required:
+ *         - tableNumber
+ *         - capacity
  *       properties:
  *         tableNumber:
  *           type: string
@@ -43,7 +46,6 @@
  *           type: integer
  *           minimum: 1
  *           example: 4
- * 
  *     UpdateTableInput:
  *       type: object
  *       properties:
@@ -57,132 +59,107 @@
  *           example: 4
  *         status:
  *           $ref: '#/components/schemas/TableStatus'
- * 
  *     TableSuccessResponse:
  *       type: object
  *       properties:
  *         success:
  *           type: boolean
- *           example: true
  *         message:
  *           type: string
  *         data:
  *           $ref: '#/components/schemas/DiningTable'
- * 
  *     TableListSuccessResponse:
  *       type: object
  *       properties:
  *         success:
  *           type: boolean
- *           example: true
  *         message:
  *           type: string
  *         data:
  *           type: array
  *           items:
  *             $ref: '#/components/schemas/DiningTable'
- * 
+ *     TableDeleteSuccessResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *           example: true
+ *         message:
+ *           type: string
  *     TableErrorResponse:
  *       type: object
  *       properties:
  *         success:
  *           type: boolean
- *           example: false
  *         message:
  *           type: string
- *           example: Something went wrong
- * 
- * paths:
- *   /restaurants/tables:
- *     post:
- *       tags: [Tables]
- *       summary: Create a dining table
- *       requestBody:
- *         required: true
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/CreateTableInput'
- *       responses:
- *         '201':
- *           description: Dining table created successfully
- *           content:
- *             application/json:
- *               schema:
- *                 $ref: '#/components/schemas/TableSuccessResponse'
- *         '400':
- *           description: Validation error
- *           content:
- *             application/json:
- *               schema:
- *                 $ref: '#/components/schemas/TableErrorResponse'
- * 
- *     get:
- *       tags: [Tables]
- *       summary: Get all dining tables
- *       responses:
- *         '200':
- *           description: Tables fetched successfully
- *           content:
- *             application/json:
- *               schema:
- *                 $ref: '#/components/schemas/TableListSuccessResponse'
- * 
- *   /restaurants/tables/{id}:
+ */
+
+/** @swagger
+ * /restaurants/tables:
+ *   post:
+ *     summary: Create a dining table
+ *     tags: [Tables]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/CreateTableInput'
+ *     responses:
+ *       201:
+ *         description: Dining table created successfully
+ *       400:
+ *         description: Invalid table data
+ *   get:
+ *     summary: List all dining tables
+ *     tags: [Tables]
+ *     responses:
+ *       200:
+ *         description: Tables fetched successfully
+ */
+
+/** @swagger
+ * /restaurants/tables/{id}:
+ *   patch:
+ *     summary: Update a dining table
+ *     tags: [Tables]
  *     parameters:
- *       - name: id
- *         in: path
+ *       - in: path
+ *         name: id
  *         required: true
  *         schema:
  *           type: string
  *           format: uuid
- *         description: Dining table UUID
- * 
- *     patch:
- *       tags: [Tables]
- *       summary: Update a dining table
- *       requestBody:
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/UpdateTableInput'
+ *     responses:
+ *       200:
+ *         description: Table updated successfully
+ *       400:
+ *         description: Invalid update data
+ *       404:
+ *         description: Table not found
+ *   delete:
+ *     summary: Delete a dining table
+ *     tags: [Tables]
+ *     parameters:
+ *       - in: path
+ *         name: id
  *         required: true
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/UpdateTableInput'
- *       responses:
- *         '200':
- *           description: Table updated successfully
- *           content:
- *             application/json:
- *               schema:
- *                 $ref: '#/components/schemas/TableSuccessResponse'
- *         '400':
- *           description: Validation error
- *           content:
- *             application/json:
- *               schema:
- *                 $ref: '#/components/schemas/TableErrorResponse'
- *         '404':
- *           description: Table not found
- *           content:
- *             application/json:
- *               schema:
- *                 $ref: '#/components/schemas/TableErrorResponse'
- * 
- *     delete:
- *       tags: [Tables]
- *       summary: Delete a dining table
- *       responses:
- *         '200':
- *           description: Table deleted successfully
- *           content:
- *             application/json:
- *               schema:
- *                 $ref: '#/components/schemas/TableSuccessResponse'
- *         '404':
- *           description: Table not found
- *           content:
- *             application/json:
- *               schema:
- *                 $ref: '#/components/schemas/TableErrorResponse'
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Table deleted successfully
+ *       404:
+ *         description: Table not found
  */
 
 export const tableSwagger = {};

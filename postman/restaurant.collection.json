@@ -1,0 +1,391 @@
+{
+    "info": {
+        "name": "Restaurant Module",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+        { "key": "accessToken", "value": "" },
+        { "key": "tableId", "value": "" },
+        { "key": "reservationId", "value": "" },
+        { "key": "categoryId", "value": "" },
+        { "key": "menuItemId", "value": "" },
+        { "key": "orderId", "value": "" },
+        { "key": "orderItemId", "value": "" },
+        { "key": "invoiceId", "value": "" }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+    },
+    "item": [
+        {
+            "name": "Auth",
+            "item": [
+                {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.tokens && res.data.tokens.accessToken) {",
+                                    "    pm.collectionVariables.set('accessToken', res.data.tokens.accessToken);",
+                                    "    console.log('Token saved:', res.data.tokens.accessToken);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "POST",
+                        "url": "{{baseUrl}}/auth/login",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"superadmin@email.com\",\n  \"password\": \"pass@word\"\n}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Tables",
+            "item": [
+                {
+                    "name": "Create Table",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": ["const res = pm.response.json();", "if (res.data && res.data.id) {", "    pm.collectionVariables.set('tableId', res.data.id);", "}"]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/restaurants/tables",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"tableNumber\": \"T-01\",\n  \"capacity\": 4\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Tables",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/restaurants/tables"
+                    }
+                },
+                {
+                    "name": "Update Table",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/restaurants/tables/{{tableId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"capacity\": 6,\n  \"status\": \"AVAILABLE\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Table",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/restaurants/tables/{{tableId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Reservations",
+            "item": [
+                {
+                    "name": "Create Reservation",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": ["const res = pm.response.json();", "if (res.data && res.data.id) {", "    pm.collectionVariables.set('reservationId', res.data.id);", "}"]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/restaurants/reservations",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"tableId\": null,\n  \"customerName\": \"John Doe\",\n  \"phone\": \"+8801700000000\",\n  \"reservationTime\": \"2026-06-10T19:00:00.000Z\",\n  \"guestCount\": 4\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Reservations",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/restaurants/reservations"
+                    }
+                },
+                {
+                    "name": "Get Reservation by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/restaurants/reservations/{{reservationId}}"
+                    }
+                },
+                {
+                    "name": "Update Reservation",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/restaurants/reservations/{{reservationId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"CONFIRMED\",\n  \"guestCount\": 5\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Reservation",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/restaurants/reservations/{{reservationId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Menu Categories",
+            "item": [
+                {
+                    "name": "Create Category",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": ["const res = pm.response.json();", "if (res.data && res.data.id) {", "    pm.collectionVariables.set('categoryId', res.data.id);", "}"]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/restaurants/categories",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Starters\",\n  \"isActive\": true\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Categories",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/restaurants/categories"
+                    }
+                },
+                {
+                    "name": "Update Category",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/restaurants/categories/{{categoryId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Appetizers\",\n  \"isActive\": true\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Category",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/restaurants/categories/{{categoryId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Menu Items",
+            "item": [
+                {
+                    "name": "Create Menu Item",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": ["const res = pm.response.json();", "if (res.data && res.data.id) {", "    pm.collectionVariables.set('menuItemId', res.data.id);", "}"]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/restaurants/menu-items",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"categoryId\": \"{{categoryId}}\",\n  \"name\": \"Chicken Soup\",\n  \"price\": 8.5,\n  \"availability\": \"IN_STOCK\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get Menu Items by Category",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/restaurants/menu-items?categoryId={{categoryId}}",
+                            "query": [{ "key": "categoryId", "value": "{{categoryId}}" }]
+                        }
+                    }
+                },
+                {
+                    "name": "Update Menu Item",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/restaurants/menu-items/{{menuItemId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"price\": 9.5,\n  \"availability\": \"OUT_OF_STOCK\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Menu Item",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/restaurants/menu-items/{{menuItemId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Orders",
+            "item": [
+                {
+                    "name": "Create Order",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('orderId', res.data.id);",
+                                    "}",
+                                    "if (res.data && res.data.orderItems && res.data.orderItems[0]) {",
+                                    "    pm.collectionVariables.set('orderItemId', res.data.orderItems[0].id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/restaurants/orders",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"tableId\": \"{{tableId}}\",\n  \"orderType\": \"DINE_IN\",\n  \"items\": [\n    {\n      \"menuItemId\": \"{{menuItemId}}\",\n      \"quantity\": 2\n    }\n  ]\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Orders",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/restaurants/orders"
+                    }
+                },
+                {
+                    "name": "Get Order by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/restaurants/orders/{{orderId}}"
+                    }
+                },
+                {
+                    "name": "Update Order Status",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/restaurants/orders/{{orderId}}/status",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"IN_KITCHEN\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Update Order Item Status",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/restaurants/orders/items/{{orderItemId}}/status",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"COOKING\"\n}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Billing",
+            "item": [
+                {
+                    "name": "Create Invoice",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": ["const res = pm.response.json();", "if (res.data && res.data.id) {", "    pm.collectionVariables.set('invoiceId', res.data.id);", "}"]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/restaurants/billing/invoices",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get Invoices by Order",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/restaurants/billing/invoices/order/{{orderId}}"
+                    }
+                },
+                {
+                    "name": "Get Invoice by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/restaurants/billing/invoices/{{invoiceId}}"
+                    }
+                },
+                {
+                    "name": "Record Payment",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/restaurants/billing/payments",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"invoiceId\": \"{{invoiceId}}\",\n  \"paymentMethod\": \"CASH\",\n  \"amount\": \"25.00\"\n}"
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}
