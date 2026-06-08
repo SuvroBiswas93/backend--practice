@@ -146,15 +146,11 @@ const register = async (data: RegisterBody, meta: RequestMeta = {}) => {
 const login = async (data: LoginBody, meta: RequestMeta = {}) => {
     const user = await prisma.user.findUnique({ where: { email: data.email } });
 
-    if (!user || !user.password) {
-        throw new AppError(401, 'Invalid email or password');
-    }
+    if (!user || !user.password) throw new AppError(401, 'Invalid email or password');
 
     const passwordMatched = await bcrypt.compare(data.password, user.password);
 
-    if (!passwordMatched) {
-        throw new AppError(401, 'Invalid email or password');
-    }
+    if (!passwordMatched) throw new AppError(401, 'Invalid email or password');
 
     if (user.status !== UserStatus.ACTIVE && user.status !== UserStatus.PENDING) {
         throw new AppError(403, 'Account is not active');
@@ -194,19 +190,13 @@ const changePassword = async (userId: string, data: ChangePasswordBody) => {
         where: { id: userId },
     });
 
-    if (!user) {
-        throw new NotFoundError('User not found');
-    }
+    if (!user) throw new NotFoundError('User not found');
 
-    if (!user.password) {
-        throw new ValidationError('Password login is not enabled for this account');
-    }
+    if (!user.password) throw new ValidationError('Password login is not enabled for this account');
 
     const passwordMatched = await bcrypt.compare(data.currentPassword, user.password);
 
-    if (!passwordMatched) {
-        throw new UnauthorizedError('Current password is incorrect');
-    }
+    if (!passwordMatched) throw new UnauthorizedError('Current password is incorrect');
 
     const hashedPassword = await bcrypt.hash(data.newPassword, env.BCRYPT_SALT_ROUNDS);
 

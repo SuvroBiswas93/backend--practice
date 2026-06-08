@@ -1,6 +1,4 @@
-import { FacilityType } from '../../../generated/prisma/client';
-
-export { FacilityType };
+import { FacilityType } from '@/generated/prisma/enums';
 
 export interface CreateFacilityInput {
     hotelId: string;

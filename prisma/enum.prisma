@@ -150,6 +150,23 @@ enum TemplateStatus {
     DELETED
 }
 
+enum FacilityType {
+    POOL
+    GYM
+    RESTAURANT
+    PARKING
+    WI_FI
+    AIR_CONDITIONING
+    LAUNDRY
+    SPA
+    ELEVATOR
+    KID_PLAY_AREA
+    BUSINESS_CENTER
+    PET_FRIENDLY
+    ACCESSIBLE
+    SMOKING_AREA
+}
+
 enum TemplateType {
     DEFAULT
     PREMIUM

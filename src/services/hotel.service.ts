@@ -2,7 +2,7 @@ import type { UserRole } from '@/generated/prisma/enums';
 import { HOTEL_PERMISSIONS } from '@config/permissions';
 import type { TPrisma } from '@db';
 
-export async function createHotelWithDefaultRoles(prisma: TPrisma, ownerId: string, hotelData: any) {
+export async function createHotelWithDefaultRoles({ prisma, ownerId, hotelData }: { prisma: TPrisma; ownerId: string; hotelData: any }) {
     return prisma.$transaction(async (tx) => {
         const hotel = await tx.hotel.create({ data: hotelData });
 

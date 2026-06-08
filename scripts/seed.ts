@@ -1,8 +1,5 @@
 import { prisma } from '../src/lib/prisma';
-import { seedAuthPermissions } from './seed-model/auth.seed';
-import superAdmin from './seed-model/super-admin';
-import { users } from './seed-model/user.seed';
-import { seedReservations } from './seed-model/reservation.seed';
+import { defaultUserRole } from './seed-model/auth.seed';
 
 const seedPrerequisites = async () => {
     console.log('🌱 Seeding prerequisite Hotels, RoomTypes, and Rooms...');
@@ -65,9 +62,22 @@ const seedPrerequisites = async () => {
 
 const main = async () => {
     console.log('🌱 Starting database seeding with modular seeds...');
+    // default roles
+    await defaultUserRole();
+
+    // createHotelWithDefaultRoles({
+    //     prisma,
+    //     ownerId: 'super-admin-id',
+    //     hotelData: {
+    //         slug: 'grand-palace-hotel',
+    //         name: 'Grand Palace Hotel',
+    //         phone: '+8801712345678',
+    //         email:
+    //     },
+    // });
 
     // 0.1 seed roles and permissions
-    await seedAuthPermissions();
+    // await seedAuthPermissions();
 
     // 0.2 seed super admin
     // await superAdmin();
@@ -76,10 +86,10 @@ const main = async () => {
     // await users();
 
     // 1.5 seed prerequisite hotels, room types, and rooms
-    await seedPrerequisites();
+    // await seedPrerequisites();
 
     // 2. seed reservations
-    await seedReservations();
+    // await seedReservations();
 
     console.log('✅ Seed completed successfully!');
 };

@@ -1,5 +1,5 @@
+import { FacilityType } from '@/generated/prisma/enums';
 import { z } from 'zod';
-import { FacilityType } from './facility.interface';
 
 export const facilityIdSchema = z.object({
     id: z.string().trim().uuid('Facility id must be a valid UUID'),

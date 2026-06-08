@@ -39,6 +39,7 @@ export const HOTEL_PERMISSIONS = {
     GUEST: ['guest:read', 'guest:update', 'guest:history:read'],
     REPORT: ['report:read', 'report:finance:read', 'report:occupancy:read'],
     STAFF: ['staff:read', 'staff:shift:manage'],
+    VIEWER: ['reservation:read', 'room:read', 'guest:read', 'report:read', 'staff:read'],
 } as const;
 
 // Helper: all permissions flat
