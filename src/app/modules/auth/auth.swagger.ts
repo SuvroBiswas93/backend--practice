@@ -6,7 +6,7 @@
 
 /**
  * @swagger
- * /api/auth/register:
+ * /auth/register:
  *   post:
  *     summary: Register a new hotel owner
  *     tags: [Auth]
@@ -76,7 +76,7 @@
  *                       description: User refresh token
  */
 
-// // POST /api/auth/login No Login with credentials
+// // POST /auth/login No Login with credentials
 // router.post('/login', validateRequest(loginSchema), authController.login);
 /**
  * @swagger

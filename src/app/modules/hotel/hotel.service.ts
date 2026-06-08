@@ -1,6 +1,10 @@
 import { prisma } from '@/lib/prisma';
 import type { Prisma } from '../../../generated/prisma/client';
 import type { CreateHotelInput, HotelListQuery, UpdateHotelInput } from './hotel.interface';
+import type { UserRole } from '@/generated/prisma/enums';
+import { HOTEL_PERMISSIONS } from '@config/permissions';
+import type { TPrisma } from '@db';
+import { log } from 'node:console';
 
 const createSlug = (name: string): string => {
     return name
@@ -21,32 +25,85 @@ const ensureSlugIsAvailable = async (slug: string, excludeHotelId?: string) => {
     }
 };
 
-export const createHotel = async (data: CreateHotelInput) => {
-    const slug = createSlug(data.name);
-    await ensureSlugIsAvailable(slug);
+// export const createHotel = async (data: CreateHotelInput) => {
+//     const slug = createSlug(data.name);
+//     await ensureSlugIsAvailable(slug);
 
-    const createData: Prisma.HotelUncheckedCreateInput = {
-        slug,
-        name: data.name,
-        description: data.description,
-        addressId: data.addressId,
-        phone: data.phone,
-        email: data.email,
-        locationLat: data.locationLat,
-        locationLng: data.locationLng,
-        logoUrl: data.logoUrl,
-        faviconUrl: data.faviconUrl,
-        templateId: data.templateId,
-        socialLinksId: data.socialLinksId,
-        domainId: data.domainId,
-        subscriptionId: data.subscriptionId,
-        themeId: data.themeId,
-    };
+//     const createData: Prisma.HotelUncheckedCreateInput = {
+//         slug,
+//         name: data.name,
+//         description: data.description,
+//         addressId: data.addressId,
+//         phone: data.phone,
+//         email: data.email,
+//         locationLat: data.locationLat,
+//         locationLng: data.locationLng,
+//         logoUrl: data.logoUrl,
+//         faviconUrl: data.faviconUrl,
+//         templateId: data.templateId,
+//         socialLinksId: data.socialLinksId,
+//         domainId: data.domainId,
+//         subscriptionId: data.subscriptionId,
+//         themeId: data.themeId,
+//     };
 
-    return prisma.hotel.create({
-        data: createData,
+//     return prisma.hotel.create({
+//         data: createData,
+//     });
+// };
+
+
+
+
+async function createHotelWithDefaultRoles(ownerId: string, hotelData: any) {
+      console.log({ hotelData })
+
+    return prisma.$transaction(async (tx) => {
+        const hotel = await tx.hotel.create({ data: hotelData });
+
+        const ownerRole = await tx.role.findUnique({
+           where: {
+            name: 'HOTEL_OWNER'
+           }
+        });
+
+        // const defaultRoles = [
+        //     {
+        //         name: 'HOTEL_ADMIN',
+        //         perms: ['*'],
+        //     },
+        //     {
+        //         name: 'MANAGER',
+        //         perms: [...HOTEL_PERMISSIONS.RESERVATION, ...HOTEL_PERMISSIONS.ROOM, ...HOTEL_PERMISSIONS.STAFF, ...HOTEL_PERMISSIONS.REPORT],
+        //     },
+        //     {
+        //         name: 'RECEPTIONIST',
+        //         perms: [...HOTEL_PERMISSIONS.RESERVATION, ...HOTEL_PERMISSIONS.GUEST, 'room:read'],
+        //     },
+        // ];
+
+        // for (const roleDef of defaultRoles) {
+        //     const linkedPerms = await tx.permission.findMany({
+        //         where: { name: { in: roleDef.perms } },
+        //         select: { id: true },
+        //     });
+
+        //     await tx.role.create({
+        //         data: {
+        //             name: "HOTEL_OWNER",
+        //             hotelId: hotel.id,
+        //             permissions: { connect: linkedPerms },
+        //             assignments: {
+        //                 create: { userId: ownerId, hotelId: hotel.id },
+        //             },
+        //         },
+        //     });
+        // }
+
+        // return hotel;
     });
-};
+}
+
 
 export const getHotels = async (query: HotelListQuery & { page?: number; limit?: number; search?: string }) => {
     const page = query.page ?? 1;
@@ -89,10 +146,10 @@ export const getHotelBySlug = async (slug: string) => {
     return prisma.hotel.findUnique({
         where: { slug },
         include: {
-            rooms: {
+            roomTypes: {
                 select: {
                     id: true,
-                    title: true,
+                    name: true,
                 },
             },
             events: {
@@ -101,16 +158,10 @@ export const getHotelBySlug = async (slug: string) => {
                     title: true,
                 },
             },
-            eventHalls: {
+            Halls: {
                 select: {
                     id: true,
                     name: true,
-                },
-            },
-            analytics: {
-                select: {
-                    id: true,
-                    totalRevenue: true,
                 },
             },
         },
@@ -121,10 +172,10 @@ export const getHotelById = async (hotelId: string) => {
     return prisma.hotel.findUnique({
         where: { id: hotelId },
         include: {
-            rooms: {
+            roomTypes: {
                 select: {
                     id: true,
-                    title: true,
+                    name: true,
                 },
             },
             events: {
@@ -133,7 +184,7 @@ export const getHotelById = async (hotelId: string) => {
                     title: true,
                 },
             },
-            eventHalls: {
+            Halls: {
                 select: {
                     id: true,
                     name: true,
@@ -183,7 +234,7 @@ export const deleteHotel = async (hotelId: string) => {
         where: { id: hotelId },
         select: {
             id: true,
-            rooms: { select: { id: true } },
+            roomTypes: { select: { id: true } },
             events: { select: { id: true } },
         },
     });
@@ -192,7 +243,7 @@ export const deleteHotel = async (hotelId: string) => {
         throw new Error('Hotel not found');
     }
 
-    if (hotel.rooms.length > 0 || hotel.events.length > 0) {
+    if (hotel.roomTypes.length > 0 || hotel.events.length > 0) {
         throw new Error('Cannot delete hotel with associated rooms or events');
     }
 
@@ -226,7 +277,7 @@ export const unpublishHotel = async (hotelId: string) => {
 };
 
 export const hotelService = {
-    createHotel,
+    createHotel:createHotelWithDefaultRoles,
     getHotels,
     getHotelBySlug,
     getHotelById,

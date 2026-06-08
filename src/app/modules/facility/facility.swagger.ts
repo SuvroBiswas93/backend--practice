@@ -4,68 +4,31 @@
  *   description: Hotel facility management APIs
  *
  * components:
+
  *   schemas:
- *     FacilityType:
- *       type: string
- *       enum:
- *         - POOL
- *         - GYM
- *         - SPA
- *         - SAUNA
- *         - ROOFTOP_LOUNGE
- *         - TENNIS_COURT
- *         - RESTAURANT
- *         - BAR
- *         - CONFERENCE_ROOM
- *         - BUSINESS_CENTER
- *         - GARDEN
- *         - PARKING
- *         - CONCIERGE
- *         - OTHER
  *     FacilityCreateInput:
  *       type: object
  *       required:
  *         - hotelId
- *         - type
- *         - title
- *         - priceType
- *         - price
+ *         - name
  *       properties:
  *         hotelId:
  *           type: string
  *           format: uuid
  *           example: 11111111-1111-4111-8111-111111111111
- *         type:
- *           $ref: '#/components/schemas/FacilityType'
- *         title:
+ *         name:
  *           type: string
- *           minLength: 3
- *           maxLength: 160
+ *           minLength: 2
+ *           maxLength: 100
  *           example: Olympic Swimming Pool
- *         priceType:
- *           type: string
- *           example: PER_DAY
- *         price:
- *           type: number
- *           minimum: 0
- *           example: 50
  *     FacilityUpdateInput:
  *       type: object
  *       properties:
- *         type:
- *           $ref: '#/components/schemas/FacilityType'
- *         title:
+ *         name:
  *           type: string
- *           minLength: 3
- *           maxLength: 160
+ *           minLength: 2
+ *           maxLength: 100
  *           example: Olympic Swimming Pool
- *         priceType:
- *           type: string
- *           example: PER_DAY
- *         price:
- *           type: number
- *           minimum: 0
- *           example: 50
  *     Facility:
  *       type: object
  *       properties:
@@ -75,14 +38,8 @@
  *         hotelId:
  *           type: string
  *           format: uuid
- *         type:
- *           $ref: '#/components/schemas/FacilityType'
- *         title:
+ *         name:
  *           type: string
- *         priceType:
- *           type: string
- *         price:
- *           type: number
  *         hotel:
  *           type: object
  *           properties:
@@ -133,10 +90,6 @@
  *         schema:
  *           type: string
  *           format: uuid
- *       - name: type
- *         in: query
- *         schema:
- *           $ref: '#/components/schemas/FacilityType'
  *       - name: search
  *         in: query
  *         schema:

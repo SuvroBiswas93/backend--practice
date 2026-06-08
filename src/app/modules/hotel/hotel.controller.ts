@@ -1,14 +1,29 @@
 import { successResponse } from '@/app/utils/successResponse';
 import { errorResponse } from '@utils';
 import type { Request, Response } from 'express';
-import type { HotelListQuery } from './hotel.interface';
+import type { CreateHotelBody, UpdateHotelBody, HotelListQuery } from './hotel.interface';
 import { hotelService } from './hotel.service';
-import type { CreateHotelBody, UpdateHotelBody } from './hotel.validation';
+import { prisma } from '@/lib/prisma';
+import { UserRole } from '@/generated/prisma/enums';
 
 export const createHotel = async (req: Request, res: Response) => {
     try {
-        const hotel = await hotelService.createHotel(req.body as CreateHotelBody);
-
+        const userId = (req as any).user?.id;
+        const hotel = await hotelService.createHotel(userId, req.body as CreateHotelBody);
+        // Assign HOTEL_OWNER role to the user who created the hotel
+        // if (userId) {
+        //     // Find or create a role for HOTEL_OWNER scoped to this hotel
+        //     let role = await prisma.role.findFirst({
+        //         where: { name: UserRole.HOTEL_OWNER, hotelId: hotel.id },
+        //     });
+        //     if (!role) {
+        //         role = await prisma.role.create({
+        //             data: { name: UserRole.HOTEL_OWNER, hotelId: hotel.id },
+        //         });
+        //     }
+        //     // Create role assignment linking user, role, and hotel
+        //     await prisma.user.update({ where: { id: userId }, data: { role: UserRole.HOTEL_OWNER } });            
+        // }
         return successResponse(res, {
             statusCode: 201,
             message: 'Hotel created successfully',

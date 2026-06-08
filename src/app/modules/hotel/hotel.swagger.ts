@@ -184,7 +184,7 @@
  *           type: string
  *           format: date-time
  *
- * /api/v1/hotels:
+ * /hotels:
  *   post:
  *     tags:
  *       - Hotels
@@ -280,7 +280,7 @@
  *       500:
  *         description: Server error
  *
- * /api/v1/hotels/{slug}:
+ * /hotels/{slug}:
  *   get:
  *     tags:
  *       - Hotels
@@ -309,7 +309,7 @@
  *       500:
  *         description: Server error
  *
- * /api/v1/hotels/details/{id}:
+ * /hotels/details/{id}:
  *   get:
  *     tags:
  *       - Hotels
@@ -338,7 +338,7 @@
  *       500:
  *         description: Server error
  *
- * /api/v1/hotels/{id}:
+ * /hotels/{id}:
  *   patch:
  *     tags:
  *       - Hotels
@@ -391,7 +391,7 @@
  *       500:
  *         description: Server error
  *
- * /api/v1/hotels/{id}/publish:
+ * /hotels/{id}/publish:
  *   post:
  *     tags:
  *       - Hotels
@@ -420,7 +420,7 @@
  *       500:
  *         description: Server error
  *
- * /api/v1/hotels/{id}/unpublish:
+ * /hotels/{id}/unpublish:
  *   post:
  *     tags:
  *       - Hotels
