@@ -18,10 +18,7 @@ export const createFacility = async (data: CreateFacilityInput) => {
 
     const createData: Prisma.FacilityUncheckedCreateInput = {
         hotelId: data.hotelId,
-        type: data.type,
-        title: data.title,
-        priceType: data.priceType,
-        price: data.price,
+        name: data.name,
     };
 
     return prisma.facility.create({
@@ -45,9 +42,8 @@ export const getFacilities = async (query: FacilityListQuery & { page?: number; 
 
     const whereConditions: Prisma.FacilityWhereInput = {
         ...(query.hotelId && { hotelId: query.hotelId }),
-        ...(query.type && { type: query.type }),
         ...(query.search && {
-            title: { contains: query.search, mode: 'insensitive' }
+            name: { contains: query.search, mode: 'insensitive' }
         }),
     };
 
@@ -105,10 +101,7 @@ export const updateFacility = async (facilityId: string, data: UpdateFacilityInp
     }
 
     const updateData: Prisma.FacilityUncheckedUpdateInput = {
-        ...(data.type && { type: data.type }),
-        ...(data.title && { title: data.title }),
-        ...(data.priceType && { priceType: data.priceType }),
-        ...(data.price !== undefined && { price: data.price }),
+        ...(data.name && { name: data.name }),
     };
 
     return prisma.facility.update({

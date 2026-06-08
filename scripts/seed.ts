@@ -1,5 +1,5 @@
 import { prisma } from '../src/lib/prisma';
-import { seedAuthPermissions } from './seed-model/auth.seed';
+import { seedAuthPermissions, seedHotelAuthRoles } from './seed-model/auth.seed';
 import superAdmin from './seed-model/super-admin';
 import { users } from './seed-model/user.seed';
 import { seedReservations } from './seed-model/reservation.seed';
@@ -66,20 +66,22 @@ const seedPrerequisites = async () => {
 const main = async () => {
     console.log('🌱 Starting database seeding with modular seeds...');
 
-    // 0.1 seed roles and permissions
-    await seedAuthPermissions();
+    // 0.0 seed hotel auth roles
+    await seedHotelAuthRoles();
 
-    // 0.2 seed super admin
+
+    // // 0.1 seed roles and permissions
+    // await seedAuthPermissions();
+
+    // // 0.2 seed super admin
     // await superAdmin();
 
-    // 1. seed hotel owner, admin and staff users
+
+
+    // // 1. seed hotel owner, admin and staff users
     // await users();
 
-    // 1.5 seed prerequisite hotels, room types, and rooms
-    await seedPrerequisites();
 
-    // 2. seed reservations
-    await seedReservations();
 
     console.log('✅ Seed completed successfully!');
 };

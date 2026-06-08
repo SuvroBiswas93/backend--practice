@@ -2,6 +2,7 @@ import { env } from '@config/env.config';
 import { prisma } from '@db';
 import { reservationService } from '@modules/reservation/root/reservation.service';
 import { AppError } from '@utils';
+import { reservationService } from '@modules/reservation/root/reservation.service';
 import SSLCommerzPayment from 'sslcommerz-lts';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -49,7 +50,7 @@ class PaymentService {
             cancel_url: `${env.API_URL}/api/v1/payments/cancel`,
             ipn_url: `${env.API_URL}/api/v1/payments/ipn`,
             shipping_method: 'NO',
-            product_name: `Reservation ${reservation.bookingReference}`,
+            product_name: `Reservation ${reservation.id}`,
             product_category: 'Booking',
             product_profile: 'general',
             cus_name: `${guest.firstName} ${guest.lastName}`,
@@ -121,16 +122,10 @@ class PaymentService {
                 },
             });
 
-            // Update reservation payment status
-            await prisma.reservation.update({
-                where: { id: payment.reservationId },
-                data: {
-                    paymentStatus: 'PAID',
-                },
-            });
+
 
             // Confirm the reservation
-            await reservationService.confirm(payment.reservationId, (await prisma.reservation.findUnique({ where: { id: payment.reservationId } }))?.hotelId as string, tran_id);
+            await reservationService.updateReservationStatus(payment.reservationId, { status: 'CONFIRMED' });
 
             return true;
         }
