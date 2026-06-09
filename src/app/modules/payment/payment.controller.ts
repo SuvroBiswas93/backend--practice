@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { paymentService } from './payment.service.js';
-import { env } from '../../config/env.config.js';
+import { env } from '@config/env.config.js';
 
 class PaymentController {
     public createPayment = async (req: Request, res: Response): Promise<void> => {

@@ -7,19 +7,12 @@
 
 /**
  * @swagger
- * /hotels/{hotelId}/reservations:
+ * /reservations:
  *   get:
  *     summary: Get all reservations
  *     description: Returns a paginated list of reservations. Supports filtering by status and guestId, and full-text search on guest name/email.
  *     tags: [Reservations]
  *     parameters:
- *       - in: path
- *         name: hotelId
- *         required: true
- *         schema:
- *           type: string
- *           format: uuid
- *         description: Hotel ID
  *       - in: query
  *         name: page
  *         schema:
@@ -76,18 +69,12 @@
 
 /**
  * @swagger
- * /hotels/{hotelId}/reservations/{id}:
+ * /reservations/{id}:
  *   get:
  *     summary: Get a reservation by ID
  *     description: Returns a single reservation with full details including guest, rooms, payments, children, and add-on services.
  *     tags: [Reservations]
  *     parameters:
- *       - in: path
- *         name: hotelId
- *         required: true
- *         schema:
- *           type: string
- *           format: uuid
  *       - in: path
  *         name: id
  *         required: true
@@ -120,17 +107,12 @@
  *     tags: [Reservations]
  *     parameters:
  *       - in: path
- *         name: hotelId
- *         required: true
- *         schema:
- *           type: string
- *           format: uuid
- *       - in: path
  *         name: id
  *         required: true
  *         schema:
  *           type: string
  *           format: uuid
+ *         description: Reservation ID
  *     requestBody:
  *       required: true
  *       content:
@@ -164,17 +146,12 @@
  *     tags: [Reservations]
  *     parameters:
  *       - in: path
- *         name: hotelId
- *         required: true
- *         schema:
- *           type: string
- *           format: uuid
- *       - in: path
  *         name: id
  *         required: true
  *         schema:
  *           type: string
  *           format: uuid
+ *         description: Reservation ID
  *     responses:
  *       200:
  *         description: Reservation deleted
@@ -197,24 +174,19 @@
 
 /**
  * @swagger
- * /hotels/{hotelId}/reservations/{id}/status:
+ * /reservations/{id}/status:
  *   patch:
  *     summary: Update reservation status
  *     description: Change the booking status of a reservation. Requires a cancellation reason when setting status to CANCELLED.
  *     tags: [Reservations]
  *     parameters:
  *       - in: path
- *         name: hotelId
- *         required: true
- *         schema:
- *           type: string
- *           format: uuid
- *       - in: path
  *         name: id
  *         required: true
  *         schema:
  *           type: string
  *           format: uuid
+ *         description: Reservation ID
  *     requestBody:
  *       required: true
  *       content:
@@ -250,6 +222,15 @@
  *     UpdateReservationBody:
  *       type: object
  *       properties:
+ *         roomId:
+ *           type: string
+ *           format: uuid
+ *         guestId:
+ *           type: string
+ *           format: uuid
+ *         childrenId:
+ *           type: string
+ *           format: uuid
  *         guestCount:
  *           type: integer
  *           minimum: 1
@@ -276,21 +257,23 @@
  *         status:
  *           type: string
  *           enum: [PENDING, CONFIRMED, CHECKED_IN, CHECKED_OUT, CANCELLED, NO_SHOW, REFUNDED]
+ *         paymentId:
+ *           type: string
+ *           format: uuid
  *         paymentType:
  *           type: string
- *           enum: [CHARGE, REFUND, ADJUSTMENT]
  *         cancelledAt:
  *           type: string
  *           format: date-time
+ *         currencyId:
+ *           type: string
+ *           format: uuid
  *         cancelledByUserId:
  *           type: string
  *           format: uuid
  *         cancellationReason:
  *           type: string
  *           maxLength: 500
- *         currencyId:
- *           type: string
- *           format: uuid
  *
  *     UpdateReservationStatusBody:
  *       type: object
@@ -318,13 +301,37 @@
  *         id:
  *           type: string
  *           format: uuid
+ *         roomId:
+ *           type: string
+ *           format: uuid
+ *         guestId:
+ *           type: string
+ *           format: uuid
+ *         childrenId:
+ *           type: string
+ *           format: uuid
  *         guestCount:
  *           type: integer
  *         status:
  *           type: string
  *         totalPrice:
  *           type: number
+ *         couponCodeId:
+ *           type: string
+ *           format: uuid
+ *         paymentId:
+ *           type: string
+ *           format: uuid
+ *         currencyId:
+ *           type: string
+ *           format: uuid
  *         createdAt:
+ *           type: string
+ *           format: date-time
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *         deletedAt:
  *           type: string
  *           format: date-time
  *         guest:
@@ -357,6 +364,9 @@
  *             cancelledAt:
  *               type: string
  *               format: date-time
+ *             cancelledByUserId:
+ *               type: string
+ *               format: uuid
  *             cancellationReason:
  *               type: string
  *             reservationRooms:
