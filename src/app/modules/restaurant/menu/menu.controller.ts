@@ -7,6 +7,7 @@ import {
     createMenuItem,
     getMenuCategories,
     getMenuItemsByCategory,
+    getAllMenuItems,
     updateMenuItem,
     updateMenuCategory,
     deleteMenuCategory,
@@ -83,16 +84,14 @@ export const createMenuItemHandler = async (req: Request, res: Response) => {
 export const getMenuItemsHandler = async (req: Request, res: Response) => {
     try {
         const { categoryId } = req.query;
-        if (!categoryId) {
-            return errorResponse({ res, message: 'categoryId query param is required' });
+
+        if (categoryId) {
+            const items = await getMenuItemsByCategory(categoryId as string);
+            return successResponse(res, { message: 'Menu items fetched successfully', data: items });
         }
 
-        const items = await getMenuItemsByCategory(categoryId as string);
-
-        return successResponse(res, {
-            message: 'Menu items fetched successfully',
-            data: items,
-        });
+        const items = await getAllMenuItems();
+        return successResponse(res, { message: 'Menu items fetched successfully', data: items });
     } catch (error: any) {
         return errorResponse({ res, message: error.message });
     }

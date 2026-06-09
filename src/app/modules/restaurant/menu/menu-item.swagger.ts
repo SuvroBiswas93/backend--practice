@@ -132,21 +132,19 @@
  *       400:
  *         description: Invalid menu item data or category not found
  *   get:
- *     summary: List menu items by category
+ *     summary: Get all menu items or filter by category
  *     tags: [Menu Items]
  *     parameters:
  *       - in: query
  *         name: categoryId
- *         required: true
+ *         required: false
  *         schema:
  *           type: string
  *           format: uuid
- *         description: Filter items by category UUID
+ *         description: Optional. Filter items by category UUID
  *     responses:
  *       200:
  *         description: Menu items fetched successfully
- *       400:
- *         description: Missing categoryId query param
  */
 
 /** @swagger

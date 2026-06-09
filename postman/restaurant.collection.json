@@ -259,6 +259,13 @@
                     }
                 },
                 {
+                    "name": "Get All Menu Items",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/restaurants/menu-items"
+                    }
+                },
+                {
                     "name": "Get Menu Items by Category",
                     "request": {
                         "method": "GET",

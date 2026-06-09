@@ -70,6 +70,13 @@ export const getMenuItemsByCategory = async (categoryId: string) => {
     });
 };
 
+export const getAllMenuItems = async () => {
+    return prisma.menuItem.findMany({
+        include: { category: { select: { id: true, name: true } } },
+        orderBy: { name: 'asc' },
+    });
+};
+
 export const updateMenuItem = async (itemId: string, data: UpdateMenuItemInput) => {
     const item = await prisma.menuItem.findUnique({
         where: { id: itemId },
