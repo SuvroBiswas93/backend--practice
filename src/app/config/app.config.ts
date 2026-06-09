@@ -14,5 +14,5 @@ export function defineConfig(app: express.Application) {
     app.use(express.urlencoded({ extended: true }));
     app.use(httpLogger);
     app.use(allowPublicRoutes(PUBLIC_ROUTES));
-    // app.use(authenticate);
+    app.use(authenticate);
 }

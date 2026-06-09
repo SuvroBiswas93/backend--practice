@@ -1,11 +1,15 @@
 import { successResponse } from '@/app/utils/successResponse';
+import { AppError } from '@utils';
 import type { Request, Response } from 'express';
 import { eventTypeService } from './event-type.service';
 import type { CreateEventTypeBody, EventTypeListQueryParams, UpdateEventTypeBody } from './event-type.validation';
 import { asyncHandler } from '@/app/utils/asyncHandler';
 
 export const createEventType = asyncHandler(async (req: Request, res: Response) => {
-    const eventType = await eventTypeService.createEventType(req.body as CreateEventTypeBody);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const eventType = await eventTypeService.createEventType(hotelId, req.body as CreateEventTypeBody);
 
     return successResponse(res, {
         statusCode: 201,
@@ -15,7 +19,10 @@ export const createEventType = asyncHandler(async (req: Request, res: Response) 
 });
 
 export const getEventTypes = asyncHandler(async (req: Request, res: Response) => {
-    const eventTypes = await eventTypeService.getEventTypes(req.query as EventTypeListQueryParams);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const eventTypes = await eventTypeService.getEventTypes(hotelId, req.query as EventTypeListQueryParams);
 
     return successResponse(res, {
         message: 'Event types fetched successfully',
@@ -24,7 +31,10 @@ export const getEventTypes = asyncHandler(async (req: Request, res: Response) =>
 });
 
 export const getEventTypeById = asyncHandler(async (req: Request, res: Response) => {
-    const eventType = await eventTypeService.getEventTypeById(req.params.id as string);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const eventType = await eventTypeService.getEventTypeById(req.params.id as string, hotelId);
 
     return successResponse(res, {
         message: 'Event type fetched successfully',
@@ -33,7 +43,10 @@ export const getEventTypeById = asyncHandler(async (req: Request, res: Response)
 });
 
 export const updateEventType = asyncHandler(async (req: Request, res: Response) => {
-    const eventType = await eventTypeService.updateEventType(req.params.id as string, req.body as UpdateEventTypeBody);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const eventType = await eventTypeService.updateEventType(req.params.id as string, hotelId, req.body as UpdateEventTypeBody);
 
     return successResponse(res, {
         message: 'Event type updated successfully',
@@ -42,7 +55,10 @@ export const updateEventType = asyncHandler(async (req: Request, res: Response) 
 });
 
 export const deleteEventType = asyncHandler(async (req: Request, res: Response) => {
-    await eventTypeService.deleteEventType(req.params.id as string);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    await eventTypeService.deleteEventType(req.params.id as string, hotelId);
 
     return successResponse(res, {
         message: 'Event type deleted successfully',

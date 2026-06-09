@@ -10,8 +10,11 @@ import {
 } from './event-booking.controller';
 import { validateRequest } from '@/app/middleware/zodValidation';
 import { createEventBookingSchema, eventBookingIdSchema, eventBookingListQuerySchema, updateEventBookingSchema } from './event-booking.validation';
+import { requireHotelScope } from '../hotelScope.middleware';
 
 const router: Router = express.Router();
+
+router.use(requireHotelScope);
 
 router.post('/', validateRequest(createEventBookingSchema), createEventBooking);
 router.get('/me', getUserEventBookings);

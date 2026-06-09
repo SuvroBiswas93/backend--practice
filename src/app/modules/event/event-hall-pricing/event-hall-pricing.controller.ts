@@ -1,11 +1,15 @@
 import { successResponse } from '@/app/utils/successResponse';
+import { AppError } from '@utils';
 import type { Request, Response } from 'express';
 import { eventHallPricingService } from './event-hall-pricing.service';
 import type { CreateEventHallPricingBody, EventHallPricingListQueryParams, UpdateEventHallPricingBody } from './event-hall-pricing.validation';
 import { asyncHandler } from '@/app/utils/asyncHandler';
 
 export const createEventHallPricing = asyncHandler(async (req: Request, res: Response) => {
-    const pricing = await eventHallPricingService.createEventHallPricing(req.body as CreateEventHallPricingBody);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const pricing = await eventHallPricingService.createEventHallPricing(hotelId, req.body as CreateEventHallPricingBody);
 
     return successResponse(res, {
         statusCode: 201,
@@ -15,7 +19,10 @@ export const createEventHallPricing = asyncHandler(async (req: Request, res: Res
 });
 
 export const getEventHallPricings = asyncHandler(async (req: Request, res: Response) => {
-    const pricings = await eventHallPricingService.getEventHallPricings(req.query as EventHallPricingListQueryParams);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const pricings = await eventHallPricingService.getEventHallPricings(hotelId, req.query as EventHallPricingListQueryParams);
 
     return successResponse(res, {
         message: 'Event hall pricings fetched successfully',
@@ -24,7 +31,10 @@ export const getEventHallPricings = asyncHandler(async (req: Request, res: Respo
 });
 
 export const getEventHallPricingById = asyncHandler(async (req: Request, res: Response) => {
-    const pricing = await eventHallPricingService.getEventHallPricingById(req.params.id as string);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const pricing = await eventHallPricingService.getEventHallPricingById(req.params.id as string, hotelId);
 
     return successResponse(res, {
         message: 'Event hall pricing fetched successfully',
@@ -33,7 +43,10 @@ export const getEventHallPricingById = asyncHandler(async (req: Request, res: Re
 });
 
 export const updateEventHallPricing = asyncHandler(async (req: Request, res: Response) => {
-    const pricing = await eventHallPricingService.updateEventHallPricing(req.params.id as string, req.body as UpdateEventHallPricingBody);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const pricing = await eventHallPricingService.updateEventHallPricing(req.params.id as string, hotelId, req.body as UpdateEventHallPricingBody);
 
     return successResponse(res, {
         message: 'Event hall pricing updated successfully',
@@ -42,7 +55,10 @@ export const updateEventHallPricing = asyncHandler(async (req: Request, res: Res
 });
 
 export const deleteEventHallPricing = asyncHandler(async (req: Request, res: Response) => {
-    await eventHallPricingService.deleteEventHallPricing(req.params.id as string);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    await eventHallPricingService.deleteEventHallPricing(req.params.id as string, hotelId);
 
     return successResponse(res, {
         message: 'Event hall pricing deleted successfully',

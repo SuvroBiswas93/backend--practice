@@ -10,8 +10,11 @@ import {
     eventHallSlugSchema,
     updateEventHallSchema,
 } from './event-hall.validation';
+import { requireHotelScope } from '../hotelScope.middleware';
 
 const router: Router = express.Router();
+
+router.use(requireHotelScope);
 
 router.post('/', validateRequest(createEventHallSchema), createEventHall);
 router.get('/', validateRequest({ query: eventHallListQuerySchema }), getEventHalls);

@@ -2,8 +2,11 @@ import { validateRequest } from '@/app/middleware/zodValidation';
 import express, { type Router } from 'express';
 import { createEventHallImage, deleteEventHallImage, getEventHallImageById, getEventHallImages, updateEventHallImage } from './event-hall-image.controller';
 import { createEventHallImageSchema, eventHallImageIdSchema, eventHallImageListQuerySchema, updateEventHallImageSchema } from './event-hall-image.validation';
+import { requireHotelScope } from '../hotelScope.middleware';
 
 const router: Router = express.Router();
+
+router.use(requireHotelScope);
 
 router.get('/', validateRequest({ query: eventHallImageListQuerySchema }), getEventHallImages);
 router.get('/:id', validateRequest({ params: eventHallImageIdSchema }), getEventHallImageById);

@@ -1,11 +1,15 @@
 import { successResponse } from '@/app/utils/successResponse';
+import { AppError } from '@utils';
 import type { Request, Response } from 'express';
 import { eventStatusService } from './event-status.service';
 import type { CreateEventStatusBody, EventStatusListQueryParams, UpdateEventStatusBody } from './event-status.validation';
 import { asyncHandler } from '@/app/utils/asyncHandler';
 
 export const createEventStatus = asyncHandler(async (req: Request, res: Response) => {
-    const eventStatus = await eventStatusService.createEventStatus(req.body as CreateEventStatusBody);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const eventStatus = await eventStatusService.createEventStatus(hotelId, req.body as CreateEventStatusBody);
 
     return successResponse(res, {
         statusCode: 201,
@@ -15,7 +19,10 @@ export const createEventStatus = asyncHandler(async (req: Request, res: Response
 });
 
 export const getEventStatuses = asyncHandler(async (req: Request, res: Response) => {
-    const eventStatuses = await eventStatusService.getEventStatuses(req.query as EventStatusListQueryParams);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const eventStatuses = await eventStatusService.getEventStatuses(hotelId, req.query as EventStatusListQueryParams);
 
     return successResponse(res, {
         message: 'Event statuses fetched successfully',
@@ -24,7 +31,10 @@ export const getEventStatuses = asyncHandler(async (req: Request, res: Response)
 });
 
 export const getEventStatusById = asyncHandler(async (req: Request, res: Response) => {
-    const eventStatus = await eventStatusService.getEventStatusById(req.params.id as string);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const eventStatus = await eventStatusService.getEventStatusById(req.params.id as string, hotelId);
 
     return successResponse(res, {
         message: 'Event status fetched successfully',
@@ -33,7 +43,10 @@ export const getEventStatusById = asyncHandler(async (req: Request, res: Respons
 });
 
 export const updateEventStatus = asyncHandler(async (req: Request, res: Response) => {
-    const eventStatus = await eventStatusService.updateEventStatus(req.params.id as string, req.body as UpdateEventStatusBody);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const eventStatus = await eventStatusService.updateEventStatus(req.params.id as string, hotelId, req.body as UpdateEventStatusBody);
 
     return successResponse(res, {
         message: 'Event status updated successfully',
@@ -42,7 +55,10 @@ export const updateEventStatus = asyncHandler(async (req: Request, res: Response
 });
 
 export const deleteEventStatus = asyncHandler(async (req: Request, res: Response) => {
-    await eventStatusService.deleteEventStatus(req.params.id as string);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    await eventStatusService.deleteEventStatus(req.params.id as string, hotelId);
 
     return successResponse(res, {
         message: 'Event status deleted successfully',

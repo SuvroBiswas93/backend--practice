@@ -2,17 +2,6 @@ import { prisma } from '@db';
 import { AppError } from '@utils';
 import type { CreateEventStatusInput, EventStatusListQuery, UpdateEventStatusInput } from './event-status.interface';
 
-const ensureHotelExists = async (hotelId: string) => {
-    const hotel = await prisma.hotel.findUnique({
-        where: { id: hotelId },
-        select: { id: true },
-    });
-
-    if (!hotel) {
-        throw new AppError(404, 'Hotel not found');
-    }
-};
-
 const ensureUniqueName = async (hotelId: string, name: string, excludeId?: string) => {
     const existing = await prisma.eventStatus.findFirst({
         where: {
@@ -28,43 +17,9 @@ const ensureUniqueName = async (hotelId: string, name: string, excludeId?: strin
     }
 };
 
-export const createEventStatus = async (data: CreateEventStatusInput) => {
-    await ensureHotelExists(data.hotelId);
-    await ensureUniqueName(data.hotelId, data.name);
-
-    return prisma.eventStatus.create({
-        data: {
-            hotelId: data.hotelId,
-            name: data.name,
-        },
-        select: {
-            id: true,
-            hotelId: true,
-            name: true,
-        },
-    });
-};
-
-export const getEventStatuses = async (query: EventStatusListQuery) => {
-    console.log('🚀 ~ getEventStatuses ~ query:', query);
-
-    return prisma.eventStatus.findMany({
-        where: {
-            ...(query.hotelId && { hotelId: query.hotelId }),
-            ...(query.search && { name: { contains: query.search, mode: 'insensitive' } }),
-        },
-        select: {
-            id: true,
-            hotelId: true,
-            name: true,
-        },
-        orderBy: { name: 'asc' },
-    });
-};
-
-export const getEventStatusById = async (id: string) => {
-    const eventStatus = await prisma.eventStatus.findUnique({
-        where: { id },
+const assertStatusBelongsToHotel = async (id: string, hotelId: string) => {
+    const eventStatus = await prisma.eventStatus.findFirst({
+        where: { id, hotelId },
         select: {
             id: true,
             hotelId: true,
@@ -79,11 +34,46 @@ export const getEventStatusById = async (id: string) => {
     return eventStatus;
 };
 
-export const updateEventStatus = async (id: string, data: UpdateEventStatusInput) => {
-    let eventStatus = await getEventStatusById(id);
+export const createEventStatus = async (hotelId: string, data: CreateEventStatusInput) => {
+    await ensureUniqueName(hotelId, data.name);
+
+    return prisma.eventStatus.create({
+        data: {
+            hotelId,
+            name: data.name,
+        },
+        select: {
+            id: true,
+            hotelId: true,
+            name: true,
+        },
+    });
+};
+
+export const getEventStatuses = async (hotelId: string, query: EventStatusListQuery) => {
+    return prisma.eventStatus.findMany({
+        where: {
+            hotelId,
+            ...(query.search && { name: { contains: query.search, mode: 'insensitive' } }),
+        },
+        select: {
+            id: true,
+            hotelId: true,
+            name: true,
+        },
+        orderBy: { name: 'asc' },
+    });
+};
+
+export const getEventStatusById = async (id: string, hotelId: string) => {
+    return assertStatusBelongsToHotel(id, hotelId);
+};
+
+export const updateEventStatus = async (id: string, hotelId: string, data: UpdateEventStatusInput) => {
+    let eventStatus = await assertStatusBelongsToHotel(id, hotelId);
 
     if (data.name) {
-        await ensureUniqueName(eventStatus.hotelId, data.name, id);
+        await ensureUniqueName(hotelId, data.name, id);
     }
 
     eventStatus = await prisma.eventStatus.update({
@@ -101,8 +91,8 @@ export const updateEventStatus = async (id: string, data: UpdateEventStatusInput
     return eventStatus;
 };
 
-export const deleteEventStatus = async (id: string) => {
-    await getEventStatusById(id);
+export const deleteEventStatus = async (id: string, hotelId: string) => {
+    await assertStatusBelongsToHotel(id, hotelId);
 
     return prisma.eventStatus.delete({
         where: { id },

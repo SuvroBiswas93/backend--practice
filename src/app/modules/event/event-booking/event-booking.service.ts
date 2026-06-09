@@ -20,9 +20,9 @@ const ensureUserExists = async (userId: string) => {
     }
 };
 
-const ensureEventExists = async (eventId: string) => {
-    const event = await prisma.event.findUnique({
-        where: { id: eventId },
+const ensureEventExists = async (eventId: string, hotelId: string) => {
+    const event = await prisma.event.findFirst({
+        where: { id: eventId, hotelId },
         select: {
             id: true,
             hotelId: true,
@@ -57,8 +57,8 @@ const calculateAvailableSeats = async (eventId: string, capacity: number): Promi
     return capacity - bookedSeats;
 };
 
-const ensureSufficientSeats = async (eventId: string, requestedSeats: number): Promise<{ event: any; availableSeats: number }> => {
-    const event = await ensureEventExists(eventId);
+const ensureSufficientSeats = async (eventId: string, requestedSeats: number, hotelId: string): Promise<{ event: any; availableSeats: number }> => {
+    const event = await ensureEventExists(eventId, hotelId);
     const availableSeats = await calculateAvailableSeats(eventId, event.capacity);
 
     if (availableSeats < requestedSeats) {
@@ -66,6 +66,19 @@ const ensureSufficientSeats = async (eventId: string, requestedSeats: number): P
     }
 
     return { event, availableSeats };
+};
+
+const assertBookingBelongsToHotel = async (bookingId: string, hotelId: string) => {
+    const booking = await prisma.eventBooking.findFirst({
+        where: { id: bookingId, hotelId },
+        select: { id: true },
+    });
+
+    if (!booking) {
+        throw new AppError(404, 'Booking not found');
+    }
+
+    return booking;
 };
 
 const serializeEventBooking = (booking: any) => {
@@ -76,9 +89,9 @@ const serializeEventBooking = (booking: any) => {
     };
 };
 
-export const createEventBooking = async (data: CreateEventBookingInput) => {
+export const createEventBooking = async (hotelId: string, data: CreateEventBookingInput) => {
     await ensureUserExists(data.userId);
-    const { event } = await ensureSufficientSeats(data.eventId, data.seats);
+    const { event } = await ensureSufficientSeats(data.eventId, data.seats, hotelId);
 
     const unitPrice = event.ticketPrice;
     const totalPrice = unitPrice.toNumber() * data.seats;
@@ -86,7 +99,7 @@ export const createEventBooking = async (data: CreateEventBookingInput) => {
     const createData: Prisma.EventBookingUncheckedCreateInput = {
         userId: data.userId,
         eventId: data.eventId,
-        hotelId: event.hotelId,
+        hotelId,
         seats: data.seats,
         unitPrice: unitPrice,
         totalPrice: new Prisma.Decimal(totalPrice),
@@ -111,14 +124,14 @@ export const createEventBooking = async (data: CreateEventBookingInput) => {
     return serializeEventBooking(booking);
 };
 
-export const getEventBookings = async (query: EventBookingListQuery): Promise<PaginatedEventBookingResponse> => {
+export const getEventBookings = async (hotelId: string, query: EventBookingListQuery): Promise<PaginatedEventBookingResponse> => {
     const page = query.page || 1;
     const limit = query.limit || 10;
     const skip = (page - 1) * limit;
 
     const whereClause: Prisma.EventBookingWhereInput = {
+        hotelId,
         ...(query.eventId && { eventId: query.eventId }),
-        ...(query.hotelId && { hotelId: query.hotelId }),
         ...(query.paymentStatus && { paymentStatus: query.paymentStatus }),
         ...(query.bookingStatus && { bookingStatus: query.bookingStatus }),
     };
@@ -154,14 +167,14 @@ export const getEventBookings = async (query: EventBookingListQuery): Promise<Pa
     };
 };
 
-export const getUserEventBookings = async (userId: string, page: number = 1, limit: number = 10): Promise<PaginatedEventBookingResponse> => {
+export const getUserEventBookings = async (userId: string, hotelId: string, page: number = 1, limit: number = 10): Promise<PaginatedEventBookingResponse> => {
     await ensureUserExists(userId);
 
     const skip = (page - 1) * limit;
 
     const [bookings, total] = await Promise.all([
         prisma.eventBooking.findMany({
-            where: { userId },
+            where: { userId, hotelId },
             skip,
             take: limit,
             include: {
@@ -182,7 +195,7 @@ export const getUserEventBookings = async (userId: string, page: number = 1, lim
             },
             orderBy: { createdAt: 'desc' },
         }),
-        prisma.eventBooking.count({ where: { userId } }),
+        prisma.eventBooking.count({ where: { userId, hotelId } }),
     ]);
 
     return {
@@ -196,7 +209,9 @@ export const getUserEventBookings = async (userId: string, page: number = 1, lim
     };
 };
 
-export const getEventBookingById = async (bookingId: string) => {
+export const getEventBookingById = async (bookingId: string, hotelId: string) => {
+    await assertBookingBelongsToHotel(bookingId, hotelId);
+
     const booking = await prisma.eventBooking.findUnique({
         where: { id: bookingId },
         include: {
@@ -224,7 +239,9 @@ export const getEventBookingById = async (bookingId: string) => {
     return serializeEventBooking(booking);
 };
 
-export const cancelEventBooking = async (bookingId: string) => {
+export const cancelEventBooking = async (bookingId: string, hotelId: string) => {
+    await assertBookingBelongsToHotel(bookingId, hotelId);
+
     const booking = await prisma.eventBooking.findUnique({
         where: { id: bookingId },
         select: {
@@ -262,7 +279,9 @@ export const cancelEventBooking = async (bookingId: string) => {
     return serializeEventBooking(updatedBooking);
 };
 
-export const confirmEventBooking = async (bookingId: string, paymentRef?: string) => {
+export const confirmEventBooking = async (bookingId: string, hotelId: string, paymentRef?: string) => {
+    await assertBookingBelongsToHotel(bookingId, hotelId);
+
     const booking = await prisma.eventBooking.findUnique({
         where: { id: bookingId },
         select: {
@@ -300,7 +319,9 @@ export const confirmEventBooking = async (bookingId: string, paymentRef?: string
     return serializeEventBooking(updatedBooking);
 };
 
-export const updateEventBookingPaymentStatus = async (bookingId: string, data: UpdateEventBookingInput) => {
+export const updateEventBookingPaymentStatus = async (bookingId: string, hotelId: string, data: UpdateEventBookingInput) => {
+    await assertBookingBelongsToHotel(bookingId, hotelId);
+
     const booking = await prisma.eventBooking.findUnique({
         where: { id: bookingId },
     });
