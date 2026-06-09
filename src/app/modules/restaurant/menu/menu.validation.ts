@@ -18,7 +18,7 @@ export const categoryIdParamsSchema = z.object({
 export const createMenuItemSchema = z.object({
     categoryId: z.uuid(),
     name: z.string().min(2),
-    price: z.number().positive(),
+    price: z.coerce.number().positive(),
     imageUrl: z.string().url().optional().nullable(),
     availability: z.nativeEnum(MenuItemAvailability).optional(),
 });

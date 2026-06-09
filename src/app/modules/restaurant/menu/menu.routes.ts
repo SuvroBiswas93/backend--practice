@@ -11,6 +11,7 @@ import {
     deleteMenuItemHandler,
 } from './menu.controller.js';
 import { createMenuCategorySchema, createMenuItemSchema, itemIdParamsSchema, updateMenuItemSchema, updateMenuCategorySchema, categoryIdParamsSchema } from './menu.validation.js';
+import { uploadMenuItemImage } from './menu.constants.js';
 
 const router: Router = Router();
 
@@ -29,13 +30,13 @@ router.delete('/categories/:id', validateRequest({ params: categoryIdParamsSchem
 
 // --- Items ---
 // POST /api/v1/restaurants/menu-items
-router.post('/menu-items', validateRequest(createMenuItemSchema), createMenuItemHandler);
+router.post('/menu-items', uploadMenuItemImage.single('image'), createMenuItemHandler);
 
 // GET /api/v1/restaurants/menu-items?categoryId=123
 router.get('/menu-items', getMenuItemsHandler);
 
 // PATCH /api/v1/restaurants/menu-items/:id
-router.patch('/menu-items/:id', validateRequest({ params: itemIdParamsSchema, body: updateMenuItemSchema }), updateMenuItemHandler);
+router.patch('/menu-items/:id', uploadMenuItemImage.single('image'), validateRequest({ params: itemIdParamsSchema }), updateMenuItemHandler);
 
 // DELETE /api/v1/restaurants/menu-items/:id
 router.delete('/menu-items/:id', validateRequest({ params: itemIdParamsSchema }), deleteMenuItemHandler);

@@ -251,10 +251,15 @@
                     "request": {
                         "method": "POST",
                         "url": "{{baseUrl}}/restaurants/menu-items",
-                        "header": [{ "key": "Content-Type", "value": "application/json" }],
                         "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"categoryId\": \"{{categoryId}}\",\n  \"name\": \"Chicken Soup\",\n  \"price\": 8.5,\n  \"availability\": \"IN_STOCK\"\n}"
+                            "mode": "formdata",
+                            "formdata": [
+                                { "key": "categoryId", "value": "{{categoryId}}", "type": "text" },
+                                { "key": "name", "value": "Chicken Soup", "type": "text" },
+                                { "key": "price", "value": "8.5", "type": "text" },
+                                { "key": "availability", "value": "IN_STOCK", "type": "text" },
+                                { "key": "image", "type": "file", "description": "Optional — jpeg, png, webp, avif, max 5MB" }
+                            ]
                         }
                     }
                 },
@@ -282,10 +287,14 @@
                     "request": {
                         "method": "PATCH",
                         "url": "{{baseUrl}}/restaurants/menu-items/{{menuItemId}}",
-                        "header": [{ "key": "Content-Type", "value": "application/json" }],
                         "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"name\": \"Chicken Soup (Large)\",\n  \"price\": 10.5,\n  \"availability\": \"IN_STOCK\"\n}"
+                            "mode": "formdata",
+                            "formdata": [
+                                { "key": "name", "value": "Chicken Soup (Large)", "type": "text" },
+                                { "key": "price", "value": "10.5", "type": "text" },
+                                { "key": "availability", "value": "IN_STOCK", "type": "text" },
+                                { "key": "image", "type": "file", "description": "Optional — replaces existing image" }
+                            ]
                         }
                     }
                 },

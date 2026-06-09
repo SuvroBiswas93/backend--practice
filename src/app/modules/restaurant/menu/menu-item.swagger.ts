@@ -119,13 +119,34 @@
  * /restaurants/menu-items:
  *   post:
  *     summary: Create a menu item
+ *     description: Accepts multipart/form-data. Include an image file to upload it to storage automatically.
  *     tags: [Menu Items]
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
- *             $ref: '#/components/schemas/CreateMenuItemInput'
+ *             type: object
+ *             required:
+ *               - categoryId
+ *               - name
+ *               - price
+ *             properties:
+ *               categoryId:
+ *                 type: string
+ *                 format: uuid
+ *               name:
+ *                 type: string
+ *                 minLength: 2
+ *               price:
+ *                 type: number
+ *                 minimum: 0.01
+ *               availability:
+ *                 $ref: '#/components/schemas/MenuItemAvailability'
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *                 description: Optional image file (jpeg, png, webp, avif — max 5MB)
  *     responses:
  *       201:
  *         description: Menu item created successfully
@@ -151,6 +172,7 @@
  * /restaurants/menu-items/{id}:
  *   patch:
  *     summary: Update a menu item
+ *     description: Accepts multipart/form-data. Include an image file to replace the existing image.
  *     tags: [Menu Items]
  *     parameters:
  *       - in: path
@@ -162,9 +184,25 @@
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
- *             $ref: '#/components/schemas/UpdateMenuItemInput'
+ *             type: object
+ *             properties:
+ *               categoryId:
+ *                 type: string
+ *                 format: uuid
+ *               name:
+ *                 type: string
+ *                 minLength: 2
+ *               price:
+ *                 type: number
+ *                 minimum: 0.01
+ *               availability:
+ *                 $ref: '#/components/schemas/MenuItemAvailability'
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *                 description: Optional new image (jpeg, png, webp, avif — max 5MB)
  *     responses:
  *       200:
  *         description: Menu item updated successfully
