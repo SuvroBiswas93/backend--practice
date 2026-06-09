@@ -40,7 +40,7 @@ const superAdmin = async () => {
                     country: faker.location.country(),
                 },
             },
-            roleAssignments: {
+            userRoleAssignments: {
                 create: {
                     roleId: dbRole.id,
                 },

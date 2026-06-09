@@ -17,9 +17,12 @@
  *           schema:
  *             type: object
  *             properties:
- *               name:
+ *               firstName:
  *                 type: string
- *                 description: User name
+ *                 description: User first name
+ *               lastName:
+ *                 type: string
+ *                 description: User last name
  *               email:
  *                 type: string
  *                 format: email
@@ -76,8 +79,6 @@
  *                       description: User refresh token
  */
 
-// // POST /auth/login No Login with credentials
-// router.post('/login', validateRequest(loginSchema), authController.login);
 /**
  * @swagger
  * /auth/login:
