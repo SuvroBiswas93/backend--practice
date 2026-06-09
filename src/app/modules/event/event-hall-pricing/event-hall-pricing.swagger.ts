@@ -133,6 +133,8 @@
  *   post:
  *     summary: Create an event hall pricing
  *     tags: [Event Hall Pricings]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -155,6 +157,8 @@
  *   get:
  *     summary: List event hall pricings
  *     tags: [Event Hall Pricings]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: hallId
@@ -183,6 +187,8 @@
  *   get:
  *     summary: Get event hall pricing by id
  *     tags: [Event Hall Pricings]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -202,6 +208,8 @@
  *   patch:
  *     summary: Update an event hall pricing
  *     tags: [Event Hall Pricings]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -229,6 +237,8 @@
  *   delete:
  *     summary: Delete an event hall pricing
  *     tags: [Event Hall Pricings]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

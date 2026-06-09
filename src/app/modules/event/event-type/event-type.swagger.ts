@@ -83,6 +83,8 @@
  *   post:
  *     summary: Create an event type
  *     tags: [Event Types]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -97,6 +99,8 @@
  *   get:
  *     summary: List event types
  *     tags: [Event Types]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: hotelId
@@ -119,6 +123,8 @@
  *   get:
  *     summary: Get event type by id
  *     tags: [Event Types]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -134,6 +140,8 @@
  *   patch:
  *     summary: Update an event type
  *     tags: [Event Types]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -157,6 +165,8 @@
  *   delete:
  *     summary: Delete an event type
  *     tags: [Event Types]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

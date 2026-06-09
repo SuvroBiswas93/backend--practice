@@ -95,6 +95,8 @@
  *   post:
  *     summary: Create an event hall image
  *     tags: [Event Hall Images]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -117,6 +119,8 @@
  *   get:
  *     summary: List event hall images
  *     tags: [Event Hall Images]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: hallId
@@ -139,6 +143,8 @@
  *   get:
  *     summary: Get event hall image by id
  *     tags: [Event Hall Images]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -158,6 +164,8 @@
  *   patch:
  *     summary: Update an event hall image
  *     tags: [Event Hall Images]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -185,6 +193,8 @@
  *   delete:
  *     summary: Delete an event hall image
  *     tags: [Event Hall Images]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

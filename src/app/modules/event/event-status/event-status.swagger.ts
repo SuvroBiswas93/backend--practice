@@ -80,6 +80,8 @@
  *   post:
  *     summary: Create an event status
  *     tags: [Event Status]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -94,6 +96,8 @@
  *   get:
  *     summary: List event statuses
  *     tags: [Event Status]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: hotelId
@@ -116,6 +120,8 @@
  *   get:
  *     summary: Get event status by id
  *     tags: [Event Status]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -131,6 +137,8 @@
  *   patch:
  *     summary: Update an event status
  *     tags: [Event Status]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -154,6 +162,8 @@
  *   delete:
  *     summary: Delete an event status
  *     tags: [Event Status]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

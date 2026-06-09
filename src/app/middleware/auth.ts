@@ -12,6 +12,7 @@ export const requirePermission = (permission: string) => {
         if (!userId) return next(new AppError(401, 'Authentication required'));
 
         const perms = await getUserPermissions(prisma, userId, hotelId);
+        console.log("permission is",perms)
 
         if (!hasPermission(perms, permission)) return next(new AppError(403, `Access denied. Required: ${permission}`));
         next();
