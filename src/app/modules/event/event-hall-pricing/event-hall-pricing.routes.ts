@@ -2,7 +2,7 @@ import { validateRequest } from '@/app/middleware/zodValidation';
 import express, { type Router } from 'express';
 import { createEventHallPricing, deleteEventHallPricing, getEventHallPricingById, getEventHallPricings, updateEventHallPricing } from './event-hall-pricing.controller';
 import { createEventHallPricingSchema, eventHallPricingIdSchema, eventHallPricingListQuerySchema, updateEventHallPricingSchema } from './event-hall-pricing.validation';
-import { requireHotelScope } from '../hotelScope.middleware';
+import { requireHotelScope } from '../../../middleware/hotelScope.middleware';
 
 const router: Router = express.Router();
 

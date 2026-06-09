@@ -2,7 +2,7 @@ import { validateRequest } from '@/app/middleware/zodValidation';
 import express, { type Router } from 'express';
 import { createGallery, deleteGallery, getGalleries, getGalleryById, updateGallery } from './gallery.controller';
 import { createGallerySchema, galleryIdSchema, galleryListQuerySchema, updateGallerySchema } from './gallery.validation';
-import { requireHotelScope } from '../hotelScope.middleware';
+import { requireHotelScope } from '../../../middleware/hotelScope.middleware';
 
 const router: Router = express.Router();
 

@@ -10,7 +10,7 @@ import {
     eventHallSlugSchema,
     updateEventHallSchema,
 } from './event-hall.validation';
-import { requireHotelScope } from '../hotelScope.middleware';
+import { requireHotelScope } from '../../../middleware/hotelScope.middleware';
 
 const router: Router = express.Router();
 
