@@ -10,6 +10,18 @@ export const createPaymentSchema = z.object({
     amount: z.string().regex(/^\d+(\.\d{1,2})?$/),
 });
 
+export const updatePaymentSchema = z.object({
+    paymentMethod: z.enum(['CASH', 'CARD', 'MOBILE_BANKING', 'ONLINE']).optional(),
+    amount: z
+        .string()
+        .regex(/^\d+(\.\d{1,2})?$/)
+        .optional(),
+});
+
+export const paymentIdParamsSchema = z.object({
+    id: z.uuid(),
+});
+
 export const invoiceIdParamsSchema = z.object({
     id: z.uuid(),
 });

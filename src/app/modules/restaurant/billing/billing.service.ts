@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import type { CreateInvoiceInput, CreatePaymentInput } from './billing.interface';
+import type { CreateInvoiceInput, CreatePaymentInput, UpdatePaymentInput } from './billing.interface';
 
 const generateInvoiceNumber = (): string => {
     const now = new Date();
@@ -107,4 +107,44 @@ export const createPayment = async (createdByUserId: string, data: CreatePayment
     });
 
     return payment;
+};
+
+export const updatePayment = async (paymentId: string, data: UpdatePaymentInput) => {
+    const payment = await prisma.restaurantPayment.findUnique({
+        where: { id: paymentId },
+        include: { invoice: { include: { payments: true } } },
+    });
+
+    if (!payment) throw new Error('Payment not found');
+
+    const updated = await prisma.restaurantPayment.update({
+        where: { id: paymentId },
+        data: {
+            ...(data.paymentMethod && { paymentMethod: data.paymentMethod as any }),
+            ...(data.amount && { amount: Number(data.amount) }),
+        },
+    });
+
+    // Recalculate invoice status based on all payments after update
+    const newAmount = data.amount ? Number(data.amount) : Number(payment.amount);
+    const otherPaymentsTotal = payment.invoice.payments.filter((p) => p.id !== paymentId).reduce((sum, p) => sum + Number(p.amount), 0);
+
+    const totalPaid = otherPaymentsTotal + newAmount;
+    const invoiceTotal = Number(payment.invoice.totalAmount);
+
+    let newStatus: string;
+    if (totalPaid >= invoiceTotal) {
+        newStatus = 'PAID';
+    } else if (totalPaid > 0) {
+        newStatus = 'PARTIALLY_PAID';
+    } else {
+        newStatus = 'UNPAID';
+    }
+
+    await prisma.restaurantInvoice.update({
+        where: { id: payment.invoiceId },
+        data: { status: newStatus as any },
+    });
+
+    return updated;
 };

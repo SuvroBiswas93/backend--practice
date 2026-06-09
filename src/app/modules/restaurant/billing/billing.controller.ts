@@ -1,8 +1,8 @@
 import { successResponse } from '@/app/utils/successResponse';
 import { errorResponse } from '@utils';
 import type { Request, Response } from 'express';
-import type { CreateInvoiceInput, CreatePaymentInput } from './billing.interface';
-import { createInvoice, createPayment, getInvoiceById, getInvoicesByOrder } from './billing.service';
+import type { CreateInvoiceInput, CreatePaymentInput, UpdatePaymentInput } from './billing.interface';
+import { createInvoice, createPayment, getInvoiceById, getInvoicesByOrder, updatePayment } from './billing.service';
 
 const getUserId = (req: Request): string => {
     return (req as any).user?.id || 'mock-user-123';
@@ -60,6 +60,19 @@ export const createPaymentHandler = async (req: Request, res: Response) => {
         return successResponse(res, {
             statusCode: 201,
             message: 'Payment recorded successfully',
+            data: payment,
+        });
+    } catch (error: any) {
+        return errorResponse({ res, message: error.message });
+    }
+};
+
+export const updatePaymentHandler = async (req: Request, res: Response) => {
+    try {
+        const payment = await updatePayment(req.params.id as string, req.body as UpdatePaymentInput);
+
+        return successResponse(res, {
+            message: 'Payment updated successfully',
             data: payment,
         });
     } catch (error: any) {

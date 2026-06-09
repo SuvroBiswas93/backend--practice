@@ -7,3 +7,8 @@ export interface CreatePaymentInput {
     paymentMethod: 'CASH' | 'CARD' | 'MOBILE_BANKING' | 'ONLINE';
     amount: string;
 }
+
+export interface UpdatePaymentInput {
+    paymentMethod?: 'CASH' | 'CARD' | 'MOBILE_BANKING' | 'ONLINE';
+    amount?: string;
+}

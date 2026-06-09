@@ -199,6 +199,7 @@
  * /restaurants/billing/payments:
  *   post:
  *     summary: Record a payment for an invoice
+ *     description: Records a payment against an invoice and automatically updates invoice status to PARTIALLY_PAID or PAID based on total payments received.
  *     tags: [Billing]
  *     requestBody:
  *       required: true
@@ -211,6 +212,38 @@
  *         description: Payment recorded successfully
  *       400:
  *         description: Invalid payment data or invoice not found
+ */
+
+/** @swagger
+ * /restaurants/billing/payments/{id}:
+ *   patch:
+ *     summary: Update a payment
+ *     description: Corrects a payment record. Updates paymentMethod and/or amount, then recalculates the invoice status automatically.
+ *     tags: [Billing]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               paymentMethod:
+ *                 $ref: '#/components/schemas/PaymentMethod'
+ *               amount:
+ *                 type: string
+ *                 example: "30.00"
+ *     responses:
+ *       200:
+ *         description: Payment updated successfully
+ *       404:
+ *         description: Payment not found
  */
 
 export const billingSwagger = {};
