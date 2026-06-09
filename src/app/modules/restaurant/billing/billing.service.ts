@@ -43,6 +43,28 @@ export const createInvoice = async (data: CreateInvoiceInput) => {
     });
 };
 
+export const getInvoices = async (filters: { status?: string; date?: string }) => {
+    const where: any = {};
+
+    if (filters.status) {
+        where.status = filters.status;
+    }
+
+    if (filters.date) {
+        const start = new Date(filters.date);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(filters.date);
+        end.setHours(23, 59, 59, 999);
+        where.createdAt = { gte: start, lte: end };
+    }
+
+    return prisma.restaurantInvoice.findMany({
+        where,
+        include: { payments: true },
+        orderBy: { createdAt: 'desc' },
+    });
+};
+
 export const getInvoicesByOrder = async (orderId: string) => {
     return prisma.restaurantInvoice.findMany({
         where: { orderId },

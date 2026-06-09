@@ -141,6 +141,31 @@
 
 /** @swagger
  * /restaurants/billing/invoices:
+ *   get:
+ *     summary: Get all restaurant invoices
+ *     tags: [Billing]
+ *     parameters:
+ *       - in: query
+ *         name: status
+ *         required: false
+ *         schema:
+ *           $ref: '#/components/schemas/InvoiceStatus'
+ *       - in: query
+ *         name: date
+ *         required: false
+ *         schema:
+ *           type: string
+ *           format: date
+ *         example: 2026-06-10
+ *     responses:
+ *       200:
+ *         description: Invoices fetched successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/InvoiceListSuccessResponse'
+ *       400:
+ *         description: Invalid query filters
  *   post:
  *     summary: Create an invoice for an order
  *     tags: [Billing]

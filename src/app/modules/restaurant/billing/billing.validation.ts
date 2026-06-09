@@ -18,6 +18,11 @@ export const updatePaymentSchema = z.object({
         .optional(),
 });
 
+export const getInvoicesQuerySchema = z.object({
+    status: z.enum(['UNPAID', 'PARTIALLY_PAID', 'PAID', 'VOID']).optional(),
+    date: z.iso.date().optional(),
+});
+
 export const paymentIdParamsSchema = z.object({
     id: z.uuid(),
 });

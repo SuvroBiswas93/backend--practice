@@ -399,6 +399,31 @@
                     }
                 },
                 {
+                    "name": "Get All Invoices",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/restaurants/billing/invoices",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["restaurants", "billing", "invoices"],
+                            "query": [
+                                {
+                                    "key": "status",
+                                    "value": "UNPAID",
+                                    "description": "Optional invoice status filter",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "date",
+                                    "value": "2026-06-10",
+                                    "description": "Optional invoice created date filter (YYYY-MM-DD)",
+                                    "disabled": true
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
                     "name": "Get Invoices by Order",
                     "request": {
                         "method": "GET",
