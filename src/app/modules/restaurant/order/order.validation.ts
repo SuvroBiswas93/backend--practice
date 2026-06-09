@@ -15,11 +15,7 @@ export const createOrderSchema = z.object({
 });
 
 export const updateOrderStatusSchema = z.object({
-    status: z.enum(['DRAFT', 'PLACED', 'IN_KITCHEN', 'READY', 'SERVED', 'CANCELLED', 'CLOSED']),
-});
-
-export const updateOrderItemStatusSchema = z.object({
-    status: z.enum(['QUEUED', 'COOKING', 'READY', 'SERVED', 'VOIDED']),
+    status: z.enum(['PLACED', 'IN_KITCHEN', 'READY', 'SERVED', 'CANCELLED', 'CLOSED']),
 });
 
 export const orderIdParamsSchema = z.object({

@@ -1,8 +1,8 @@
 import { successResponse } from '@/app/utils/successResponse';
 import { errorResponse } from '@utils';
 import type { Request, Response } from 'express';
-import type { CreateOrderInput, UpdateKitchenTicketStatusInput, UpdateOrderItemStatusInput, UpdateOrderStatusInput } from './order.interface';
-import { createOrder, getOrderById, getOrders, updateOrderItemStatus, updateOrderStatus } from './order.service';
+import type { CreateOrderInput, UpdateOrderStatusInput } from './order.interface';
+import { createOrder, getOrderById, getOrders, updateOrderStatus } from './order.service';
 
 const getUserId = (req: Request): string => {
     return (req as any).user?.id || 'mock-user-123';
@@ -60,19 +60,6 @@ export const updateOrderStatusHandler = async (req: Request, res: Response) => {
         return successResponse(res, {
             message: 'Order status updated successfully',
             data: order,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
-
-export const updateOrderItemStatusHandler = async (req: Request, res: Response) => {
-    try {
-        const item = await updateOrderItemStatus(req.params.id as string, req.body as UpdateOrderItemStatusInput);
-
-        return successResponse(res, {
-            message: 'Order item status updated successfully',
-            data: item,
         });
     } catch (error: any) {
         return errorResponse({ res, message: error.message });

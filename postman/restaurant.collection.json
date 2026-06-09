@@ -355,7 +355,7 @@
                     }
                 },
                 {
-                    "name": "Update Order Status → IN_KITCHEN",
+                    "name": "Update Order Status",
                     "request": {
                         "method": "PATCH",
                         "url": "{{baseUrl}}/restaurants/orders/{{orderId}}/status",
@@ -363,54 +363,6 @@
                         "body": {
                             "mode": "raw",
                             "raw": "{\n  \"status\": \"IN_KITCHEN\"\n}"
-                        }
-                    }
-                },
-                {
-                    "name": "Update Order Status → SERVED",
-                    "request": {
-                        "method": "PATCH",
-                        "url": "{{baseUrl}}/restaurants/orders/{{orderId}}/status",
-                        "header": [{ "key": "Content-Type", "value": "application/json" }],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"status\": \"SERVED\"\n}"
-                        }
-                    }
-                },
-                {
-                    "name": "Update Order Status → CLOSED",
-                    "request": {
-                        "method": "PATCH",
-                        "url": "{{baseUrl}}/restaurants/orders/{{orderId}}/status",
-                        "header": [{ "key": "Content-Type", "value": "application/json" }],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"status\": \"CLOSED\"\n}"
-                        }
-                    }
-                },
-                {
-                    "name": "Update Order Item Status → COOKING",
-                    "request": {
-                        "method": "PATCH",
-                        "url": "{{baseUrl}}/restaurants/orders/items/{{orderItemId}}/status",
-                        "header": [{ "key": "Content-Type", "value": "application/json" }],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"status\": \"COOKING\"\n}"
-                        }
-                    }
-                },
-                {
-                    "name": "Update Order Item Status → SERVED",
-                    "request": {
-                        "method": "PATCH",
-                        "url": "{{baseUrl}}/restaurants/orders/items/{{orderItemId}}/status",
-                        "header": [{ "key": "Content-Type", "value": "application/json" }],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"status\": \"SERVED\"\n}"
                         }
                     }
                 }

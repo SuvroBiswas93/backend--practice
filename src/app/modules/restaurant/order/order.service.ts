@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import type { CreateOrderInput, UpdateOrderStatusInput, UpdateOrderItemStatusInput, UpdateKitchenTicketStatusInput } from './order.interface';
+import type { CreateOrderInput, UpdateOrderStatusInput } from './order.interface';
 
 const generateOrderNumber = (): string => {
     const now = new Date();
@@ -74,15 +74,5 @@ export const updateOrderStatus = async (orderId: string, data: UpdateOrderStatus
             status: data.status as any,
             ...(data.status === 'CLOSED' && { closedAt: new Date() }),
         },
-    });
-};
-
-export const updateOrderItemStatus = async (itemId: string, data: UpdateOrderItemStatusInput) => {
-    const item = await prisma.restaurantOrderItem.findUnique({ where: { id: itemId } });
-    if (!item) throw new Error('Order item not found');
-
-    return prisma.restaurantOrderItem.update({
-        where: { id: itemId },
-        data: { status: data.status as any },
     });
 };
