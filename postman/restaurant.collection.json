@@ -20,7 +20,7 @@
     },
     "item": [
         {
-            "name": "Auth",
+            "name": "1. Auth",
             "item": [
                 {
                     "name": "Login",
@@ -32,7 +32,7 @@
                                     "const res = pm.response.json();",
                                     "if (res.data && res.data.tokens && res.data.tokens.accessToken) {",
                                     "    pm.collectionVariables.set('accessToken', res.data.tokens.accessToken);",
-                                    "    console.log('Token saved:', res.data.tokens.accessToken);",
+                                    "    console.log('Token saved');",
                                     "}"
                                 ]
                             }
@@ -52,7 +52,7 @@
             ]
         },
         {
-            "name": "Tables",
+            "name": "2. Tables",
             "item": [
                 {
                     "name": "Create Table",
@@ -60,7 +60,13 @@
                         {
                             "listen": "test",
                             "script": {
-                                "exec": ["const res = pm.response.json();", "if (res.data && res.data.id) {", "    pm.collectionVariables.set('tableId', res.data.id);", "}"]
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('tableId', res.data.id);",
+                                    "    console.log('tableId saved:', res.data.id);",
+                                    "}"
+                                ]
                             }
                         }
                     ],
@@ -89,7 +95,7 @@
                         "header": [{ "key": "Content-Type", "value": "application/json" }],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n  \"capacity\": 6,\n  \"status\": \"AVAILABLE\"\n}"
+                            "raw": "{\n  \"tableNumber\": \"T-01\",\n  \"capacity\": 6,\n  \"status\": \"AVAILABLE\"\n}"
                         }
                     }
                 },
@@ -103,7 +109,7 @@
             ]
         },
         {
-            "name": "Reservations",
+            "name": "3. Reservations",
             "item": [
                 {
                     "name": "Create Reservation",
@@ -111,7 +117,13 @@
                         {
                             "listen": "test",
                             "script": {
-                                "exec": ["const res = pm.response.json();", "if (res.data && res.data.id) {", "    pm.collectionVariables.set('reservationId', res.data.id);", "}"]
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('reservationId', res.data.id);",
+                                    "    console.log('reservationId saved:', res.data.id);",
+                                    "}"
+                                ]
                             }
                         }
                     ],
@@ -121,7 +133,7 @@
                         "header": [{ "key": "Content-Type", "value": "application/json" }],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n  \"tableId\": null,\n  \"customerName\": \"John Doe\",\n  \"phone\": \"+8801700000000\",\n  \"reservationTime\": \"2026-06-10T19:00:00.000Z\",\n  \"guestCount\": 4\n}"
+                            "raw": "{\n  \"tableId\": \"{{tableId}}\",\n  \"customerName\": \"John Doe\",\n  \"phone\": \"+8801700000000\",\n  \"reservationTime\": \"2026-07-10T19:00:00.000Z\",\n  \"guestCount\": 4\n}"
                         }
                     }
                 },
@@ -147,7 +159,7 @@
                         "header": [{ "key": "Content-Type", "value": "application/json" }],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n  \"status\": \"CONFIRMED\",\n  \"guestCount\": 5\n}"
+                            "raw": "{\n  \"customerName\": \"Jane Doe\",\n  \"guestCount\": 5,\n  \"status\": \"CONFIRMED\"\n}"
                         }
                     }
                 },
@@ -161,7 +173,7 @@
             ]
         },
         {
-            "name": "Menu Categories",
+            "name": "4. Menu Categories",
             "item": [
                 {
                     "name": "Create Category",
@@ -169,7 +181,13 @@
                         {
                             "listen": "test",
                             "script": {
-                                "exec": ["const res = pm.response.json();", "if (res.data && res.data.id) {", "    pm.collectionVariables.set('categoryId', res.data.id);", "}"]
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('categoryId', res.data.id);",
+                                    "    console.log('categoryId saved:', res.data.id);",
+                                    "}"
+                                ]
                             }
                         }
                     ],
@@ -212,7 +230,7 @@
             ]
         },
         {
-            "name": "Menu Items",
+            "name": "5. Menu Items",
             "item": [
                 {
                     "name": "Create Menu Item",
@@ -220,7 +238,13 @@
                         {
                             "listen": "test",
                             "script": {
-                                "exec": ["const res = pm.response.json();", "if (res.data && res.data.id) {", "    pm.collectionVariables.set('menuItemId', res.data.id);", "}"]
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('menuItemId', res.data.id);",
+                                    "    console.log('menuItemId saved:', res.data.id);",
+                                    "}"
+                                ]
                             }
                         }
                     ],
@@ -240,7 +264,9 @@
                         "method": "GET",
                         "url": {
                             "raw": "{{baseUrl}}/restaurants/menu-items?categoryId={{categoryId}}",
-                            "query": [{ "key": "categoryId", "value": "{{categoryId}}" }]
+                            "host": ["{{baseUrl}}"],
+                            "path": ["restaurants", "menu-items"],
+                            "query": [{ "key": "categoryId", "value": "{{categoryId}}", "description": "UUID of the category to filter items by" }]
                         }
                     }
                 },
@@ -252,7 +278,7 @@
                         "header": [{ "key": "Content-Type", "value": "application/json" }],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n  \"price\": 9.5,\n  \"availability\": \"OUT_OF_STOCK\"\n}"
+                            "raw": "{\n  \"name\": \"Chicken Soup (Large)\",\n  \"price\": 10.5,\n  \"availability\": \"IN_STOCK\"\n}"
                         }
                     }
                 },
@@ -266,7 +292,7 @@
             ]
         },
         {
-            "name": "Orders",
+            "name": "6. Orders",
             "item": [
                 {
                     "name": "Create Order",
@@ -278,9 +304,11 @@
                                     "const res = pm.response.json();",
                                     "if (res.data && res.data.id) {",
                                     "    pm.collectionVariables.set('orderId', res.data.id);",
+                                    "    console.log('orderId saved:', res.data.id);",
                                     "}",
-                                    "if (res.data && res.data.orderItems && res.data.orderItems[0]) {",
+                                    "if (res.data && res.data.orderItems && res.data.orderItems.length > 0) {",
                                     "    pm.collectionVariables.set('orderItemId', res.data.orderItems[0].id);",
+                                    "    console.log('orderItemId saved:', res.data.orderItems[0].id);",
                                     "}"
                                 ]
                             }
@@ -311,7 +339,7 @@
                     }
                 },
                 {
-                    "name": "Update Order Status",
+                    "name": "Update Order Status → IN_KITCHEN",
                     "request": {
                         "method": "PATCH",
                         "url": "{{baseUrl}}/restaurants/orders/{{orderId}}/status",
@@ -323,7 +351,31 @@
                     }
                 },
                 {
-                    "name": "Update Order Item Status",
+                    "name": "Update Order Status → SERVED",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/restaurants/orders/{{orderId}}/status",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"SERVED\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Update Order Status → CLOSED",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/restaurants/orders/{{orderId}}/status",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"CLOSED\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Update Order Item Status → COOKING",
                     "request": {
                         "method": "PATCH",
                         "url": "{{baseUrl}}/restaurants/orders/items/{{orderItemId}}/status",
@@ -333,11 +385,23 @@
                             "raw": "{\n  \"status\": \"COOKING\"\n}"
                         }
                     }
+                },
+                {
+                    "name": "Update Order Item Status → SERVED",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/restaurants/orders/items/{{orderItemId}}/status",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"SERVED\"\n}"
+                        }
+                    }
                 }
             ]
         },
         {
-            "name": "Billing",
+            "name": "7. Billing",
             "item": [
                 {
                     "name": "Create Invoice",
@@ -345,7 +409,13 @@
                         {
                             "listen": "test",
                             "script": {
-                                "exec": ["const res = pm.response.json();", "if (res.data && res.data.id) {", "    pm.collectionVariables.set('invoiceId', res.data.id);", "}"]
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('invoiceId', res.data.id);",
+                                    "    console.log('invoiceId saved:', res.data.id);",
+                                    "}"
+                                ]
                             }
                         }
                     ],
@@ -374,14 +444,26 @@
                     }
                 },
                 {
-                    "name": "Record Payment",
+                    "name": "Record Payment (CASH)",
                     "request": {
                         "method": "POST",
                         "url": "{{baseUrl}}/restaurants/billing/payments",
                         "header": [{ "key": "Content-Type", "value": "application/json" }],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n  \"invoiceId\": \"{{invoiceId}}\",\n  \"paymentMethod\": \"CASH\",\n  \"amount\": \"25.00\"\n}"
+                            "raw": "{\n  \"invoiceId\": \"{{invoiceId}}\",\n  \"paymentMethod\": \"CASH\",\n  \"amount\": \"17.00\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Record Payment (CARD)",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/restaurants/billing/payments",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"invoiceId\": \"{{invoiceId}}\",\n  \"paymentMethod\": \"CARD\",\n  \"amount\": \"17.00\"\n}"
                         }
                     }
                 }
