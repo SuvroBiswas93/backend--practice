@@ -184,11 +184,14 @@
  *           type: string
  *           format: date-time
  *
- * /api/v1/hotels:
+ * /hotels:
  *   post:
  *     tags:
  *       - Hotels
+ *     security:
+ *       - bearerAuth: []
  *     summary: Create a new hotel
+ *     description: Create a new hotel
  *     requestBody:
  *       required: true
  *       content:
@@ -216,7 +219,10 @@
  *   get:
  *     tags:
  *       - Hotels
+ *     security:
+ *       - bearerAuth: []
  *     summary: Get all hotels with pagination
+ *     description: Get all hotels with pagination
  *     parameters:
  *       - name: ownerId
  *         in: query
@@ -280,11 +286,14 @@
  *       500:
  *         description: Server error
  *
- * /api/v1/hotels/{slug}:
+ * /hotels/{slug}:
  *   get:
  *     tags:
  *       - Hotels
+ *     security:
+ *       - bearerAuth: []
  *     summary: Get hotel by slug
+ *     description: Get hotel by slug
  *     parameters:
  *       - name: slug
  *         in: path
@@ -309,11 +318,14 @@
  *       500:
  *         description: Server error
  *
- * /api/v1/hotels/details/{id}:
+ * /hotels/details/{id}:
  *   get:
  *     tags:
  *       - Hotels
+ *     security:
+ *       - bearerAuth: []
  *     summary: Get hotel by ID
+ *     description: Get hotel by ID
  *     parameters:
  *       - name: id
  *         in: path
@@ -338,11 +350,14 @@
  *       500:
  *         description: Server error
  *
- * /api/v1/hotels/{id}:
+ * /hotels/{id}:
  *   patch:
  *     tags:
  *       - Hotels
+ *     security:
+ *       - bearerAuth: []
  *     summary: Update hotel
+ *     description: Update hotel
  *     parameters:
  *       - name: id
  *         in: path
@@ -391,11 +406,14 @@
  *       500:
  *         description: Server error
  *
- * /api/v1/hotels/{id}/publish:
+ * /hotels/{id}/publish:
  *   post:
  *     tags:
  *       - Hotels
+ *     security:
+ *       - bearerAuth: []
  *     summary: Publish hotel
+ *     description: Publish hotel
  *     parameters:
  *       - name: id
  *         in: path
@@ -420,11 +438,14 @@
  *       500:
  *         description: Server error
  *
- * /api/v1/hotels/{id}/unpublish:
+ * /hotels/{id}/unpublish:
  *   post:
  *     tags:
  *       - Hotels
+ *     security:
+ *       - bearerAuth: []
  *     summary: Unpublish hotel
+ *     description: Unpublish hotel
  *     parameters:
  *       - name: id
  *         in: path

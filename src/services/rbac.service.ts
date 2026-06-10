@@ -1,5 +1,5 @@
+import { redis } from '@config';
 import type { TPrisma } from '@db';
-import { redis } from '@utils/redis';
 
 const CACHE_TTL_SECONDS = 900;
 

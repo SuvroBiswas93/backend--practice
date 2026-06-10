@@ -1,6 +1,6 @@
-import express, { type Router } from 'express';
-import { createHotel, deleteHotel, getHotelById, getHotels, getHotelBySlug, publishHotel, unpublishHotel, updateHotel } from './hotel.controller';
 import { validateRequest } from '@/app/middleware/zodValidation';
+import express, { type Router } from 'express';
+import { createHotel, deleteHotel, getHotelById, getHotelBySlug, getHotels, publishHotel, unpublishHotel, updateHotel } from './hotel.controller';
 import { createHotelSchema, hotelIdSchema, hotelListQuerySchema, hotelSlugSchema, updateHotelSchema } from './hotel.validation';
 
 const router: Router = express.Router();

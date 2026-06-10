@@ -1,11 +1,13 @@
+import { env, redis } from '@/app/config';
 import { AppError } from '@/app/utils';
 import { NotFoundError, UnauthorizedError, ValidationError } from '@/app/utils/errors/api-error';
 import type { User } from '@/generated/prisma/client';
 import { UserRole, UserStatus } from '@/generated/prisma/enums';
-import { env } from '@config/env.config';
 import { prisma } from '@db';
 import bcrypt from 'bcrypt';
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
+import { buildResetPasswordHtml, buildVerifyEmailHtml, getResetExpiry, getVerifyExpiry, sendEmail } from '../../emails/send';
 import type { ChangePasswordBody, ForgotPasswordBody, LoginBody, RegisterBody, ResetPasswordBody } from './auth.validation';
 
 type RequestMeta = {
@@ -89,7 +91,10 @@ async function issueTokens(user: NonNullable<AuthUser>, meta: RequestMeta) {
     };
 }
 
-// !CREATE USER WITH DEFAULT ROLE
+function generateToken(): string {
+    return crypto.randomBytes(32).toString('hex');
+}
+
 async function createUserWithDefaultRole(data: RegisterBody) {
     return prisma.$transaction(async (tx) => {
         const user = await tx.user.create({ data });
@@ -111,7 +116,6 @@ async function createUserWithDefaultRole(data: RegisterBody) {
     });
 }
 
-//! REGISTER USER
 const register = async (data: RegisterBody, meta: RequestMeta = {}) => {
     const existing = await prisma.user.findUnique({
         where: { email: data.email },
@@ -134,6 +138,17 @@ const register = async (data: RegisterBody, meta: RequestMeta = {}) => {
 
     if (!user) throw new AppError(500, 'Failed to create user');
 
+    // Generate verification token and store in Redis
+    const token = generateToken();
+    await redis.set(`auth:verify:${token}`, JSON.stringify({ userId: user.id, email: user.email }), 'EX', getVerifyExpiry());
+
+    // Send verification email (non-blocking)
+    sendEmail({
+        to: user.email,
+        subject: 'Verify your email',
+        html: buildVerifyEmailHtml(token),
+    });
+
     const tokens = await issueTokens(user, meta);
 
     return {
@@ -142,7 +157,6 @@ const register = async (data: RegisterBody, meta: RequestMeta = {}) => {
     };
 };
 
-//! LOGIN USER
 const login = async (data: LoginBody, meta: RequestMeta = {}) => {
     const user = await prisma.user.findUnique({ where: { email: data.email } });
 
@@ -164,27 +178,84 @@ const login = async (data: LoginBody, meta: RequestMeta = {}) => {
     };
 };
 
-//! LOGOUT
 const logout = async () => {
     return { success: true };
 };
 
-//! VERIFY EMAIL
 const verifyEmail = async (token: string) => {
-    throw new AppError(501, 'Email verification is not implemented yet');
+    const key = `auth:verify:${token}`;
+    const data = await redis.get(key);
+
+    if (!data) throw new AppError(400, 'Invalid or expired verification token');
+
+    const { userId } = JSON.parse(data) as { userId: string; email: string };
+
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new AppError(404, 'User not found');
+
+    if (user.emailVerified) {
+        await redis.del(key);
+        throw new AppError(400, 'Email is already verified');
+    }
+
+    await prisma.user.update({
+        where: { id: userId },
+        data: {
+            emailVerified: true,
+            emailVerifiedAt: new Date(),
+            status: UserStatus.ACTIVE,
+        },
+    });
+
+    await redis.del(key);
+
+    return { success: true };
 };
 
-//! FORGOT PASSWORD
 const forgotPassword = async (data: ForgotPasswordBody) => {
-    throw new AppError(501, 'Forgot password is not implemented yet');
+    const user = await prisma.user.findUnique({
+        where: { email: data.email },
+        select: { id: true, email: true },
+    });
+
+    // Don't reveal whether the email exists
+    if (!user) return { success: true };
+
+    const token = generateToken();
+    await redis.set(`auth:reset:${token}`, JSON.stringify({ userId: user.id, email: user.email }), 'EX', getResetExpiry());
+
+    sendEmail({
+        to: user.email,
+        subject: 'Reset your password',
+        html: buildResetPasswordHtml(token),
+    });
+
+    return { success: true };
 };
 
-//! RESET PASSWORD
 const resetPassword = async (data: ResetPasswordBody) => {
-    throw new AppError(501, 'Reset password is not implemented yet');
+    const key = `auth:reset:${data.token}`;
+    const stored = await redis.get(key);
+
+    if (!stored) throw new AppError(400, 'Invalid or expired reset token');
+
+    const { userId } = JSON.parse(stored) as { userId: string; email: string };
+
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new AppError(404, 'User not found');
+
+    const hashedPassword = await bcrypt.hash(data.password, env.BCRYPT_SALT_ROUNDS);
+
+    await prisma.user.update({
+        where: { id: userId },
+        data: { password: hashedPassword },
+    });
+
+    await redis.del(key);
+
+    return { success: true };
 };
 
-//! CHANGE PASSWORD
 const changePassword = async (userId: string, data: ChangePasswordBody) => {
     const user = await prisma.user.findUnique({
         where: { id: userId },
@@ -210,7 +281,6 @@ const changePassword = async (userId: string, data: ChangePasswordBody) => {
     return { success: true };
 };
 
-//! ME
 const me = async (userId: string) => {
     const user = await prisma.user.findUnique({
         where: { id: userId },

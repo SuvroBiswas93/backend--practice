@@ -1,4 +1,4 @@
-import { env } from '@config/env.config';
+import { env } from '@config';
 import { prisma } from '@db';
 import { reservationService } from '@modules/reservation/root/reservation.service';
 import { AppError } from '@utils';

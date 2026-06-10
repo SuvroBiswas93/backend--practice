@@ -1,8 +1,8 @@
-import { supabase } from '@config/supabase.config';
+import type { Prisma } from '@/generated/prisma/client';
+import { supabase } from '@config';
 import { prisma } from '@lib/prisma';
 import { TEMPLATE_BUCKET } from './template.constants';
 import type { TemplateData, TemplateFile, TemplateListParams, TemplateUpdateData } from './template.interface';
-import type { Prisma } from '@/generated/prisma/client';
 
 // Upload new template
 export const uploadNewTemplate = async (templateFile: TemplateFile) => {
@@ -41,7 +41,6 @@ export const createNewTemplate = async (templateData: TemplateData) => {
         throw new Error('Error: Cannot get all template data');
     }
 
-
     console.log(config);
 
     return prisma.templates.create({
@@ -51,18 +50,17 @@ export const createNewTemplate = async (templateData: TemplateData) => {
             storagePath,
             ...(config?.type
                 ? {
-                    config: {
-                        create: {
-                            type: config.type,
-                        },
-                    },
-                }
+                      config: {
+                          create: {
+                              type: config.type,
+                          },
+                      },
+                  }
                 : {}),
             status,
         },
     });
 };
-
 
 export const updateTemplateWithId = async (templateData: TemplateUpdateData, id: string) => {
     const { templateName, templateVersion, storagePath, config, status } = templateData;
@@ -77,13 +75,13 @@ export const updateTemplateWithId = async (templateData: TemplateUpdateData, id:
             templateVersion,
             ...(config?.type
                 ? {
-                    config: {
-                        upsert: {
-                            create: { type: config.type },
-                            update: { type: config.type },
-                        },
-                    },
-                }
+                      config: {
+                          upsert: {
+                              create: { type: config.type },
+                              update: { type: config.type },
+                          },
+                      },
+                  }
                 : {}),
             status,
             ...(storagePath ? { storagePath } : {}),
@@ -91,7 +89,7 @@ export const updateTemplateWithId = async (templateData: TemplateUpdateData, id:
     });
 
     return updateTemplateData;
-}
+};
 
 export const deleteTemplateById = async (id: string) => {
     if (!id) {
@@ -119,31 +117,16 @@ export const deleteTemplateById = async (id: string) => {
             status: 'DELETED',
         },
     });
-}
-
-
+};
 
 export const getAllTemplatesFromDB = async (params: TemplateListParams) => {
-    const {
-        page,
-        limit,
-        status,
-        templateName,
-        search,
-        includeDeleted,
-        sortBy,
-        sortOrder,
-    } = params;
+    const { page, limit, status, templateName, search, includeDeleted, sortBy, sortOrder } = params;
 
     const where: Prisma.TemplatesWhereInput = {
         ...(status ? { status } : {}),
         ...(!includeDeleted ? { deletedAt: null } : {}),
-        ...(templateName
-            ? { templateName: { contains: templateName, mode: 'insensitive' } }
-            : {}),
-        ...(search
-            ? { templateName: { contains: search, mode: 'insensitive' } }
-            : {}),
+        ...(templateName ? { templateName: { contains: templateName, mode: 'insensitive' } } : {}),
+        ...(search ? { templateName: { contains: search, mode: 'insensitive' } } : {}),
     };
 
     const [data, total] = await Promise.all([
@@ -157,7 +140,7 @@ export const getAllTemplatesFromDB = async (params: TemplateListParams) => {
     ]);
 
     return { data, total };
-}
+};
 
 // export const getTemplateByID = async (templateId: string): Promise<StorageTemplateItem[]> => {
 //     const folderId = normalizeTemplateFolder(templateId);

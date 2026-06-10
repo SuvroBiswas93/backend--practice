@@ -1,5 +1,5 @@
 import { Prisma, PrismaClient } from '@/generated/prisma/client';
-import { env } from '@config/env.config.js';
+import { env } from '@config';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 if (!env || !env.DATABASE_URL) {

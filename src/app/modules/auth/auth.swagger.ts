@@ -19,17 +19,19 @@
  *             properties:
  *               firstName:
  *                 type: string
+ *                 example: John
  *                 description: User first name
  *               lastName:
  *                 type: string
+ *                 example: Doe
  *                 description: User last name
  *               email:
  *                 type: string
- *                 format: email
+ *                 example: user@gmail.com
  *                 description: User email
  *               password:
  *                 type: string
- *                 format: password
+ *                 example: Test@123
  *                 description: User password
  *     responses:
  *       201:
@@ -50,32 +52,39 @@
  *                   properties:
  *                     id:
  *                       type: string
+ *                       example: 123e4567-e89b-12d3-a456-426614174000
  *                       description: User ID
  *                     name:
  *                       type: string
+ *                       example: John Doe
  *                       description: User name
  *                     email:
  *                       type: string
+ *                       example: [EMAIL_ADDRESS]
  *                       description: User email
  *                     role:
  *                       type: string
+ *                       example: VIEWER
  *                       description: User role
  *                     avatar:
  *                       type: string
+ *                       example: https://example.com/avatar.jpg
  *                       description: User avatar
  *                     createdAt:
  *                       type: string
- *                       format: date-time
+ *                       example: 2022-01-01T00:00:00.000Z
  *                       description: User creation date
  *                     updatedAt:
  *                       type: string
- *                       format: date-time
+ *                       example: 2022-01-01T00:00:00.000Z
  *                       description: User update date
  *                     accessToken:
  *                       type: string
+ *                       example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
  *                       description: User access token
  *                     refreshToken:
  *                       type: string
+ *                       example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
  *                       description: User refresh token
  */
 
@@ -94,11 +103,11 @@
  *             properties:
  *               email:
  *                 type: string
- *                 format: email
+ *                 example: user@gmail.com
  *                 description: User email
  *               password:
  *                 type: string
- *                 format: password
+ *                 example: Test@123
  *                 description: User password
  *     responses:
  *       200:
@@ -119,35 +128,41 @@
  *                   properties:
  *                     accessToken:
  *                       type: string
+ *                       example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
  *                       description: Access token
  *                     refreshToken:
  *                       type: string
+ *                       example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
  *                       description: Refresh token
  *                     user:
  *                       type: object
  *                       properties:
  *                         id:
  *                           type: string
+ *                           example: 123e4567-e89b-12d3-a456-426614174000
  *                           description: User ID
  *                         name:
  *                           type: string
+ *                           example: John Doe
  *                           description: User name
  *                         email:
  *                           type: string
+ *                           example: [EMAIL_ADDRESS]
  *                           description: User email
  *                         role:
  *                           type: string
+ *                           example: HOTELS_ADMIN
  *                           description: User role
  *                         avatar:
  *                           type: string
  *                           description: User avatar
  *                         createdAt:
  *                           type: string
- *                           format: date-time
+ *                           example: 2022-01-01T00:00:00.000Z
  *                           description: User creation date
  *                         updatedAt:
  *                           type: string
- *                           format: date-time
+ *                           example: 2022-01-01T00:00:00.000Z
  *                           description: User update date
  */
 
@@ -315,26 +330,31 @@
  *                   properties:
  *                     id:
  *                       type: string
+ *                       example: 123e4567-e89b-12d3-a456-426614174000
  *                       description: User ID
  *                     name:
  *                       type: string
+ *                       example: John Doe
  *                       description: User name
  *                     email:
  *                       type: string
+ *                       example: [EMAIL_ADDRESS]
  *                       description: User email
  *                     role:
  *                       type: string
+ *                       example: HOTELS_ADMIN
  *                       description: User role
  *                     avatar:
  *                       type: string
+ *                       example: https://example.com/avatar.jpg
  *                       description: User avatar
  *                     createdAt:
  *                       type: string
- *                       format: date-time
+ *                       example: 2022-01-01T00:00:00.000Z
  *                       description: User creation date
  *                     updatedAt:
  *                       type: string
- *                       format: date-time
+ *                       example: 2022-01-01T00:00:00.000Z
  *                       description: User update date
  */
 
@@ -411,25 +431,30 @@
  *                   properties:
  *                     id:
  *                       type: string
+ *                       example: 123e4567-e89b-12d3-a456-426614174000
  *                       description: User ID
  *                     name:
  *                       type: string
+ *                       example: John Doe
  *                       description: User name
  *                     email:
  *                       type: string
+ *                       example: [EMAIL_ADDRESS]
  *                       description: User email
  *                     role:
  *                       type: string
+ *                       example: HOTELS_ADMIN
  *                       description: User role
  *                     avatar:
  *                       type: string
+ *                       example: https://example.com/avatar.jpg
  *                       description: User avatar
  *                     createdAt:
  *                       type: string
- *                       format: date-time
+ *                       example: 2022-01-01T00:00:00.000Z
  *                       description: User creation date
  *                     updatedAt:
  *                       type: string
- *                       format: date-time
+ *                       example: 2022-01-01T00:00:00.000Z
  *                       description: User update date
  */

@@ -26,12 +26,12 @@ describe('hotel validation', () => {
         expect(result.success).toBe(true);
     });
 
-    it('requires every field from the documented hotel schema', () => {
+    it('accepts a hotel with only the required name field', () => {
         const result = createHotelSchema.safeParse({
             name: 'Grand Palace Hotel',
         });
 
-        expect(result.success).toBe(false);
+        expect(result.success).toBe(true);
     });
 
     it('rejects coordinates outside valid latitude and longitude ranges', () => {

@@ -17,6 +17,7 @@ declare global {
             query: Record<string, unknown>;
             params: Record<string, unknown>;
             isPublicRoute?: boolean;
+            contextHotelId?: string;
         }
     }
 }

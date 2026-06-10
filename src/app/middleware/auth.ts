@@ -6,14 +6,36 @@ import type { NextFunction, Request, Response } from 'express';
 export const requirePermission = (permission: string) => {
     return asyncHandler(async (req: Request, _res: Response, next: NextFunction) => {
         const userId = req.user?.id;
+        if (!userId) return next(new AppError(401, 'Authentication required'));
+
         const rawHotelId = req.params.hotelId ?? req.body?.hotelId ?? req.query.hotelId;
         const hotelId = typeof rawHotelId === 'string' ? rawHotelId : undefined;
 
-        if (!userId) return next(new AppError(401, 'Authentication required'));
-
         const perms = await getUserPermissions(prisma, userId, hotelId);
+        if (!hasPermission(perms, permission)) {
+            return next(new AppError(403, `Access denied. Required: ${permission}`));
+        }
+        const isSuperAdmin = perms.includes('*');
 
-        if (!hasPermission(perms, permission)) return next(new AppError(403, `Access denied. Required: ${permission}`));
+        if (hotelId) {
+            req.contextHotelId = hotelId;
+
+            if (!isSuperAdmin) {
+                const assignment = await prisma.roleAssignment.findFirst({
+                    where: { userId, hotelId },
+                });
+
+                if (!assignment) {
+                    return next(new AppError(403, 'Data isolation violation: You do not belong to this hotel.'));
+                }
+            }
+        } else {
+            if (!isSuperAdmin) {
+                return next(new AppError(403, 'Global access denied. Hotel ID is missing or insufficient privileges.'));
+            }
+            req.contextHotelId = undefined;
+        }
+
         next();
     });
 };

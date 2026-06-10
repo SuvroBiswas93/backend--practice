@@ -1,5 +1,4 @@
-import { env } from '@config/env.config';
-import logger from '@config/winston.config';
+import { env, logger } from '@config';
 import { prisma } from '@lib/prisma';
 import { Server } from 'http';
 import app from './app';

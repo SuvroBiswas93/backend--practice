@@ -36,8 +36,8 @@ const options: swaggerJsdoc.Options = {
                 description: 'Authentication routes',
             },
             {
-                name: 'Users',
-                description: 'User routes',
+                name: 'RBAC',
+                description: 'RBAC routes',
             },
             {
                 name: 'Hotels',

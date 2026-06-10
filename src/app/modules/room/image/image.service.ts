@@ -1,11 +1,11 @@
-import path from 'node:path';
+import { AppError } from '@/app/utils';
 import { prisma } from '@/lib/prisma';
-import { supabase, supabaseAdmin } from '@config/supabase.config';
-import type { RoomImage } from './image.interface';
+import { supabase, supabaseAdmin } from '@config';
 import { ROOM_IMAGES_BUCKET } from '@modules/room/room.constants';
 import { assertRoom } from '@modules/room/room.helpers';
-import { AppError } from '@/app/utils';
 import { StatusCodes } from 'http-status-codes';
+import path from 'node:path';
+import type { RoomImage } from './image.interface';
 
 export async function uploadRoomImage(hotelId: string, roomId: string, fileBuffer: Buffer, mimeType: string, originalName: string): Promise<RoomImage> {
     await assertRoom(hotelId, roomId);

@@ -1,14 +1,8 @@
-import { prisma } from '@/lib/prisma';
+import { generateSlug } from '@/app/utils';
+import { HOTEL_OWNER_PERMISSIONS, HOTEL_PERMISSIONS } from '@config';
+import { prisma } from '@db';
 import type { Prisma } from '../../../generated/prisma/client';
 import type { CreateHotelInput, HotelListQuery, UpdateHotelInput } from './hotel.interface';
-
-const createSlug = (name: string): string => {
-    return name
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-};
 
 const ensureSlugIsAvailable = async (slug: string, excludeHotelId?: string) => {
     const existingHotel = await prisma.hotel.findUnique({
@@ -21,30 +15,77 @@ const ensureSlugIsAvailable = async (slug: string, excludeHotelId?: string) => {
     }
 };
 
-export const createHotel = async (data: CreateHotelInput) => {
-    const slug = createSlug(data.name);
+export const createHotel = async (data: CreateHotelInput, ownerId: string) => {
+    const slug = generateSlug(data.name);
     await ensureSlugIsAvailable(slug);
 
     const createData: Prisma.HotelUncheckedCreateInput = {
         slug,
         name: data.name,
-        description: data.description,
-        addressId: data.addressId,
-        phone: data.phone,
-        email: data.email,
-        locationLat: data.locationLat,
-        locationLng: data.locationLng,
-        logoUrl: data.logoUrl,
-        faviconUrl: data.faviconUrl,
-        templateId: data.templateId,
-        socialLinksId: data.socialLinksId,
-        domainId: data.domainId,
-        subscriptionId: data.subscriptionId,
-        themeId: data.themeId,
+        ...(data.description !== undefined && { description: data.description }),
+        ...(data.addressId !== undefined && { addressId: data.addressId }),
+        ...(data.phone !== undefined && { phone: data.phone }),
+        ...(data.email !== undefined && { email: data.email }),
+        ...(data.locationLat !== undefined && { locationLat: data.locationLat }),
+        ...(data.locationLng !== undefined && { locationLng: data.locationLng }),
+        ...(data.logoUrl !== undefined && { logoUrl: data.logoUrl }),
+        ...(data.faviconUrl !== undefined && { faviconUrl: data.faviconUrl }),
+        ...(data.templateId !== undefined && { templateId: data.templateId }),
+        ...(data.socialLinksId !== undefined && { socialLinksId: data.socialLinksId }),
+        ...(data.domainId !== undefined && { domainId: data.domainId }),
+        ...(data.subscriptionId !== undefined && { subscriptionId: data.subscriptionId }),
+        ...(data.themeId !== undefined && { themeId: data.themeId }),
     };
 
-    return prisma.hotel.create({
-        data: createData,
+    return prisma.$transaction(async (tx) => {
+        const hotel = await tx.hotel.create({ data: createData });
+
+        await tx.user.update({
+            where: { id: ownerId },
+            data: { role: 'HOTEL_OWNER' },
+        });
+
+        const defaultRoles = [
+            {
+                name: 'HOTEL_ADMIN',
+                perms: [...HOTEL_OWNER_PERMISSIONS],
+            },
+            {
+                name: 'MANAGER',
+                perms: [...HOTEL_PERMISSIONS.RESERVATION, ...HOTEL_PERMISSIONS.ROOM, ...HOTEL_PERMISSIONS.STAFF, ...HOTEL_PERMISSIONS.REPORT],
+            },
+            {
+                name: 'RECEPTIONIST',
+                perms: [...HOTEL_PERMISSIONS.RESERVATION, ...HOTEL_PERMISSIONS.GUEST, 'room:read'],
+            },
+        ];
+
+        for (const roleDef of defaultRoles) {
+            const linkedPerms = await tx.permission.findMany({
+                where: { name: { in: roleDef.perms } },
+                select: { id: true },
+            });
+
+            const role = await tx.role.create({
+                data: {
+                    name: roleDef.name,
+                    hotelId: hotel.id,
+                    permissions: { connect: linkedPerms },
+                },
+            });
+
+            if (roleDef.name === 'HOTEL_ADMIN') {
+                await tx.roleAssignment.create({
+                    data: {
+                        userId: ownerId,
+                        roleId: role.id,
+                        hotelId: hotel.id,
+                    },
+                });
+            }
+        }
+
+        return hotel;
     });
 };
 
@@ -152,7 +193,7 @@ export const updateHotel = async (hotelId: string, data: UpdateHotelInput) => {
         throw new Error('Hotel not found');
     }
 
-    const nextSlug = data.name ? createSlug(data.name) : currentHotel.slug;
+    const nextSlug = data.name ? generateSlug(data.name) : currentHotel.slug;
     await ensureSlugIsAvailable(nextSlug, hotelId);
 
     const updateData: Prisma.HotelUncheckedUpdateInput = {

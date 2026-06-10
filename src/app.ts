@@ -1,6 +1,5 @@
 import router from '@/app/routes';
-import { defineConfig } from '@config/app.config';
-import { swaggerSpec, swaggerUiOptions } from '@config/swagger.config';
+import { defineConfig, swaggerSpec, swaggerUiOptions } from '@config';
 import { globalErrorHandler, notFoundHandler } from '@middleware';
 import type { Request, Response } from 'express';
 import express from 'express';

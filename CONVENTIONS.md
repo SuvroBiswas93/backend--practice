@@ -26,16 +26,16 @@
 
 when importing files, use the following convention
 
-| file             | path                  |
-| ---------------- | --------------------- |
-| **@/**           | src/\*                |
-| **@lib/**        | src/lib/\*            |
-| **@types/**      | src/types/\*          |
-| **@utils/**      | src/app/utils/\*      |
-| **@utils**       | src/app/utils/index\* |
-| **@config/**     | src/app/config/\*     |
-| **@modules/**    | src/app/modules/\*    |
-| **@middleware/** | src/app/middleware/\* |
+| file             | path                   |
+| ---------------- | ---------------------- |
+| **@/**           | src/\*                 |
+| **@lib/**        | src/lib/\*             |
+| **@types/**      | src/types/\*           |
+| **@utils/**      | src/app/utils/\*       |
+| **@utils**       | src/app/utils/index\*  |
+| **@config**      | src/app/config/index\* |
+| **@modules/**    | src/app/modules/\*     |
+| **@middleware/** | src/app/middleware/\*  |
 
 ## 📂 Final Project Structure
 

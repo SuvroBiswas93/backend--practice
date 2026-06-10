@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const hotelIdSchema = z.object({
-    id: z.string().trim().uuid('Hotel id must be a valid UUID'),
+    id: z.uuid('Hotel id must be a valid UUID'),
 });
 
 export const hotelSlugSchema = z.object({
@@ -10,19 +10,19 @@ export const hotelSlugSchema = z.object({
 
 const hotelBodySchema = z.object({
     name: z.string().trim().min(3, 'Hotel name must be at least 3 characters').max(160),
-    description: z.string().trim().min(1, 'Description is required').max(5000),
-    addressId: z.string().trim().uuid('Address id must be a valid UUID'),
-    phone: z.string().trim().min(1, 'Phone is required').max(30),
-    email: z.string().email('Invalid email format'),
-    locationLat: z.coerce.number().min(-90).max(90),
-    locationLng: z.coerce.number().min(-180).max(180),
-    logoUrl: z.url('Invalid logo URL'),
-    faviconUrl: z.url('Invalid favicon URL'),
-    templateId: z.string().trim().uuid('Template id must be a valid UUID'),
-    socialLinksId: z.string().trim().uuid('Social links id must be a valid UUID'),
-    domainId: z.string().trim().uuid('Domain id must be a valid UUID'),
-    subscriptionId: z.string().trim().uuid('Subscription id must be a valid UUID'),
-    themeId: z.string().trim().uuid('Theme id must be a valid UUID'),
+    description: z.string().trim().max(5000).optional(),
+    addressId: z.uuid('Address id must be a valid UUID').optional(),
+    phone: z.string().trim().max(30).optional(),
+    email: z.email('Invalid email format').optional(),
+    locationLat: z.coerce.number().min(-90).max(90).optional(),
+    locationLng: z.coerce.number().min(-180).max(180).optional(),
+    logoUrl: z.url('Invalid logo URL').optional(),
+    faviconUrl: z.url('Invalid favicon URL').optional(),
+    templateId: z.uuid('Template id must be a valid UUID').optional(),
+    socialLinksId: z.uuid('Social links id must be a valid UUID').optional(),
+    domainId: z.uuid('Domain id must be a valid UUID').optional(),
+    subscriptionId: z.uuid('Subscription id must be a valid UUID').optional(),
+    themeId: z.uuid('Theme id must be a valid UUID').optional(),
 });
 
 export const createHotelSchema = hotelBodySchema;

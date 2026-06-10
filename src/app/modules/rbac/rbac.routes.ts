@@ -1,11 +1,35 @@
-import express from 'express';
-
 import { requirePermission } from '@/app/middleware';
+import { validateRequest } from '@/app/middleware/zodValidation';
+import express, { type Router } from 'express';
 import { rbacController } from './rbac.controller';
+import {
+    assignmentIdParamSchema,
+    createAssignmentSchema,
+    createPermissionSchema,
+    createRoleSchema,
+    listRolesQuerySchema,
+    permissionIdParamSchema,
+    roleIdParamSchema,
+    updateRoleSchema,
+} from './rbac.validation';
 
-const rbacRouter: express.Router = express.Router();
+const router: Router = express.Router();
 
-rbacRouter.get('/', requirePermission('READ_ROLE'), rbacController.getAllRoles);
-rbacRouter.get('/permissions', requirePermission('READ_PERMISSION'), rbacController.getAllPermissions);
+// --- Permissions ---
+router.get('/permissions', requirePermission('permission:read'), rbacController.getAllPermissions);
+router.post('/permissions', requirePermission('permission:create'), validateRequest(createPermissionSchema), rbacController.createPermissionHandler);
+router.delete('/permissions/:id', requirePermission('permission:delete'), validateRequest({ params: permissionIdParamSchema }), rbacController.deletePermissionHandler);
 
-export default rbacRouter;
+// --- Assignments ---
+router.get('/assignments', requirePermission('role:read'), rbacController.getAllAssignments);
+router.post('/assignments', requirePermission('role:create'), validateRequest(createAssignmentSchema), rbacController.createAssignmentHandler);
+router.delete('/assignments/:id', requirePermission('role:delete'), validateRequest({ params: assignmentIdParamSchema }), rbacController.deleteAssignmentHandler);
+
+// --- Roles ---
+router.get('/', requirePermission('role:read'), validateRequest({ query: listRolesQuerySchema }), rbacController.getAllRoles);
+router.post('/', requirePermission('role:create'), validateRequest(createRoleSchema), rbacController.createRoleHandler);
+router.get('/:id', requirePermission('role:read'), validateRequest({ params: roleIdParamSchema }), rbacController.getRole);
+router.patch('/:id', requirePermission('role:update'), validateRequest({ params: roleIdParamSchema, body: updateRoleSchema }), rbacController.updateRoleHandler);
+router.delete('/:id', requirePermission('role:delete'), validateRequest({ params: roleIdParamSchema }), rbacController.deleteRoleHandler);
+
+export default router;

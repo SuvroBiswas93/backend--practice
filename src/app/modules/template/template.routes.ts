@@ -1,9 +1,9 @@
 import express, { type Router } from 'express';
 
-import { upload } from '@config/multer.config';
+import { upload } from '@config';
 
-import { getAllTemplates, handleTemplateDelete, handleTemplateUpdate, handleTemplateUpload } from './template.controller';
 import { requirePermission } from '@/app/middleware';
+import { getAllTemplates, handleTemplateDelete, handleTemplateUpdate, handleTemplateUpload } from './template.controller';
 
 const router: Router = express.Router();
 

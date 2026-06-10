@@ -1,8 +1,8 @@
+import { logger } from '@config';
 import Prisma from '@db';
 import { AppError } from '@utils';
 import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
-import logger from '../config/winston.config';
 
 type ErrorSource = { path: string; message: string };
 
