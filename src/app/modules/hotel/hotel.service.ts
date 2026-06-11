@@ -1,4 +1,4 @@
-import { generateSlug } from '@/app/utils';
+import { AppError, generateSlug } from '@/app/utils';
 import { HOTEL_OWNER_PERMISSIONS, HOTEL_PERMISSIONS } from '@config';
 import { prisma } from '@db';
 import type { Prisma } from '../../../generated/prisma/client';
@@ -212,7 +212,7 @@ export const updateHotel = async (hotelId: string, data: UpdateHotelInput) => {
     });
 
     if (!currentHotel) {
-        throw new Error('Hotel not found');
+        throw new AppError(404, 'Hotel not found');
     }
 
     const nextSlug = data.name ? generateSlug(data.name) : currentHotel.slug;
@@ -248,7 +248,7 @@ export const deleteHotel = async (hotelId: string) => {
     });
 
     if (!hotel) {
-        throw new Error('Hotel not found');
+        throw new AppError(404, 'Hotel not found');
     }
 
     await prisma.hotel.update({
@@ -273,7 +273,7 @@ export const hardDeleteHotel = async (hotelId: string) => {
     });
 
     if (!hotel) {
-        throw new Error('Hotel not found');
+        throw new AppError(404, 'Hotel not found');
     }
 
     await prisma.$transaction(async (tx) => {
@@ -297,25 +297,33 @@ export const hardDeleteHotel = async (hotelId: string) => {
 export const publishHotel = async (hotelId: string) => {
     const hotel = await prisma.hotel.findFirst({
         where: { id: hotelId, deletedAt: null },
+        select: { id: true },
     });
 
     if (!hotel) {
-        throw new Error('Hotel not found');
+        throw new AppError(404, 'Hotel not found');
     }
 
-    return hotel;
+    return prisma.hotel.update({
+        where: { id: hotelId },
+        data: { status: 'ACTIVE' },
+    });
 };
 
 export const unpublishHotel = async (hotelId: string) => {
     const hotel = await prisma.hotel.findFirst({
         where: { id: hotelId, deletedAt: null },
+        select: { id: true },
     });
 
     if (!hotel) {
-        throw new Error('Hotel not found');
+        throw new AppError(404, 'Hotel not found');
     }
 
-    return hotel;
+    return prisma.hotel.update({
+        where: { id: hotelId },
+        data: { status: 'INACTIVE' },
+    });
 };
 
 export const hotelService = {

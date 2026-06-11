@@ -9,8 +9,9 @@
  * @swagger
  * /rooms/room-types:
  *   get:
- *     summary: List all room types for the authenticated hotel
  *     tags: [Room Types]
+ *     security: [{ bearerAuth: [] }]
+ *     summary: List all room types for the authenticated hotel
  *     responses:
  *       200:
  *         description: List of room types successfully retrieved
@@ -21,8 +22,9 @@
  *               items:
  *                 $ref: '#/components/schemas/RoomTypeListItem'
  *   post:
- *     summary: Create a new room type
  *     tags: [Room Types]
+ *     security: [{ bearerAuth: [] }]
+ *     summary: Create a new room type
  *     requestBody:
  *       required: true
  *       content:
@@ -54,8 +56,9 @@
  *
  * /rooms/room-types/{id}:
  *   get:
- *     summary: Get a room type by ID
  *     tags: [Room Types]
+ *     security: [{ bearerAuth: [] }]
+ *     summary: Get a room type by ID
  *     parameters:
  *       - in: path
  *         name: id
@@ -73,8 +76,9 @@
  *       404:
  *         description: Room type not found
  *   put:
- *     summary: Update a room type
  *     tags: [Room Types]
+ *     security: [{ bearerAuth: [] }]
+ *     summary: Update a room type
  *     parameters:
  *       - in: path
  *         name: id
@@ -103,8 +107,9 @@
  *       404:
  *         description: Room type not found
  *   delete:
- *     summary: Delete a room type
  *     tags: [Room Types]
+ *     security: [{ bearerAuth: [] }]
+ *     summary: Delete a room type
  *     parameters:
  *       - in: path
  *         name: id

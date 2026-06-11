@@ -1,103 +1,116 @@
 import { prisma } from '../src/lib/prisma';
-import { defaultUserRole } from './seed-model/auth.seed';
-
-const seedPrerequisites = async () => {
-    console.log('🌱 Seeding prerequisite Hotels, RoomTypes, and Rooms...');
-
-    // Create 2 hotels
-    const hotelData = [
-        { slug: 'grand-palace-hotel', name: 'Grand Palace Hotel', phone: '+8801712345678', email: 'info@grandpalace.com' },
-        { slug: 'sea-view-resort', name: 'Sea View Resort', phone: '+8801798765432', email: 'info@seaview.com' },
-    ];
-
-    const hotels = await Promise.all(
-        hotelData.map((data) =>
-            prisma.hotel.upsert({
-                where: { slug: data.slug },
-                update: {},
-                create: data,
-            }),
-        ),
-    );
-    console.log(`✅ Created ${hotels.length} hotels`);
-
-    // Create room types for each hotel
-    const roomTypeData = [
-        { hotelId: hotels[0]!.id, name: 'Standard', slug: 'standard', pax: 2 },
-        { hotelId: hotels[0]!.id, name: 'Deluxe', slug: 'deluxe', pax: 3 },
-        { hotelId: hotels[1]!.id, name: 'Suite', slug: 'suite', pax: 4 },
-    ];
-
-    const roomTypes = await Promise.all(
-        roomTypeData.map((data) =>
-            prisma.roomType.upsert({
-                where: { hotelId_slug: { hotelId: data.hotelId, slug: data.slug } },
-                update: {},
-                create: data,
-            }),
-        ),
-    );
-    console.log(`✅ Created ${roomTypes.length} room types`);
-
-    // Create 5 rooms (matching what reservation seed needs)
-    const roomData = [
-        { roomTypeId: roomTypes[0]!.id, number: '101', floor: 1 },
-        { roomTypeId: roomTypes[0]!.id, number: '102', floor: 1 },
-        { roomTypeId: roomTypes[1]!.id, number: '201', floor: 2 },
-        { roomTypeId: roomTypes[1]!.id, number: '202', floor: 2 },
-        { roomTypeId: roomTypes[2]!.id, number: '301', floor: 3 },
-    ];
-
-    const rooms = await Promise.all(
-        roomData.map((data) =>
-            prisma.room.upsert({
-                where: { roomTypeId_number: { roomTypeId: data.roomTypeId, number: data.number } },
-                update: {},
-                create: data,
-            }),
-        ),
-    );
-    console.log(`✅ Created ${rooms.length} rooms`);
-};
+import { UserRole } from '../src/generated/prisma/enums';
+import { seedPermissions } from './seeds/permissions.seed';
+import { seedGlobalRoles, seedHotelRoles } from './seeds/roles.seed';
+import { seedSuperAdmin } from './seeds/super-admin.seed';
+import { seedAmenities } from './seeds/amenity.seed';
+import { seedCurrencies } from './seeds/currency.seed';
+import { seedEventBooking } from './seeds/event-booking.seed';
+import { seedEventHalls } from './seeds/event-hall.seed';
+import { seedEventTypes, seedEventStatuses, seedEvents } from './seeds/event.seed';
+import { seedFacilities } from './seeds/facility.seed';
+import { seedGallery } from './seeds/gallery.seed';
+import { seedHotels } from './seeds/hotel.seed';
+import { seedReservations } from './seeds/reservation.seed';
+import { seedRoomTypes, seedRooms } from './seeds/room.seed';
+import { seedUsers, seedStaffAssignments } from './seeds/user.seed';
 
 const main = async () => {
-    console.log('🌱 Starting database seeding with modular seeds...');
-    // default roles
-    await defaultUserRole();
+    console.log('🚀 Starting database seeding...\n');
 
-    // createHotelWithDefaultRoles({
-    //     prisma,
-    //     ownerId: 'super-admin-id',
-    //     hotelData: {
-    //         slug: 'grand-palace-hotel',
-    //         name: 'Grand Palace Hotel',
-    //         phone: '+8801712345678',
-    //         email:
-    //     },
-    // });
+    // ── 1. Independent seeds (no dependencies) ──
+    console.log('📦 Step 1: Seeding independent data');
+    await seedAmenities();
+    await seedGallery();
+    console.log('');
 
-    // 0.1 seed roles and permissions
-    // await seedAuthPermissions();
+    // ── 2. Auth foundation (permissions & roles) ──
+    console.log('📦 Step 2: Seeding auth foundation');
+    await seedPermissions();
+    await seedGlobalRoles();
+    console.log('');
 
-    // 0.2 seed super admin
-    // await superAdmin();
+    // ── 3. Super admin ──
+    console.log('📦 Step 3: Seeding super admin');
+    await seedSuperAdmin();
+    console.log('');
 
-    // 1. seed hotel owner, admin and staff users
-    // await users();
+    // ── 4. Hotels ──
+    console.log('📦 Step 4: Seeding hotels');
+    const hotels = await seedHotels(5);
+    console.log('');
 
-    // 1.5 seed prerequisite hotels, room types, and rooms
-    // await seedPrerequisites();
+    // ── 5. Hotel-specific seeds ──
+    console.log('📦 Step 5: Seeding hotel-specific data');
+    for (const hotel of hotels) {
+        console.log(`  🏨 Processing: ${hotel.name} (${hotel.slug})`);
 
-    // 2. seed reservations
-    // await seedReservations();
-    await seedPrerequisites();
+        await seedHotelRoles(hotel.id);
+        await seedFacilities(hotel.id);
+        await seedEventTypes(hotel.id);
+        await seedEventStatuses(hotel.id);
+
+        const facilities = await prisma.facility.findMany({ where: { hotelId: hotel.id } });
+        const eventHalls = await seedEventHalls({ hotelId: hotel.id, facilities });
+
+        await seedEvents({ hotelId: hotel.id, eventHalls });
+    }
+    console.log('');
+
+    // ── 6. Room types & rooms ──
+    console.log('📦 Step 6: Seeding room types & rooms');
+    for (const hotel of hotels) {
+        console.log(`  🏨 Processing: ${hotel.name}`);
+        const roomTypes = await seedRoomTypes(hotel.id);
+        const roomTypeIds = roomTypes.map((rt) => rt.id);
+        await seedRooms(roomTypeIds);
+    }
+    console.log('');
+
+    // ── 7. Users ──
+    console.log('📦 Step 7: Seeding users');
+    const { owner, admin, staffUsers } = await seedUsers();
+
+    const firstHotel = hotels[0]!;
+
+    // Assign owner to first hotel
+    await seedStaffAssignments(owner.id, firstHotel.id, UserRole.HOTEL_OWNER);
+
+    // Assign admin to first hotel
+    await seedStaffAssignments(admin.id, firstHotel.id, UserRole.HOTEL_ADMIN);
+
+    // Assign staff to the first hotel
+    const staffRoles = [UserRole.HOTEL_MANAGER, UserRole.HOTEL_RECEPTIONIST, UserRole.VIEWER] as const;
+    for (let i = 0; i < staffUsers.length; i++) {
+        const user = staffUsers[i];
+        const role = staffRoles[i] ?? UserRole.VIEWER;
+        if (user) {
+            await seedStaffAssignments(user.id, firstHotel.id, role);
+        }
+    }
+    console.log('');
+
+    // ── 8. Currencies ──
+    console.log('📦 Step 8: Seeding currencies');
+    await seedCurrencies();
+    console.log('');
+
+    // ── 9. Reservations (guests, coupons, payments, reservations) ──
+    console.log('📦 Step 9: Seeding reservations');
     await seedReservations();
+    console.log('');
+
+    // ── 10. Event bookings ──
+    console.log('📦 Step 10: Seeding event bookings');
+    await seedEventBooking();
+    console.log('');
+
     console.log('✅ Seed completed successfully!');
 };
 
 main()
     .catch((error) => {
-        console.error('Seed failed:', error);
+        console.error('❌ Seed failed:', error);
         process.exit(1);
     })
     .finally(async () => {

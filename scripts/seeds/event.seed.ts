@@ -1,5 +1,5 @@
+import { prisma } from '@db';
 import { faker } from '@faker-js/faker';
-import { prisma } from '../../src/lib/prisma';
 
 interface SeedEventsOptions {
     hotelId: string;
@@ -12,32 +12,54 @@ const addDays = (date: Date, days: number) => {
     return nextDate;
 };
 
+const eventTypeNames = ['WEDDING', 'CORPORATE', 'CONFERENCE', 'BIRTHDAY', 'OTHER'] as const;
+const eventStatusNames = ['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'LIVE', 'COMPLETED', 'ARCHIVED'] as const;
+
+export const seedEventTypes = async (hotelId: string) => {
+    console.log(`  └─ Seeding event types for hotel: ${hotelId}`);
+
+    const results = await Promise.all(
+        eventTypeNames.map((name) =>
+            prisma.eventType.upsert({
+                where: { hotelId_name: { hotelId, name } },
+                update: {},
+                create: { hotelId, name },
+            }),
+        ),
+    );
+
+    console.log(`  ├─ ${results.length} event types upserted`);
+    return results;
+};
+
+export const seedEventStatuses = async (hotelId: string) => {
+    console.log(`  └─ Seeding event statuses for hotel: ${hotelId}`);
+
+    const results = await Promise.all(
+        eventStatusNames.map((name) =>
+            prisma.eventStatus.upsert({
+                where: { hotelId_name: { hotelId, name } },
+                update: {},
+                create: { hotelId, name },
+            }),
+        ),
+    );
+
+    console.log(`  ├─ ${results.length} event statuses upserted`);
+    return results;
+};
+
 export const seedEvents = async (options: SeedEventsOptions) => {
     const { hotelId, eventHalls } = options;
     const now = new Date();
 
-    const eventTypeNames = ['WEDDING', 'CORPORATE', 'CONFERENCE', 'BIRTHDAY', 'OTHER'] as const;
-    const eventStatusNames = ['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'LIVE', 'COMPLETED', 'ARCHIVED'] as const;
+    const eventTypes = await prisma.eventType.findMany({ where: { hotelId } });
+    const eventStatuses = await prisma.eventStatus.findMany({ where: { hotelId } });
 
-    const eventTypes = await Promise.all(
-        eventTypeNames.map((name) =>
-            prisma.eventType.upsert({
-                where: { name },
-                update: {},
-                create: { name },
-            }),
-        ),
-    );
-
-    const eventStatuses = await Promise.all(
-        eventStatusNames.map((name) =>
-            prisma.eventStatus.upsert({
-                where: { name },
-                update: {},
-                create: { name },
-            }),
-        ),
-    );
+    if (eventTypes.length === 0 || eventStatuses.length === 0) {
+        console.log('  ⚠️  Event types or statuses not found. Skipping events.');
+        return { events: [] };
+    }
 
     const eventTitles = ['Spring Wedding Expo', 'Rooftop Live Night', 'Corporate Conference 2026', 'Birthday Bash Celebration', 'Product Launch Event'];
     const eventSlugs = ['spring-wedding-expo', 'rooftop-live-night', 'corporate-conference-2026', 'birthday-bash', 'product-launch-2026'];
@@ -45,9 +67,7 @@ export const seedEvents = async (options: SeedEventsOptions) => {
     const events = await Promise.all(
         eventTitles.map((title, index) =>
             prisma.event.upsert({
-                where: {
-                    slug: eventSlugs[index]!,
-                },
+                where: { hotelId_slug: { hotelId, slug: eventSlugs[index]! } },
                 update: {
                     hallId: eventHalls[index % eventHalls.length]!.id,
                     title,
@@ -76,5 +96,6 @@ export const seedEvents = async (options: SeedEventsOptions) => {
         ),
     );
 
-    return { events, eventTitles };
+    console.log(`  ├─ ${events.length} events upserted`);
+    return { events };
 };
