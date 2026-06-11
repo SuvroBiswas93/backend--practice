@@ -32,16 +32,103 @@
  *           type: string
  *           format: url
  *           example: https://example.com/hotel-image.jpg
+ *     AddressInput:
+ *       type: object
+ *       additionalProperties: false
+ *       required:
+ *         - street
+ *         - city
+ *         - country
+ *       properties:
+ *         street:
+ *           type: string
+ *           maxLength: 255
+ *           example: 123 Main Street
+ *         city:
+ *           type: string
+ *           maxLength: 100
+ *           example: Dhaka
+ *         state:
+ *           type: string
+ *           nullable: true
+ *           maxLength: 100
+ *           example: Dhaka Division
+ *         postalCode:
+ *           type: string
+ *           nullable: true
+ *           maxLength: 20
+ *           example: 1212
+ *         country:
+ *           type: string
+ *           maxLength: 100
+ *           example: Bangladesh
+ *     SocialLinksInput:
+ *       type: object
+ *       additionalProperties: false
+ *       properties:
+ *         facebook:
+ *           type: string
+ *           format: url
+ *           nullable: true
+ *           example: https://facebook.com/grandpalace
+ *         instagram:
+ *           type: string
+ *           format: url
+ *           nullable: true
+ *           example: https://instagram.com/grandpalace
+ *         twitter:
+ *           type: string
+ *           format: url
+ *           nullable: true
+ *           example: https://twitter.com/grandpalace
+ *         linkedin:
+ *           type: string
+ *           format: url
+ *           nullable: true
+ *           example: https://linkedin.com/company/grandpalace
+ *         youtube:
+ *           type: string
+ *           format: url
+ *           nullable: true
+ *           example: https://youtube.com/@grandpalace
+ *     DomainInput:
+ *       type: object
+ *       additionalProperties: false
+ *       required:
+ *         - domainName
+ *       properties:
+ *         domainName:
+ *           type: string
+ *           maxLength: 255
+ *           example: grandpalace.com
+ *         isVerified:
+ *           type: boolean
+ *           default: false
+ *     ThemeInput:
+ *       type: object
+ *       additionalProperties: false
+ *       required:
+ *         - primaryColor
+ *         - secondaryColor
+ *         - fontFamily
+ *       properties:
+ *         primaryColor:
+ *           type: string
+ *           pattern: "^#[0-9A-Fa-f]{6}$"
+ *           example: "#3B82F6"
+ *         secondaryColor:
+ *           type: string
+ *           pattern: "^#[0-9A-Fa-f]{6}$"
+ *           example: "#1E40AF"
+ *         fontFamily:
+ *           type: string
+ *           maxLength: 50
+ *           example: "Inter"
  *     HotelCreateInput:
  *       type: object
  *       required:
- *         - ownerId
  *         - name
  *       properties:
- *         ownerId:
- *           type: string
- *           format: uuid
- *           example: 11111111-1111-4111-8111-111111111111
  *         name:
  *           type: string
  *           minLength: 3
@@ -53,25 +140,7 @@
  *           maxLength: 5000
  *           example: A luxurious 5-star hotel with world-class amenities and services
  *         address:
- *           type: string
- *           nullable: true
- *           maxLength: 500
- *           example: 123 Main Street
- *         city:
- *           type: string
- *           nullable: true
- *           maxLength: 100
- *           example: Dhaka
- *         country:
- *           type: string
- *           nullable: true
- *           maxLength: 100
- *           example: Bangladesh
- *         postalCode:
- *           type: string
- *           nullable: true
- *           maxLength: 20
- *           example: 1212
+ *           $ref: '#/components/schemas/AddressInput'
  *         phone:
  *           type: string
  *           nullable: true
@@ -82,11 +151,16 @@
  *           format: email
  *           nullable: true
  *           example: info@grandpalace.com
- *         website:
- *           type: string
- *           format: url
+ *         locationLat:
+ *           type: number
+ *           format: float
  *           nullable: true
- *           example: https://www.grandpalace.com
+ *           example: 23.8103
+ *         locationLng:
+ *           type: number
+ *           format: float
+ *           nullable: true
+ *           example: 90.4125
  *         logoUrl:
  *           type: string
  *           format: url
@@ -97,22 +171,22 @@
  *           format: url
  *           nullable: true
  *           example: https://cdn.example.com/favicon.ico
- *         primaryColor:
+ *         socialLinks:
+ *           $ref: '#/components/schemas/SocialLinksInput'
+ *         domain:
+ *           $ref: '#/components/schemas/DomainInput'
+ *         theme:
+ *           $ref: '#/components/schemas/ThemeInput'
+ *         templateId:
  *           type: string
- *           pattern: "^#[0-9A-F]{6}$"
- *           example: "#3B82F6"
- *         secondaryColor:
+ *           format: uuid
+ *           nullable: true
+ *           example: 11111111-1111-4111-8111-111111111111
+ *         subscriptionId:
  *           type: string
- *           pattern: "^#[0-9A-F]{6}$"
- *           example: "#1E40AF"
- *         fontFamily:
- *           type: string
- *           maxLength: 50
- *           example: "Inter"
- *         seoConfig:
- *           $ref: '#/components/schemas/HotelSeoConfig'
- *         status:
- *           $ref: '#/components/schemas/HotelStatus'
+ *           format: uuid
+ *           nullable: true
+ *           example: 11111111-1111-4111-8111-111111111111
  *     Hotel:
  *       type: object
  *       properties:
@@ -126,26 +200,19 @@
  *         description:
  *           type: string
  *           nullable: true
- *         address:
- *           type: string
- *           nullable: true
- *         city:
- *           type: string
- *           nullable: true
- *         country:
- *           type: string
- *           nullable: true
- *         postalCode:
- *           type: string
- *           nullable: true
  *         phone:
  *           type: string
  *           nullable: true
  *         email:
  *           type: string
  *           nullable: true
- *         website:
- *           type: string
+ *         locationLat:
+ *           type: number
+ *           format: float
+ *           nullable: true
+ *         locationLng:
+ *           type: number
+ *           format: float
  *           nullable: true
  *         logoUrl:
  *           type: string
@@ -153,30 +220,32 @@
  *         faviconUrl:
  *           type: string
  *           nullable: true
- *         primaryColor:
+ *         status:
+ *           $ref: '#/components/schemas/HotelStatus'
+ *         address:
+ *           allOf:
+ *             - $ref: '#/components/schemas/AddressInput'
+ *             - nullable: true
+ *         socialLinks:
+ *           allOf:
+ *             - $ref: '#/components/schemas/SocialLinksInput'
+ *             - nullable: true
+ *         domain:
+ *           allOf:
+ *             - $ref: '#/components/schemas/DomainInput'
+ *             - nullable: true
+ *         theme:
+ *           allOf:
+ *             - $ref: '#/components/schemas/ThemeInput'
+ *             - nullable: true
+ *         templateId:
  *           type: string
- *         secondaryColor:
- *           type: string
- *         fontFamily:
- *           type: string
- *         published:
- *           type: boolean
- *         publishedAt:
- *           type: string
- *           format: date-time
+ *           format: uuid
  *           nullable: true
- *         owner:
- *           type: object
- *           properties:
- *             id:
- *               type: string
- *               format: uuid
- *             email:
- *               type: string
- *             firstName:
- *               type: string
- *             lastName:
- *               type: string
+ *         subscriptionId:
+ *           type: string
+ *           format: uuid
+ *           nullable: true
  *         createdAt:
  *           type: string
  *           format: date-time
@@ -188,8 +257,7 @@
  *   post:
  *     tags:
  *       - Hotels
- *     security:
- *       - bearerAuth: []
+ *     security: [bearerAuth: []]
  *     summary: Create a new hotel
  *     description: Create a new hotel
  *     requestBody:
@@ -219,8 +287,7 @@
  *   get:
  *     tags:
  *       - Hotels
- *     security:
- *       - bearerAuth: []
+ *     security: [bearerAuth: []]
  *     summary: Get all hotels with pagination
  *     description: Get all hotels with pagination
  *     parameters:
@@ -290,8 +357,7 @@
  *   get:
  *     tags:
  *       - Hotels
- *     security:
- *       - bearerAuth: []
+ *     security: [bearerAuth: []]
  *     summary: Get hotel by slug
  *     description: Get hotel by slug
  *     parameters:
@@ -322,8 +388,7 @@
  *   get:
  *     tags:
  *       - Hotels
- *     security:
- *       - bearerAuth: []
+ *     security: [bearerAuth: []]
  *     summary: Get hotel by ID
  *     description: Get hotel by ID
  *     parameters:
@@ -354,8 +419,7 @@
  *   patch:
  *     tags:
  *       - Hotels
- *     security:
- *       - bearerAuth: []
+ *     security: [bearerAuth: []]
  *     summary: Update hotel
  *     description: Update hotel
  *     parameters:
@@ -390,7 +454,9 @@
  *   delete:
  *     tags:
  *       - Hotels
+ *     security: [bearerAuth: []]
  *     summary: Delete hotel
+ *     description: Delete hotel
  *     parameters:
  *       - name: id
  *         in: path
@@ -410,8 +476,7 @@
  *   post:
  *     tags:
  *       - Hotels
- *     security:
- *       - bearerAuth: []
+ *     security: [bearerAuth: []]
  *     summary: Publish hotel
  *     description: Publish hotel
  *     parameters:
@@ -442,8 +507,7 @@
  *   post:
  *     tags:
  *       - Hotels
- *     security:
- *       - bearerAuth: []
+ *     security: [bearerAuth: []]
  *     summary: Unpublish hotel
  *     description: Unpublish hotel
  *     parameters:

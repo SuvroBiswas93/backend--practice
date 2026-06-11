@@ -5,18 +5,33 @@ const relatedId = '22222222-2222-4222-8222-222222222222';
 const validHotelPayload = {
     name: 'Grand Palace Hotel',
     description: 'A luxury 5-star hotel with event and room facilities.',
-    addressId: relatedId,
+    address: {
+        street: '123 Main Street',
+        city: 'Dhaka',
+        state: 'Dhaka Division',
+        postalCode: '1212',
+        country: 'Bangladesh',
+    },
     phone: '+8801700000000',
     email: 'info@grandpalace.test',
     locationLat: 23.7937,
     locationLng: 90.4066,
     logoUrl: 'https://cdn.example.com/logo.png',
     faviconUrl: 'https://cdn.example.com/favicon.ico',
+    socialLinks: {
+        facebook: 'https://facebook.com/grandpalace',
+        instagram: 'https://instagram.com/grandpalace',
+    },
+    domain: {
+        domainName: 'grandpalace.com',
+    },
+    theme: {
+        primaryColor: '#3B82F6',
+        secondaryColor: '#1E40AF',
+        fontFamily: 'Inter',
+    },
     templateId: relatedId,
-    socialLinksId: relatedId,
-    domainId: relatedId,
     subscriptionId: relatedId,
-    themeId: relatedId,
 };
 
 describe('hotel validation', () => {
@@ -44,10 +59,10 @@ describe('hotel validation', () => {
         expect(result.success).toBe(false);
     });
 
-    it('rejects invalid FK-style IDs', () => {
+    it('rejects invalid nested address (missing required fields)', () => {
         const result = createHotelSchema.safeParse({
             ...validHotelPayload,
-            addressId: 'not-a-uuid',
+            address: { street: '123 Main St' },
         });
 
         expect(result.success).toBe(false);
@@ -67,7 +82,11 @@ describe('hotel validation', () => {
         const result = updateHotelSchema.safeParse({
             locationLat: 24.8949,
             locationLng: 91.8687,
-            themeId: relatedId,
+            theme: {
+                primaryColor: '#FF0000',
+                secondaryColor: '#00FF00',
+                fontFamily: 'Roboto',
+            },
         });
 
         expect(result.success).toBe(true);

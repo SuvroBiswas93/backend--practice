@@ -161,13 +161,6 @@
  *       404:
  *         description: Gallery item not found
  */
- *         createdAt:
- *           type: string
- *           format: date-time
- *         updatedAt:
- *           type: string
- *           format: date-time
- */
 
 /**
  * @swagger

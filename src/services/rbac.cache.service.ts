@@ -1,4 +1,4 @@
-import { redis } from '@utils/redis';
+import { redis } from '@config';
 
 export async function invalidateUserPermissionsCache(userId: string): Promise<void> {
     try {

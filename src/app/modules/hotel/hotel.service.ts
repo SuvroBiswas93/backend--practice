@@ -19,11 +19,10 @@ export const createHotel = async (data: CreateHotelInput, ownerId: string) => {
     const slug = generateSlug(data.name);
     await ensureSlugIsAvailable(slug);
 
-    const createData: Prisma.HotelUncheckedCreateInput = {
+    const createData: Prisma.HotelCreateInput = {
         slug,
         name: data.name,
         ...(data.description !== undefined && { description: data.description }),
-        ...(data.addressId !== undefined && { addressId: data.addressId }),
         ...(data.phone !== undefined && { phone: data.phone }),
         ...(data.email !== undefined && { email: data.email }),
         ...(data.locationLat !== undefined && { locationLat: data.locationLat }),
@@ -31,10 +30,11 @@ export const createHotel = async (data: CreateHotelInput, ownerId: string) => {
         ...(data.logoUrl !== undefined && { logoUrl: data.logoUrl }),
         ...(data.faviconUrl !== undefined && { faviconUrl: data.faviconUrl }),
         ...(data.templateId !== undefined && { templateId: data.templateId }),
-        ...(data.socialLinksId !== undefined && { socialLinksId: data.socialLinksId }),
-        ...(data.domainId !== undefined && { domainId: data.domainId }),
         ...(data.subscriptionId !== undefined && { subscriptionId: data.subscriptionId }),
-        ...(data.themeId !== undefined && { themeId: data.themeId }),
+        ...(data.address !== undefined && { address: { create: data.address } }),
+        ...(data.socialLinks !== undefined && { socialLinks: { create: data.socialLinks } }),
+        ...(data.domain !== undefined && { domain: { create: data.domain } }),
+        ...(data.theme !== undefined && { theme: { create: data.theme } }),
     };
 
     return prisma.$transaction(async (tx) => {
@@ -42,7 +42,7 @@ export const createHotel = async (data: CreateHotelInput, ownerId: string) => {
 
         await tx.user.update({
             where: { id: ownerId },
-            data: { role: 'HOTEL_OWNER' },
+            data: { role: 'HOTEL_ADMIN' },
         });
 
         const defaultRoles = [
@@ -51,12 +51,24 @@ export const createHotel = async (data: CreateHotelInput, ownerId: string) => {
                 perms: [...HOTEL_OWNER_PERMISSIONS],
             },
             {
-                name: 'MANAGER',
+                name: 'HOTEL_MANAGER',
                 perms: [...HOTEL_PERMISSIONS.RESERVATION, ...HOTEL_PERMISSIONS.ROOM, ...HOTEL_PERMISSIONS.STAFF, ...HOTEL_PERMISSIONS.REPORT],
             },
             {
-                name: 'RECEPTIONIST',
+                name: 'HOTEL_RECEPTIONIST',
                 perms: [...HOTEL_PERMISSIONS.RESERVATION, ...HOTEL_PERMISSIONS.GUEST, 'room:read'],
+            },
+            {
+                name: 'HOTEL_WAITER',
+                perms: [...HOTEL_PERMISSIONS.RESERVATION, 'room:read', 'guest:read'],
+            },
+            {
+                name: 'HOTEL_CASHIER',
+                perms: [...HOTEL_PERMISSIONS.REPORT, ...HOTEL_PERMISSIONS.RESERVATION, 'guest:read'],
+            },
+            {
+                name: 'VIEWER',
+                perms: [...HOTEL_PERMISSIONS.VIEWER],
             },
         ];
 
@@ -66,23 +78,32 @@ export const createHotel = async (data: CreateHotelInput, ownerId: string) => {
                 select: { id: true },
             });
 
-            const role = await tx.role.create({
+            await tx.role.create({
                 data: {
                     name: roleDef.name,
                     hotelId: hotel.id,
                     permissions: { connect: linkedPerms },
                 },
             });
+        }
 
-            if (roleDef.name === 'HOTEL_ADMIN') {
-                await tx.roleAssignment.create({
-                    data: {
-                        userId: ownerId,
-                        roleId: role.id,
-                        hotelId: hotel.id,
-                    },
-                });
-            }
+        await tx.roleAssignment.deleteMany({
+            where: { userId: ownerId, role: { name: 'VIEWER' } },
+        });
+
+        const adminRole = await tx.role.findFirst({
+            where: { name: 'HOTEL_ADMIN', hotelId: hotel.id },
+            select: { id: true },
+        });
+
+        if (adminRole) {
+            await tx.roleAssignment.create({
+                data: {
+                    userId: ownerId,
+                    roleId: adminRole.id,
+                    hotelId: hotel.id,
+                },
+            });
         }
 
         return hotel;
@@ -95,6 +116,7 @@ export const getHotels = async (query: HotelListQuery & { page?: number; limit?:
     const skip = (page - 1) * limit;
 
     const whereConditions: Prisma.HotelWhereInput = {
+        deletedAt: null,
         ...(query.search && {
             OR: [
                 { name: { contains: query.search, mode: 'insensitive' } },
@@ -127,8 +149,8 @@ export const getHotels = async (query: HotelListQuery & { page?: number; limit?:
 };
 
 export const getHotelBySlug = async (slug: string) => {
-    return prisma.hotel.findUnique({
-        where: { slug },
+    return prisma.hotel.findFirst({
+        where: { slug, deletedAt: null },
         include: {
             rooms: {
                 select: {
@@ -159,8 +181,8 @@ export const getHotelBySlug = async (slug: string) => {
 };
 
 export const getHotelById = async (hotelId: string) => {
-    return prisma.hotel.findUnique({
-        where: { id: hotelId },
+    return prisma.hotel.findFirst({
+        where: { id: hotelId, deletedAt: null },
         include: {
             rooms: {
                 select: {
@@ -185,8 +207,8 @@ export const getHotelById = async (hotelId: string) => {
 };
 
 export const updateHotel = async (hotelId: string, data: UpdateHotelInput) => {
-    const currentHotel = await prisma.hotel.findUnique({
-        where: { id: hotelId },
+    const currentHotel = await prisma.hotel.findFirst({
+        where: { id: hotelId, deletedAt: null },
     });
 
     if (!currentHotel) {
@@ -196,10 +218,9 @@ export const updateHotel = async (hotelId: string, data: UpdateHotelInput) => {
     const nextSlug = data.name ? generateSlug(data.name) : currentHotel.slug;
     await ensureSlugIsAvailable(nextSlug, hotelId);
 
-    const updateData: Prisma.HotelUncheckedUpdateInput = {
+    const updateData: Prisma.HotelUpdateInput = {
         ...(data.name && { name: data.name, slug: nextSlug }),
         ...(data.description !== undefined && { description: data.description }),
-        ...(data.addressId !== undefined && { addressId: data.addressId }),
         ...(data.phone !== undefined && { phone: data.phone }),
         ...(data.email !== undefined && { email: data.email }),
         ...(data.locationLat !== undefined && { locationLat: data.locationLat }),
@@ -207,10 +228,11 @@ export const updateHotel = async (hotelId: string, data: UpdateHotelInput) => {
         ...(data.logoUrl !== undefined && { logoUrl: data.logoUrl }),
         ...(data.faviconUrl !== undefined && { faviconUrl: data.faviconUrl }),
         ...(data.templateId !== undefined && { templateId: data.templateId }),
-        ...(data.socialLinksId !== undefined && { socialLinksId: data.socialLinksId }),
-        ...(data.domainId !== undefined && { domainId: data.domainId }),
         ...(data.subscriptionId !== undefined && { subscriptionId: data.subscriptionId }),
-        ...(data.themeId !== undefined && { themeId: data.themeId }),
+        ...(data.address !== undefined && { address: { upsert: { create: data.address, update: data.address } } }),
+        ...(data.socialLinks !== undefined && { socialLinks: { upsert: { create: data.socialLinks, update: data.socialLinks } } }),
+        ...(data.domain !== undefined && { domain: { upsert: { create: data.domain, update: data.domain } } }),
+        ...(data.theme !== undefined && { theme: { upsert: { create: data.theme, update: data.theme } } }),
     };
 
     return prisma.hotel.update({
@@ -220,12 +242,33 @@ export const updateHotel = async (hotelId: string, data: UpdateHotelInput) => {
 };
 
 export const deleteHotel = async (hotelId: string) => {
-    const hotel = await prisma.hotel.findUnique({
+    const hotel = await prisma.hotel.findFirst({
+        where: { id: hotelId, deletedAt: null },
+        select: { id: true },
+    });
+
+    if (!hotel) {
+        throw new Error('Hotel not found');
+    }
+
+    await prisma.hotel.update({
+        where: { id: hotelId },
+        data: {
+            deletedAt: new Date(),
+            status: 'INACTIVE',
+        },
+    });
+};
+
+export const hardDeleteHotel = async (hotelId: string) => {
+    const hotel = await prisma.hotel.findFirst({
         where: { id: hotelId },
         select: {
             id: true,
-            rooms: { select: { id: true } },
-            events: { select: { id: true } },
+            addressId: true,
+            socialLinksId: true,
+            domainId: true,
+            themeId: true,
         },
     });
 
@@ -233,18 +276,27 @@ export const deleteHotel = async (hotelId: string) => {
         throw new Error('Hotel not found');
     }
 
-    if (hotel.rooms.length > 0 || hotel.events.length > 0) {
-        throw new Error('Cannot delete hotel with associated rooms or events');
-    }
+    await prisma.$transaction(async (tx) => {
+        if (hotel.addressId) {
+            await tx.address.delete({ where: { id: hotel.addressId } });
+        }
+        if (hotel.socialLinksId) {
+            await tx.socialLink.delete({ where: { id: hotel.socialLinksId } });
+        }
+        if (hotel.domainId) {
+            await tx.domain.delete({ where: { id: hotel.domainId } });
+        }
+        if (hotel.themeId) {
+            await tx.theme.delete({ where: { id: hotel.themeId } });
+        }
 
-    await prisma.hotel.delete({
-        where: { id: hotelId },
+        await tx.hotel.delete({ where: { id: hotelId } });
     });
 };
 
 export const publishHotel = async (hotelId: string) => {
-    const hotel = await prisma.hotel.findUnique({
-        where: { id: hotelId },
+    const hotel = await prisma.hotel.findFirst({
+        where: { id: hotelId, deletedAt: null },
     });
 
     if (!hotel) {
@@ -255,8 +307,8 @@ export const publishHotel = async (hotelId: string) => {
 };
 
 export const unpublishHotel = async (hotelId: string) => {
-    const hotel = await prisma.hotel.findUnique({
-        where: { id: hotelId },
+    const hotel = await prisma.hotel.findFirst({
+        where: { id: hotelId, deletedAt: null },
     });
 
     if (!hotel) {
@@ -273,6 +325,7 @@ export const hotelService = {
     getHotelById,
     updateHotel,
     deleteHotel,
+    hardDeleteHotel,
     publishHotel,
     unpublishHotel,
 };

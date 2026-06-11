@@ -1,18 +1,45 @@
+export interface AddressInput {
+    street: string;
+    city: string;
+    state?: string;
+    postalCode?: string;
+    country: string;
+}
+
+export interface SocialLinksInput {
+    facebook?: string;
+    instagram?: string;
+    twitter?: string;
+    linkedin?: string;
+    youtube?: string;
+}
+
+export interface DomainInput {
+    domainName: string;
+    isVerified?: boolean;
+}
+
+export interface ThemeInput {
+    primaryColor: string;
+    secondaryColor: string;
+    fontFamily: string;
+}
+
 export interface CreateHotelInput {
     name: string;
     description?: string;
-    addressId?: string;
+    address?: AddressInput;
     phone?: string;
     email?: string;
     locationLat?: number;
     locationLng?: number;
     logoUrl?: string;
     faviconUrl?: string;
+    socialLinks?: SocialLinksInput;
+    domain?: DomainInput;
+    theme?: ThemeInput;
     templateId?: string;
-    socialLinksId?: string;
-    domainId?: string;
     subscriptionId?: string;
-    themeId?: string;
 }
 
 export type UpdateHotelInput = Partial<CreateHotelInput>;

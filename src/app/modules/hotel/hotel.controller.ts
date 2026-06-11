@@ -90,6 +90,14 @@ export const deleteHotel = asyncHandler(async (req: Request, res: Response) => {
     });
 });
 
+export const hardDeleteHotel = asyncHandler(async (req: Request, res: Response) => {
+    await hotelService.hardDeleteHotel(req.params.id as string);
+
+    return successResponse(res, {
+        message: 'Hotel permanently deleted successfully',
+    });
+});
+
 export const publishHotel = asyncHandler(async (req: Request, res: Response) => {
     const hotel = await hotelService.publishHotel(req.params.id as string);
 
