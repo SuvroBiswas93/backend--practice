@@ -9,9 +9,9 @@ const router: Router = express.Router();
 
 router.use(requireHotelScope);
 
-router.get('/', requirePermission('event-hall-event-type:read'), validateRequest({ query: eventHallEventTypeListQuerySchema }), getEventHallEventTypes);
-router.get('/:hallId/:typeId', requirePermission('event-hall-event-type:read'), validateRequest({ params: eventHallEventTypeIdSchema }), getEventHallEventType);
-router.post('/', requirePermission('event-hall-event-type:create'), validateRequest(createEventHallEventTypeSchema), createEventHallEventType);
-router.delete('/:hallId/:typeId', requirePermission('event-hall-event-type:delete'), validateRequest({ params: eventHallEventTypeIdSchema }), deleteEventHallEventType);
+router.get('/', requirePermission('event:read'), validateRequest({ query: eventHallEventTypeListQuerySchema }), getEventHallEventTypes);
+router.get('/:hallId/:typeId', requirePermission('event:read'), validateRequest({ params: eventHallEventTypeIdSchema }), getEventHallEventType);
+router.post('/', requirePermission('event:create'), validateRequest(createEventHallEventTypeSchema), createEventHallEventType);
+router.delete('/:hallId/:typeId', requirePermission('event:delete'), validateRequest({ params: eventHallEventTypeIdSchema }), deleteEventHallEventType);
 
 export default router;

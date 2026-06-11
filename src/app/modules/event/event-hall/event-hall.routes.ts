@@ -17,17 +17,17 @@ const router: Router = express.Router();
 
 router.use(requireHotelScope);
 
-router.post('/', requirePermission('event-hall:create'), validateRequest(createEventHallSchema), createEventHall);
-router.get('/', requirePermission('event-hall:read'), validateRequest({ query: eventHallListQuerySchema }), getEventHalls);
+router.post('/', requirePermission('event:create'), validateRequest(createEventHallSchema), createEventHall);
+router.get('/', requirePermission('event:read'), validateRequest({ query: eventHallListQuerySchema }), getEventHalls);
 router.get(
     '/:id/availability',
-    requirePermission('event-hall:read'),
+    requirePermission('event:read'),
     validateRequest({ params: eventHallIdSchema, query: eventHallAvailabilityQuerySchema }),
     getEventHallAvailability,
 );
-router.get('/:slug', requirePermission('event-hall:read'), validateRequest({ params: eventHallSlugSchema, query: eventHallSlugQuerySchema }), getEventHallBySlug);
-router.get('/:id', requirePermission('event-hall:read'), validateRequest({ params: eventHallIdSchema }), getEventHallById);
-router.patch('/:id', requirePermission('event-hall:update'), validateRequest({ params: eventHallIdSchema, body: updateEventHallSchema }), updateEventHall);
-router.delete('/:id', requirePermission('event-hall:delete'), validateRequest({ params: eventHallIdSchema }), deleteEventHall);
+router.get('/:slug', requirePermission('event:read'), validateRequest({ params: eventHallSlugSchema, query: eventHallSlugQuerySchema }), getEventHallBySlug);
+router.get('/:id', requirePermission('event:read'), validateRequest({ params: eventHallIdSchema }), getEventHallById);
+router.patch('/:id', requirePermission('event:update'), validateRequest({ params: eventHallIdSchema, body: updateEventHallSchema }), updateEventHall);
+router.delete('/:id', requirePermission('event:delete'), validateRequest({ params: eventHallIdSchema }), deleteEventHall);
 
 export default router;

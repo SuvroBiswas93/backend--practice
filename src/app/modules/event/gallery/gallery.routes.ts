@@ -9,10 +9,10 @@ const router: Router = express.Router();
 
 router.use(requireHotelScope);
 
-router.get('/', requirePermission('event-gallery:read'), validateRequest({ query: galleryListQuerySchema }), getGalleries);
-router.get('/:id', requirePermission('event-gallery:read'), validateRequest({ params: galleryIdSchema }), getGalleryById);
-router.post('/', requirePermission('event-gallery:create'), validateRequest(createGallerySchema), createGallery);
-router.patch('/:id', requirePermission('event-gallery:update'), validateRequest({ params: galleryIdSchema, body: updateGallerySchema }), updateGallery);
-router.delete('/:id', requirePermission('event-gallery:delete'), validateRequest({ params: galleryIdSchema }), deleteGallery);
+router.get('/', requirePermission('event:read'), validateRequest({ query: galleryListQuerySchema }), getGalleries);
+router.get('/:id', requirePermission('event:read'), validateRequest({ params: galleryIdSchema }), getGalleryById);
+router.post('/', requirePermission('event:create'), validateRequest(createGallerySchema), createGallery);
+router.patch('/:id', requirePermission('event:update'), validateRequest({ params: galleryIdSchema, body: updateGallerySchema }), updateGallery);
+router.delete('/:id', requirePermission('event:delete'), validateRequest({ params: galleryIdSchema }), deleteGallery);
 
 export default router;
