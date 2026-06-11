@@ -3,8 +3,8 @@ import express, { type Router } from 'express';
 import {
     createEventHallAvailability,
     deleteEventHallAvailability,
-    getEventHallAvailabilityById,
     getEventHallAvailabilities,
+    getEventHallAvailabilityById,
     updateEventHallAvailability,
 } from './event-hall-availability.controller';
 import {
@@ -13,12 +13,10 @@ import {
     eventHallAvailabilityListQuerySchema,
     updateEventHallAvailabilitySchema,
 } from './event-hall-availability.validation';
-import { requireHotelScope } from '../../../middleware/hotelScope.middleware';
+
 import { requirePermission } from '@/app/middleware';
 
 const router: Router = express.Router();
-
-router.use(requireHotelScope);
 
 router.get('/', requirePermission('event:read'), validateRequest({ query: eventHallAvailabilityListQuerySchema }), getEventHallAvailabilities);
 router.get('/:id', requirePermission('event:read'), validateRequest({ params: eventHallAvailabilityIdSchema }), getEventHallAvailabilityById);

@@ -1,6 +1,6 @@
-import express, { type Router } from 'express';
-import { createEventHall, deleteEventHall, getEventHallAvailability, getEventHallBySlug, getEventHalls, getEventHallById, updateEventHall } from './event-hall.controller';
 import { validateRequest } from '@/app/middleware/zodValidation';
+import express, { type Router } from 'express';
+import { createEventHall, deleteEventHall, getEventHallAvailability, getEventHallById, getEventHallBySlug, getEventHalls, updateEventHall } from './event-hall.controller';
 import {
     createEventHallSchema,
     eventHallAvailabilityQuerySchema,
@@ -10,21 +10,14 @@ import {
     eventHallSlugSchema,
     updateEventHallSchema,
 } from './event-hall.validation';
-import { requireHotelScope } from '../../../middleware/hotelScope.middleware';
+
 import { requirePermission } from '@/app/middleware';
 
 const router: Router = express.Router();
 
-router.use(requireHotelScope);
-
 router.post('/', requirePermission('event:create'), validateRequest(createEventHallSchema), createEventHall);
 router.get('/', requirePermission('event:read'), validateRequest({ query: eventHallListQuerySchema }), getEventHalls);
-router.get(
-    '/:id/availability',
-    requirePermission('event:read'),
-    validateRequest({ params: eventHallIdSchema, query: eventHallAvailabilityQuerySchema }),
-    getEventHallAvailability,
-);
+router.get('/:id/availability', requirePermission('event:read'), validateRequest({ params: eventHallIdSchema, query: eventHallAvailabilityQuerySchema }), getEventHallAvailability);
 router.get('/:slug', requirePermission('event:read'), validateRequest({ params: eventHallSlugSchema, query: eventHallSlugQuerySchema }), getEventHallBySlug);
 router.get('/:id', requirePermission('event:read'), validateRequest({ params: eventHallIdSchema }), getEventHallById);
 router.patch('/:id', requirePermission('event:update'), validateRequest({ params: eventHallIdSchema, body: updateEventHallSchema }), updateEventHall);

@@ -1,3 +1,4 @@
+import { validateRequest } from '@/app/middleware/zodValidation';
 import express, { type Router } from 'express';
 import {
     cancelEventBooking,
@@ -8,14 +9,11 @@ import {
     getUserEventBookings,
     updateEventBookingPaymentStatus,
 } from './event-booking.controller';
-import { validateRequest } from '@/app/middleware/zodValidation';
 import { createEventBookingSchema, eventBookingIdSchema, eventBookingListQuerySchema, updateEventBookingSchema } from './event-booking.validation';
-import { requireHotelScope } from '../../../middleware/hotelScope.middleware';
+
 import { requirePermission } from '@/app/middleware';
 
 const router: Router = express.Router();
-
-router.use(requireHotelScope);
 
 router.post('/', requirePermission('event:create'), validateRequest(createEventBookingSchema), createEventBooking);
 router.get('/me', requirePermission('event:read'), getUserEventBookings);
