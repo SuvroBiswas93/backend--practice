@@ -1,12 +1,10 @@
 import { prisma } from '@db';
 import { BookingStatus, PaymentStatus } from '../../src/generated/prisma/enums';
 
-export const seedEventBooking = async () => {
+export const seedEventBooking = async (hotels: any[]) => {
     console.log('  └─ Seeding Event Bookings...');
 
-    const users = await prisma.user.findMany({
-        take: 3,
-    });
+    const users = await prisma.user.findMany();
 
     if (users.length === 0) {
         console.log('  ⚠️  No users found. Skipping event booking seed.');
@@ -14,7 +12,7 @@ export const seedEventBooking = async () => {
     }
 
     const events = await prisma.event.findMany({
-        take: 3,
+        where: { hotelId: { in: hotels.map((h) => h.id) } },
     });
 
     if (events.length === 0) {
@@ -47,33 +45,33 @@ export const seedEventBooking = async () => {
         },
         {
             userId: users[2]!.id,
-            eventId: events[1]!.id,
-            hotelId: events[1]!.hotelId,
+            eventId: events[Math.min(1, events.length - 1)]!.id,
+            hotelId: events[Math.min(1, events.length - 1)]!.hotelId,
             seats: 1,
-            unitPrice: Number(events[1]!.ticketPrice ?? 50),
-            totalPrice: Number(events[1]!.ticketPrice ?? 50) * 1,
+            unitPrice: Number(events[Math.min(1, events.length - 1)]!.ticketPrice ?? 50),
+            totalPrice: Number(events[Math.min(1, events.length - 1)]!.ticketPrice ?? 50) * 1,
             paymentStatus: PaymentStatus.PAID,
             bookingStatus: BookingStatus.CONFIRMED,
             paymentRef: 'TXN-EVT-002',
         },
         {
             userId: users[0]!.id,
-            eventId: events[2]!.id,
-            hotelId: events[2]!.hotelId,
+            eventId: events[Math.min(2, events.length - 1)]!.id,
+            hotelId: events[Math.min(2, events.length - 1)]!.hotelId,
             seats: 4,
-            unitPrice: Number(events[2]!.ticketPrice ?? 50),
-            totalPrice: Number(events[2]!.ticketPrice ?? 50) * 4,
+            unitPrice: Number(events[Math.min(2, events.length - 1)]!.ticketPrice ?? 50),
+            totalPrice: Number(events[Math.min(2, events.length - 1)]!.ticketPrice ?? 50) * 4,
             paymentStatus: PaymentStatus.PAID,
             bookingStatus: BookingStatus.CONFIRMED,
             paymentRef: 'TXN-EVT-003',
         },
         {
             userId: users[1]!.id,
-            eventId: events[2]!.id,
-            hotelId: events[2]!.hotelId,
+            eventId: events[Math.min(2, events.length - 1)]!.id,
+            hotelId: events[Math.min(2, events.length - 1)]!.hotelId,
             seats: 2,
-            unitPrice: Number(events[2]!.ticketPrice ?? 50),
-            totalPrice: Number(events[2]!.ticketPrice ?? 50) * 2,
+            unitPrice: Number(events[Math.min(2, events.length - 1)]!.ticketPrice ?? 50),
+            totalPrice: Number(events[Math.min(2, events.length - 1)]!.ticketPrice ?? 50) * 2,
             paymentStatus: PaymentStatus.REFUNDED,
             bookingStatus: BookingStatus.CANCELLED,
             paymentRef: null,

@@ -13,13 +13,8 @@ const currencyConfigs = [
     { currencyType: 'BDT', currency: 'Bangladeshi Taka' },
 ];
 
-export const seedCurrencies = async () => {
+export const seedCurrencies = async (hotels: any[]) => {
     console.log('  └─ Seeding Currencies...');
-
-    const hotels = await prisma.hotel.findMany({
-        take: 10,
-        select: { id: true },
-    });
 
     if (hotels.length === 0) {
         console.log('  ⚠️  No hotels found. Skipping currency seed.');

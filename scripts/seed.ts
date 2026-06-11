@@ -36,7 +36,7 @@ const main = async () => {
 
     // ── 4. Hotels ──
     console.log('📦 Step 4: Seeding hotels');
-    const hotels = await seedHotels(5);
+    const hotels = await seedHotels(3);
     console.log('');
 
     // ── 5. Hotel-specific seeds ──
@@ -51,33 +51,35 @@ const main = async () => {
 
     // ── 7. Users ──
     console.log('📦 Step 7: Seeding users');
-    const { owner, admin, staffUsers } = await seedUsers();
+    const { owners, admin, staffUsers } = await seedUsers();
 
-    const firstHotel = hotels[0]!;
+    // Assign each owner to their respective hotel
+    for (let i = 0; i < owners.length; i++) {
+        await seedStaffAssignments(owners[i]!.id, hotels[i]!.id, UserRole.HOTEL_OWNER);
+    }
 
-    // Assign owner to first hotel
-    await seedStaffAssignments(owner.id, firstHotel.id, UserRole.HOTEL_OWNER);
+    // Assign admin to all hotels
+    for (const hotel of hotels) {
+        await seedStaffAssignments(admin.id, hotel.id, UserRole.HOTEL_ADMIN);
+    }
 
-    // Assign admin to first hotel
-    await seedStaffAssignments(admin.id, firstHotel.id, UserRole.HOTEL_ADMIN);
-
-    // Assign staff to the first hotel
-    await staffRelatedModule({ firstHotel, staffUsers });
+    // Assign staff to all hotels
+    await staffRelatedModule({ hotels, staffUsers });
     console.log('');
 
     // ── 8. Currencies ──
     console.log('📦 Step 8: Seeding currencies');
-    await seedCurrencies();
+    await seedCurrencies(hotels);
     console.log('');
 
     // ── 9. Reservations (guests, coupons, payments, reservations) ──
     console.log('📦 Step 9: Seeding reservations');
-    await seedReservations();
+    await seedReservations(hotels);
     console.log('');
 
     // ── 10. Event bookings ──
     console.log('📦 Step 10: Seeding event bookings');
-    await seedEventBooking();
+    await seedEventBooking(hotels);
     console.log('');
 
     console.log('✅ Seed completed successfully!');
