@@ -12,14 +12,14 @@ export const seedUsers = async () => {
     const hashedPassword = await bcrypt.hash(userPassword, 12);
 
     const owner = await prisma.user.upsert({
-        where: { email: 'event.owner@gmail.com' },
+        where: { email: 'Hotel.owner@gmail.com' },
         update: {
             firstName: faker.person.firstName(),
             lastName: faker.person.lastName(),
             avatarUrl: faker.image.avatar(),
         },
         create: {
-            email: 'event.owner@gmail.com',
+            email: 'Hotel.owner@gmail.com',
             firstName: faker.person.firstName(),
             lastName: faker.person.lastName(),
             password: hashedPassword,
