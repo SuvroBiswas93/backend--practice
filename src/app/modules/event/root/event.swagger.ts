@@ -249,6 +249,8 @@
  *   post:
  *     summary: Create an event
  *     tags: [Events]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -277,6 +279,8 @@
  *   get:
  *     summary: List events
  *     tags: [Events]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: hotelId
@@ -318,6 +322,8 @@
  *   get:
  *     summary: List live events
  *     tags: [Events]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Live events fetched successfully
@@ -328,6 +334,8 @@
  *   get:
  *     summary: Get event by slug
  *     tags: [Events]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: slug
@@ -346,6 +354,8 @@
  *   patch:
  *     summary: Update an event
  *     tags: [Events]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -365,6 +375,8 @@
  *   delete:
  *     summary: Delete an event
  *     tags: [Events]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -383,6 +395,8 @@
  *     summary: Approve an event
  *     description: Moves an event from PENDING_APPROVAL to APPROVED by EventStatus.name.
  *     tags: [Events]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Event approved successfully
@@ -394,6 +408,8 @@
  *     summary: Publish an event
  *     description: Moves an APPROVED or SCHEDULED event to SCHEDULED by EventStatus.name.
  *     tags: [Events]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Event published successfully
@@ -405,6 +421,8 @@
  *     summary: Archive an event
  *     description: Moves an event to ARCHIVED by EventStatus.name.
  *     tags: [Events]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Event archived successfully

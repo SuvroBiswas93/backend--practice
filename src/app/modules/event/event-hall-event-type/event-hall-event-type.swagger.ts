@@ -95,6 +95,8 @@
  *   post:
  *     summary: Create an event hall event type association
  *     tags: [Event Hall Event Types]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -119,6 +121,8 @@
  *   get:
  *     summary: List event hall event types
  *     tags: [Event Hall Event Types]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: hallId
@@ -148,6 +152,8 @@
  *   get:
  *     summary: Get event hall event type by composite key
  *     tags: [Event Hall Event Types]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: hallId
@@ -173,6 +179,8 @@
  *   delete:
  *     summary: Delete an event hall event type association
  *     tags: [Event Hall Event Types]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: hallId

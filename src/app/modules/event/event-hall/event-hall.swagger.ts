@@ -211,6 +211,8 @@
  *     summary: Create an event hall
  *     description: Creates a hotel event hall. The service verifies that the hotel exists, generates a slug from the hall name, and keeps the slug unique per hotel.
  *     tags: [Event Halls]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -234,6 +236,8 @@
  *     summary: List event halls
  *     description: Returns event halls filtered by hotel, availability status, or supported event type.
  *     tags: [Event Halls]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: hotelId
@@ -275,6 +279,8 @@
  *     summary: Check event hall availability
  *     description: Checks whether a hall is AVAILABLE and has no active overlapping APPROVED, SCHEDULED, or LIVE events in the requested date range.
  *     tags: [Event Halls]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -318,6 +324,8 @@
  *     summary: Get event hall by slug
  *     description: Returns an event hall by slug. Pass hotelId as a query parameter when multiple hotels may have the same hall slug.
  *     tags: [Event Halls]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: slug
@@ -359,6 +367,8 @@
  *   get:
  *     summary: Get event hall by id
  *     tags: [Event Halls]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -384,6 +394,8 @@
  *     summary: Update an event hall
  *     description: Updates an event hall by id. The service verifies hotel existence, slug uniqueness, and prevents reducing capacity below active assigned event capacity.
  *     tags: [Event Halls]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -415,6 +427,8 @@
  *     summary: Delete an event hall
  *     description: Deletes an event hall by id. Deletion is blocked when APPROVED, SCHEDULED, or LIVE events are assigned to the hall.
  *     tags: [Event Halls]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

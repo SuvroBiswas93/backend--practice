@@ -5,8 +5,8 @@ import currencyRouter from './currency/currency.routes';
 
 const route: express.Router = express.Router();
 
-route.use('/', reservationRootRouter);
-route.use('/services', reservationServiceRouter);
 route.use('/currencies', currencyRouter);
+route.use('/services', reservationServiceRouter);
+route.use('/', reservationRootRouter);
 
 export default route;

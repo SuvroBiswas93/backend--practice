@@ -530,6 +530,408 @@
             "description": "Room management — CRUD and status toggle."
         },
         {
+            "name": "Reservations",
+            "item": [
+                {
+                    "name": "root",
+                    "item": [
+                        {
+                            "name": "List Reservations",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/reservations?page=1&limit=10&search=&status=",
+                                    "host": ["{{base_url}}"],
+                                    "path": ["api", "v1", "reservations"],
+                                    "query": [
+                                        {
+                                            "key": "page",
+                                            "value": "1",
+                                            "description": "Page number"
+                                        },
+                                        {
+                                            "key": "limit",
+                                            "value": "10",
+                                            "description": "Items per page"
+                                        },
+                                        {
+                                            "key": "search",
+                                            "value": "",
+                                            "description": "Search term"
+                                        },
+                                        {
+                                            "key": "status",
+                                            "value": "",
+                                            "description": "Filter by status"
+                                        }
+                                    ]
+                                },
+                                "description": "List reservations with pagination and filters."
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Get Reservation by ID",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/reservations/:id",
+                                    "host": ["{{base_url}}"],
+                                    "path": ["api", "v1", "reservations", ":id"],
+                                    "variable": [
+                                        {
+                                            "key": "id",
+                                            "value": "",
+                                            "description": "Reservation UUID"
+                                        }
+                                    ]
+                                },
+                                "description": "Get a single reservation by its ID."
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Update Reservation",
+                            "request": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"status\": \"CONFIRMED\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/reservations/:id",
+                                    "host": ["{{base_url}}"],
+                                    "path": ["api", "v1", "reservations", ":id"],
+                                    "variable": [
+                                        {
+                                            "key": "id",
+                                            "value": "",
+                                            "description": "Reservation UUID"
+                                        }
+                                    ]
+                                },
+                                "description": "Update reservation fields."
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Update Reservation Status",
+                            "request": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"status\": \"CHECKED_IN\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/reservations/:id/status",
+                                    "host": ["{{base_url}}"],
+                                    "path": ["api", "v1", "reservations", ":id", "status"],
+                                    "variable": [
+                                        {
+                                            "key": "id",
+                                            "value": "",
+                                            "description": "Reservation UUID"
+                                        }
+                                    ]
+                                },
+                                "description": "Change booking status."
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Delete Reservation",
+                            "request": {
+                                "method": "DELETE",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/reservations/:id",
+                                    "host": ["{{base_url}}"],
+                                    "path": ["api", "v1", "reservations", ":id"],
+                                    "variable": [
+                                        {
+                                            "key": "id",
+                                            "value": "",
+                                            "description": "Reservation UUID"
+                                        }
+                                    ]
+                                },
+                                "description": "Soft delete a reservation."
+                            },
+                            "response": []
+                        }
+                    ],
+                    "description": "Direct reservation endpoints."
+                },
+                {
+                    "name": "reservation-service",
+                    "item": [
+                        {
+                            "name": "List Reservation Services",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/reservations/services",
+                                    "host": ["{{base_url}}"],
+                                    "path": ["api", "v1", "reservations", "services"]
+                                },
+                                "description": "List reservation services."
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Get Reservation Service by ID",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/reservations/services/:id",
+                                    "host": ["{{base_url}}"],
+                                    "path": ["api", "v1", "reservations", "services", ":id"],
+                                    "variable": [
+                                        {
+                                            "key": "id",
+                                            "value": "",
+                                            "description": "Service UUID"
+                                        }
+                                    ]
+                                },
+                                "description": "Get a single reservation service by ID."
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Create Reservation Service",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"name\": \"Breakfast Perk\",\n  \"description\": \"Daily breakfast included\",\n  \"price\": 15.0,\n  \"hotelId\": \"{{hotelId}}\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/reservations/services",
+                                    "host": ["{{base_url}}"],
+                                    "path": ["api", "v1", "reservations", "services"]
+                                },
+                                "description": "Create a new reservation service."
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Update Reservation Service",
+                            "request": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"price\": 20.0\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/reservations/services/:id",
+                                    "host": ["{{base_url}}"],
+                                    "path": ["api", "v1", "reservations", "services", ":id"],
+                                    "variable": [
+                                        {
+                                            "key": "id",
+                                            "value": "",
+                                            "description": "Service UUID"
+                                        }
+                                    ]
+                                },
+                                "description": "Update reservation service fields."
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Delete Reservation Service",
+                            "request": {
+                                "method": "DELETE",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/reservations/services/:id",
+                                    "host": ["{{base_url}}"],
+                                    "path": ["api", "v1", "reservations", "services", ":id"],
+                                    "variable": [
+                                        {
+                                            "key": "id",
+                                            "value": "",
+                                            "description": "Service UUID"
+                                        }
+                                    ]
+                                },
+                                "description": "Delete a reservation service."
+                            },
+                            "response": []
+                        }
+                    ],
+                    "description": "Add-on services for reservations."
+                },
+                {
+                    "name": "currency",
+                    "item": [
+                        {
+                            "name": "List Currencies",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/reservations/currencies?page=1&limit=10&search=&hotelId={{hotelId}}",
+                                    "host": ["{{base_url}}"],
+                                    "path": ["api", "v1", "reservations", "currencies"],
+                                    "query": [
+                                        {
+                                            "key": "page",
+                                            "value": "1",
+                                            "description": "Page number"
+                                        },
+                                        {
+                                            "key": "limit",
+                                            "value": "10",
+                                            "description": "Items per page"
+                                        },
+                                        {
+                                            "key": "search",
+                                            "value": "",
+                                            "description": "Search term"
+                                        },
+                                        {
+                                            "key": "hotelId",
+                                            "value": "{{hotelId}}",
+                                            "description": "Filter by hotel UUID"
+                                        }
+                                    ]
+                                },
+                                "description": "List currencies."
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Get Currency by ID",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/reservations/currencies/:id",
+                                    "host": ["{{base_url}}"],
+                                    "path": ["api", "v1", "reservations", "currencies", ":id"],
+                                    "variable": [
+                                        {
+                                            "key": "id",
+                                            "value": "",
+                                            "description": "Currency UUID"
+                                        }
+                                    ]
+                                },
+                                "description": "Get a single currency by ID."
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Create Currency",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"code\": \"USD\",\n  \"name\": \"United States Dollar\",\n  \"symbol\": \"$\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/reservations/currencies",
+                                    "host": ["{{base_url}}"],
+                                    "path": ["api", "v1", "reservations", "currencies"]
+                                },
+                                "description": "Create a new currency."
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Update Currency",
+                            "request": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"name\": \"US Dollar\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/reservations/currencies/:id",
+                                    "host": ["{{base_url}}"],
+                                    "path": ["api", "v1", "reservations", "currencies", ":id"],
+                                    "variable": [
+                                        {
+                                            "key": "id",
+                                            "value": "",
+                                            "description": "Currency UUID"
+                                        }
+                                    ]
+                                },
+                                "description": "Update currency fields."
+                            },
+                            "response": []
+                        },
+                        {
+                            "name": "Delete Currency",
+                            "request": {
+                                "method": "DELETE",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{base_url}}/api/v1/reservations/currencies/:id",
+                                    "host": ["{{base_url}}"],
+                                    "path": ["api", "v1", "reservations", "currencies", ":id"],
+                                    "variable": [
+                                        {
+                                            "key": "id",
+                                            "value": "",
+                                            "description": "Currency UUID"
+                                        }
+                                    ]
+                                },
+                                "description": "Delete a currency."
+                            },
+                            "response": []
+                        }
+                    ],
+                    "description": "Manage multi-currency support."
+                }
+            ],
+            "description": "Reservation management — CRUD for reservations, services, and currencies."
+        },
+        {
             "name": "Events",
             "item": [
                 {
@@ -1384,79 +1786,16 @@
             "name": "Reservations",
             "item": [
                 {
-                    "name": "Create Reservation",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"checkIn\": \"2026-08-01\",\n  \"checkOut\": \"2026-08-05\",\n  \"guestName\": \"John Doe\",\n  \"guestEmail\": \"john@example.com\",\n  \"guestPhone\": \"+1234567890\",\n  \"adults\": 2,\n  \"children\": 0\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/hotels/:hotelId/reservations",
-                            "host": ["{{base_url}}"],
-                            "path": ["api", "v1", "hotels", ":hotelId", "reservations"],
-                            "variable": [
-                                {
-                                    "key": "hotelId",
-                                    "value": "{{hotelId}}",
-                                    "description": "Hotel UUID"
-                                }
-                            ]
-                        },
-                        "description": "Create a new reservation (public or staff). Rate limited: 10 per 10 min."
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Get Reservation by Reference",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/hotels/:hotelId/reservations/ref/:bookingReference",
-                            "host": ["{{base_url}}"],
-                            "path": ["api", "v1", "hotels", ":hotelId", "reservations", "ref", ":bookingReference"],
-                            "variable": [
-                                {
-                                    "key": "hotelId",
-                                    "value": "{{hotelId}}",
-                                    "description": "Hotel UUID"
-                                },
-                                {
-                                    "key": "bookingReference",
-                                    "value": "{{bookingRef}}",
-                                    "description": "Booking reference code"
-                                }
-                            ]
-                        },
-                        "description": "Public lookup of a reservation by booking reference."
-                    },
-                    "response": []
-                },
-                {
                     "name": "List Reservations",
                     "request": {
                         "method": "GET",
                         "header": [],
                         "url": {
-                            "raw": "{{base_url}}/api/v1/hotels/:hotelId/reservations",
+                            "raw": "{{base_url}}/api/v1/reservations",
                             "host": ["{{base_url}}"],
-                            "path": ["api", "v1", "hotels", ":hotelId", "reservations"],
-                            "variable": [
-                                {
-                                    "key": "hotelId",
-                                    "value": "{{hotelId}}",
-                                    "description": "Hotel UUID"
-                                }
-                            ]
+                            "path": ["api", "v1", "reservations"]
                         },
-                        "description": "List all reservations (staff dashboard)."
+                        "description": "GET /reservations → list with pagination + filters"
                     },
                     "response": []
                 },
@@ -1466,15 +1805,10 @@
                         "method": "GET",
                         "header": [],
                         "url": {
-                            "raw": "{{base_url}}/api/v1/hotels/:hotelId/reservations/:id",
+                            "raw": "{{base_url}}/api/v1/reservations/:id",
                             "host": ["{{base_url}}"],
-                            "path": ["api", "v1", "hotels", ":hotelId", "reservations", ":id"],
+                            "path": ["api", "v1", "reservations", ":id"],
                             "variable": [
-                                {
-                                    "key": "hotelId",
-                                    "value": "{{hotelId}}",
-                                    "description": "Hotel UUID"
-                                },
                                 {
                                     "key": "id",
                                     "value": "",
@@ -1482,7 +1816,7 @@
                                 }
                             ]
                         },
-                        "description": "Get full reservation details (staff)."
+                        "description": "GET /reservations/:id → single reservation with full details"
                     },
                     "response": []
                 },
@@ -1501,15 +1835,10 @@
                             "raw": "{\n  \"notes\": \"Guest requested extra pillows\",\n  \"services\": [\"BREAKFAST\", \"AIRPORT_PICKUP\"]\n}"
                         },
                         "url": {
-                            "raw": "{{base_url}}/api/v1/hotels/:hotelId/reservations/:id",
+                            "raw": "{{base_url}}/api/v1/reservations/:id",
                             "host": ["{{base_url}}"],
-                            "path": ["api", "v1", "hotels", ":hotelId", "reservations", ":id"],
+                            "path": ["api", "v1", "reservations", ":id"],
                             "variable": [
-                                {
-                                    "key": "hotelId",
-                                    "value": "{{hotelId}}",
-                                    "description": "Hotel UUID"
-                                },
                                 {
                                     "key": "id",
                                     "value": "",
@@ -1517,12 +1846,12 @@
                                 }
                             ]
                         },
-                        "description": "Update reservation notes/services (staff)."
+                        "description": "PATCH /reservations/:id → update reservation fields"
                     },
                     "response": []
                 },
                 {
-                    "name": "Cancel Reservation",
+                    "name": "Update Reservation Status",
                     "request": {
                         "method": "PATCH",
                         "header": [
@@ -1533,18 +1862,13 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n  \"reason\": \"Guest changed plans\",\n  \"cancelledBy\": \"STAFF\"\n}"
+                            "raw": "{\n  \"status\": \"CONFIRMED\"\n}"
                         },
                         "url": {
-                            "raw": "{{base_url}}/api/v1/hotels/:hotelId/reservations/:id/cancel",
+                            "raw": "{{base_url}}/api/v1/reservations/:id/status",
                             "host": ["{{base_url}}"],
-                            "path": ["api", "v1", "hotels", ":hotelId", "reservations", ":id", "cancel"],
+                            "path": ["api", "v1", "reservations", ":id", "status"],
                             "variable": [
-                                {
-                                    "key": "hotelId",
-                                    "value": "{{hotelId}}",
-                                    "description": "Hotel UUID"
-                                },
                                 {
                                     "key": "id",
                                     "value": "",
@@ -1552,34 +1876,20 @@
                                 }
                             ]
                         },
-                        "description": "Cancel a reservation (staff or guest)."
+                        "description": "PATCH /reservations/:id/status → change booking status (confirm, check-in, cancel …)"
                     },
                     "response": []
                 },
                 {
-                    "name": "Check In",
+                    "name": "Delete Reservation",
                     "request": {
-                        "method": "PATCH",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"idVerified\": true,\n  \"notes\": \"Guest arrived at 2 PM\"\n}"
-                        },
+                        "method": "DELETE",
+                        "header": [],
                         "url": {
-                            "raw": "{{base_url}}/api/v1/hotels/:hotelId/reservations/:id/check-in",
+                            "raw": "{{base_url}}/api/v1/reservations/:id",
                             "host": ["{{base_url}}"],
-                            "path": ["api", "v1", "hotels", ":hotelId", "reservations", ":id", "check-in"],
+                            "path": ["api", "v1", "reservations", ":id"],
                             "variable": [
-                                {
-                                    "key": "hotelId",
-                                    "value": "{{hotelId}}",
-                                    "description": "Hotel UUID"
-                                },
                                 {
                                     "key": "id",
                                     "value": "",
@@ -1587,47 +1897,12 @@
                                 }
                             ]
                         },
-                        "description": "Physical check-in (receptionist+)."
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Check Out",
-                    "request": {
-                        "method": "PATCH",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"finalBill\": 750.00,\n  \"paymentMethod\": \"CARD\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/hotels/:hotelId/reservations/:id/check-out",
-                            "host": ["{{base_url}}"],
-                            "path": ["api", "v1", "hotels", ":hotelId", "reservations", ":id", "check-out"],
-                            "variable": [
-                                {
-                                    "key": "hotelId",
-                                    "value": "{{hotelId}}",
-                                    "description": "Hotel UUID"
-                                },
-                                {
-                                    "key": "id",
-                                    "value": "",
-                                    "description": "Reservation UUID"
-                                }
-                            ]
-                        },
-                        "description": "Physical check-out (receptionist+)."
+                        "description": "DELETE /reservations/:id → soft delete"
                     },
                     "response": []
                 }
             ],
-            "description": "Room reservations — create, lookup, manage check-in/out and cancellations.\n\nBase: `/hotels/:hotelId/reservations`"
+            "description": "Reservation Root — routes mounted at /reservations (root module)"
         },
         {
             "name": "Roles",
@@ -2717,6 +2992,18 @@
         },
         {
             "key": "restaurantOutletId",
+            "value": ""
+        },
+        {
+            "key": "reservationId",
+            "value": ""
+        },
+        {
+            "key": "reservationServiceId",
+            "value": ""
+        },
+        {
+            "key": "currencyId",
             "value": ""
         }
     ]

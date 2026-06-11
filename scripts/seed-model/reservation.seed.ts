@@ -217,8 +217,7 @@ export const seedReservations = async () => {
                 data: {
                     roomId: config.roomId,
                     guestId: config.guestId,
-                    childrenId: 'pending', // plain string, not a FK — will update after
-                    currencyId: 'pending', // plain string, not a FK — will update after
+                    // childrenId: 'pending',   // plain string, not a FK — will update after
                     guestCount: config.guestCount,
                     discountAmount: config.discountAmount,
                     specialRequests: config.specialRequests,
@@ -230,7 +229,7 @@ export const seedReservations = async () => {
                     paymentType: config.paymentType,
                     cancelledAt: config.status === 'CANCELLED' ? config.cancelledAt : new Date('2024-01-01'),
                     cancellationReason: config.status === 'CANCELLED' ? config.cancellationReason : '',
-                    cancelledByUserId: config.status === 'CANCELLED' ? (config.cancelledByUserId ?? null) : undefined,
+                    cancelledByUserId: config.status === 'CANCELLED' ? (config.cancelledByUserId ?? null) : null,
                 },
             });
 

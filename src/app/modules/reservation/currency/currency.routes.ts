@@ -2,6 +2,7 @@ import { validateRequest } from '@/app/middleware/zodValidation';
 import express, { type Router } from 'express';
 import { createCurrency, deleteCurrency, getCurrencyById, getCurrencies, updateCurrency } from './currency.controller';
 import { createCurrencySchema, currencyIdSchema, currencyListQuerySchema, updateCurrencySchema } from './currency.validation';
+import { reservationIdParamsSchema } from '../../restaurant/reservation/reservation.validation';
 
 const router: Router = express.Router();
 

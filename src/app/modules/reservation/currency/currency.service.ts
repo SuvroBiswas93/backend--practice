@@ -65,21 +65,21 @@ export const createCurrency = async (data: CreateCurrencyInput) => {
     }
 
     // Check if currency already exists for this hotel (hotelId is unique)
-    const existingCurrency = await prisma.currency.findUnique({
-        where: { hotelId: data.hotelId } as any,
-    });
+    // const existingCurrency = await prisma.currency.findUnique({
+    //     where: { hotelId: data.hotelId } as any,
+    // });
 
-    if (existingCurrency) {
-        throw new Error('Currency already exists for this hotel');
-    }
+    // if (existingCurrency) {
+    //     throw new Error('Currency already exists for this hotel');
+    // }
 
     return prisma.currency.create({
         data: {
-            hotelId: data.hotelId,
+            hotelId: { connect: { id: data.hotelId } },
             currencyType: data.currencyType,
             currency: data.currency,
         } as Prisma.CurrencyUncheckedCreateInput,
-        include: currencyInclude,
+        // include: currencyInclude,
     });
 };
 

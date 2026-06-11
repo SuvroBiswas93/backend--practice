@@ -11,15 +11,12 @@ import {
 
 const activeConflictStatuses = ['APPROVED', 'SCHEDULED', 'LIVE'];
 
-const ensureHotelExists = async (hotelId: string) => {
-    const hotel = await prisma.hotel.findUnique({
-        where: { id: hotelId },
-        select: { id: true },
-    });
-
-    if (!hotel) {
-        throw new AppError(404, 'Hotel not found');
-    }
+const createSlug = (name: string): string => {
+    return name
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
 };
 
 const ensureSlugIsAvailable = async (hotelId: string, slug: string, excludeHallId?: string) => {
@@ -48,14 +45,25 @@ const ensureCapacityCanShrink = async (hallId: string, capacity: number) => {
     }
 };
 
-export const createEventHall = async (data: CreateEventHallInput) => {
-    await ensureHotelExists(data.hotelId);
+const assertHallBelongsToHotel = async (hallId: string, hotelId: string) => {
+    const hall = await prisma.eventHall.findFirst({
+        where: { id: hallId, hotelId },
+        select: { id: true },
+    });
 
-    const slug = generateSlug(data.name);
-    await ensureSlugIsAvailable(data.hotelId, slug);
+    if (!hall) {
+        throw new AppError(404, 'Event hall not found');
+    }
+
+    return hall;
+};
+
+export const createEventHall = async (hotelId: string, data: CreateEventHallInput) => {
+    const slug = createSlug(data.name);
+    await ensureSlugIsAvailable(hotelId, slug);
 
     const createData: Prisma.EventHallUncheckedCreateInput = {
-        hotelId: data.hotelId,
+        hotelId,
         name: data.name,
         slug,
         ...(data.location !== undefined && { location: data.location }),
@@ -65,22 +73,26 @@ export const createEventHall = async (data: CreateEventHallInput) => {
     return prisma.eventHall.create({ data: createData });
 };
 
-export const getEventHalls = async (query: EventHallListQuery) => {
+export const getEventHalls = async (hotelId: string, query: EventHallListQuery) => {
     return prisma.eventHall.findMany({
         where: {
-            ...(query.hotelId && { hotelId: query.hotelId }),
+            hotelId,
             ...(query.availabilityStatus && { availabilityStatus: query.availabilityStatus as any }),
             ...(query.supportedEventType && { supportedEventTypes: { has: query.supportedEventType as any } }),
         },
-        orderBy: [{ hotelId: 'asc' }, { name: 'asc' }],
+        include: {
+            hotel: true,
+            events: true,
+        },
+        orderBy: { name: 'asc' },
     });
 };
 
-export const getEventHallBySlug = async (slug: string, hotelId?: string) => {
+export const getEventHallBySlug = async (slug: string, hotelId: string) => {
     return prisma.eventHall.findFirst({
         where: {
             slug,
-            ...(hotelId && { hotelId }),
+            hotelId,
         },
         include: {
             hotel: true,
@@ -89,7 +101,9 @@ export const getEventHallBySlug = async (slug: string, hotelId?: string) => {
     });
 };
 
-export const getEventHallById = async (hallId: string) => {
+export const getEventHallById = async (hallId: string, hotelId: string) => {
+    await assertHallBelongsToHotel(hallId, hotelId);
+
     return prisma.eventHall.findUnique({
         where: { id: hallId },
         include: {
@@ -99,7 +113,9 @@ export const getEventHallById = async (hallId: string) => {
     });
 };
 
-export const updateEventHall = async (hallId: string, data: UpdateEventHallInput) => {
+export const updateEventHall = async (hallId: string, hotelId: string, data: UpdateEventHallInput) => {
+    await assertHallBelongsToHotel(hallId, hotelId);
+
     const currentHall = await prisma.eventHall.findUnique({
         where: { id: hallId },
     });
@@ -108,18 +124,15 @@ export const updateEventHall = async (hallId: string, data: UpdateEventHallInput
         throw new AppError(404, 'Event hall not found');
     }
 
-    const nextHotelId = data.hotelId ?? currentHall.hotelId;
-    const nextSlug = data.name ? generateSlug(data.name) : currentHall.slug;
+    const nextSlug = data.name ? createSlug(data.name) : currentHall.slug;
 
-    await ensureHotelExists(nextHotelId);
-    await ensureSlugIsAvailable(nextHotelId, nextSlug, hallId);
+    await ensureSlugIsAvailable(hotelId, nextSlug, hallId);
 
     if (data.capacity !== undefined) {
         await ensureCapacityCanShrink(hallId, data.capacity);
     }
 
     const updateData: Prisma.EventHallUncheckedUpdateInput = {
-        ...(data.hotelId && { hotelId: data.hotelId }),
         ...(data.name && { name: data.name, slug: nextSlug }),
         ...(data.location !== undefined && { location: data.location }),
         ...(data.capacity !== undefined && { capacity: data.capacity }),
@@ -131,10 +144,13 @@ export const updateEventHall = async (hallId: string, data: UpdateEventHallInput
     });
 };
 
-export const deleteEventHall = async (hallId: string) => {
+export const deleteEventHall = async (hallId: string, hotelId: string) => {
+    await assertHallBelongsToHotel(hallId, hotelId);
+
     const activeEvent = await prisma.event.findFirst({
         where: {
             hallId,
+            hotelId,
             status: { name: { in: activeConflictStatuses } },
         },
         select: { id: true },
@@ -149,7 +165,9 @@ export const deleteEventHall = async (hallId: string) => {
     });
 };
 
-export const getEventHallAvailability = async (hallId: string, query: EventHallAvailabilityQuery) => {
+export const getEventHallAvailability = async (hallId: string, hotelId: string, query: EventHallAvailabilityQuery) => {
+    await assertHallBelongsToHotel(hallId, hotelId);
+
     const hall = await prisma.eventHall.findUnique({
         where: { id: hallId },
     });
@@ -161,6 +179,7 @@ export const getEventHallAvailability = async (hallId: string, query: EventHallA
     const conflictingEvents = await prisma.event.findMany({
         where: {
             hallId,
+            hotelId,
             status: { name: { in: activeConflictStatuses } },
             startDate: { lt: query.endDate },
             endDate: { gt: query.startDate },

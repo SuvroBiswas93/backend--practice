@@ -117,6 +117,8 @@
  *     tags:
  *       - Event Bookings
  *     description: Creates a new booking for an event. Validates that the event has enough seats available and automatically increments the booked seats count.
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -166,6 +168,8 @@
  *     tags:
  *       - Event Bookings
  *     description: Retrieves a paginated list of event bookings. Can be filtered by event, hotel, payment status, and booking status.
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - name: eventId
  *         in: query
@@ -221,6 +225,8 @@
  *     tags:
  *       - Event Bookings
  *     description: Retrieves all event bookings for the authenticated user. Requires authentication.
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - name: page
  *         in: query
@@ -254,6 +260,8 @@
  *     tags:
  *       - Event Bookings
  *     description: Retrieves details of a specific event booking.
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - name: id
  *         in: path
@@ -283,6 +291,8 @@
  *     tags:
  *       - Event Bookings
  *     description: Cancels an event booking and releases the reserved seats. Sets payment status to REFUNDED.
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - name: id
  *         in: path
@@ -314,6 +324,8 @@
  *     tags:
  *       - Event Bookings
  *     description: Confirms an event booking and sets payment status to PAID. Requires successful payment verification.
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - name: id
  *         in: path

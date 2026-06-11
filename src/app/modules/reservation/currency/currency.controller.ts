@@ -8,6 +8,7 @@ import type { CreateCurrencyBody, UpdateCurrencyBody } from './currency.validati
 // ─── Get All Currencies ─────────────────────────────────────────────────────
 
 export const getCurrencies = async (req: Request, res: Response) => {
+    console.log('HIT GET ROUTE');
     try {
         const result = await currencyService.getCurrencies({
             ...(req.query as CurrencyListQuery),
@@ -27,6 +28,7 @@ export const getCurrencies = async (req: Request, res: Response) => {
             },
         });
     } catch (error: any) {
+        console.log(error);
         return errorResponse({ res, message: error.message });
     }
 };
@@ -34,6 +36,7 @@ export const getCurrencies = async (req: Request, res: Response) => {
 // ─── Get Currency by ID ──────────────────────────────────────────────────────
 
 export const getCurrencyById = async (req: Request, res: Response) => {
+    console.log('hit on id route');
     try {
         const currency = await currencyService.getCurrencyById(req.params.id as string);
 
@@ -50,6 +53,7 @@ export const getCurrencyById = async (req: Request, res: Response) => {
             data: currency,
         });
     } catch (error: any) {
+        console.log(error);
         return errorResponse({ res, message: error.message });
     }
 };
@@ -65,6 +69,7 @@ export const createCurrency = async (req: Request, res: Response) => {
             data: currency,
         });
     } catch (error: any) {
+        console.log(error);
         return errorResponse({ res, message: error.message });
     }
 };
@@ -80,6 +85,7 @@ export const updateCurrency = async (req: Request, res: Response) => {
             data: currency,
         });
     } catch (error: any) {
+        console.log(error);
         return errorResponse({ res, message: error.message });
     }
 };

@@ -90,7 +90,8 @@ const main = async () => {
 
     // 2. seed reservations
     // await seedReservations();
-
+    await seedPrerequisites();
+    await seedReservations();
     console.log('✅ Seed completed successfully!');
 };
 

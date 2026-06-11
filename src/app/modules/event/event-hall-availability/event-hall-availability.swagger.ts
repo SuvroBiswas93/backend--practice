@@ -130,6 +130,8 @@
  *   post:
  *     summary: Create an event hall availability
  *     tags: [Event Hall Availabilities]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -152,6 +154,8 @@
  *   get:
  *     summary: List event hall availabilities
  *     tags: [Event Hall Availabilities]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: hallId
@@ -180,6 +184,8 @@
  *   get:
  *     summary: Get event hall availability by id
  *     tags: [Event Hall Availabilities]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -199,6 +205,8 @@
  *   patch:
  *     summary: Update an event hall availability
  *     tags: [Event Hall Availabilities]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -226,6 +234,8 @@
  *   delete:
  *     summary: Delete an event hall availability
  *     tags: [Event Hall Availabilities]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

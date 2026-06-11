@@ -36,6 +36,7 @@ export const getReservations = async (req: Request, res: Response) => {
 // ─── Get Reservation by ID ────────────────────────────────────────────────────
 
 export const getReservationById = async (req: Request, res: Response) => {
+    console.log('RESERVATION HIT');
     try {
         const reservation = await reservationService.getReservationById(req.params.id as string);
 

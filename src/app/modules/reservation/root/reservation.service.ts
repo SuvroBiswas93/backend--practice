@@ -86,32 +86,32 @@ export const getReservations = async (query: ReservationListQuery & { page?: num
         prisma.reservation.findMany({
             where: whereConditions,
             include: {
-                guest: {
-                    select: {
-                        id: true,
-                        firstName: true,
-                        lastName: true,
-                        email: true,
-                        phone: true,
-                    },
-                },
-                reservationRooms: {
-                    select: {
-                        id: true,
-                        pricePerNight: true,
-                        adults: true,
-                        children: true,
-                    },
-                },
-                payment: {
-                    select: {
-                        id: true,
-                        amount: true,
-                        status: true,
-                    },
-                },
-                children: true,
-                currency: true,
+                // guest: {
+                //     select: {
+                //         id: true,
+                //         firstName: true,
+                //         lastName: true,
+                //         email: true,
+                //         phone: true,
+                //     },
+                // },
+                // reservationRooms: {
+                //     select: {
+                //         id: true,
+                //         pricePerNight: true,
+                //         adults: true,
+                //         children: true,
+                //     },
+                // },
+                // payment: {
+                //     select: {
+                //         id: true,
+                //         amount: true,
+                //         status: true,
+                //     },
+                // },
+                // children: true,
+                // currency: true,
             },
             skip,
             take: limit,

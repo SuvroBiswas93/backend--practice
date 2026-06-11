@@ -26,7 +26,7 @@ model Reservation {
     id                 String   @id @default(uuid())
     roomId             String
     guestId            String
-    childrenId         String
+    childrenId         String?
     guestCount         Int
     discountAmount     Decimal
     specialRequests    String
@@ -38,7 +38,8 @@ model Reservation {
     paymentType        String
     cancelledAt        DateTime
     currencyId         String?
-    cancelledByUserId  String?
+    isDeleted          Boolean  @default(false)
+    cancelledByUserId  String? //* eita kivabe dibo buji nai
     cancellationReason String
 
     couponCode CouponCode @relation(fields: [couponCodeId], references: [id])

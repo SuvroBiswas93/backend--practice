@@ -1,11 +1,15 @@
 import { successResponse } from '@/app/utils/successResponse';
+import { AppError } from '@utils';
 import type { Request, Response } from 'express';
 import { eventHallAvailabilityService } from './event-hall-availability.service';
 import type { CreateEventHallAvailabilityBody, EventHallAvailabilityListQueryParams, UpdateEventHallAvailabilityBody } from './event-hall-availability.validation';
 import { asyncHandler } from '@/app/utils/asyncHandler';
 
 export const createEventHallAvailability = asyncHandler(async (req: Request, res: Response) => {
-    const availability = await eventHallAvailabilityService.createEventHallAvailability(req.body as CreateEventHallAvailabilityBody);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const availability = await eventHallAvailabilityService.createEventHallAvailability(hotelId, req.body as CreateEventHallAvailabilityBody);
 
     return successResponse(res, {
         statusCode: 201,
@@ -15,7 +19,10 @@ export const createEventHallAvailability = asyncHandler(async (req: Request, res
 });
 
 export const getEventHallAvailabilities = asyncHandler(async (req: Request, res: Response) => {
-    const availabilities = await eventHallAvailabilityService.getEventHallAvailabilities(req.query as EventHallAvailabilityListQueryParams);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const availabilities = await eventHallAvailabilityService.getEventHallAvailabilities(hotelId, req.query as EventHallAvailabilityListQueryParams);
 
     return successResponse(res, {
         message: 'Event hall availabilities fetched successfully',
@@ -24,7 +31,10 @@ export const getEventHallAvailabilities = asyncHandler(async (req: Request, res:
 });
 
 export const getEventHallAvailabilityById = asyncHandler(async (req: Request, res: Response) => {
-    const availability = await eventHallAvailabilityService.getEventHallAvailabilityById(req.params.id as string);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const availability = await eventHallAvailabilityService.getEventHallAvailabilityById(req.params.id as string, hotelId);
 
     return successResponse(res, {
         message: 'Event hall availability fetched successfully',
@@ -33,7 +43,10 @@ export const getEventHallAvailabilityById = asyncHandler(async (req: Request, re
 });
 
 export const updateEventHallAvailability = asyncHandler(async (req: Request, res: Response) => {
-    const availability = await eventHallAvailabilityService.updateEventHallAvailability(req.params.id as string, req.body as UpdateEventHallAvailabilityBody);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const availability = await eventHallAvailabilityService.updateEventHallAvailability(req.params.id as string, hotelId, req.body as UpdateEventHallAvailabilityBody);
 
     return successResponse(res, {
         message: 'Event hall availability updated successfully',
@@ -42,7 +55,10 @@ export const updateEventHallAvailability = asyncHandler(async (req: Request, res
 });
 
 export const deleteEventHallAvailability = asyncHandler(async (req: Request, res: Response) => {
-    await eventHallAvailabilityService.deleteEventHallAvailability(req.params.id as string);
+    const hotelId = req.hotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    await eventHallAvailabilityService.deleteEventHallAvailability(req.params.id as string, hotelId);
 
     return successResponse(res, {
         message: 'Event hall availability deleted successfully',

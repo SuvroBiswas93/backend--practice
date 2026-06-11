@@ -12,7 +12,7 @@ export const currencyListQuerySchema = z.object({
     page: z.coerce.number().int().positive().optional().default(1),
     limit: z.coerce.number().int().positive().max(100).optional().default(10),
     search: z.string().trim().max(100).optional(),
-    reservationId: z.string().trim().uuid('Reservation id must be a valid UUID').optional(),
+    reservationId: z.uuid('Reservation id must be a valid UUID').optional(),
 });
 
 // ─── Create Body Schema ───────────────────────────────────────────────────────

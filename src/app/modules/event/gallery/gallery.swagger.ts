@@ -83,6 +83,8 @@
  *   get:
  *     summary: List event gallery items
  *     tags: [Event Gallery]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: eventId
@@ -96,6 +98,8 @@
  *   post:
  *     summary: Create an event gallery item
  *     tags: [Event Gallery]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -112,6 +116,8 @@
  *   get:
  *     summary: Get event gallery item by ID
  *     tags: [Event Gallery]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -127,6 +133,8 @@
  *   patch:
  *     summary: Update an event gallery item
  *     tags: [Event Gallery]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -148,6 +156,8 @@
  *   delete:
  *     summary: Delete an event gallery item
  *     tags: [Event Gallery]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -202,6 +212,8 @@
  *   get:
  *     summary: Get all gallery items with pagination
  *     tags: [Gallery]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - name: hotelId
  *         in: query
@@ -285,6 +297,8 @@
  *   get:
  *     summary: Get gallery item by ID
  *     tags: [Gallery]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - name: id
  *         in: path
@@ -378,6 +392,8 @@
  *   get:
  *     summary: Get gallery items by type
  *     tags: [Gallery]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - name: hotelId
  *         in: query
