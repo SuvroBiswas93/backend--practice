@@ -17,12 +17,12 @@ const router: Router = express.Router();
 
 router.use(requireHotelScope);
 
-router.post('/', requirePermission('event-booking:create'), validateRequest(createEventBookingSchema), createEventBooking);
-router.get('/me', requirePermission('event-booking:read'), getUserEventBookings);
-router.get('/', requirePermission('event-booking:read'), validateRequest({ query: eventBookingListQuerySchema }), getEventBookings);
-router.get('/:id', requirePermission('event-booking:read'), validateRequest({ params: eventBookingIdSchema }), getEventBookingById);
-router.patch('/:id/cancel', requirePermission('event-booking:cancel'), validateRequest({ params: eventBookingIdSchema }), cancelEventBooking);
-router.patch('/:id/confirm', requirePermission('event-booking:confirm'), validateRequest({ params: eventBookingIdSchema }), confirmEventBooking);
-router.patch('/:id', requirePermission('event-booking:update'), validateRequest({ params: eventBookingIdSchema, body: updateEventBookingSchema }), updateEventBookingPaymentStatus);
+router.post('/', requirePermission('event:create'), validateRequest(createEventBookingSchema), createEventBooking);
+router.get('/me', requirePermission('event:read'), getUserEventBookings);
+router.get('/', requirePermission('event:read'), validateRequest({ query: eventBookingListQuerySchema }), getEventBookings);
+router.get('/:id', requirePermission('event:read'), validateRequest({ params: eventBookingIdSchema }), getEventBookingById);
+router.patch('/:id/cancel', requirePermission('event:update'), validateRequest({ params: eventBookingIdSchema }), cancelEventBooking);
+router.patch('/:id/confirm', requirePermission('event:update'), validateRequest({ params: eventBookingIdSchema }), confirmEventBooking);
+router.patch('/:id', requirePermission('event:update'), validateRequest({ params: eventBookingIdSchema, body: updateEventBookingSchema }), updateEventBookingPaymentStatus);
 
 export default router;

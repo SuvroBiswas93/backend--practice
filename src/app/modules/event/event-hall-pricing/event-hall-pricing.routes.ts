@@ -9,15 +9,15 @@ const router: Router = express.Router();
 
 router.use(requireHotelScope);
 
-router.get('/', requirePermission('event-hall-pricing:read'), validateRequest({ query: eventHallPricingListQuerySchema }), getEventHallPricings);
-router.get('/:id', requirePermission('event-hall-pricing:read'), validateRequest({ params: eventHallPricingIdSchema }), getEventHallPricingById);
-router.post('/', requirePermission('event-hall-pricing:create'), validateRequest(createEventHallPricingSchema), createEventHallPricing);
+router.get('/', requirePermission('event:read'), validateRequest({ query: eventHallPricingListQuerySchema }), getEventHallPricings);
+router.get('/:id', requirePermission('event:read'), validateRequest({ params: eventHallPricingIdSchema }), getEventHallPricingById);
+router.post('/', requirePermission('event:create'), validateRequest(createEventHallPricingSchema), createEventHallPricing);
 router.patch(
     '/:id',
-    requirePermission('event-hall-pricing:update'),
+    requirePermission('event:update'),
     validateRequest({ params: eventHallPricingIdSchema, body: updateEventHallPricingSchema }),
     updateEventHallPricing,
 );
-router.delete('/:id', requirePermission('event-hall-pricing:delete'), validateRequest({ params: eventHallPricingIdSchema }), deleteEventHallPricing);
+router.delete('/:id', requirePermission('event:delete'), validateRequest({ params: eventHallPricingIdSchema }), deleteEventHallPricing);
 
 export default router;
