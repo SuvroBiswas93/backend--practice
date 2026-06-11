@@ -1,19 +1,19 @@
-import { prisma } from '../src/lib/prisma';
 import { UserRole } from '../src/generated/prisma/enums';
-import { seedPermissions } from './seeds/permissions.seed';
-import { seedGlobalRoles, seedHotelRoles } from './seeds/roles.seed';
-import { seedSuperAdmin } from './seeds/super-admin.seed';
+import { prisma } from '../src/lib/prisma';
 import { seedAmenities } from './seeds/amenity.seed';
 import { seedCurrencies } from './seeds/currency.seed';
 import { seedEventBooking } from './seeds/event-booking.seed';
 import { seedEventHalls } from './seeds/event-hall.seed';
-import { seedEventTypes, seedEventStatuses, seedEvents } from './seeds/event.seed';
+import { seedEventStatuses, seedEventTypes, seedEvents } from './seeds/event.seed';
 import { seedFacilities } from './seeds/facility.seed';
 import { seedGallery } from './seeds/gallery.seed';
 import { seedHotels } from './seeds/hotel.seed';
+import { seedPermissions } from './seeds/permissions.seed';
 import { seedReservations } from './seeds/reservation.seed';
+import { seedGlobalRoles, seedHotelRoles } from './seeds/roles.seed';
 import { seedRoomTypes, seedRooms } from './seeds/room.seed';
-import { seedUsers, seedStaffAssignments } from './seeds/user.seed';
+import { seedSuperAdmin } from './seeds/super-admin.seed';
+import { seedStaffAssignments, seedUsers } from './seeds/user.seed';
 
 const main = async () => {
     console.log('🚀 Starting database seeding...\n');
@@ -115,4 +115,5 @@ main()
     })
     .finally(async () => {
         await prisma.$disconnect();
+        process.exit(0);
     });
