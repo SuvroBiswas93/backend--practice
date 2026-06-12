@@ -1,95 +1,74 @@
-import { errorResponse, successResponse } from '@utils';
+import { successResponse } from '@/app/utils/successResponse';
+import { AppError } from '@utils';
 import type { Request, Response } from 'express';
-import type { FacilityListQuery } from './facility.interface';
 import { facilityService } from './facility.service';
-import type { CreateFacilityBody, UpdateFacilityBody } from './facility.validation';
+import type { CreateFacilityBody, FacilityListQueryParams, UpdateFacilityBody } from './facility.validation';
+import { asyncHandler } from '@/app/utils/asyncHandler';
 
-export const createFacility = async (req: Request, res: Response) => {
-    try {
-        const hotelId = req.contextHotelId;
-        const facility = await facilityService.createFacility({
-            ...(req.body as CreateFacilityBody),
-            hotelId: hotelId!,
-        });
-
-        return successResponse(res, {
-            statusCode: 201,
-            message: 'Facility created successfully',
-            data: facility,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
+const resolveHotelId = (req: Request): string | undefined => {
+    return (
+        req.contextHotelId ||
+        (typeof req.query?.hotelId === 'string' ? req.query.hotelId : undefined) ||
+        (typeof req.body?.hotelId === 'string' ? req.body.hotelId : undefined)
+    );
 };
 
-export const getFacilities = async (req: Request, res: Response) => {
-    try {
-        const hotelId = req.contextHotelId;
-        const result = await facilityService.getFacilities({
-            ...(req.query as FacilityListQuery),
-            hotelId,
-            page: req.query.page ? Number(req.query.page) : 1,
-            limit: req.query.limit ? Number(req.query.limit) : 10,
-            search: req.query.search as string | undefined,
-        });
+export const createFacility = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = resolveHotelId(req);
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-        return successResponse(res, {
-            message: 'Facilities fetched successfully',
-            data: result.data,
-            meta: {
-                page: result.pagination.page,
-                limit: result.pagination.limit,
-                total: result.pagination.total,
-                totalPage: result.pagination.totalPages,
-            },
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+    const facility = await facilityService.createFacility(hotelId, req.body as CreateFacilityBody);
 
-export const getFacilityById = async (req: Request, res: Response) => {
-    try {
-        const facility = await facilityService.getFacilityById(req.params.id as string);
+    return successResponse(res, {
+        statusCode: 201,
+        message: 'Facility created successfully',
+        data: facility,
+    });
+});
 
-        if (!facility) {
-            return errorResponse({
-                res,
-                statusCode: 404,
-                message: 'Facility not found',
-            });
-        }
+export const getFacilities = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = resolveHotelId(req);
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-        return successResponse(res, {
-            message: 'Facility fetched successfully',
-            data: facility,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+    const facilities = await facilityService.getFacilities(hotelId, req.query as FacilityListQueryParams);
 
-export const updateFacility = async (req: Request, res: Response) => {
-    try {
-        const facility = await facilityService.updateFacility(req.params.id as string, req.body as UpdateFacilityBody);
+    return successResponse(res, {
+        message: 'Facilities fetched successfully',
+        data: facilities,
+    });
+});
 
-        return successResponse(res, {
-            message: 'Facility updated successfully',
-            data: facility,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+export const getFacilityById = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = resolveHotelId(req);
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-export const deleteFacility = async (req: Request, res: Response) => {
-    try {
-        await facilityService.deleteFacility(req.params.id as string);
+    const facility = await facilityService.getFacilityById(req.params.id as string, hotelId);
 
-        return successResponse(res, {
-            message: 'Facility deleted successfully',
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+    return successResponse(res, {
+        message: 'Facility fetched successfully',
+        data: facility,
+    });
+});
+
+export const updateFacility = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = resolveHotelId(req);
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const facility = await facilityService.updateFacility(req.params.id as string, hotelId, req.body as UpdateFacilityBody);
+
+    return successResponse(res, {
+        message: 'Facility updated successfully',
+        data: facility,
+    });
+});
+
+export const deleteFacility = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = resolveHotelId(req);
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    await facilityService.deleteFacility(req.params.id as string, hotelId);
+
+    return successResponse(res, {
+        message: 'Facility deleted successfully',
+    });
+});

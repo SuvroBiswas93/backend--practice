@@ -5,67 +5,29 @@
  *
  * components:
  *   schemas:
- *     FacilityType:
- *       type: string
- *       enum:
- *         - POOL
- *         - GYM
- *         - SPA
- *         - SAUNA
- *         - ROOFTOP_LOUNGE
- *         - TENNIS_COURT
- *         - RESTAURANT
- *         - BAR
- *         - CONFERENCE_ROOM
- *         - BUSINESS_CENTER
- *         - GARDEN
- *         - PARKING
- *         - CONCIERGE
- *         - OTHER
  *     FacilityCreateInput:
  *       type: object
  *       required:
  *         - hotelId
- *         - type
- *         - title
- *         - priceType
- *         - price
+ *         - name
  *       properties:
  *         hotelId:
  *           type: string
  *           format: uuid
  *           example: 11111111-1111-4111-8111-111111111111
- *         type:
- *           $ref: '#/components/schemas/FacilityType'
- *         title:
+ *         name:
  *           type: string
- *           minLength: 3
- *           maxLength: 160
+ *           minLength: 1
+ *           maxLength: 100
  *           example: Olympic Swimming Pool
- *         priceType:
- *           type: string
- *           example: PER_DAY
- *         price:
- *           type: number
- *           minimum: 0
- *           example: 50
  *     FacilityUpdateInput:
  *       type: object
  *       properties:
- *         type:
- *           $ref: '#/components/schemas/FacilityType'
- *         title:
+ *         name:
  *           type: string
- *           minLength: 3
- *           maxLength: 160
+ *           minLength: 1
+ *           maxLength: 100
  *           example: Olympic Swimming Pool
- *         priceType:
- *           type: string
- *           example: PER_DAY
- *         price:
- *           type: number
- *           minimum: 0
- *           example: 50
  *     Facility:
  *       type: object
  *       properties:
@@ -75,121 +37,99 @@
  *         hotelId:
  *           type: string
  *           format: uuid
- *         type:
- *           $ref: '#/components/schemas/FacilityType'
- *         title:
+ *         name:
  *           type: string
- *         priceType:
+ *         createdAt:
  *           type: string
- *         price:
- *           type: number
- *         hotel:
- *           type: object
- *           properties:
- *             id:
- *               type: string
- *               format: uuid
- *             name:
- *               type: string
- *             slug:
- *               type: string
- *
+ *           format: date-time
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *     FacilitySuccessResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *         message:
+ *           type: string
+ *         data:
+ *           $ref: '#/components/schemas/Facility'
+ *     FacilityListSuccessResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *         message:
+ *           type: string
+ *         data:
+ *           type: array
+ *           items:
+ *             $ref: '#/components/schemas/Facility'
+ *     FacilityDeleteSuccessResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *         message:
+ *           type: string
+ *     FacilityErrorResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *         message:
+ *           type: string
+ */
+
+/** @swagger
  * /facilities:
  *   post:
- *     tags:
- *       - Facilities
- *     summary: Create a new facility
+ *     summary: Create a facility
+ *     tags: [Facilities]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             $ref: '#/components/schemas/FacilityCreateInput'
+ *           example:
+ *             hotelId: 11111111-1111-4111-8111-111111111111
+ *             name: Olympic Swimming Pool
  *     responses:
  *       201:
  *         description: Facility created successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: number
- *                 message:
- *                   type: string
- *                 data:
- *                   $ref: '#/components/schemas/Facility'
- *       400:
- *         description: Bad request
- *       500:
- *         description: Server error
  *   get:
- *     tags:
- *       - Facilities
- *     summary: Get all facilities with pagination
+ *     summary: List facilities
+ *     tags: [Facilities]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
- *       - name: hotelId
- *         in: query
+ *       - in: query
+ *         name: hotelId
  *         schema:
  *           type: string
  *           format: uuid
- *       - name: type
- *         in: query
- *         schema:
- *           $ref: '#/components/schemas/FacilityType'
- *       - name: search
- *         in: query
+ *       - in: query
+ *         name: search
  *         schema:
  *           type: string
- *       - name: page
- *         in: query
- *         schema:
- *           type: integer
- *           minimum: 1
- *           default: 1
- *       - name: limit
- *         in: query
- *         schema:
- *           type: integer
- *           minimum: 1
- *           maximum: 100
- *           default: 10
  *     responses:
  *       200:
  *         description: Facilities fetched successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                 data:
- *                   type: array
- *                   items:
- *                     $ref: '#/components/schemas/Facility'
- *                 pagination:
- *                   type: object
- *                   properties:
- *                     page:
- *                       type: integer
- *                     limit:
- *                       type: integer
- *                     total:
- *                       type: integer
- *                     totalPages:
- *                       type: integer
- *       500:
- *         description: Server error
- *
+ */
+
+/** @swagger
  * /facilities/{id}:
  *   get:
- *     tags:
- *       - Facilities
  *     summary: Get facility by ID
+ *     tags: [Facilities]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
- *       - name: id
- *         in: path
+ *       - in: path
+ *         name: id
  *         required: true
  *         schema:
  *           type: string
@@ -197,26 +137,16 @@
  *     responses:
  *       200:
  *         description: Facility fetched successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                 data:
- *                   $ref: '#/components/schemas/Facility'
  *       404:
  *         description: Facility not found
- *       500:
- *         description: Server error
  *   patch:
- *     tags:
- *       - Facilities
- *     summary: Update facility
+ *     summary: Update a facility
+ *     tags: [Facilities]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
- *       - name: id
- *         in: path
+ *       - in: path
+ *         name: id
  *         required: true
  *         schema:
  *           type: string
@@ -230,26 +160,14 @@
  *     responses:
  *       200:
  *         description: Facility updated successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                 data:
- *                   $ref: '#/components/schemas/Facility'
- *       404:
- *         description: Facility not found
- *       500:
- *         description: Server error
  *   delete:
- *     tags:
- *       - Facilities
- *     summary: Delete facility
+ *     summary: Delete a facility
+ *     tags: [Facilities]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
- *       - name: id
- *         in: path
+ *       - in: path
+ *         name: id
  *         required: true
  *         schema:
  *           type: string
@@ -257,8 +175,6 @@
  *     responses:
  *       200:
  *         description: Facility deleted successfully
- *       404:
- *         description: Facility not found
- *       500:
- *         description: Server error
  */
+
+export const facilitySwagger = {};

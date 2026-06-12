@@ -1,28 +1,23 @@
-import { FacilityType } from '@/generated/prisma/enums';
 import { z } from 'zod';
 
+const uuidSchema = (name: string) => z.string().trim().uuid(`${name} must be a valid UUID`);
+
 export const facilityIdSchema = z.object({
-    id: z.string().trim().uuid('Facility id must be a valid UUID'),
+    id: uuidSchema('Facility id'),
 });
 
 const facilityBodySchema = z.object({
-    hotelId: z.string().trim().uuid('Hotel id must be a valid UUID'),
-    type: z.nativeEnum(FacilityType),
-    title: z.string().trim().min(3, 'Facility title must be at least 3 characters').max(160),
-    priceType: z.string().trim(),
-    price: z.coerce.number().nonnegative('Facility price cannot be negative'),
+    hotelId: uuidSchema('Hotel id'),
+    name: z.string().trim().min(1, 'Facility name is required').max(100),
 });
 
 export const createFacilitySchema = facilityBodySchema;
 
-export const updateFacilitySchema = facilityBodySchema.partial().omit({ hotelId: true });
+export const updateFacilitySchema = facilityBodySchema.omit({ hotelId: true }).partial();
 
 export const facilityListQuerySchema = z.object({
-    hotelId: z.uuid('Hotel id must be a valid UUID').optional(),
-    type: z.enum(FacilityType).optional(),
-    page: z.coerce.number().int().positive().optional().default(1),
-    limit: z.coerce.number().int().positive().max(100).optional().default(10),
-    search: z.string().trim().max(100).optional(),
+    hotelId: uuidSchema('Hotel id').optional(),
+    search: z.string().trim().optional(),
 });
 
 export type CreateFacilityBody = z.infer<typeof createFacilitySchema>;
