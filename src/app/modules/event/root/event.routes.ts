@@ -4,7 +4,6 @@ import { approveEvent, archiveEvent, createEvent, deleteEvent, getEventBySlug, g
 import { createEventSchema, eventIdSchema, eventListQuerySchema, eventSlugSchema, updateEventSchema } from './event.validation';
 
 import { requirePermission } from '@/app/middleware';
-
 const router: Router = express.Router();
 
 router.post('/', requirePermission('event:create'), validateRequest(createEventSchema), createEvent);

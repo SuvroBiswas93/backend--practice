@@ -1,10 +1,5 @@
 import type { TPrisma } from '@db';
-
-export async function assignRoleToUser(prisma: TPrisma, { userId, roleId, hotelId }: any) {
-    return prisma.roleAssignment.create({
-        data: { userId, roleId, hotelId },
-    });
-}
+import { invalidateUserPermissionsCache } from './rbac.cache.service';
 
 export async function createRoleWithPermissions(prisma: TPrisma, { name, permissionNames }: any) {
     return prisma.$transaction(async (tx) => {
@@ -19,4 +14,22 @@ export async function createRoleWithPermissions(prisma: TPrisma, { name, permiss
 
         return role;
     });
+}
+
+export async function assignRoleToUser(prisma: any, userId: string, roleId: string, hotelId: string) {
+    const assignment = await prisma.roleAssignment.create({
+        data: { userId, roleId, hotelId },
+    });
+
+    await invalidateUserPermissionsCache(userId);
+
+    return assignment;
+}
+
+export async function revokeRoleFromUser(prisma: any, userId: string, roleId: string) {
+    await prisma.userRoleAssignment.deleteMany({
+        where: { userId, roleId },
+    });
+
+    await invalidateUserPermissionsCache(userId);
 }

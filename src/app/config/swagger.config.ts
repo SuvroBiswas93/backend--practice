@@ -44,6 +44,10 @@ const options: swaggerJsdoc.Options = {
                 description: 'Hotel routes',
             },
             {
+                name: 'Room Types',
+                description: 'Room type routes',
+            },
+            {
                 name: 'Rooms',
                 description: 'Room routes',
             },

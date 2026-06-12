@@ -6,7 +6,7 @@ import type { CreateEventHallImageBody, EventHallImageListQueryParams, UpdateEve
 import { asyncHandler } from '@/app/utils/asyncHandler';
 
 export const createEventHallImage = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const image = await eventHallImageService.createEventHallImage(hotelId, req.body as CreateEventHallImageBody);
@@ -19,7 +19,7 @@ export const createEventHallImage = asyncHandler(async (req: Request, res: Respo
 });
 
 export const getEventHallImages = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const images = await eventHallImageService.getEventHallImages(hotelId, req.query as EventHallImageListQueryParams);
@@ -31,7 +31,7 @@ export const getEventHallImages = asyncHandler(async (req: Request, res: Respons
 });
 
 export const getEventHallImageById = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const image = await eventHallImageService.getEventHallImageById(req.params.id as string, hotelId);
@@ -43,7 +43,7 @@ export const getEventHallImageById = asyncHandler(async (req: Request, res: Resp
 });
 
 export const updateEventHallImage = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const image = await eventHallImageService.updateEventHallImage(req.params.id as string, hotelId, req.body as UpdateEventHallImageBody);
@@ -55,7 +55,7 @@ export const updateEventHallImage = asyncHandler(async (req: Request, res: Respo
 });
 
 export const deleteEventHallImage = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     await eventHallImageService.deleteEventHallImage(req.params.id as string, hotelId);

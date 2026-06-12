@@ -5,8 +5,10 @@ export default {
     },
     moduleNameMapper: {
         '^@/(.*)$': '<rootDir>/src/$1',
+        '^@config$': '<rootDir>/src/app/config/index.ts',
         '^@config/(.*)$': '<rootDir>/src/app/config/$1',
         '^@modules/(.*)$': '<rootDir>/src/app/modules/$1',
+        '^@middleware$': '<rootDir>/src/app/middleware/index.ts',
         '^@middleware/(.*)$': '<rootDir>/src/app/middleware/$1',
         '^@utils/(.*)$': '<rootDir>/src/app/utils/$1',
         '^@utils$': '<rootDir>/src/app/utils/index.ts',

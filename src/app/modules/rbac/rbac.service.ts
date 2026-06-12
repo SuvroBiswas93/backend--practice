@@ -1,6 +1,8 @@
 import { HOTEL_PERMISSIONS } from '@config';
 import type { TPrisma } from '@db';
+import { invalidateUserPermissionsCache } from '@/services/rbac.cache.service';
 import { AppError } from '@utils';
+import { UserRole } from '@/generated/prisma/enums';
 
 const HOTEL_PERMISSION_VALUES = Object.values(HOTEL_PERMISSIONS).flat();
 
@@ -206,12 +208,12 @@ export async function createAssignment(prisma: TPrisma, data: { userId: string; 
         }
     }
 
-    const existing = await prisma.roleAssignment.findUnique({
-        where: { userId_roleId: { userId: data.userId, roleId: data.roleId } },
+    const existing = await prisma.roleAssignment.findFirst({
+        where: { userId: data.userId, roleId: data.roleId, hotelId: effectiveHotelId ?? null },
     });
-    if (existing) throw new AppError(409, 'User already has this role assigned');
+    if (existing) throw new AppError(409, 'User already has this role assigned in this hotel');
 
-    return prisma.roleAssignment.create({
+    const assignment = await prisma.roleAssignment.create({
         data: {
             userId: data.userId,
             roleId: data.roleId,
@@ -222,6 +224,17 @@ export async function createAssignment(prisma: TPrisma, data: { userId: string; 
             role: { include: { permissions: true } },
         },
     });
+
+    await invalidateUserPermissionsCache(data.userId);
+
+    if (Object.values(UserRole).includes(role.name as UserRole)) {
+        await prisma.user.update({
+            where: { id: data.userId },
+            data: { role: role.name as UserRole },
+        });
+    }
+
+    return assignment;
 }
 
 export async function deleteAssignment(prisma: TPrisma, id: string, isSuperAdmin: boolean, contextHotelId?: string) {
@@ -238,4 +251,6 @@ export async function deleteAssignment(prisma: TPrisma, id: string, isSuperAdmin
     }
 
     await prisma.roleAssignment.delete({ where: { id } });
+
+    await invalidateUserPermissionsCache(existing.userId);
 }

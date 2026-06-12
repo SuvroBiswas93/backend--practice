@@ -1,9 +1,9 @@
-import { prisma } from '@/lib/prisma';
 import { AppError } from '@/app/utils';
-import { StatusCodes } from 'http-status-codes';
-import type { Request } from 'express';
-import type { RoomType, RoomTypeAmenityJoined } from '@modules/room/root/room-type.interface';
+import { prisma } from '@/lib/prisma';
 import type { Room } from '@modules/room/room-unit/room-unit.interface';
+import type { RoomType, RoomTypeAmenityJoined } from '@modules/room/root/room-type.interface';
+import type { Request } from 'express';
+import { StatusCodes } from 'http-status-codes';
 
 export const toSlug = (name: string) =>
     name
@@ -52,6 +52,9 @@ export async function assertRoom(hotelId: string, id: string, include?: any) {
 // ─── Controller Helpers ───────────────────────────────────────────────────────
 
 export async function getHotelId(req: Request): Promise<string> {
+    if (req.contextHotelId) {
+        return req.contextHotelId;
+    }
     const userId = req.user?.id;
     if (!userId) throw new AppError(StatusCodes.UNAUTHORIZED, 'Authentication required');
 

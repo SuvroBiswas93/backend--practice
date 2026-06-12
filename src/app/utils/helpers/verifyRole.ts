@@ -32,13 +32,11 @@ import { prisma } from '@db';
 // }
 
 export const verifyRole = async (userId: string, hotelId: string, roleId: string) => {
-    const role = await prisma.userRoleAssignment.findUnique({
+    const role = await prisma.roleAssignment.findFirst({
         where: {
-            userId_roleId_hotelId: {
-                userId,
-                hotelId,
-                roleId,
-            },
+            userId,
+            hotelId,
+            roleId,
         },
     });
 

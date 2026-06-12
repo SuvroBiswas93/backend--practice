@@ -1,10 +1,10 @@
-import { redis } from '@config';
+import { redis } from '@/app/config';
 import type { TPrisma } from '@db';
 
 const CACHE_TTL_SECONDS = 900;
 
 export async function getUserPermissions(prisma: TPrisma, userId: string, hotelId?: string | null): Promise<string[]> {
-    const cacheKey = `perms:${userId}:${hotelId ?? 'global'}`;
+    const cacheKey = `perms:${userId}:${hotelId || 'global'}`;
 
     try {
         const cached = await redis.get(cacheKey);
@@ -15,18 +15,25 @@ export async function getUserPermissions(prisma: TPrisma, userId: string, hotelI
         console.warn('[RBAC] Redis GET failed, falling back to DB:', err);
     }
 
-    const whereClause = !hotelId ? { userId, hotelId: null } : { userId, hotelId };
+    const where: any = { userId };
+    if (hotelId) {
+        where.OR = [{ hotelId }, { hotelId: null }];
+    }
+
     const assignments = await prisma.roleAssignment.findMany({
-        where: whereClause,
+        where,
         include: { role: { include: { permissions: true } } },
     });
 
     const perms = new Set<string>();
     for (const assignment of assignments) {
-        for (const permission of assignment.role.permissions) {
-            perms.add(permission.name);
+        if (assignment.role && assignment.role.permissions) {
+            for (const permission of assignment.role.permissions) {
+                perms.add(permission.name);
+            }
         }
     }
+    console.log('🚀 ~ getUserPermissions ~ perms:', perms);
     const result = Array.from(perms);
 
     try {

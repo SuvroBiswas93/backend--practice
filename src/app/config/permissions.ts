@@ -1,7 +1,7 @@
 // hotel module permissions
 export const HOTEL_PERMISSIONS = {
     RESERVATION: ['reservation:create', 'reservation:read', 'reservation:update', 'reservation:delete'],
-    ROOM: ['room:read', 'room:update', 'room:status:update', 'room:rate:update'],
+    ROOM: ['room:create', 'room:read', 'room:update', 'room:delete'],
     GUEST: ['guest:read', 'guest:create', 'guest:update', 'guest:delete'],
     REPORT: ['report:read', 'report:create', 'report:update', 'report:delete'],
     STAFF: ['staff:read', 'staff:create', 'staff:update', 'staff:delete'],
@@ -12,7 +12,7 @@ export const HOTEL_PERMISSIONS = {
 } as const;
 
 // hotel owner permissions (hotel level)
-export const HOTEL_OWNER_PERMISSIONS = ['hotel:*', 'reservation:*', 'room:*', 'guest:*', 'report:*', 'staff:*', 'role:*', 'permission:read', 'role:*', 'event:*'] as const;
+export const HOTEL_OWNER_PERMISSIONS = ['hotel:*', 'reservation:*', 'room:*', 'guest:*', 'report:*', 'staff:*', 'role:*', 'permission:read', 'event:*'] as const;
 
 export const GLOBAL_PERMISSIONS = [
     'user:create',

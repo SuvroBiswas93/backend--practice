@@ -11,7 +11,11 @@ import eventTypeRouter from './event-type/event-type.routes';
 import eventGalleryRouter from './gallery/gallery.routes';
 import eventRootRouter from './root/event.routes';
 
+import { enforceHotelScope } from '@/app/middleware';
+
 const router: Router = express.Router();
+
+router.use(enforceHotelScope);
 
 router.use('/gallery', eventGalleryRouter);
 router.use('/halls', eventHallRouter);

@@ -6,7 +6,7 @@ import { asyncHandler } from '@/app/utils/asyncHandler';
 import { AppError } from '@utils';
 
 export const createGallery = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const gallery = await galleryService.createGallery(hotelId, req.body as CreateGalleryBody);
@@ -19,7 +19,7 @@ export const createGallery = asyncHandler(async (req: Request, res: Response) =>
 });
 
 export const getGalleries = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const galleries = await galleryService.getGalleries(hotelId, req.query as GalleryListQueryParams);
@@ -31,7 +31,7 @@ export const getGalleries = asyncHandler(async (req: Request, res: Response) => 
 });
 
 export const getGalleryById = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const gallery = await galleryService.getGalleryById(req.params.id as string, hotelId);
@@ -43,7 +43,7 @@ export const getGalleryById = asyncHandler(async (req: Request, res: Response) =
 });
 
 export const updateGallery = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const gallery = await galleryService.updateGallery(req.params.id as string, hotelId, req.body as UpdateGalleryBody);
@@ -55,7 +55,7 @@ export const updateGallery = asyncHandler(async (req: Request, res: Response) =>
 });
 
 export const deleteGallery = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const deleted = await galleryService.deleteGallery(req.params.id as string, hotelId);

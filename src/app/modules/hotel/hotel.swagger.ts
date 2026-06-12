@@ -296,6 +296,11 @@
  *         schema:
  *           type: string
  *           format: uuid
+ *       - name: hotelId
+ *         in: query
+ *         schema:
+ *           type: string
+ *           format: uuid
  *       - name: status
  *         in: query
  *         schema:

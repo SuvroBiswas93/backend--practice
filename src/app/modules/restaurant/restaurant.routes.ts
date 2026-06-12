@@ -5,7 +5,11 @@ import orderRouter from './order/order.routes.js';
 import reservationRouter from './reservation/reservation.routes.js';
 import billingRouter from './billing/billing.routes.js';
 
+import { enforceHotelScope } from '@/app/middleware';
+
 const router: Router = Router();
+
+router.use(enforceHotelScope);
 
 router.use('/tables', tableRouter);
 router.use('/', menuRouter);

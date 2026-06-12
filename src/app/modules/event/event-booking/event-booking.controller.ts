@@ -7,7 +7,7 @@ import type { CancelEventBookingBody, CreateEventBookingBody, UpdateEventBooking
 import { asyncHandler } from '@/app/utils/asyncHandler';
 
 export const createEventBooking = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const booking = await eventBookingService.createEventBooking(hotelId, req.body as CreateEventBookingBody);
@@ -20,7 +20,7 @@ export const createEventBooking = asyncHandler(async (req: Request, res: Respons
 });
 
 export const getEventBookings = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const bookings = await eventBookingService.getEventBookings(hotelId, req.query as EventBookingListQuery);
@@ -32,7 +32,7 @@ export const getEventBookings = asyncHandler(async (req: Request, res: Response)
 });
 
 export const getUserEventBookings = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const userId = req.user?.id;
@@ -53,7 +53,7 @@ export const getUserEventBookings = asyncHandler(async (req: Request, res: Respo
 });
 
 export const getEventBookingById = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const booking = await eventBookingService.getEventBookingById(req.params.id as string, hotelId);
@@ -65,7 +65,7 @@ export const getEventBookingById = asyncHandler(async (req: Request, res: Respon
 });
 
 export const cancelEventBooking = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const booking = await eventBookingService.cancelEventBooking(req.params.id as string, hotelId);
@@ -77,7 +77,7 @@ export const cancelEventBooking = asyncHandler(async (req: Request, res: Respons
 });
 
 export const confirmEventBooking = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const paymentRef = (req.body as CancelEventBookingBody).reason;
@@ -90,7 +90,7 @@ export const confirmEventBooking = asyncHandler(async (req: Request, res: Respon
 });
 
 export const updateEventBookingPaymentStatus = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const booking = await eventBookingService.updateEventBookingPaymentStatus(req.params.id as string, hotelId, req.body as UpdateEventBookingBody);

@@ -1,4 +1,4 @@
-import { requirePermission } from '@/app/middleware';
+import { enforceHotelScope, requirePermission } from '@/app/middleware';
 import { validateRequest } from '@/app/middleware/zodValidation';
 import express, { type Router } from 'express';
 import { rbacController } from './rbac.controller';
@@ -14,6 +14,8 @@ import {
 } from './rbac.validation';
 
 const router: Router = express.Router();
+
+router.use(enforceHotelScope);
 
 // --- Permissions ---
 router.get('/permissions', requirePermission('permission:read'), rbacController.getAllPermissions);

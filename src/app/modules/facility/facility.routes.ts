@@ -3,7 +3,11 @@ import { createFacility, deleteFacility, getFacilities, getFacilityById, updateF
 import { validateRequest } from '@/app/middleware/zodValidation';
 import { createFacilitySchema, facilityIdSchema, facilityListQuerySchema, updateFacilitySchema } from './facility.validation';
 
+import { enforceHotelScope } from '@/app/middleware';
+
 const router: Router = express.Router();
+
+router.use(enforceHotelScope);
 
 router.post('/', validateRequest(createFacilitySchema), createFacility);
 router.get('/', validateRequest({ query: facilityListQuerySchema }), getFacilities);

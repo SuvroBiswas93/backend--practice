@@ -24,7 +24,6 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
         'room:update',
         'guest:read',
         'report:read',
-        'report:read',
         'staff:read',
         ...HOTEL_PERMISSIONS.EVENT,
     ],

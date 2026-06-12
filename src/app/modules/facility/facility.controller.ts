@@ -6,7 +6,11 @@ import type { CreateFacilityBody, UpdateFacilityBody } from './facility.validati
 
 export const createFacility = async (req: Request, res: Response) => {
     try {
-        const facility = await facilityService.createFacility(req.body as CreateFacilityBody);
+        const hotelId = req.contextHotelId;
+        const facility = await facilityService.createFacility({
+            ...(req.body as CreateFacilityBody),
+            hotelId: hotelId!,
+        });
 
         return successResponse(res, {
             statusCode: 201,
@@ -20,8 +24,10 @@ export const createFacility = async (req: Request, res: Response) => {
 
 export const getFacilities = async (req: Request, res: Response) => {
     try {
+        const hotelId = req.contextHotelId;
         const result = await facilityService.getFacilities({
             ...(req.query as FacilityListQuery),
+            hotelId,
             page: req.query.page ? Number(req.query.page) : 1,
             limit: req.query.limit ? Number(req.query.limit) : 10,
             search: req.query.search as string | undefined,

@@ -74,7 +74,7 @@ const forgotPassword = asyncHandler(async (req: Request, res: Response, next: Ne
     const result = await authService.forgotPassword(req.body as ForgotPasswordBody);
 
     return successResponse(res, {
-        message: result,
+        message: result.success ? 'Password reset link sent successfully' : 'Email not found',
         data: result,
     });
 });

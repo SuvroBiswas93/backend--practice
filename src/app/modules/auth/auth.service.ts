@@ -1,7 +1,7 @@
 import { env, redis } from '@/app/config';
 import { AppError } from '@/app/utils';
 import { NotFoundError, UnauthorizedError, ValidationError } from '@/app/utils/errors/api-error';
-import type { User } from '@/generated/prisma/client';
+import type { Prisma, User } from '@/generated/prisma/client';
 import { UserRole, UserStatus } from '@/generated/prisma/enums';
 import { prisma } from '@db';
 import bcrypt from 'bcrypt';
@@ -17,7 +17,7 @@ type RequestMeta = {
 
 type AuthUser = Awaited<ReturnType<typeof prisma.user.findUnique>>;
 
-const authUserSelect = {
+const authUserSelect: Prisma.UserSelect = {
     id: true,
     email: true,
     password: true,
@@ -30,7 +30,15 @@ const authUserSelect = {
     emailVerifiedAt: true,
     provider: true,
     createdAt: true,
-    updatedAt: true,
+    // userRoleAssignments: {
+    //     select: {
+    //         role: {
+    //             select: {
+    //                 name: true,
+    //             },
+    //         },
+    //     },
+    // },
 };
 
 async function findUserForAuth(email: string) {
@@ -158,7 +166,7 @@ const register = async (data: RegisterBody, meta: RequestMeta = {}) => {
 };
 
 const login = async (data: LoginBody, meta: RequestMeta = {}) => {
-    const user = await prisma.user.findUnique({ where: { email: data.email } });
+    const user = await findUserForAuth(data.email);
 
     if (!user || !user.password) throw new AppError(401, 'Invalid email or password');
 

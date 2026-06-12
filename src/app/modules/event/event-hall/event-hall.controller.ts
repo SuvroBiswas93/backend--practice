@@ -6,7 +6,7 @@ import { eventHallService } from './event-hall.service';
 import type { CreateEventHallBody, EventHallAvailabilityQueryParams, EventHallListQueryParams, EventHallSlugQueryParams, UpdateEventHallBody } from './event-hall.validation';
 
 export const createEventHall = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const hall = await eventHallService.createEventHall(hotelId, req.body as CreateEventHallBody);
@@ -19,7 +19,7 @@ export const createEventHall = asyncHandler(async (req: Request, res: Response) 
 });
 
 export const getEventHalls = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const halls = await eventHallService.getEventHalls(hotelId, req.query as EventHallListQueryParams);
@@ -31,7 +31,7 @@ export const getEventHalls = asyncHandler(async (req: Request, res: Response) =>
 });
 
 export const getEventHallBySlug = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const hall = await eventHallService.getEventHallBySlug(req.params.slug as string, hotelId);
@@ -47,7 +47,7 @@ export const getEventHallBySlug = asyncHandler(async (req: Request, res: Respons
 });
 
 export const getEventHallById = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const hall = await eventHallService.getEventHallById(req.params.id as string, hotelId);
@@ -63,7 +63,7 @@ export const getEventHallById = asyncHandler(async (req: Request, res: Response)
 });
 
 export const updateEventHall = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const hall = await eventHallService.updateEventHall(req.params.id as string, hotelId, req.body as UpdateEventHallBody);
@@ -75,7 +75,7 @@ export const updateEventHall = asyncHandler(async (req: Request, res: Response) 
 });
 
 export const deleteEventHall = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     await eventHallService.deleteEventHall(req.params.id as string, hotelId);
@@ -86,7 +86,7 @@ export const deleteEventHall = asyncHandler(async (req: Request, res: Response) 
 });
 
 export const getEventHallAvailability = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.hotelId;
+    const hotelId = req.contextHotelId;
     if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const availability = await eventHallService.getEventHallAvailability(req.params.id as string, hotelId, req.query as unknown as EventHallAvailabilityQueryParams);
