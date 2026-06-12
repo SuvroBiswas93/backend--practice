@@ -20,11 +20,17 @@ export const createHotel = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getHotels = asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id;
+    const userRole = req.user?.role?.name;
+    if (!userId) throw new AppError(401, 'Authentication required');
+
     const result = await hotelService.getHotels({
         ...(req.query as HotelListQuery),
         page: req.query.page ? Number(req.query.page) : 1,
         limit: req.query.limit ? Number(req.query.limit) : 10,
         search: req.query.search as string | undefined,
+        userId,
+        userRole,
     });
 
     return successResponse(res, {

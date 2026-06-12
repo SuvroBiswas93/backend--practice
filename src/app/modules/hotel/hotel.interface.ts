@@ -48,4 +48,6 @@ export interface HotelListQuery {
     page?: number;
     limit?: number;
     search?: string;
+    userId?: string;
+    userRole?: string;
 }

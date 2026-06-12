@@ -110,7 +110,7 @@ export const createHotel = async (data: CreateHotelInput, ownerId: string) => {
     });
 };
 
-export const getHotels = async (query: HotelListQuery & { page?: number; limit?: number; search?: string }) => {
+export const getHotels = async (query: HotelListQuery & { page?: number; limit?: number; search?: string; userId?: string; userRole?: string }) => {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
     const skip = (page - 1) * limit;
@@ -126,6 +126,31 @@ export const getHotels = async (query: HotelListQuery & { page?: number; limit?:
             ],
         }),
     };
+
+    if (query.userId && query.userRole !== 'SUPER_ADMIN') {
+        const assignedHotelIds = await prisma.roleAssignment.findMany({
+            where: { userId: query.userId, hotelId: { not: null } },
+            select: { hotelId: true },
+        });
+
+        const hotelIds = assignedHotelIds
+            .map((a) => a.hotelId)
+            .filter((id): id is string => id !== null);
+
+        if (hotelIds.length === 0) {
+            return {
+                data: [],
+                pagination: {
+                    page,
+                    limit,
+                    total: 0,
+                    totalPages: 0,
+                },
+            };
+        }
+
+        whereConditions.id = { in: hotelIds };
+    }
 
     const [hotels, total] = await Promise.all([
         prisma.hotel.findMany({
