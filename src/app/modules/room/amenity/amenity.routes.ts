@@ -1,12 +1,14 @@
-import { Router } from 'express';
 import { validateRequest } from '@/app/middleware/zodValidation';
-import { amenityIdParamsSchema } from './amenity.validation';
-import { listAmenitiesHandler, addAmenityToRoomTypeHandler, removeAmenityFromRoomTypeHandler } from './amenity.controller';
+import express, { type Router } from 'express';
+import { addAmenityToRoomType, listAmenities, removeAmenityFromRoomType } from './amenity.controller';
+import { amenityIdSchema, amenityQuerySchema } from './amenity.validation';
 
-const router: Router = Router();
+import { requirePermission } from '@/app/middleware';
 
-router.get('/amenities', listAmenitiesHandler);
-router.post('/room-types/:id/amenities/:amenityId', validateRequest({ params: amenityIdParamsSchema }), addAmenityToRoomTypeHandler);
-router.delete('/room-types/:id/amenities/:amenityId', validateRequest({ params: amenityIdParamsSchema }), removeAmenityFromRoomTypeHandler);
+const router: Router = express.Router();
+
+router.get('/', requirePermission('room:read'), validateRequest({ query: amenityQuerySchema }), listAmenities);
+router.post('/:id/amenities/:amenityId', requirePermission('room:create'), validateRequest({ params: amenityIdSchema }), addAmenityToRoomType);
+router.delete('/:id/amenities/:amenityId', requirePermission('room:delete'), validateRequest({ params: amenityIdSchema }), removeAmenityFromRoomType);
 
 export default router;

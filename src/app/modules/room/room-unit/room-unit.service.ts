@@ -1,40 +1,154 @@
-import { prisma } from '@/lib/prisma';
-import type { Room, CreateRoomInput, UpdateRoomInput } from './room-unit.interface';
-import { mapRoom, assertRoom, ACTIVE_STATUSES } from '@modules/room/room.helpers';
-import { AppError } from '@/app/utils';
-import { StatusCodes } from 'http-status-codes';
+import { prisma } from '@db';
+import { AppError } from '@utils';
+import type { Prisma } from '../../../../generated/prisma/client';
+import type { CreateRoomInput, RoomListQuery, UpdateRoomInput } from './room-unit.interface';
+import { mapRoom, assertRoom, ACTIVE_STATUSES } from '../room.helpers';
 
-export async function createRoom(roomTypeId: string, data: CreateRoomInput): Promise<Room> {
-    const rt = await prisma.roomType.findUnique({ where: { id: roomTypeId } });
-    if (!rt) throw new AppError(StatusCodes.NOT_FOUND, 'Room type not found');
-    const dup = await prisma.room.findFirst({ where: { roomTypeId, number: data.number } });
-    if (dup) throw new AppError(StatusCodes.CONFLICT, `Room number "${data.number}" already exists in this room type`);
-    return mapRoom(await prisma.room.create({ data: { roomTypeId, number: data.number, floor: data.floor } }));
-}
-
-export async function getRoomsByType(roomTypeId: string): Promise<Room[]> {
-    const rooms = await prisma.room.findMany({ where: { roomTypeId }, orderBy: [{ floor: 'asc' }, { number: 'asc' }] });
-    return rooms.map(mapRoom);
-}
-
-export async function getRoomById(hotelId: string, roomId: string): Promise<Room | null> {
-    const room = await prisma.room.findFirst({ where: { id: roomId, roomType: { hotelId } } });
-    return room ? mapRoom(room) : null;
-}
-
-export async function updateRoom(hotelId: string, roomId: string, data: UpdateRoomInput): Promise<Room> {
-    const existing = await assertRoom(hotelId, roomId);
-    if (data.number) {
-        const dup = await prisma.room.findFirst({ where: { roomTypeId: existing.roomTypeId, number: data.number, id: { not: roomId } } });
-        if (dup) throw new AppError(StatusCodes.CONFLICT, `Room number "${data.number}" already exists in this room type`);
-    }
-    return mapRoom(await prisma.room.update({ where: { id: roomId }, data }));
-}
-
-export async function deleteRoom(hotelId: string, roomId: string): Promise<void> {
-    const existing = await assertRoom(hotelId, roomId, {
-        reservationRooms: { where: { reservation: { reservationStatus: { in: ACTIVE_STATUSES } } }, take: 1 },
+const assertRoomBelongsToHotel = async (roomId: string, hotelId: string) => {
+    const room = await prisma.room.findFirst({
+        where: { id: roomId, roomType: { hotelId } },
+        select: { id: true },
     });
-    if (existing.reservationRooms?.length > 0) throw new AppError(StatusCodes.CONFLICT, 'Cannot delete room with active reservations');
-    await prisma.room.delete({ where: { id: roomId } });
-}
+
+    if (!room) {
+        throw new AppError(404, 'Room not found');
+    }
+
+    return room;
+};
+
+const assertRoomTypeExists = async (roomTypeId: string) => {
+    const roomType = await prisma.roomType.findUnique({
+        where: { id: roomTypeId },
+        select: { id: true },
+    });
+
+    if (!roomType) {
+        throw new AppError(404, 'Room type not found');
+    }
+
+    return roomType;
+};
+
+const ensureUniqueRoomNumber = async (roomTypeId: string, number: string, excludeRoomId?: string) => {
+    const existing = await prisma.room.findFirst({
+        where: {
+            roomTypeId,
+            number,
+            ...(excludeRoomId && { id: { not: excludeRoomId } }),
+        },
+        select: { id: true },
+    });
+
+    if (existing) {
+        throw new AppError(409, `Room number "${number}" already exists in this room type`);
+    }
+};
+
+export const createRoom = async (hotelId: string, data: CreateRoomInput) => {
+    await assertRoomTypeExists(data.roomTypeId);
+    await ensureUniqueRoomNumber(data.roomTypeId, data.number);
+
+    const room = await prisma.room.create({
+        data: {
+            roomTypeId: data.roomTypeId,
+            number: data.number,
+            floor: data.floor,
+        },
+    });
+
+    return mapRoom(room);
+};
+
+export const getRoomsByType = async (hotelId: string, roomTypeId: string) => {
+    await assertRoomTypeExists(roomTypeId);
+
+    const rooms = await prisma.room.findMany({
+        where: { roomTypeId },
+        orderBy: [{ floor: 'asc' }, { number: 'asc' }],
+    });
+
+    return rooms.map(mapRoom);
+};
+
+export const getRooms = async (hotelId: string, query: RoomListQuery) => {
+    const rooms = await prisma.room.findMany({
+        where: {
+            roomType: { hotelId },
+            ...(query.roomTypeId && { roomTypeId: query.roomTypeId }),
+            ...(query.floor !== undefined && { floor: query.floor }),
+        },
+        orderBy: [{ floor: 'asc' }, { number: 'asc' }],
+    });
+
+    return rooms.map(mapRoom);
+};
+
+export const getRoomById = async (roomId: string, hotelId: string) => {
+    await assertRoomBelongsToHotel(roomId, hotelId);
+
+    const room = await prisma.room.findUnique({
+        where: { id: roomId },
+    });
+
+    return room ? mapRoom(room) : null;
+};
+
+export const updateRoom = async (roomId: string, hotelId: string, data: UpdateRoomInput) => {
+    await assertRoomBelongsToHotel(roomId, hotelId);
+
+    const currentRoom = await prisma.room.findUnique({
+        where: { id: roomId },
+    });
+
+    if (!currentRoom) {
+        throw new AppError(404, 'Room not found');
+    }
+
+    if (data.number) {
+        await ensureUniqueRoomNumber(currentRoom.roomTypeId, data.number, roomId);
+    }
+
+    const updateData: Prisma.RoomUncheckedUpdateInput = {
+        ...(data.number && { number: data.number }),
+        ...(data.floor !== undefined && { floor: data.floor }),
+    };
+
+    const room = await prisma.room.update({
+        where: { id: roomId },
+        data: updateData,
+    });
+
+    return mapRoom(room);
+};
+
+export const deleteRoom = async (roomId: string, hotelId: string) => {
+    await assertRoomBelongsToHotel(roomId, hotelId);
+
+    const existing = await prisma.room.findFirst({
+        where: { id: roomId },
+        include: {
+            reservationRooms: {
+                where: { reservation: { status: { in: ACTIVE_STATUSES } } },
+                take: 1,
+            },
+        },
+    });
+
+    if (existing?.reservationRooms && existing.reservationRooms.length > 0) {
+        throw new AppError(409, 'Cannot delete room with active reservations');
+    }
+
+    await prisma.room.delete({
+        where: { id: roomId },
+    });
+};
+
+export const roomUnitService = {
+    createRoom,
+    getRoomsByType,
+    getRooms,
+    getRoomById,
+    updateRoom,
+    deleteRoom,
+};

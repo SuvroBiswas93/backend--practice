@@ -3,3 +3,10 @@ export interface RoomImage {
     url: string;
     roomId: string;
 }
+
+export interface UploadRoomImageInput {
+    roomId: string;
+    fileBuffer: Buffer;
+    mimeType: string;
+    originalName: string;
+}

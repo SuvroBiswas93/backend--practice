@@ -1,4 +1,4 @@
-import type { Room } from '@modules/room/room-unit/room-unit.interface';
+import type { Room } from '../room-unit/room-unit.interface';
 
 export interface RoomType {
     id: string;
@@ -22,6 +22,7 @@ export interface RoomTypeAmenityJoined {
 }
 
 export interface CreateRoomTypeInput {
+    hotelId: string;
     name: string;
     sizeSqf?: number | null;
     pax: number;
@@ -31,6 +32,11 @@ export interface UpdateRoomTypeInput {
     name?: string;
     sizeSqf?: number | null;
     pax?: number;
+}
+
+export interface RoomTypeListQuery {
+    hotelId?: string;
+    search?: string;
 }
 
 export interface RoomTypeListItem {

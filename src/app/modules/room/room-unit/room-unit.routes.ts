@@ -1,16 +1,17 @@
-import { Router } from 'express';
 import { validateRequest } from '@/app/middleware/zodValidation';
-import { roomTypeIdParamsSchema } from '@modules/room/root/room-type.validation';
-import { createRoomSchema, updateRoomSchema, roomIdParamsSchema } from './room-unit.validation';
-import { createRoomHandler, getRoomsByTypeHandler, getRoomByIdHandler, updateRoomHandler, deleteRoomHandler } from './room-unit.controller';
+import express, { type Router } from 'express';
+import { createRoom, deleteRoom, getRoomById, getRooms, getRoomsByType, updateRoom } from './room-unit.controller';
+import { createRoomUnitSchema, roomTypeIdSchema, roomUnitIdSchema, roomUnitListQuerySchema, updateRoomUnitSchema } from './room-unit.validation';
 
-const router: Router = Router();
+import { requirePermission } from '@/app/middleware';
 
-router.post('/room-types/:id/rooms', validateRequest({ params: roomTypeIdParamsSchema }), validateRequest(createRoomSchema), createRoomHandler);
-router.get('/room-types/:id/rooms', validateRequest({ params: roomTypeIdParamsSchema }), getRoomsByTypeHandler);
+const router: Router = express.Router();
 
-router.get('/room/:id', validateRequest({ params: roomIdParamsSchema }), getRoomByIdHandler);
-router.put('/room/:id', validateRequest({ params: roomIdParamsSchema }), validateRequest(updateRoomSchema), updateRoomHandler);
-router.delete('/room/:id', validateRequest({ params: roomIdParamsSchema }), deleteRoomHandler);
+router.post('/', requirePermission('room:create'), validateRequest(createRoomUnitSchema), createRoom);
+router.get('/', requirePermission('room:read'), validateRequest({ query: roomUnitListQuerySchema }), getRooms);
+router.get('/by-type/:id', requirePermission('room:read'), validateRequest({ params: roomTypeIdSchema }), getRoomsByType);
+router.get('/:id', requirePermission('room:read'), validateRequest({ params: roomUnitIdSchema }), getRoomById);
+router.patch('/:id', requirePermission('room:update'), validateRequest({ params: roomUnitIdSchema, body: updateRoomUnitSchema }), updateRoom);
+router.delete('/:id', requirePermission('room:delete'), validateRequest({ params: roomUnitIdSchema }), deleteRoom);
 
 export default router;

@@ -1,16 +1,65 @@
-/**
- * @swagger
+/** @swagger
  * tags:
- *   - name: Room Images
- *     description: Room image management
+ *   name: Room Images
+ *   description: Room image management APIs
+ *
+ * components:
+ *   schemas:
+ *     RoomImage:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *           format: uuid
+ *         url:
+ *           type: string
+ *           format: uri
+ *         roomId:
+ *           type: string
+ *           format: uuid
+ *     RoomImageSuccessResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *         message:
+ *           type: string
+ *         data:
+ *           $ref: '#/components/schemas/RoomImage'
+ *     RoomImageListSuccessResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *         message:
+ *           type: string
+ *         data:
+ *           type: array
+ *           items:
+ *             $ref: '#/components/schemas/RoomImage'
+ *     RoomImageDeleteSuccessResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *         message:
+ *           type: string
+ *     RoomImageErrorResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *         message:
+ *           type: string
  */
 
-/**
- * @swagger
- * /rooms/room/{id}/images:
+/** @swagger
+ * /rooms/images/{id}:
  *   get:
  *     summary: Get all images for a room
  *     tags: [Room Images]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -18,12 +67,15 @@
  *         schema:
  *           type: string
  *           format: uuid
+ *         description: Room ID
  *     responses:
  *       200:
- *         description: Images retrieved successfully
+ *         description: Images fetched successfully
  *   post:
  *     summary: Upload an image for a room (multipart)
  *     tags: [Room Images]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -31,6 +83,7 @@
  *         schema:
  *           type: string
  *           format: uuid
+ *         description: Room ID
  *     requestBody:
  *       required: true
  *       content:
@@ -49,11 +102,15 @@
  *         description: Image uploaded successfully
  *       400:
  *         description: Invalid file or validation error
- *
- * /rooms/room/{id}/images/{imageId}:
+ */
+
+/** @swagger
+ * /rooms/images/{id}/{imageId}:
  *   delete:
  *     summary: Delete a room image
  *     tags: [Room Images]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -61,12 +118,14 @@
  *         schema:
  *           type: string
  *           format: uuid
+ *         description: Room ID
  *       - in: path
  *         name: imageId
  *         required: true
  *         schema:
  *           type: string
  *           format: uuid
+ *         description: Image ID
  *     responses:
  *       200:
  *         description: Image deleted successfully
@@ -74,20 +133,4 @@
  *         description: Image not found
  */
 
-/**
- * @swagger
- * components:
- *   schemas:
- *     RoomImage:
- *       type: object
- *       properties:
- *         id:
- *           type: string
- *           format: uuid
- *         url:
- *           type: string
- *           format: url
- *         roomId:
- *           type: string
- *           format: uuid
- */
+export const imageSwagger = {};

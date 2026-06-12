@@ -1,14 +1,15 @@
-import { Router } from 'express';
 import { validateRequest } from '@/app/middleware/zodValidation';
-import { uploadRoomImage } from '@modules/room/room.constants';
-import { imageIdParamsSchema } from './image.validation';
-import { roomIdParamsSchema } from '@modules/room/room-unit/room-unit.validation';
-import { uploadRoomImageHandler, getRoomImagesHandler, deleteRoomImageHandler } from './image.controller';
+import express, { type Router } from 'express';
+import { uploadRoomImage } from '../room.constants';
+import { deleteRoomImage, getRoomImages, uploadRoomImage as uploadRoomImageHandler } from './image.controller';
+import { imageIdSchema, roomIdSchema } from './image.validation';
 
-const router: Router = Router();
+import { requirePermission } from '@/app/middleware';
 
-router.get('/room/:id/images', validateRequest({ params: roomIdParamsSchema }), getRoomImagesHandler);
-router.post('/room/:id/images', validateRequest({ params: roomIdParamsSchema }), uploadRoomImage.single('image'), uploadRoomImageHandler);
-router.delete('/room/:id/images/:imageId', validateRequest({ params: imageIdParamsSchema }), deleteRoomImageHandler);
+const router: Router = express.Router();
+
+router.get('/:id', requirePermission('room:read'), validateRequest({ params: roomIdSchema }), getRoomImages);
+router.post('/:id', requirePermission('room:create'), validateRequest({ params: roomIdSchema }), uploadRoomImage.single('image'), uploadRoomImageHandler);
+router.delete('/:id/:imageId', requirePermission('room:delete'), validateRequest({ params: imageIdSchema }), deleteRoomImage);
 
 export default router;

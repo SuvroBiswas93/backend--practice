@@ -1,21 +1,43 @@
+import { successResponse } from '@/app/utils/successResponse';
+import { AppError } from '@utils';
 import type { Request, Response } from 'express';
-import * as s from './image.service';
-import { asyncHandler, successResponse } from '@/app/utils';
-import { AppError } from '@/app/utils';
-import { getHotelId } from '@modules/room/room.helpers';
+import { imageService } from './image.service';
+import { asyncHandler } from '@/app/utils/asyncHandler';
 
-export const uploadRoomImageHandler = asyncHandler(async (req, res) => {
+export const uploadRoomImage = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
     if (!req.file) throw new AppError(400, 'Image file is required');
-    const image = await s.uploadRoomImage(await getHotelId(req), req.params.id as string, req.file.buffer, req.file.mimetype, req.file.originalname);
-    return successResponse(res, { statusCode: 201, message: 'Image uploaded successfully', data: image });
+
+    const image = await imageService.uploadRoomImage(hotelId, req.params.id as string, req.file.buffer, req.file.mimetype, req.file.originalname);
+
+    return successResponse(res, {
+        statusCode: 201,
+        message: 'Image uploaded successfully',
+        data: image,
+    });
 });
 
-export const getRoomImagesHandler = asyncHandler(async (req, res) => {
-    const images = await s.getRoomImages(await getHotelId(req), req.params.id as string);
-    return successResponse(res, { statusCode: 200, message: 'Room images fetched successfully', data: images });
+export const getRoomImages = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const images = await imageService.getRoomImages(hotelId, req.params.id as string);
+
+    return successResponse(res, {
+        message: 'Room images fetched successfully',
+        data: images,
+    });
 });
 
-export const deleteRoomImageHandler = asyncHandler(async (req, res) => {
-    await s.deleteRoomImage(await getHotelId(req), req.params.id as string, req.params.imageId as string);
-    return successResponse(res, { statusCode: 200, message: 'Image deleted successfully' });
+export const deleteRoomImage = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    await imageService.deleteRoomImage(hotelId, req.params.id as string, req.params.imageId as string);
+
+    return successResponse(res, {
+        message: 'Image deleted successfully',
+    });
 });

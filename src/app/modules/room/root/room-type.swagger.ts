@@ -1,133 +1,8 @@
-/**
- * @swagger
+/** @swagger
  * tags:
- *   - name: Room Types
- *     description: Room category management
- */
-
-/**
- * @swagger
- * /rooms/room-types:
- *   get:
- *     tags: [Room Types]
- *     security: [{ bearerAuth: [] }]
- *     summary: List all room types for the authenticated hotel
- *     responses:
- *       200:
- *         description: List of room types successfully retrieved
- *         content:
- *           application/json:
- *             schema:
- *               type: array
- *               items:
- *                 $ref: '#/components/schemas/RoomTypeListItem'
- *   post:
- *     tags: [Room Types]
- *     security: [{ bearerAuth: [] }]
- *     summary: Create a new room type
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - name
- *               - pax
- *             properties:
- *               name:
- *                 type: string
- *                 example: "Deluxe"
- *               sizeSqf:
- *                 type: integer
- *                 example: 450
- *               pax:
- *                 type: integer
- *                 example: 3
- *     responses:
- *       201:
- *         description: Room type created successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/RoomType'
- *       400:
- *         description: Validation error
+ *   name: Room Types
+ *   description: Room type management APIs
  *
- * /rooms/room-types/{id}:
- *   get:
- *     tags: [Room Types]
- *     security: [{ bearerAuth: [] }]
- *     summary: Get a room type by ID
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *           format: uuid
- *     responses:
- *       200:
- *         description: Room type details retrieved successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/RoomType'
- *       404:
- *         description: Room type not found
- *   put:
- *     tags: [Room Types]
- *     security: [{ bearerAuth: [] }]
- *     summary: Update a room type
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *           format: uuid
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               name:
- *                 type: string
- *               sizeSqf:
- *                 type: integer
- *               pax:
- *                 type: integer
- *     responses:
- *       200:
- *         description: Room type updated successfully
- *       400:
- *         description: Validation error
- *       404:
- *         description: Room type not found
- *   delete:
- *     tags: [Room Types]
- *     security: [{ bearerAuth: [] }]
- *     summary: Delete a room type
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *           format: uuid
- *     responses:
- *       200:
- *         description: Room type deleted successfully
- *       409:
- *         description: Cannot delete room type with active reservations
- *       404:
- *         description: Room type not found
- */
-
-/**
- * @swagger
  * components:
  *   schemas:
  *     RoomType:
@@ -162,6 +37,13 @@
  *           type: array
  *           items:
  *             $ref: '#/components/schemas/RoomTypeAmenity'
+ *         _count:
+ *           type: object
+ *           properties:
+ *             rooms:
+ *               type: integer
+ *             amenities:
+ *               type: integer
  *     RoomTypeListItem:
  *       type: object
  *       properties:
@@ -184,33 +66,182 @@
  *         thumbnailUrl:
  *           type: string
  *           nullable: true
- *     RoomTypeAmenity:
+ *     RoomTypeCreateInput:
  *       type: object
+ *       required:
+ *         - hotelId
+ *         - name
+ *         - pax
  *       properties:
- *         id:
+ *         hotelId:
  *           type: string
  *           format: uuid
- *         roomTypeId:
- *           type: string
- *           format: uuid
- *         amenityId:
- *           type: string
- *           format: uuid
- *         amenity:
- *           $ref: '#/components/schemas/AmenityBrief'
- *     AmenityBrief:
- *       type: object
- *       properties:
- *         id:
- *           type: string
- *           format: uuid
+ *           example: 11111111-1111-4111-8111-111111111111
  *         name:
  *           type: string
- *         slug:
- *           type: string
- *         icon:
- *           type: string
+ *           minLength: 2
+ *           maxLength: 100
+ *           example: Deluxe
+ *         sizeSqf:
+ *           type: integer
  *           nullable: true
- *         category:
+ *           example: 450
+ *         pax:
+ *           type: integer
+ *           minimum: 1
+ *           example: 3
+ *     RoomTypeUpdateInput:
+ *       type: object
+ *       properties:
+ *         name:
+ *           type: string
+ *           minLength: 2
+ *           maxLength: 100
+ *         sizeSqf:
+ *           type: integer
+ *           nullable: true
+ *         pax:
+ *           type: integer
+ *           minimum: 1
+ *     RoomTypeSuccessResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *         message:
+ *           type: string
+ *         data:
+ *           $ref: '#/components/schemas/RoomType'
+ *     RoomTypeListSuccessResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *         message:
+ *           type: string
+ *         data:
+ *           type: array
+ *           items:
+ *             $ref: '#/components/schemas/RoomTypeListItem'
+ *     RoomTypeDeleteSuccessResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *         message:
+ *           type: string
+ *     RoomTypeErrorResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *         message:
  *           type: string
  */
+
+/** @swagger
+ * /rooms:
+ *   post:
+ *     summary: Create a room type
+ *     tags: [Room Types]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/RoomTypeCreateInput'
+ *     responses:
+ *       201:
+ *         description: Room type created successfully
+ *       400:
+ *         description: Invalid input or room type with this name already exists
+ *   get:
+ *     summary: List room types
+ *     tags: [Room Types]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: hotelId
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Filter by hotel ID
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search room types by name
+ *     responses:
+ *       200:
+ *         description: Room types fetched successfully
+ */
+
+/** @swagger
+ * /rooms/{id}:
+ *   get:
+ *     summary: Get room type by id
+ *     tags: [Room Types]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Room type fetched successfully
+ *       404:
+ *         description: Room type not found
+ *   patch:
+ *     summary: Update a room type
+ *     tags: [Room Types]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/RoomTypeUpdateInput'
+ *     responses:
+ *       200:
+ *         description: Room type updated successfully
+ *       400:
+ *         description: Invalid input or room type with this name already exists
+ *       404:
+ *         description: Room type not found
+ *   delete:
+ *     summary: Delete a room type
+ *     tags: [Room Types]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Room type deleted successfully
+ *       409:
+ *         description: Cannot delete room type with active reservations
+ *       404:
+ *         description: Room type not found
+ */
+
+export const roomTypeSwagger = {};

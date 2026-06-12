@@ -1,7 +1,7 @@
-import { createRoomTypeSchema, updateRoomTypeSchema, roomTypeIdParamsSchema } from '../../../src/app/modules/room/root/room-type.validation';
-import { amenityIdParamsSchema } from '../../../src/app/modules/room/amenity/amenity.validation';
-import { createRoomSchema, updateRoomSchema, roomIdParamsSchema } from '../../../src/app/modules/room/room-unit/room-unit.validation';
-import { imageIdParamsSchema } from '../../../src/app/modules/room/image/image.validation';
+import { createRoomTypeSchema, updateRoomTypeSchema, roomTypeIdSchema } from '../../../src/app/modules/room/root/room-type.validation';
+import { amenityIdSchema } from '../../../src/app/modules/room/amenity/amenity.validation';
+import { createRoomUnitSchema, updateRoomUnitSchema, roomUnitIdSchema } from '../../../src/app/modules/room/room-unit/room-unit.validation';
+import { imageIdSchema } from '../../../src/app/modules/room/image/image.validation';
 
 const uuid = () => '11111111-1111-4111-8111-111111111111';
 
@@ -64,98 +64,98 @@ describe('RoomValidation', () => {
         });
     });
 
-    describe('roomTypeIdParamsSchema', () => {
+    describe('roomTypeIdSchema', () => {
         it('accepts a valid UUID', () => {
-            const result = roomTypeIdParamsSchema.safeParse({ id: uuid() });
+            const result = roomTypeIdSchema.safeParse({ id: uuid() });
             expect(result.success).toBe(true);
         });
 
         it('rejects non-UUID strings', () => {
-            const result = roomTypeIdParamsSchema.safeParse({ id: 'not-a-uuid' });
+            const result = roomTypeIdSchema.safeParse({ id: 'not-a-uuid' });
             expect(result.success).toBe(false);
         });
 
         it('rejects missing id', () => {
-            const result = roomTypeIdParamsSchema.safeParse({});
+            const result = roomTypeIdSchema.safeParse({});
             expect(result.success).toBe(false);
         });
     });
 
-    describe('amenityIdParamsSchema', () => {
+    describe('amenityIdSchema', () => {
         it('accepts valid room type and amenity UUIDs', () => {
-            const result = amenityIdParamsSchema.safeParse({ id: uuid(), amenityId: uuid() });
+            const result = amenityIdSchema.safeParse({ id: uuid(), roomTypeId: uuid(), amenityId: uuid() });
             expect(result.success).toBe(true);
         });
 
         it('rejects when amenityId is not a UUID', () => {
-            const result = amenityIdParamsSchema.safeParse({ id: uuid(), amenityId: 'bad-id' });
+            const result = amenityIdSchema.safeParse({ id: uuid(), roomTypeId: uuid(), amenityId: 'bad-id' });
             expect(result.success).toBe(false);
         });
     });
 
-    describe('createRoomSchema', () => {
+    describe('createRoomUnitSchema', () => {
         it('accepts valid room data', () => {
-            const result = createRoomSchema.safeParse({ number: '101', floor: 1 });
+            const result = createRoomUnitSchema.safeParse({ roomTypeId: uuid(), number: '101', floor: 1 });
             expect(result.success).toBe(true);
         });
 
         it('rejects missing required fields', () => {
-            const result = createRoomSchema.safeParse({});
+            const result = createRoomUnitSchema.safeParse({});
             expect(result.success).toBe(false);
             if (!result.success) {
                 const paths = result.error.issues.map((i) => i.path[0]);
-                expect(paths).toEqual(expect.arrayContaining(['number', 'floor']));
+                expect(paths).toEqual(expect.arrayContaining(['roomTypeId', 'number', 'floor']));
             }
         });
 
         it('rejects floor less than 0', () => {
-            const result = createRoomSchema.safeParse({ number: '101', floor: -1 });
+            const result = createRoomUnitSchema.safeParse({ roomTypeId: uuid(), number: '101', floor: -1 });
             expect(result.success).toBe(false);
         });
 
         it('rejects empty room number', () => {
-            const result = createRoomSchema.safeParse({ number: '', floor: 1 });
+            const result = createRoomUnitSchema.safeParse({ roomTypeId: uuid(), number: '', floor: 1 });
             expect(result.success).toBe(false);
         });
     });
 
-    describe('updateRoomSchema', () => {
+    describe('updateRoomUnitSchema', () => {
         it('accepts empty object', () => {
-            const result = updateRoomSchema.safeParse({});
+            const result = updateRoomUnitSchema.safeParse({});
             expect(result.success).toBe(true);
         });
 
         it('accepts partial update with only number', () => {
-            const result = updateRoomSchema.safeParse({ number: '102' });
+            const result = updateRoomUnitSchema.safeParse({ number: '102' });
             expect(result.success).toBe(true);
         });
     });
 
-    describe('roomIdParamsSchema', () => {
+    describe('roomUnitIdSchema', () => {
         it('accepts a valid UUID', () => {
-            const result = roomIdParamsSchema.safeParse({ id: uuid() });
+            const result = roomUnitIdSchema.safeParse({ id: uuid() });
             expect(result.success).toBe(true);
         });
 
         it('rejects invalid UUID', () => {
-            const result = roomIdParamsSchema.safeParse({ id: 'bad' });
+            const result = roomUnitIdSchema.safeParse({ id: 'bad' });
             expect(result.success).toBe(false);
         });
     });
 
-    describe('imageIdParamsSchema', () => {
+    describe('imageIdSchema', () => {
         it('accepts valid room and image UUIDs', () => {
-            const result = imageIdParamsSchema.safeParse({ id: uuid(), imageId: uuid() });
+            const result = imageIdSchema.safeParse({ id: uuid(), imageId: uuid() });
             expect(result.success).toBe(true);
         });
 
         it('rejects when imageId is not a UUID', () => {
-            const result = imageIdParamsSchema.safeParse({ id: uuid(), imageId: 'bad' });
+            const result = imageIdSchema.safeParse({ id: uuid(), imageId: 'bad' });
             expect(result.success).toBe(false);
         });
 
         it('rejects missing imageId', () => {
-            const result = imageIdParamsSchema.safeParse({ id: uuid() });
+            const result = imageIdSchema.safeParse({ id: uuid() });
             expect(result.success).toBe(false);
         });
     });

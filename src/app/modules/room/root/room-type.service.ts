@@ -1,38 +1,103 @@
-import { prisma } from '@/lib/prisma';
-import type { CreateRoomTypeInput, UpdateRoomTypeInput, RoomType, RoomTypeListItem } from './room-type.interface';
-import { toSlug, mapRoomType, assertRoomType, ACTIVE_STATUSES } from '@modules/room/room.helpers';
-import { AppError } from '@/app/utils';
-import { StatusCodes } from 'http-status-codes';
+import { prisma } from '@db';
+import { AppError, generateSlug } from '@utils';
+import type { Prisma } from '../../../../generated/prisma/client';
+import type { CreateRoomTypeInput, RoomTypeListQuery, UpdateRoomTypeInput, RoomTypeListItem } from './room-type.interface';
+import { mapRoomType, ACTIVE_STATUSES } from '../room.helpers';
 
-export async function createRoomType(hotelId: string, data: CreateRoomTypeInput): Promise<RoomType> {
-    let slug = toSlug(data.name);
-    const existing = await prisma.roomType.findFirst({ where: { hotelId, slug } });
-    if (existing) {
-        const siblings = await prisma.roomType.findMany({
-            where: { hotelId, slug: { startsWith: slug } },
-            select: { slug: true },
-        });
-        const used = new Set(siblings.map((r) => r.slug));
-        let i = 1;
-        while (used.has(`${slug}-${i}`)) i++;
-        slug = `${slug}-${i}`;
+const createSlugBase = (name: string): string => {
+    return name
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+};
+
+const createUniqueSlug = async (name: string, hotelId: string, excludeRoomTypeId?: string): Promise<string> => {
+    const baseSlug = createSlugBase(name);
+    let slug = baseSlug;
+    let suffix = 1;
+
+    while (
+        await prisma.roomType.findFirst({
+            where: {
+                hotelId,
+                slug,
+                ...(excludeRoomTypeId && { id: { not: excludeRoomTypeId } }),
+            },
+            select: { id: true },
+        })
+    ) {
+        suffix += 1;
+        slug = `${baseSlug}-${suffix}`;
     }
-    const roomType = await prisma.roomType.create({
-        data: { hotelId, name: data.name, slug, sizeSqf: data.sizeSqf ?? null, pax: data.pax },
-        include: { amenities: { include: { amenity: true } }, _count: { select: { rooms: true, amenities: true } } },
-    });
-    return mapRoomType(roomType);
-}
 
-export async function getRoomTypes(hotelId: string): Promise<RoomTypeListItem[]> {
+    return slug;
+};
+
+const ensureUniqueName = async (hotelId: string, name: string, excludeId?: string) => {
+    const slug = createSlugBase(name);
+    const existing = await prisma.roomType.findFirst({
+        where: {
+            hotelId,
+            slug,
+            ...(excludeId && { id: { not: excludeId } }),
+        },
+        select: { id: true },
+    });
+
+    if (existing) {
+        throw new AppError(409, 'Room type with this name already exists for this hotel');
+    }
+};
+
+const assertRoomTypeBelongsToHotel = async (id: string, hotelId: string) => {
+    const roomType = await prisma.roomType.findFirst({
+        where: { id, hotelId },
+        select: { id: true },
+    });
+
+    if (!roomType) {
+        throw new AppError(404, 'Room type not found');
+    }
+
+    return roomType;
+};
+
+export const createRoomType = async (hotelId: string, data: CreateRoomTypeInput) => {
+    await ensureUniqueName(hotelId, data.name);
+
+    const slug = await createUniqueSlug(data.name, hotelId);
+
+    const roomType = await prisma.roomType.create({
+        data: {
+            hotelId,
+            name: data.name,
+            slug,
+            sizeSqf: data.sizeSqf ?? null,
+            pax: data.pax,
+        },
+        include: {
+            amenities: { include: { amenity: true } },
+            _count: { select: { rooms: true, amenities: true } },
+        },
+    });
+
+    return mapRoomType(roomType);
+};
+
+export const getRoomTypes = async (hotelId: string, query: RoomTypeListQuery): Promise<RoomTypeListItem[]> => {
     const roomTypes = await prisma.roomType.findMany({
-        where: { hotelId },
+        where: {
+            hotelId,
+            ...(query.search && { name: { contains: query.search, mode: 'insensitive' } }),
+        },
         orderBy: { name: 'asc' },
         include: {
             _count: { select: { rooms: true, amenities: true } },
             rooms: { include: { images: { take: 1, orderBy: { url: 'asc' } } }, take: 1 },
         },
     });
+
     return roomTypes.map((rt) => ({
         id: rt.id,
         name: rt.name,
@@ -43,9 +108,9 @@ export async function getRoomTypes(hotelId: string): Promise<RoomTypeListItem[]>
         amenityCount: rt._count.amenities,
         thumbnailUrl: rt.rooms?.[0]?.images?.[0]?.url ?? null,
     }));
-}
+};
 
-export async function getRoomTypeById(hotelId: string, roomTypeId: string): Promise<RoomType | null> {
+export const getRoomTypeById = async (roomTypeId: string, hotelId: string) => {
     const roomType = await prisma.roomType.findFirst({
         where: { id: roomTypeId, hotelId },
         include: {
@@ -54,39 +119,75 @@ export async function getRoomTypeById(hotelId: string, roomTypeId: string): Prom
             _count: { select: { rooms: true, amenities: true } },
         },
     });
-    return roomType ? mapRoomType(roomType) : null;
-}
 
-export async function updateRoomType(hotelId: string, roomTypeId: string, data: UpdateRoomTypeInput): Promise<RoomType> {
-    await assertRoomType(hotelId, roomTypeId);
-    const updateData: any = { ...data };
-    if (data.name) {
-        let slug = toSlug(data.name);
-        const existing = await prisma.roomType.findFirst({ where: { hotelId, slug, id: { not: roomTypeId } } });
-        if (existing) {
-            const siblings = await prisma.roomType.findMany({
-                where: { hotelId, slug: { startsWith: slug }, id: { not: roomTypeId } },
-                select: { slug: true },
-            });
-            const used = new Set(siblings.map((r) => r.slug));
-            let i = 1;
-            while (used.has(`${slug}-${i}`)) i++;
-            slug = `${slug}-${i}`;
-        }
-        updateData.slug = slug;
+    return roomType ? mapRoomType(roomType) : null;
+};
+
+export const updateRoomType = async (roomTypeId: string, hotelId: string, data: UpdateRoomTypeInput) => {
+    await assertRoomTypeBelongsToHotel(roomTypeId, hotelId);
+
+    const currentRoomType = await prisma.roomType.findUnique({
+        where: { id: roomTypeId },
+    });
+
+    if (!currentRoomType) {
+        throw new AppError(404, 'Room type not found');
     }
+
+    const nextSlug = data.name ? await createUniqueSlug(data.name, hotelId, roomTypeId) : currentRoomType.slug;
+
+    if (data.name) {
+        await ensureUniqueName(hotelId, data.name, roomTypeId);
+    }
+
+    const updateData: Prisma.RoomTypeUncheckedUpdateInput = {
+        ...(data.name && { name: data.name, slug: nextSlug }),
+        ...(data.sizeSqf !== undefined && { sizeSqf: data.sizeSqf }),
+        ...(data.pax !== undefined && { pax: data.pax }),
+    };
+
     const roomType = await prisma.roomType.update({
         where: { id: roomTypeId },
         data: updateData,
-        include: { amenities: { include: { amenity: true } }, _count: { select: { rooms: true, amenities: true } } },
+        include: {
+            amenities: { include: { amenity: true } },
+            _count: { select: { rooms: true, amenities: true } },
+        },
     });
-    return mapRoomType(roomType);
-}
 
-export async function deleteRoomType(hotelId: string, roomTypeId: string): Promise<void> {
-    const existing = await assertRoomType(hotelId, roomTypeId, {
-        rooms: { include: { reservationRooms: { where: { reservation: { reservationStatus: { in: ACTIVE_STATUSES } } }, take: 1 } } },
+    return mapRoomType(roomType);
+};
+
+export const deleteRoomType = async (roomTypeId: string, hotelId: string) => {
+    await assertRoomTypeBelongsToHotel(roomTypeId, hotelId);
+
+    const existing = await prisma.roomType.findFirst({
+        where: { id: roomTypeId, hotelId },
+        include: {
+            rooms: {
+                include: {
+                    reservationRooms: {
+                        where: { reservation: { status: { in: ACTIVE_STATUSES } } },
+                        take: 1,
+                    },
+                },
+            },
+        },
     });
-    if (existing.rooms?.some((r: any) => r.reservationRooms.length > 0)) throw new AppError(StatusCodes.CONFLICT, 'Cannot delete room type with active reservations');
-    await prisma.roomType.delete({ where: { id: roomTypeId } });
-}
+
+    if (existing?.rooms?.some((r: any) => r.reservationRooms && r.reservationRooms.length > 0)) {
+        throw new AppError(409, 'Cannot delete room type with active reservations');
+    }
+
+    await prisma.roomType.delete({
+        where: { id: roomTypeId },
+    });
+};
+
+export const roomTypeService = {
+    createRoomType,
+    getRoomTypes,
+    getRoomTypeById,
+    updateRoomType,
+    deleteRoomType,
+};

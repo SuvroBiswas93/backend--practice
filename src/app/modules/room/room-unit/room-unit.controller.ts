@@ -1,32 +1,83 @@
+import { successResponse } from '@/app/utils/successResponse';
+import { AppError } from '@utils';
 import type { Request, Response } from 'express';
-import type { CreateRoomInput } from './room-unit.interface';
-import * as s from './room-unit.service';
-import { asyncHandler, successResponse } from '@/app/utils';
-import { AppError } from '@/app/utils';
-import { getHotelId } from '@modules/room/room.helpers';
+import type { RoomUnitListQueryParams } from './room-unit.validation';
+import { roomUnitService } from './room-unit.service';
+import type { CreateRoomUnitBody, UpdateRoomUnitBody } from './room-unit.validation';
+import { asyncHandler } from '@/app/utils/asyncHandler';
 
-export const createRoomHandler = asyncHandler(async (req, res) => {
-    const room = await s.createRoom(req.params.id as string, req.body as CreateRoomInput);
-    return successResponse(res, { statusCode: 201, message: 'Room created successfully', data: room });
+export const createRoom = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const room = await roomUnitService.createRoom(hotelId, req.body as CreateRoomUnitBody);
+
+    return successResponse(res, {
+        statusCode: 201,
+        message: 'Room created successfully',
+        data: room,
+    });
 });
 
-export const getRoomsByTypeHandler = asyncHandler(async (req, res) => {
-    const rooms = await s.getRoomsByType(req.params.id as string);
-    return successResponse(res, { statusCode: 200, message: 'Rooms fetched successfully', data: rooms });
+export const getRoomsByType = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const rooms = await roomUnitService.getRoomsByType(hotelId, req.params.id as string);
+
+    return successResponse(res, {
+        message: 'Rooms fetched successfully',
+        data: rooms,
+    });
 });
 
-export const getRoomByIdHandler = asyncHandler(async (req, res) => {
-    const room = await s.getRoomById(await getHotelId(req), req.params.id as string);
-    if (!room) throw new AppError(404, 'Room not found');
-    return successResponse(res, { statusCode: 200, message: 'Room fetched successfully', data: room });
+export const getRooms = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const rooms = await roomUnitService.getRooms(hotelId, req.query as RoomUnitListQueryParams);
+
+    return successResponse(res, {
+        message: 'Rooms fetched successfully',
+        data: rooms,
+    });
 });
 
-export const updateRoomHandler = asyncHandler(async (req, res) => {
-    const room = await s.updateRoom(await getHotelId(req), req.params.id as string, req.body);
-    return successResponse(res, { statusCode: 200, message: 'Room updated successfully', data: room });
+export const getRoomById = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const room = await roomUnitService.getRoomById(req.params.id as string, hotelId);
+
+    if (!room) {
+        throw new AppError(404, 'Room not found');
+    }
+
+    return successResponse(res, {
+        message: 'Room fetched successfully',
+        data: room,
+    });
 });
 
-export const deleteRoomHandler = asyncHandler(async (req, res) => {
-    await s.deleteRoom(await getHotelId(req), req.params.id as string);
-    return successResponse(res, { statusCode: 200, message: 'Room deleted successfully' });
+export const updateRoom = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const room = await roomUnitService.updateRoom(req.params.id as string, hotelId, req.body as UpdateRoomUnitBody);
+
+    return successResponse(res, {
+        message: 'Room updated successfully',
+        data: room,
+    });
+});
+
+export const deleteRoom = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    await roomUnitService.deleteRoom(req.params.id as string, hotelId);
+
+    return successResponse(res, {
+        message: 'Room deleted successfully',
+    });
 });

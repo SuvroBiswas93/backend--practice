@@ -1,18 +1,18 @@
-import { Router } from 'express';
-import roomTypeRouter from '@modules/room/root/room-type.routes';
-import amenityRouter from '@modules/room/amenity/amenity.routes';
-import roomUnitRouter from '@modules/room/room-unit/room-unit.routes';
-import imageRouter from '@modules/room/image/image.routes';
+import express, { type Router } from 'express';
+import amenityRouter from './amenity/amenity.routes';
+import imageRouter from './image/image.routes';
+import roomUnitRouter from './room-unit/room-unit.routes';
+import roomTypeRouter from './root/room-type.routes';
 
 import { enforceHotelScope } from '@/app/middleware';
 
-const router: Router = Router();
+const router: Router = express.Router();
 
 router.use(enforceHotelScope);
 
+router.use('/amenities', amenityRouter);
+router.use('/room-units', roomUnitRouter);
+router.use('/images', imageRouter);
 router.use('/', roomTypeRouter);
-router.use('/', amenityRouter);
-router.use('/', roomUnitRouter);
-router.use('/', imageRouter);
 
 export default router;

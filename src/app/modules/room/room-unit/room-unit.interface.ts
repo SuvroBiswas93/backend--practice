@@ -25,11 +25,18 @@ export interface Room {
 }
 
 export interface CreateRoomInput {
+    roomTypeId: string;
     number: string;
     floor: number;
 }
 
 export interface UpdateRoomInput {
     number?: string;
+    floor?: number;
+}
+
+export interface RoomListQuery {
+    hotelId?: string;
+    roomTypeId?: string;
     floor?: number;
 }
