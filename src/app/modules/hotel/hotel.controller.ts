@@ -1,6 +1,6 @@
 import { asyncHandler } from '@/app/utils/asyncHandler';
 import { successResponse } from '@/app/utils/successResponse';
-import { AppError, errorResponse } from '@utils';
+import { AppError } from '@utils';
 import type { Request, Response } from 'express';
 import type { HotelListQuery } from './hotel.interface';
 import { hotelService } from './hotel.service';
@@ -40,14 +40,13 @@ export const getHotels = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getHotelBySlug = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
     const hotel = await hotelService.getHotelBySlug(req.params.slug as string);
 
     if (!hotel) {
-        return errorResponse({
-            res,
-            statusCode: 404,
-            message: 'Hotel not found',
-        });
+        throw new AppError(404, 'Hotel not found');
     }
 
     return successResponse(res, {
@@ -57,14 +56,13 @@ export const getHotelBySlug = asyncHandler(async (req: Request, res: Response) =
 });
 
 export const getHotelById = asyncHandler(async (req: Request, res: Response) => {
-    const hotel = await hotelService.getHotelById(req.params.id as string);
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const hotel = await hotelService.getHotelById(hotelId);
 
     if (!hotel) {
-        return errorResponse({
-            res,
-            statusCode: 404,
-            message: 'Hotel not found',
-        });
+        throw new AppError(404, 'Hotel not found');
     }
 
     return successResponse(res, {
@@ -74,7 +72,10 @@ export const getHotelById = asyncHandler(async (req: Request, res: Response) => 
 });
 
 export const updateHotel = asyncHandler(async (req: Request, res: Response) => {
-    const hotel = await hotelService.updateHotel(req.params.id as string, req.body as UpdateHotelBody);
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const hotel = await hotelService.updateHotel(hotelId, req.body as UpdateHotelBody);
 
     return successResponse(res, {
         message: 'Hotel updated successfully',
@@ -83,7 +84,10 @@ export const updateHotel = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const deleteHotel = asyncHandler(async (req: Request, res: Response) => {
-    await hotelService.deleteHotel(req.params.id as string);
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    await hotelService.deleteHotel(hotelId);
 
     return successResponse(res, {
         message: 'Hotel deleted successfully',
@@ -91,7 +95,10 @@ export const deleteHotel = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const hardDeleteHotel = asyncHandler(async (req: Request, res: Response) => {
-    await hotelService.hardDeleteHotel(req.params.id as string);
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    await hotelService.hardDeleteHotel(hotelId);
 
     return successResponse(res, {
         message: 'Hotel permanently deleted successfully',
@@ -99,7 +106,10 @@ export const hardDeleteHotel = asyncHandler(async (req: Request, res: Response) 
 });
 
 export const publishHotel = asyncHandler(async (req: Request, res: Response) => {
-    const hotel = await hotelService.publishHotel(req.params.id as string);
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const hotel = await hotelService.publishHotel(hotelId);
 
     return successResponse(res, {
         message: 'Hotel published successfully',
@@ -108,7 +118,10 @@ export const publishHotel = asyncHandler(async (req: Request, res: Response) => 
 });
 
 export const unpublishHotel = asyncHandler(async (req: Request, res: Response) => {
-    const hotel = await hotelService.unpublishHotel(req.params.id as string);
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const hotel = await hotelService.unpublishHotel(hotelId);
 
     return successResponse(res, {
         message: 'Hotel unpublished successfully',
