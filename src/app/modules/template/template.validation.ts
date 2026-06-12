@@ -77,11 +77,11 @@ export const templateFileSchema = z.object({
 });
 
 
-export const updateTemplateIDfromParamsSchema = z.object({
-    id: z.uuid()
-})
+export const templateIdSchema = z.object({
+    id: z.string().trim().uuid('Template ID must be a valid UUID'),
+});
 
-
+export const updateTemplateIDfromParamsSchema = templateIdSchema;
 
 // export const templateValidationSchema = z.object({
 //     templateFile: templateFileSchema,
@@ -94,3 +94,4 @@ export const updateTemplateIDfromParamsSchema = z.object({
 // export type TemplateValidationSchema = z.infer<typeof templateValidationSchema>;
 export type TemplateUploadBody = z.infer<typeof templateUploadBodySchema>;
 export type TemplateFileInfo = z.infer<typeof templateFileSchema>;
+export type TemplateListQueryParams = z.infer<typeof templateListQuerySchema>;

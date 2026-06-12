@@ -12,6 +12,8 @@
  *     summary: Get all reservations
  *     description: Returns a paginated list of reservations. Supports filtering by status and guestId, and full-text search on guest name/email.
  *     tags: [Reservations]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: page

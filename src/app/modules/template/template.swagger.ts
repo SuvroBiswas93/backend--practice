@@ -207,6 +207,8 @@
  *   get:
  *     summary: List templates
  *     tags: [Templates]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: page
@@ -272,6 +274,8 @@
  *   post:
  *     summary: Upload a new template
  *     tags: [Templates]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -304,6 +308,8 @@
  *   patch:
  *     summary: Update a template
  *     tags: [Templates]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -343,6 +349,8 @@
  *   delete:
  *     summary: Delete a template (soft delete)
  *     tags: [Templates]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

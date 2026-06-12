@@ -2,11 +2,12 @@ import { validateRequest } from '@/app/middleware/zodValidation';
 import express, { type Router } from 'express';
 import { deleteReservation, getReservationById, getReservations, updateReservation, updateReservationStatus } from './reservation.controller';
 import { reservationIdSchema, reservationListQuerySchema, updateReservationSchema, updateReservationStatusSchema } from './reservation.validation';
+import { requirePermission } from '@/app/middleware';
 
 const router: Router = express.Router();
 
 // GET  /reservations            → list with pagination + filters
-router.get('/', validateRequest({ query: reservationListQuerySchema }), getReservations);
+router.get('/', requirePermission('reservation:read'),validateRequest({ query: reservationListQuerySchema }), getReservations);
 
 // GET  /reservations/:id        → single reservation with full details
 router.get('/:id', validateRequest({ params: reservationIdSchema }), getReservationById);

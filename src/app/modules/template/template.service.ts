@@ -1,15 +1,15 @@
-import type { Prisma } from '@/generated/prisma/client';
+import type { Prisma, TemplateType } from '@/generated/prisma/client';
+import { prisma } from '@db';
 import { supabase } from '@config';
-import { prisma } from '@lib/prisma';
+import { AppError } from '@utils';
 import { TEMPLATE_BUCKET } from './template.constants';
 import type { TemplateData, TemplateFile, TemplateListParams, TemplateUpdateData } from './template.interface';
 
-// Upload new template
-export const uploadNewTemplate = async (templateFile: TemplateFile) => {
+const uploadNewTemplate = async (templateFile: TemplateFile) => {
     const { fileBuffer, mimeType, originalName, templateName } = templateFile;
 
     if (!fileBuffer || !mimeType || !originalName || !templateName) {
-        throw new Error('Error: Cant get all data');
+        throw new AppError(400, 'All file fields are required');
     }
 
     const destinationPath = `${templateName}/${originalName}`;
@@ -20,7 +20,7 @@ export const uploadNewTemplate = async (templateFile: TemplateFile) => {
     });
 
     if (error) {
-        throw new Error(`Supabase Storage Error: ${error.message}`);
+        throw new AppError(500, `Supabase Storage Error: ${error.message}`);
     }
 
     const { data: urlData } = supabase.storage.from(TEMPLATE_BUCKET).getPublicUrl(destinationPath);
@@ -34,14 +34,12 @@ export const uploadNewTemplate = async (templateFile: TemplateFile) => {
     };
 };
 
-export const createNewTemplate = async (templateData: TemplateData) => {
+const createNewTemplate = async (templateData: TemplateData) => {
     const { templateName, templateVersion, storagePath, config, status } = templateData;
 
     if (!templateName || !templateVersion || !storagePath || !status) {
-        throw new Error('Error: Cannot get all template data');
+        throw new AppError(400, 'All template data fields are required');
     }
-
-    console.log(config);
 
     return prisma.templates.create({
         data: {
@@ -52,7 +50,7 @@ export const createNewTemplate = async (templateData: TemplateData) => {
                 ? {
                       config: {
                           create: {
-                              type: config.type,
+                              type: config.type as TemplateType,
                           },
                       },
                   }
@@ -62,13 +60,29 @@ export const createNewTemplate = async (templateData: TemplateData) => {
     });
 };
 
-export const updateTemplateWithId = async (templateData: TemplateUpdateData, id: string) => {
-    const { templateName, templateVersion, storagePath, config, status } = templateData;
-    if (!id || !templateName || !templateVersion || !status) {
-        throw new Error('Please provide all required fields');
+const assertTemplateExists = async (id: string) => {
+    const template = await prisma.templates.findUnique({
+        where: { id },
+        select: { id: true, deletedAt: true },
+    });
+
+    if (!template) {
+        throw new AppError(404, 'Template not found');
     }
 
-    const updateTemplateData = await prisma.templates.update({
+    return template;
+};
+
+const updateTemplateWithId = async (templateData: TemplateUpdateData, id: string) => {
+    const { templateName, templateVersion, storagePath, config, status } = templateData;
+
+    if (!id || !templateName || !templateVersion || !status) {
+        throw new AppError(400, 'All required fields must be provided');
+    }
+
+    await assertTemplateExists(id);
+
+    return prisma.templates.update({
         where: { id },
         data: {
             templateName,
@@ -77,8 +91,8 @@ export const updateTemplateWithId = async (templateData: TemplateUpdateData, id:
                 ? {
                       config: {
                           upsert: {
-                              create: { type: config.type },
-                              update: { type: config.type },
+                              create: { type: config.type as TemplateType },
+                              update: { type: config.type as TemplateType },
                           },
                       },
                   }
@@ -87,26 +101,17 @@ export const updateTemplateWithId = async (templateData: TemplateUpdateData, id:
             ...(storagePath ? { storagePath } : {}),
         },
     });
-
-    return updateTemplateData;
 };
 
-export const deleteTemplateById = async (id: string) => {
+const deleteTemplateById = async (id: string) => {
     if (!id) {
-        throw new Error('Template ID is required');
+        throw new AppError(400, 'Template ID is required');
     }
 
-    const existingTemplate = await prisma.templates.findUnique({
-        where: { id },
-        select: { id: true, deletedAt: true },
-    });
-
-    if (!existingTemplate) {
-        throw new Error('Template not found');
-    }
+    const existingTemplate = await assertTemplateExists(id);
 
     if (existingTemplate.deletedAt) {
-        throw new Error('Template already deleted');
+        throw new AppError(400, 'Template already deleted');
     }
 
     return prisma.templates.update({
@@ -119,11 +124,11 @@ export const deleteTemplateById = async (id: string) => {
     });
 };
 
-export const getAllTemplatesFromDB = async (params: TemplateListParams) => {
+const getAllTemplatesFromDB = async (params: TemplateListParams) => {
     const { page, limit, status, templateName, search, includeDeleted, sortBy, sortOrder } = params;
 
     const where: Prisma.TemplatesWhereInput = {
-        ...(status ? { status } : {}),
+        ...(status ? { status: status as any } : {}),
         ...(!includeDeleted ? { deletedAt: null } : {}),
         ...(templateName ? { templateName: { contains: templateName, mode: 'insensitive' } } : {}),
         ...(search ? { templateName: { contains: search, mode: 'insensitive' } } : {}),
@@ -142,17 +147,10 @@ export const getAllTemplatesFromDB = async (params: TemplateListParams) => {
     return { data, total };
 };
 
-// export const getTemplateByID = async (templateId: string): Promise<StorageTemplateItem[]> => {
-//     const folderId = normalizeTemplateFolder(templateId);
-
-//     const { data, error } = await supabase.storage.from(templatesBucket).list(folderId, {
-//         limit: 100,
-//         sortBy: { column: 'name', order: 'asc' },
-//     });
-
-//     if (error) {
-//         throw new Error(`Supabase Storage Error: ${error.message}`);
-//     }
-
-//     return (data ?? []) as StorageTemplateItem[];
-// };
+export const templateService = {
+    uploadNewTemplate,
+    createNewTemplate,
+    updateTemplateWithId,
+    deleteTemplateById,
+    getAllTemplatesFromDB,
+};
