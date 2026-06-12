@@ -6,19 +6,10 @@ import { requirePermission } from '@/app/middleware';
 
 const router: Router = express.Router();
 
-// GET  /reservations            → list with pagination + filters
-router.get('/', requirePermission('reservation:read'),validateRequest({ query: reservationListQuerySchema }), getReservations);
-
-// GET  /reservations/:id        → single reservation with full details
-router.get('/:id', validateRequest({ params: reservationIdSchema }), getReservationById);
-
-// PATCH /reservations/:id       → update reservation fields
-router.patch('/:id', validateRequest({ params: reservationIdSchema, body: updateReservationSchema }), updateReservation);
-
-// PATCH /reservations/:id/status → change booking status (confirm, check-in, cancel …)
-router.patch('/:id/status', validateRequest({ params: reservationIdSchema, body: updateReservationStatusSchema }), updateReservationStatus);
-
-// DELETE /reservations/:id      → soft delete
-router.delete('/:id', validateRequest({ params: reservationIdSchema }), deleteReservation);
+router.get('/', requirePermission('reservation:read'), validateRequest({ query: reservationListQuerySchema }), getReservations);
+router.get('/:id', requirePermission('reservation:read'), validateRequest({ params: reservationIdSchema }), getReservationById);
+router.patch('/:id', requirePermission('reservation:update'), validateRequest({ params: reservationIdSchema, body: updateReservationSchema }), updateReservation);
+router.patch('/:id/status', requirePermission('reservation:update'), validateRequest({ params: reservationIdSchema, body: updateReservationStatusSchema }), updateReservationStatus);
+router.delete('/:id', requirePermission('reservation:delete'), validateRequest({ params: reservationIdSchema }), deleteReservation);
 
 export default router;

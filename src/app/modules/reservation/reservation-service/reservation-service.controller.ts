@@ -1,101 +1,80 @@
 import { successResponse } from '@/app/utils/successResponse';
-import { errorResponse } from '@utils';
+import { AppError } from '@utils';
 import type { Request, Response } from 'express';
 import type { ReservationServiceListQuery } from './reservation-service.interface';
 import { reservationServiceService } from './reservation-service.service';
 import type { CreateReservationServiceBody, UpdateReservationServiceBody } from './reservation-service.validation';
+import { asyncHandler } from '@/app/utils/asyncHandler';
 
-// ─── Get All Reservation Services ─────────────────────────────────────────────
+export const getReservationServices = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
 
-export const getReservationServices = async (req: Request, res: Response) => {
-    try {
-        const result = await reservationServiceService.getReservationServices({
-            ...(req.query as ReservationServiceListQuery),
-            page: req.query.page ? Number(req.query.page) : 1,
-            limit: req.query.limit ? Number(req.query.limit) : 10,
-            search: req.query.search as string | undefined,
-            reservationId: req.query.reservationId as string | undefined,
-            serviceId: req.query.serviceId as string | undefined,
-        });
+    const result = await reservationServiceService.getReservationServices(hotelId ?? null, {
+        ...(req.query as ReservationServiceListQuery),
+        page: req.query.page ? Number(req.query.page) : 1,
+        limit: req.query.limit ? Number(req.query.limit) : 10,
+        search: req.query.search as string | undefined,
+        reservationId: req.query.reservationId as string | undefined,
+        serviceId: req.query.serviceId as string | undefined,
+    });
 
-        return successResponse(res, {
-            message: 'Reservation services fetched successfully',
-            data: result.data,
-            meta: {
-                page: result.pagination.page,
-                limit: result.pagination.limit,
-                total: result.pagination.total,
-                totalPage: result.pagination.totalPages,
-            },
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
+    return successResponse(res, {
+        message: 'Reservation services fetched successfully',
+        data: result.data,
+        meta: {
+            page: result.pagination.page,
+            limit: result.pagination.limit,
+            total: result.pagination.total,
+            totalPage: result.pagination.totalPages,
+        },
+    });
+});
+
+export const getReservationServiceById = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+
+    const service = await reservationServiceService.getReservationServiceById(req.params.id as string, hotelId ?? null);
+
+    if (!service) {
+        throw new AppError(404, 'Reservation service not found');
     }
-};
 
-// ─── Get Reservation Service by ID ────────────────────────────────────────────
+    return successResponse(res, {
+        message: 'Reservation service fetched successfully',
+        data: service,
+    });
+});
 
-export const getReservationServiceById = async (req: Request, res: Response) => {
-    try {
-        const service = await reservationServiceService.getReservationServiceById(req.params.id as string);
+export const createReservationService = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-        if (!service) {
-            return errorResponse({
-                res,
-                statusCode: 404,
-                message: 'Reservation service not found',
-            });
-        }
+    const service = await reservationServiceService.createReservationService(hotelId, req.body as CreateReservationServiceBody);
 
-        return successResponse(res, {
-            message: 'Reservation service fetched successfully',
-            data: service,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+    return successResponse(res, {
+        statusCode: 201,
+        message: 'Reservation service created successfully',
+        data: service,
+    });
+});
 
-// ─── Create Reservation Service ──────────────────────────────────────────────
+export const updateReservationService = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
 
-export const createReservationService = async (req: Request, res: Response) => {
-    try {
-        const service = await reservationServiceService.createReservationService(req.body as CreateReservationServiceBody);
+    const service = await reservationServiceService.updateReservationService(req.params.id as string, hotelId ?? null, req.body as UpdateReservationServiceBody);
 
-        return successResponse(res, {
-            message: 'Reservation service created successfully',
-            data: service,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+    return successResponse(res, {
+        message: 'Reservation service updated successfully',
+        data: service,
+    });
+});
 
-// ─── Update Reservation Service ──────────────────────────────────────────────
+export const deleteReservationService = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
 
-export const updateReservationService = async (req: Request, res: Response) => {
-    try {
-        const service = await reservationServiceService.updateReservationService(req.params.id as string, req.body as UpdateReservationServiceBody);
+    await reservationServiceService.deleteReservationService(req.params.id as string, hotelId ?? null);
 
-        return successResponse(res, {
-            message: 'Reservation service updated successfully',
-            data: service,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
-
-// ─── Delete Reservation Service ──────────────────────────────────────────────
-
-export const deleteReservationService = async (req: Request, res: Response) => {
-    try {
-        await reservationServiceService.deleteReservationService(req.params.id as string);
-
-        return successResponse(res, {
-            message: 'Reservation service deleted successfully',
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+    return successResponse(res, {
+        message: 'Reservation service deleted successfully',
+    });
+});

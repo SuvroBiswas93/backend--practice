@@ -1,5 +1,3 @@
-// ─── Reservation Service Interfaces ───────────────────────────────────────────────
-
 export interface ReservationServiceListQuery {
     page?: number;
     limit?: number;

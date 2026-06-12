@@ -1,20 +1,42 @@
-import { prisma } from '@/lib/prisma';
-import type { Prisma } from '@/generated/prisma/client';
+import { prisma } from '@db';
+import { AppError } from '@utils';
+import type { Prisma } from '../../../../generated/prisma/client';
 import type { CreateCurrencyInput, CurrencyListQuery, UpdateCurrencyInput } from './currency.interface';
-
-// ─── Shared include block for full currency details ───────────────────────────
 
 const currencyInclude = {} satisfies Prisma.CurrencyInclude;
 
-// ─── Get All Currencies ─────────────────────────────────────────────────────
+const assertCurrencyBelongsToHotel = async (currencyId: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const exists = await prisma.currency.findUnique({
+            where: { id: currencyId },
+            select: { id: true },
+        });
+        if (!exists) throw new AppError(404, 'Currency not found');
+        return exists;
+    }
 
-export const getCurrencies = async (query: CurrencyListQuery & { page?: number; limit?: number; search?: string }) => {
+    const currency = await prisma.currency.findFirst({
+        where: {
+            id: currencyId,
+            hotelId: { some: { id: hotelId } },
+        },
+        select: { id: true },
+    });
+
+    if (!currency) {
+        throw new AppError(404, 'Currency not found');
+    }
+
+    return currency;
+};
+
+export const getCurrencies = async (hotelId: string | null, query: CurrencyListQuery & { page?: number; limit?: number; search?: string }) => {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
     const skip = (page - 1) * limit;
 
     const whereConditions: Prisma.CurrencyWhereInput = {
-        ...(query.hotelId && ({ hotelId: query.hotelId } as any)),
+        ...(hotelId && { hotelId: { some: { id: hotelId } } }),
         ...(query.search && {
             OR: [{ currencyType: { contains: query.search, mode: 'insensitive' } }, { currency: { contains: query.search, mode: 'insensitive' } }],
         }),
@@ -42,57 +64,45 @@ export const getCurrencies = async (query: CurrencyListQuery & { page?: number; 
     };
 };
 
-// ─── Get Currency by ID ──────────────────────────────────────────────────────
+export const getCurrencyById = async (currencyId: string, hotelId: string | null) => {
+    await assertCurrencyBelongsToHotel(currencyId, hotelId);
 
-export const getCurrencyById = async (currencyId: string) => {
     return prisma.currency.findUnique({
         where: { id: currencyId },
         include: currencyInclude,
     });
 };
 
-// ─── Create Currency ─────────────────────────────────────────────────────────
-
-export const createCurrency = async (data: CreateCurrencyInput) => {
-    // Verify hotel exists
+export const createCurrency = async (hotelId: string, data: CreateCurrencyInput) => {
     const hotel = await prisma.hotel.findUnique({
-        where: { id: data.hotelId },
+        where: { id: hotelId },
         select: { id: true, name: true },
     });
 
     if (!hotel) {
-        throw new Error('Hotel not found');
+        throw new AppError(404, 'Hotel not found');
     }
-
-    // Check if currency already exists for this hotel (hotelId is unique)
-    // const existingCurrency = await prisma.currency.findUnique({
-    //     where: { hotelId: data.hotelId } as any,
-    // });
-
-    // if (existingCurrency) {
-    //     throw new Error('Currency already exists for this hotel');
-    // }
 
     return prisma.currency.create({
         data: {
-            hotelId: { connect: { id: data.hotelId } },
+            hotelId: { connect: { id: hotelId } },
             currencyType: data.currencyType,
             currency: data.currency,
-        } as Prisma.CurrencyUncheckedCreateInput,
-        // include: currencyInclude,
+        },
+        include: currencyInclude,
     });
 };
 
-// ─── Update Currency ─────────────────────────────────────────────────────────
+export const updateCurrency = async (currencyId: string, hotelId: string | null, data: UpdateCurrencyInput) => {
+    await assertCurrencyBelongsToHotel(currencyId, hotelId);
 
-export const updateCurrency = async (currencyId: string, data: UpdateCurrencyInput) => {
     const currency = await prisma.currency.findUnique({
         where: { id: currencyId },
         select: { id: true },
     });
 
     if (!currency) {
-        throw new Error('Currency not found');
+        throw new AppError(404, 'Currency not found');
     }
 
     const updateData: Prisma.CurrencyUncheckedUpdateInput = {
@@ -107,24 +117,22 @@ export const updateCurrency = async (currencyId: string, data: UpdateCurrencyInp
     });
 };
 
-// ─── Delete Currency ─────────────────────────────────────────────────────────
+export const deleteCurrency = async (currencyId: string, hotelId: string | null) => {
+    await assertCurrencyBelongsToHotel(currencyId, hotelId);
 
-export const deleteCurrency = async (currencyId: string) => {
     const currency = await prisma.currency.findUnique({
         where: { id: currencyId },
         select: { id: true },
     });
 
     if (!currency) {
-        throw new Error('Currency not found');
+        throw new AppError(404, 'Currency not found');
     }
 
     await prisma.currency.delete({
         where: { id: currencyId },
     });
 };
-
-// ─── Service Object ───────────────────────────────────────────────────────────
 
 export const currencyService = {
     getCurrencies,

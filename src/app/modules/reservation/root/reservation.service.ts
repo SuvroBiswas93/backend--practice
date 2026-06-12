@@ -1,8 +1,7 @@
-import { prisma } from '@/lib/prisma';
-import type { Prisma } from '@/generated/prisma/client';
+import { prisma } from '@db';
+import { AppError } from '@utils';
+import type { Prisma } from '../../../../generated/prisma/client';
 import type { ReservationListQuery, UpdateReservationInput, UpdateReservationStatusInput } from './reservation.interface';
-
-// ─── Shared include block for full reservation details ────────────────────────
 
 const reservationInclude = {
     guest: {
@@ -34,12 +33,12 @@ const reservationInclude = {
     },
     children: true,
     currency: true,
-    payment: {
+    payments: {
         select: {
             id: true,
             amount: true,
             currency: true,
-            status: true,
+            paymentStatus: true,
             createdAt: true,
         },
     },
@@ -61,15 +60,58 @@ const reservationInclude = {
     },
 } satisfies Prisma.ReservationInclude;
 
-// ─── Get All Reservations ─────────────────────────────────────────────────────
+const assertReservationBelongsToHotel = async (reservationId: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const exists = await prisma.reservation.findFirst({
+            where: { id: reservationId, deletedAt: null },
+            select: { id: true },
+        });
+        if (!exists) throw new AppError(404, 'Reservation not found');
+        return exists;
+    }
 
-export const getReservations = async (query: ReservationListQuery & { page?: number; limit?: number; search?: string }) => {
+    const reservation = await prisma.reservation.findFirst({
+        where: {
+            id: reservationId,
+            deletedAt: null,
+            reservationRooms: {
+                some: {
+                    room: {
+                        roomType: {
+                            hotelId,
+                        },
+                    },
+                },
+            },
+        },
+        select: { id: true },
+    });
+
+    if (!reservation) {
+        throw new AppError(404, 'Reservation not found');
+    }
+
+    return reservation;
+};
+
+export const getReservations = async (hotelId: string | null, query: ReservationListQuery & { page?: number; limit?: number; search?: string }) => {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
     const skip = (page - 1) * limit;
 
     const whereConditions: Prisma.ReservationWhereInput = {
         deletedAt: null,
+        ...(hotelId && {
+            reservationRooms: {
+                some: {
+                    room: {
+                        roomType: {
+                            hotelId,
+                        },
+                    },
+                },
+            },
+        }),
         ...(query.guestId && { guestId: query.guestId }),
         ...(query.status && { status: query.status }),
         ...(query.search && {
@@ -85,34 +127,6 @@ export const getReservations = async (query: ReservationListQuery & { page?: num
     const [reservations, total] = await Promise.all([
         prisma.reservation.findMany({
             where: whereConditions,
-            include: {
-                // guest: {
-                //     select: {
-                //         id: true,
-                //         firstName: true,
-                //         lastName: true,
-                //         email: true,
-                //         phone: true,
-                //     },
-                // },
-                // reservationRooms: {
-                //     select: {
-                //         id: true,
-                //         pricePerNight: true,
-                //         adults: true,
-                //         children: true,
-                //     },
-                // },
-                // payment: {
-                //     select: {
-                //         id: true,
-                //         amount: true,
-                //         status: true,
-                //     },
-                // },
-                // children: true,
-                // currency: true,
-            },
             skip,
             take: limit,
             orderBy: { createdAt: 'desc' },
@@ -131,9 +145,9 @@ export const getReservations = async (query: ReservationListQuery & { page?: num
     };
 };
 
-// ─── Get Reservation by ID ────────────────────────────────────────────────────
+export const getReservationById = async (reservationId: string, hotelId: string | null) => {
+    await assertReservationBelongsToHotel(reservationId, hotelId);
 
-export const getReservationById = async (reservationId: string) => {
     return prisma.reservation.findFirst({
         where: {
             id: reservationId,
@@ -143,21 +157,20 @@ export const getReservationById = async (reservationId: string) => {
     });
 };
 
-// ─── Update Reservation ───────────────────────────────────────────────────────
+export const updateReservation = async (reservationId: string, hotelId: string | null, data: UpdateReservationInput) => {
+    await assertReservationBelongsToHotel(reservationId, hotelId);
 
-export const updateReservation = async (reservationId: string, data: UpdateReservationInput) => {
     const reservation = await prisma.reservation.findFirst({
         where: { id: reservationId, deletedAt: null },
         select: { id: true, status: true },
     });
 
     if (!reservation) {
-        throw new Error('Reservation not found');
+        throw new AppError(404, 'Reservation not found');
     }
 
-    // Prevent update on terminal statuses
     if (['CANCELLED', 'CHECKED_OUT', 'REFUNDED', 'NO_SHOW'].includes(reservation.status)) {
-        throw new Error(`Cannot update a reservation with status "${reservation.status}"`);
+        throw new AppError(400, `Cannot update a reservation with status "${reservation.status}"`);
     }
 
     const updateData: Prisma.ReservationUpdateInput = {
@@ -254,28 +267,27 @@ export const updateReservation = async (reservationId: string, data: UpdateReser
     });
 };
 
-// ─── Update Reservation Status ────────────────────────────────────────────────
+export const updateReservationStatus = async (reservationId: string, hotelId: string | null, data: UpdateReservationStatusInput) => {
+    await assertReservationBelongsToHotel(reservationId, hotelId);
 
-export const updateReservationStatus = async (reservationId: string, data: UpdateReservationStatusInput) => {
     const reservation = await prisma.reservation.findFirst({
         where: { id: reservationId, deletedAt: null },
         select: { id: true, status: true },
     });
 
     if (!reservation) {
-        throw new Error('Reservation not found');
+        throw new AppError(404, 'Reservation not found');
     }
 
-    // Status transition guard
     const terminalStatuses = ['CANCELLED', 'CHECKED_OUT', 'REFUNDED', 'NO_SHOW'];
     if (terminalStatuses.includes(reservation.status)) {
-        throw new Error(`Cannot change status from "${reservation.status}"`);
+        throw new AppError(400, `Cannot change status from "${reservation.status}"`);
     }
 
     const isCancellation = data.status === 'CANCELLED';
 
     if (isCancellation && !data.cancellationReason) {
-        throw new Error('Cancellation reason is required when cancelling a reservation');
+        throw new AppError(400, 'Cancellation reason is required when cancelling a reservation');
     }
 
     return prisma.reservation.update({
@@ -292,20 +304,20 @@ export const updateReservationStatus = async (reservationId: string, data: Updat
     });
 };
 
-// ─── Soft Delete Reservation ──────────────────────────────────────────────────
+export const deleteReservation = async (reservationId: string, hotelId: string | null) => {
+    await assertReservationBelongsToHotel(reservationId, hotelId);
 
-export const deleteReservation = async (reservationId: string) => {
     const reservation = await prisma.reservation.findFirst({
         where: { id: reservationId, deletedAt: null },
         select: { id: true, status: true },
     });
 
     if (!reservation) {
-        throw new Error('Reservation not found');
+        throw new AppError(404, 'Reservation not found');
     }
 
     if (reservation.status === 'CHECKED_IN') {
-        throw new Error('Cannot delete a reservation that is currently checked in');
+        throw new AppError(400, 'Cannot delete a reservation that is currently checked in');
     }
 
     await prisma.reservation.update({
@@ -313,8 +325,6 @@ export const deleteReservation = async (reservationId: string) => {
         data: { deletedAt: new Date() },
     });
 };
-
-// ─── Service Object ───────────────────────────────────────────────────────────
 
 export const reservationService = {
     getReservations,

@@ -12,6 +12,8 @@
  *     summary: Get all reservation services
  *     description: Returns a paginated list of reservation services. Supports filtering by reservationId and serviceId, and search by service name.
  *     tags: [Reservation Services]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: page
@@ -74,6 +76,8 @@
  *     summary: Get a reservation service by ID
  *     description: Returns a single reservation service with full details including reservation and hotel service information.
  *     tags: [Reservation Services]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -105,6 +109,8 @@
  *     summary: Update a reservation service
  *     description: Partially update reservation service fields.
  *     tags: [Reservation Services]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -144,6 +150,8 @@
  *     summary: Delete a reservation service
  *     description: Permanently deletes a reservation service.
  *     tags: [Reservation Services]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -179,6 +187,8 @@
  *     summary: Create a new reservation service
  *     description: Creates a new reservation service (add-on service) for a reservation.
  *     tags: [Reservation Services]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -246,7 +256,7 @@
  *         totalPrice:
  *           type: number
  *           minimum: 0
- *           description: Total price (quantity × unitPrice)
+ *           description: Total price (quantity x unitPrice)
  *           example: 50.00
  *
  *     UpdateReservationServiceBody:

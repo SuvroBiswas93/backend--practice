@@ -1,6 +1,7 @@
 // ─── Reservation Interfaces ───────────────────────────────────────────────────
 
 export interface ReservationListQuery {
+    hotelId?: string;
     page?: number;
     limit?: number;
     search?: string;

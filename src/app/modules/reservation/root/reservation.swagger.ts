@@ -76,6 +76,8 @@
  *     summary: Get a reservation by ID
  *     description: Returns a single reservation with full details including guest, rooms, payments, children, and add-on services.
  *     tags: [Reservations]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -107,6 +109,8 @@
  *     summary: Update a reservation
  *     description: Partially update reservation fields. Cannot update reservations in terminal statuses (CANCELLED, CHECKED_OUT, REFUNDED, NO_SHOW).
  *     tags: [Reservations]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -146,6 +150,8 @@
  *     summary: Soft delete a reservation
  *     description: Marks a reservation as deleted (sets deletedAt). Cannot delete a reservation with status CHECKED_IN.
  *     tags: [Reservations]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -181,6 +187,8 @@
  *     summary: Update reservation status
  *     description: Change the booking status of a reservation. Requires a cancellation reason when setting status to CANCELLED.
  *     tags: [Reservations]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

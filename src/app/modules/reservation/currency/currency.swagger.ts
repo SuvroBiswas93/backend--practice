@@ -10,8 +10,10 @@
  * /reservations/currencies:
  *   get:
  *     summary: Get all currencies
- *     description: Returns a paginated list of currencies. Supports filtering by hotelId and search by currency type or code.
+ *     description: Returns a paginated list of currencies. Supports search by currency type or code.
  *     tags: [Currencies]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: page
@@ -31,12 +33,6 @@
  *         schema:
  *           type: string
  *         description: Search by currency type or code
- *       - in: query
- *         name: hotelId
- *         schema:
- *           type: string
- *           format: uuid
- *         description: Filter by hotel ID
  *     responses:
  *       200:
  *         description: List of currencies with pagination metadata
@@ -68,6 +64,8 @@
  *     summary: Get a currency by ID
  *     description: Returns a single currency.
  *     tags: [Currencies]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -99,6 +97,8 @@
  *     summary: Update a currency
  *     description: Partially update currency fields.
  *     tags: [Currencies]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -138,6 +138,8 @@
  *     summary: Delete a currency
  *     description: Permanently deletes a currency.
  *     tags: [Currencies]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -171,8 +173,10 @@
  * /reservations/currencies:
  *   post:
  *     summary: Create a new currency
- *     description: Creates a new currency for a reservation.
+ *     description: Creates a new currency for the current hotel.
  *     tags: [Currencies]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -241,9 +245,6 @@
  *       type: object
  *       properties:
  *         id:
- *           type: string
- *           format: uuid
- *         hotelId:
  *           type: string
  *           format: uuid
  *         currencyType:

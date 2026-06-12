@@ -1,8 +1,7 @@
-import { prisma } from '@/lib/prisma';
-import type { Prisma } from '@/generated/prisma/client';
+import { prisma } from '@db';
+import { AppError } from '@utils';
+import type { Prisma } from '../../../../generated/prisma/client';
 import type { CreateReservationServiceInput, ReservationServiceListQuery, UpdateReservationServiceInput } from './reservation-service.interface';
-
-// ─── Shared include block for full reservation service details ─────────────────
 
 const reservationServiceInclude = {
     reservation: {
@@ -28,14 +27,60 @@ const reservationServiceInclude = {
     },
 } satisfies Prisma.ReservationServiceInclude;
 
-// ─── Get All Reservation Services ─────────────────────────────────────────────
+const assertReservationServiceBelongsToHotel = async (serviceId: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const exists = await prisma.reservationService.findUnique({
+            where: { id: serviceId },
+            select: { id: true },
+        });
+        if (!exists) throw new AppError(404, 'Reservation service not found');
+        return exists;
+    }
 
-const getReservationServices = async (query: ReservationServiceListQuery & { page?: number; limit?: number; search?: string }) => {
+    const service = await prisma.reservationService.findFirst({
+        where: {
+            id: serviceId,
+            reservation: {
+                reservationRooms: {
+                    some: {
+                        room: {
+                            roomType: {
+                                hotelId,
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        select: { id: true },
+    });
+
+    if (!service) {
+        throw new AppError(404, 'Reservation service not found');
+    }
+
+    return service;
+};
+
+const getReservationServices = async (hotelId: string | null, query: ReservationServiceListQuery & { page?: number; limit?: number; search?: string }) => {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
     const skip = (page - 1) * limit;
 
     const whereConditions: Prisma.ReservationServiceWhereInput = {
+        ...(hotelId && {
+            reservation: {
+                reservationRooms: {
+                    some: {
+                        room: {
+                            roomType: {
+                                hotelId,
+                            },
+                        },
+                    },
+                },
+            },
+        }),
         ...(query.reservationId && { reservationId: query.reservationId }),
         ...(query.serviceId && { serviceId: query.serviceId }),
         ...(query.search && {
@@ -65,29 +110,36 @@ const getReservationServices = async (query: ReservationServiceListQuery & { pag
     };
 };
 
-// ─── Get Reservation Service by ID ────────────────────────────────────────────
+const getReservationServiceById = async (serviceId: string, hotelId: string | null) => {
+    await assertReservationServiceBelongsToHotel(serviceId, hotelId);
 
-const getReservationServiceById = async (serviceId: string) => {
     return prisma.reservationService.findUnique({
         where: { id: serviceId },
         include: reservationServiceInclude,
     });
 };
 
-// ─── Create Reservation Service ────────────────────────────────────────────────
-
-const createReservationService = async (data: CreateReservationServiceInput) => {
-    // Verify reservation exists
-    const reservation = await prisma.reservation.findUnique({
-        where: { id: data.reservationId },
+const createReservationService = async (hotelId: string, data: CreateReservationServiceInput) => {
+    const reservation = await prisma.reservation.findFirst({
+        where: {
+            id: data.reservationId,
+            reservationRooms: {
+                some: {
+                    room: {
+                        roomType: {
+                            hotelId,
+                        },
+                    },
+                },
+            },
+        },
         select: { id: true, status: true },
     });
 
     if (!reservation) {
-        throw new Error('Reservation not found');
+        throw new AppError(404, 'Reservation not found');
     }
 
-    // If serviceId is provided, verify hotel service exists
     if (data.serviceId) {
         const hotelService = await prisma.hotelService.findUnique({
             where: { id: data.serviceId },
@@ -95,7 +147,7 @@ const createReservationService = async (data: CreateReservationServiceInput) => 
         });
 
         if (!hotelService) {
-            throw new Error('Hotel service not found');
+            throw new AppError(404, 'Hotel service not found');
         }
     }
 
@@ -112,19 +164,18 @@ const createReservationService = async (data: CreateReservationServiceInput) => 
     });
 };
 
-// ─── Update Reservation Service ────────────────────────────────────────────────
+const updateReservationService = async (serviceId: string, hotelId: string | null, data: UpdateReservationServiceInput) => {
+    await assertReservationServiceBelongsToHotel(serviceId, hotelId);
 
-const updateReservationService = async (serviceId: string, data: UpdateReservationServiceInput) => {
     const service = await prisma.reservationService.findUnique({
         where: { id: serviceId },
         select: { id: true },
     });
 
     if (!service) {
-        throw new Error('Reservation service not found');
+        throw new AppError(404, 'Reservation service not found');
     }
 
-    // If serviceId is being updated, verify hotel service exists
     if (data.serviceId) {
         const hotelService = await prisma.hotelService.findUnique({
             where: { id: data.serviceId },
@@ -132,7 +183,7 @@ const updateReservationService = async (serviceId: string, data: UpdateReservati
         });
 
         if (!hotelService) {
-            throw new Error('Hotel service not found');
+            throw new AppError(404, 'Hotel service not found');
         }
     }
 
@@ -151,24 +202,22 @@ const updateReservationService = async (serviceId: string, data: UpdateReservati
     });
 };
 
-// ─── Delete Reservation Service ────────────────────────────────────────────────
+const deleteReservationService = async (serviceId: string, hotelId: string | null) => {
+    await assertReservationServiceBelongsToHotel(serviceId, hotelId);
 
-const deleteReservationService = async (serviceId: string) => {
     const service = await prisma.reservationService.findUnique({
         where: { id: serviceId },
         select: { id: true },
     });
 
     if (!service) {
-        throw new Error('Reservation service not found');
+        throw new AppError(404, 'Reservation service not found');
     }
 
     await prisma.reservationService.delete({
         where: { id: serviceId },
     });
 };
-
-// ─── Service Object ───────────────────────────────────────────────────────────
 
 export const reservationServiceService = {
     getReservationServices,
