@@ -9,10 +9,11 @@ export const HOTEL_PERMISSIONS = {
     PERMISSION: ['permission:read'],
     VIEWER: ['reservation:read', 'room:read', 'guest:read', 'report:read', 'staff:read'],
     EVENT: ['event:create', 'event:read', 'event:update', 'event:delete'],
+    FACILITY: ['facility:create', 'facility:read', 'facility:update', 'facility:delete'],
 } as const;
 
 // hotel owner permissions (hotel level)
-export const HOTEL_OWNER_PERMISSIONS = ['hotel:*', 'reservation:*', 'room:*', 'guest:*', 'report:*', 'staff:*', 'role:*', 'permission:read', 'event:*'] as const;
+export const HOTEL_OWNER_PERMISSIONS = ['hotel:*', 'reservation:*', 'room:*', 'guest:*', 'report:*', 'staff:*', 'role:*', 'permission:read', 'event:*', 'facility:*'] as const;
 
 export const GLOBAL_PERMISSIONS = [
     'user:create',

@@ -15,6 +15,7 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
         'role:read',
         'permission:read',
         ...HOTEL_PERMISSIONS.EVENT,
+        ...HOTEL_PERMISSIONS.FACILITY,
     ],
     [UserRole.HOTEL_MANAGER]: [
         'reservation:create',
