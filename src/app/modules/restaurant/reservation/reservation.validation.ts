@@ -1,13 +1,11 @@
 import { z } from 'zod';
 
 export const createReservationSchema = z.object({
-    body: z.object({
-        tableId: z.uuid().nullable().optional(),
-        customerName: z.string().min(2),
-        phone: z.string().min(5),
-        reservationTime: z.string().datetime(),
-        guestCount: z.number().int().positive(),
-    }),
+    tableId: z.uuid().nullable().optional(),
+    customerName: z.string().min(2),
+    phone: z.string().min(5),
+    reservationTime: z.string().datetime(),
+    guestCount: z.number().int().positive(),
 });
 
 export const updateReservationSchema = z.object({

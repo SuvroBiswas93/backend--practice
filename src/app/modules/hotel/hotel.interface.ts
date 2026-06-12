@@ -43,6 +43,8 @@ export interface CreateHotelInput {
 }
 
 export type UpdateHotelInput = Partial<CreateHotelInput>;
+export type CreateHotelBody = CreateHotelInput;
+export type UpdateHotelBody = UpdateHotelInput;
 
 export interface HotelListQuery {
     page?: number;

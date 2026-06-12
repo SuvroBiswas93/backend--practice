@@ -52,13 +52,33 @@ export const deleteMenuCategory = async (categoryId: string) => {
 
 // --- Menu Items ---
 
-export const createMenuItem = async (data: CreateMenuItemInput) => {
+export const createMenuItem = async (data: CreateMenuItemInput, file?: { buffer: Buffer; mimetype: string; originalname: string }): Promise<any> => {
+    // Upload image first if provided
+    let imageUrl: string | null = data.imageUrl ?? null;
+
+    if (file) {
+        const { supabase, supabaseAdmin } = await import('@config/supabase.config');
+        const { MENU_ITEM_IMAGES_BUCKET } = await import('./menu.constants.js');
+        const path = await import('node:path');
+
+        const ext = path.extname(file.originalname) || '.jpg';
+        const filename = `${crypto.randomUUID()}${ext}`;
+        const storagePath = `menu-items/${filename}`;
+        const client = supabaseAdmin ?? supabase;
+
+        const { error } = await client.storage.from(MENU_ITEM_IMAGES_BUCKET).upload(storagePath, file.buffer, { contentType: file.mimetype, upsert: false });
+        if (error) throw new Error(`Upload failed: ${error.message}`);
+
+        const { data: urlData } = supabase.storage.from(MENU_ITEM_IMAGES_BUCKET).getPublicUrl(storagePath);
+        imageUrl = urlData.publicUrl;
+    }
+
     return prisma.menuItem.create({
         data: {
             categoryId: data.categoryId,
             name: data.name,
             price: data.price,
-            imageUrl: data.imageUrl ?? null,
+            imageUrl,
             availability: data.availability ?? 'IN_STOCK',
         },
     });
@@ -67,6 +87,13 @@ export const createMenuItem = async (data: CreateMenuItemInput) => {
 export const getMenuItemsByCategory = async (categoryId: string) => {
     return prisma.menuItem.findMany({
         where: { categoryId },
+    });
+};
+
+export const getAllMenuItems = async () => {
+    return prisma.menuItem.findMany({
+        include: { category: { select: { id: true, name: true } } },
+        orderBy: { name: 'asc' },
     });
 };
 
@@ -103,4 +130,30 @@ export const deleteMenuItem = async (itemId: string) => {
     return prisma.menuItem.delete({
         where: { id: itemId },
     });
+};
+
+export const uploadMenuItemImage = async (itemId: string, fileBuffer: Buffer, mimeType: string, originalName: string): Promise<string> => {
+    const item = await prisma.menuItem.findUnique({ where: { id: itemId } });
+    if (!item) throw new Error('Menu item not found');
+
+    const { supabase, supabaseAdmin } = await import('@config/supabase.config');
+    const { MENU_ITEM_IMAGES_BUCKET } = await import('./menu.constants.js');
+    const path = await import('node:path');
+
+    const ext = path.extname(originalName) || '.jpg';
+    const filename = `${crypto.randomUUID()}${ext}`;
+    const storagePath = `menu-items/${itemId}/${filename}`;
+    const client = supabaseAdmin ?? supabase;
+
+    const { error } = await client.storage.from(MENU_ITEM_IMAGES_BUCKET).upload(storagePath, fileBuffer, { contentType: mimeType, upsert: true });
+    if (error) throw new Error(`Upload failed: ${error.message}`);
+
+    const { data: urlData } = supabase.storage.from(MENU_ITEM_IMAGES_BUCKET).getPublicUrl(storagePath);
+
+    await prisma.menuItem.update({
+        where: { id: itemId },
+        data: { imageUrl: urlData.publicUrl },
+    });
+
+    return urlData.publicUrl;
 };
