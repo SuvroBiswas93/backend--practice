@@ -4,6 +4,12 @@
  *   description: Restaurant menu item management APIs
  *
  * components:
+ *   securitySchemes:
+ *     bearerAuth:
+ *       type: http
+ *       scheme: bearer
+ *       bearerFormat: JWT
+ *
  *   schemas:
  *     MenuItem:
  *       type: object
@@ -121,6 +127,8 @@
  *     summary: Create a menu item
  *     description: Accepts multipart/form-data. Include an image file to upload it to storage automatically.
  *     tags: [Menu Items]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -155,6 +163,8 @@
  *   get:
  *     summary: Get all menu items or filter by category
  *     tags: [Menu Items]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: categoryId
@@ -174,6 +184,8 @@
  *     summary: Update a menu item
  *     description: Accepts multipart/form-data. Include an image file to replace the existing image.
  *     tags: [Menu Items]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -213,6 +225,8 @@
  *   delete:
  *     summary: Delete a menu item
  *     tags: [Menu Items]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

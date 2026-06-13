@@ -4,6 +4,12 @@
  *   description: Restaurant order placement and tracking APIs
  *
  * components:
+ *   securitySchemes:
+ *     bearerAuth:
+ *       type: http
+ *       scheme: bearer
+ *       bearerFormat: JWT
+ *
  *   schemas:
  *     OrderType:
  *       type: string
@@ -171,6 +177,8 @@
  *   post:
  *     summary: Create an order
  *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -185,6 +193,8 @@
  *   get:
  *     summary: List all orders
  *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Orders fetched successfully
@@ -195,6 +205,8 @@
  *   get:
  *     summary: Get an order by id
  *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -214,6 +226,8 @@
  *   patch:
  *     summary: Update order status
  *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -239,6 +253,8 @@
  *   patch:
  *     summary: Update order item status
  *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

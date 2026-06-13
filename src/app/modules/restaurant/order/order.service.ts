@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { AppError } from '@utils';
 import type { CreateOrderInput, UpdateOrderStatusInput } from './order.interface';
 
 const generateOrderNumber = (): string => {
@@ -8,14 +9,25 @@ const generateOrderNumber = (): string => {
     return `ORD-${datePart}-${randomPart}`;
 };
 
-export const createOrder = async (createdByUserId: string, data: CreateOrderInput) => {
+const assertOrderBelongsToHotel = async (orderId: string, hotelId: string) => {
+    const order = await prisma.restaurantOrder.findFirst({
+        where: { id: orderId, hotelId },
+        select: { id: true },
+    });
+    if (!order) {
+        throw new AppError(404, 'Order not found');
+    }
+    return order;
+};
+
+export const createOrder = async (hotelId: string, createdByUserId: string, data: CreateOrderInput) => {
     const menuItems = await prisma.menuItem.findMany({
-        where: { id: { in: data.items.map((i) => i.menuItemId) } },
+        where: { id: { in: data.items.map((i) => i.menuItemId) }, hotelId },
     });
 
     const orderItems = data.items.map((item) => {
         const menuItem = menuItems.find((m) => m.id === item.menuItemId);
-        if (!menuItem) throw new Error(`Menu item ${item.menuItemId} not found`);
+        if (!menuItem) throw new AppError(404, `Menu item ${item.menuItemId} not found`);
 
         return {
             menuItemId: item.menuItemId,
@@ -26,6 +38,7 @@ export const createOrder = async (createdByUserId: string, data: CreateOrderInpu
 
     return prisma.restaurantOrder.create({
         data: {
+            hotelId,
             orderNumber: generateOrderNumber(),
             tableId: data.tableId ?? null,
             roomId: data.roomId ?? null,
@@ -43,8 +56,9 @@ export const createOrder = async (createdByUserId: string, data: CreateOrderInpu
     });
 };
 
-export const getOrders = async () => {
+export const getOrders = async (hotelId: string) => {
     return prisma.restaurantOrder.findMany({
+        where: { hotelId },
         include: {
             orderItems: true,
             table: { select: { id: true, tableNumber: true } },
@@ -53,7 +67,9 @@ export const getOrders = async () => {
     });
 };
 
-export const getOrderById = async (orderId: string) => {
+export const getOrderById = async (orderId: string, hotelId: string) => {
+    await assertOrderBelongsToHotel(orderId, hotelId);
+
     return prisma.restaurantOrder.findUnique({
         where: { id: orderId },
         include: {
@@ -64,9 +80,8 @@ export const getOrderById = async (orderId: string) => {
     });
 };
 
-export const updateOrderStatus = async (orderId: string, data: UpdateOrderStatusInput) => {
-    const order = await prisma.restaurantOrder.findUnique({ where: { id: orderId } });
-    if (!order) throw new Error('Order not found');
+export const updateOrderStatus = async (orderId: string, hotelId: string, data: UpdateOrderStatusInput) => {
+    await assertOrderBelongsToHotel(orderId, hotelId);
 
     return prisma.restaurantOrder.update({
         where: { id: orderId },

@@ -1,5 +1,6 @@
+import { asyncHandler } from '@/app/utils/asyncHandler';
 import { successResponse } from '@/app/utils/successResponse';
-import { errorResponse } from '@utils';
+import { AppError } from '@utils';
 import type { Request, Response } from 'express';
 import type { CreateOrderInput, UpdateOrderStatusInput } from './order.interface';
 import { createOrder, getOrderById, getOrders, updateOrderStatus } from './order.service';
@@ -8,60 +9,52 @@ const getUserId = (req: Request): string => {
     return (req as any).user?.id || 'mock-user-123';
 };
 
-export const createOrderHandler = async (req: Request, res: Response) => {
-    try {
-        const userId = getUserId(req);
-        const order = await createOrder(userId, req.body as CreateOrderInput);
+export const createOrderHandler = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-        return successResponse(res, {
-            statusCode: 201,
-            message: 'Order created successfully',
-            data: order,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+    const userId = getUserId(req);
+    const order = await createOrder(hotelId, userId, req.body as CreateOrderInput);
 
-export const getOrdersHandler = async (req: Request, res: Response) => {
-    try {
-        const orders = await getOrders();
+    return successResponse(res, {
+        statusCode: 201,
+        message: 'Order created successfully',
+        data: order,
+    });
+});
 
-        return successResponse(res, {
-            message: 'Orders fetched successfully',
-            data: orders,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+export const getOrdersHandler = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-export const getOrderByIdHandler = async (req: Request, res: Response) => {
-    try {
-        const order = await getOrderById(req.params.id as string);
+    const orders = await getOrders(hotelId);
 
-        if (!order) {
-            return errorResponse({ res, statusCode: 404, message: 'Order not found' });
-        }
+    return successResponse(res, {
+        message: 'Orders fetched successfully',
+        data: orders,
+    });
+});
 
-        return successResponse(res, {
-            message: 'Order fetched successfully',
-            data: order,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+export const getOrderByIdHandler = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-export const updateOrderStatusHandler = async (req: Request, res: Response) => {
-    try {
-        const order = await updateOrderStatus(req.params.id as string, req.body as UpdateOrderStatusInput);
+    const order = await getOrderById(req.params.id as string, hotelId);
 
-        return successResponse(res, {
-            message: 'Order status updated successfully',
-            data: order,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+    return successResponse(res, {
+        message: 'Order fetched successfully',
+        data: order,
+    });
+});
+
+export const updateOrderStatusHandler = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const order = await updateOrderStatus(req.params.id as string, hotelId, req.body as UpdateOrderStatusInput);
+
+    return successResponse(res, {
+        message: 'Order status updated successfully',
+        data: order,
+    });
+});

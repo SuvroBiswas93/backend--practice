@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { AppError } from '@utils';
 import type { CreateInvoiceInput, CreatePaymentInput, UpdatePaymentInput } from './billing.interface';
 
 const generateInvoiceNumber = (): string => {
@@ -8,7 +9,42 @@ const generateInvoiceNumber = (): string => {
     return `INV-${datePart}-${randomPart}`;
 };
 
-export const createInvoice = async (data: CreateInvoiceInput) => {
+const assertOrderBelongsToHotel = async (orderId: string, hotelId: string) => {
+    const order = await prisma.restaurantOrder.findFirst({
+        where: { id: orderId, hotelId },
+        select: { id: true },
+    });
+    if (!order) {
+        throw new AppError(404, 'Order not found');
+    }
+    return order;
+};
+
+const assertInvoiceBelongsToHotel = async (invoiceId: string, hotelId: string) => {
+    const invoice = await prisma.restaurantInvoice.findUnique({
+        where: { id: invoiceId },
+        select: { order: { select: { hotelId: true } } },
+    });
+    if (!invoice || invoice.order.hotelId !== hotelId) {
+        throw new AppError(404, 'Invoice not found');
+    }
+    return invoice;
+};
+
+const assertPaymentBelongsToHotel = async (paymentId: string, hotelId: string) => {
+    const payment = await prisma.restaurantPayment.findUnique({
+        where: { id: paymentId },
+        select: { invoice: { include: { order: { select: { hotelId: true } } } } },
+    });
+    if (!payment || payment.invoice.order.hotelId !== hotelId) {
+        throw new AppError(404, 'Payment not found');
+    }
+    return payment;
+};
+
+export const createInvoice = async (hotelId: string, data: CreateInvoiceInput) => {
+    await assertOrderBelongsToHotel(data.orderId, hotelId);
+
     const order = await prisma.restaurantOrder.findUnique({
         where: { id: data.orderId },
         include: {
@@ -20,14 +56,14 @@ export const createInvoice = async (data: CreateInvoiceInput) => {
         },
     });
 
-    if (!order) throw new Error('Order not found');
+    if (!order) throw new AppError(404, 'Order not found');
 
     const subtotal = order.orderItems.reduce((sum, item) => {
         return sum + item.quantity * Number(item.unitPrice || item.menuItem.price);
     }, 0);
 
-    const taxAmount = 0; // Default tax amount
-    const discountAmount = 0; // Default discount amount
+    const taxAmount = 0;
+    const discountAmount = 0;
     const totalAmount = subtotal + taxAmount - discountAmount;
 
     return prisma.restaurantInvoice.create({
@@ -43,8 +79,10 @@ export const createInvoice = async (data: CreateInvoiceInput) => {
     });
 };
 
-export const getInvoices = async (filters: { status?: string; date?: string }) => {
-    const where: any = {};
+export const getInvoices = async (hotelId: string, filters: { status?: string; date?: string }) => {
+    const where: any = {
+        order: { hotelId },
+    };
 
     if (filters.status) {
         where.status = filters.status;
@@ -65,14 +103,18 @@ export const getInvoices = async (filters: { status?: string; date?: string }) =
     });
 };
 
-export const getInvoicesByOrder = async (orderId: string) => {
+export const getInvoicesByOrder = async (hotelId: string, orderId: string) => {
+    await assertOrderBelongsToHotel(orderId, hotelId);
+
     return prisma.restaurantInvoice.findMany({
         where: { orderId },
         include: { payments: true },
     });
 };
 
-export const getInvoiceById = async (invoiceId: string) => {
+export const getInvoiceById = async (invoiceId: string, hotelId: string) => {
+    await assertInvoiceBelongsToHotel(invoiceId, hotelId);
+
     return prisma.restaurantInvoice.findUnique({
         where: { id: invoiceId },
         include: {
@@ -91,13 +133,15 @@ export const getInvoiceById = async (invoiceId: string) => {
     });
 };
 
-export const createPayment = async (createdByUserId: string, data: CreatePaymentInput) => {
+export const createPayment = async (hotelId: string, createdByUserId: string, data: CreatePaymentInput) => {
+    await assertInvoiceBelongsToHotel(data.invoiceId, hotelId);
+
     const invoice = await prisma.restaurantInvoice.findUnique({
         where: { id: data.invoiceId },
         include: { payments: true },
     });
 
-    if (!invoice) throw new Error('Invoice not found');
+    if (!invoice) throw new AppError(404, 'Invoice not found');
 
     const paymentAmount = Number(data.amount);
 
@@ -110,7 +154,6 @@ export const createPayment = async (createdByUserId: string, data: CreatePayment
         },
     });
 
-    // Update invoice status based on total payments
     const totalPaid = invoice.payments.reduce((sum, p) => sum + Number(p.amount), 0) + paymentAmount;
     const invoiceTotal = Number(invoice.totalAmount);
 
@@ -131,13 +174,15 @@ export const createPayment = async (createdByUserId: string, data: CreatePayment
     return payment;
 };
 
-export const updatePayment = async (paymentId: string, data: UpdatePaymentInput) => {
+export const updatePayment = async (paymentId: string, hotelId: string, data: UpdatePaymentInput) => {
+    await assertPaymentBelongsToHotel(paymentId, hotelId);
+
     const payment = await prisma.restaurantPayment.findUnique({
         where: { id: paymentId },
         include: { invoice: { include: { payments: true } } },
     });
 
-    if (!payment) throw new Error('Payment not found');
+    if (!payment) throw new AppError(404, 'Payment not found');
 
     const updated = await prisma.restaurantPayment.update({
         where: { id: paymentId },
@@ -147,7 +192,6 @@ export const updatePayment = async (paymentId: string, data: UpdatePaymentInput)
         },
     });
 
-    // Recalculate invoice status based on all payments after update
     const newAmount = data.amount ? Number(data.amount) : Number(payment.amount);
     const otherPaymentsTotal = payment.invoice.payments.filter((p) => p.id !== paymentId).reduce((sum, p) => sum + Number(p.amount), 0);
 

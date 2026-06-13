@@ -4,6 +4,12 @@
  *   description: Restaurant menu category management APIs
  *
  * components:
+ *   securitySchemes:
+ *     bearerAuth:
+ *       type: http
+ *       scheme: bearer
+ *       bearerFormat: JWT
+ *
  *   schemas:
  *     MenuItemAvailability:
  *       type: string
@@ -98,6 +104,8 @@
  *   post:
  *     summary: Create a menu category
  *     tags: [Menu Categories]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -112,6 +120,8 @@
  *   get:
  *     summary: List menu categories
  *     tags: [Menu Categories]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Menu categories fetched successfully
@@ -122,6 +132,8 @@
  *   patch:
  *     summary: Update a menu category
  *     tags: [Menu Categories]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -145,6 +157,8 @@
  *   delete:
  *     summary: Delete a menu category
  *     tags: [Menu Categories]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

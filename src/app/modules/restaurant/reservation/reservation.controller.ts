@@ -1,75 +1,67 @@
+import { asyncHandler } from '@/app/utils/asyncHandler';
 import { successResponse } from '@/app/utils/successResponse';
-import { errorResponse } from '@utils';
+import { AppError } from '@utils';
 import type { Request, Response } from 'express';
 import type { CreateReservationInput, UpdateReservationInput } from './reservation.interface';
 import { createReservation, getReservationById, getReservations, updateReservation, deleteReservation } from './reservation.service';
 
-export const createReservationHandler = async (req: Request, res: Response) => {
-    try {
-        const reservation = await createReservation(req.body as CreateReservationInput);
+export const createReservationHandler = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-        return successResponse(res, {
-            statusCode: 201,
-            message: 'Reservation created successfully',
-            data: reservation,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+    const reservation = await createReservation(hotelId, req.body as CreateReservationInput);
 
-export const getReservationsHandler = async (req: Request, res: Response) => {
-    try {
-        const reservations = await getReservations();
+    return successResponse(res, {
+        statusCode: 201,
+        message: 'Reservation created successfully',
+        data: reservation,
+    });
+});
 
-        return successResponse(res, {
-            message: 'Reservations fetched successfully',
-            data: reservations,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+export const getReservationsHandler = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-export const getReservationByIdHandler = async (req: Request, res: Response) => {
-    try {
-        const reservation = await getReservationById(req.params.id as string);
+    const reservations = await getReservations(hotelId);
 
-        if (!reservation) {
-            return errorResponse({ res, statusCode: 404, message: 'Reservation not found' });
-        }
+    return successResponse(res, {
+        message: 'Reservations fetched successfully',
+        data: reservations,
+    });
+});
 
-        return successResponse(res, {
-            message: 'Reservation fetched successfully',
-            data: reservation,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+export const getReservationByIdHandler = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-export const updateReservationHandler = async (req: Request, res: Response) => {
-    try {
-        const reservation = await updateReservation(req.params.id as string, req.body as UpdateReservationInput);
+    const reservation = await getReservationById(req.params.id as string, hotelId);
 
-        return successResponse(res, {
-            message: 'Reservation updated successfully',
-            data: reservation,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+    return successResponse(res, {
+        message: 'Reservation fetched successfully',
+        data: reservation,
+    });
+});
 
-export const deleteReservationHandler = async (req: Request, res: Response) => {
-    try {
-        const reservation = await deleteReservation(req.params.id as string);
+export const updateReservationHandler = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-        return successResponse(res, {
-            message: 'Reservation deleted successfully',
-            data: reservation,
-        });
-    } catch (error: any) {
-        return errorResponse({ res, message: error.message });
-    }
-};
+    const reservation = await updateReservation(req.params.id as string, hotelId, req.body as UpdateReservationInput);
+
+    return successResponse(res, {
+        message: 'Reservation updated successfully',
+        data: reservation,
+    });
+});
+
+export const deleteReservationHandler = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const reservation = await deleteReservation(req.params.id as string, hotelId);
+
+    return successResponse(res, {
+        message: 'Reservation deleted successfully',
+        data: reservation,
+    });
+});

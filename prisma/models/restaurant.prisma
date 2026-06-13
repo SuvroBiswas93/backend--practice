@@ -35,15 +35,20 @@ model RestaurantPayment {
 
 model MenuCategory {
     id        String     @id @default(uuid())
+    hotelId   String
+    hotel     Hotel      @relation(fields: [hotelId], references: [id], onDelete: Cascade)
     name      String
     isActive  Boolean    @default(true)
     menuItems MenuItem[]
 
+    @@index([hotelId])
     @@map("restaurant_menu_categories")
 }
 
 model MenuItem {
     id           String                @id @default(uuid())
+    hotelId      String
+    hotel        Hotel                 @relation(fields: [hotelId], references: [id], onDelete: Cascade)
     categoryId   String
     category     MenuCategory          @relation(fields: [categoryId], references: [id], onDelete: Cascade)
     name         String
@@ -55,11 +60,14 @@ model MenuItem {
     // Relations
     orderItems   RestaurantOrderItem[]
 
+    @@index([hotelId])
     @@map("restaurant_menu_items")
 }
 
 model RestaurantOrder {
     id              String       @id @default(uuid())
+    hotelId         String
+    hotel           Hotel        @relation(fields: [hotelId], references: [id], onDelete: Cascade)
     orderNumber     String       @unique
     tableId         String?
     table           DiningTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
@@ -78,6 +86,7 @@ model RestaurantOrder {
     orderItems RestaurantOrderItem[]
     invoices   RestaurantInvoice[]
 
+    @@index([hotelId])
     @@index([status])
     @@map("restaurant_orders")
 }
@@ -99,7 +108,9 @@ model RestaurantOrderItem {
 
 model DiningTable {
     id          String      @id @default(uuid())
-    tableNumber String      @unique
+    hotelId     String
+    hotel       Hotel       @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+    tableNumber String
     capacity    Int
     status      TableStatus @default(AVAILABLE)
     createdAt   DateTime    @default(now())
@@ -109,11 +120,15 @@ model DiningTable {
     reservations TableReservation[]
     orders       RestaurantOrder[]
 
+    @@unique([hotelId, tableNumber])
+    @@index([hotelId])
     @@map("restaurant_tables")
 }
 
 model TableReservation {
     id              String            @id @default(uuid())
+    hotelId         String
+    hotel           Hotel             @relation(fields: [hotelId], references: [id], onDelete: Cascade)
     tableId         String?
     table           DiningTable?      @relation(fields: [tableId], references: [id], onDelete: SetNull)
     customerName    String
@@ -124,6 +139,7 @@ model TableReservation {
     createdAt       DateTime          @default(now())
     updatedAt       DateTime          @updatedAt
 
+    @@index([hotelId])
     @@index([reservationTime, status])
     @@map("restaurant_reservations")
 }

@@ -1,9 +1,22 @@
 import { prisma } from '@/lib/prisma';
+import { AppError } from '@utils';
 import { type CreateTableInput, type UpdateTableInput } from './table.interface';
 
-export const createTable = async (data: CreateTableInput) => {
+const assertTableBelongsToHotel = async (tableId: string, hotelId: string) => {
+    const table = await prisma.diningTable.findFirst({
+        where: { id: tableId, hotelId },
+        select: { id: true },
+    });
+    if (!table) {
+        throw new AppError(404, 'Table not found');
+    }
+    return table;
+};
+
+export const createTable = async (hotelId: string, data: CreateTableInput) => {
     return prisma.diningTable.create({
         data: {
+            hotelId,
             tableNumber: data.tableNumber,
             capacity: data.capacity,
             status: 'AVAILABLE',
@@ -11,18 +24,15 @@ export const createTable = async (data: CreateTableInput) => {
     });
 };
 
-export const getTables = async () => {
-    return prisma.diningTable.findMany();
+export const getTables = async (hotelId: string) => {
+    return prisma.diningTable.findMany({
+        where: { hotelId },
+        orderBy: { tableNumber: 'asc' },
+    });
 };
 
-export const updateTable = async (tableId: string, data: UpdateTableInput) => {
-    const table = await prisma.diningTable.findUnique({
-        where: { id: tableId },
-    });
-
-    if (!table) {
-        throw new Error('Table not found');
-    }
+export const updateTable = async (tableId: string, hotelId: string, data: UpdateTableInput) => {
+    await assertTableBelongsToHotel(tableId, hotelId);
 
     return prisma.diningTable.update({
         where: { id: tableId },
@@ -34,14 +44,8 @@ export const updateTable = async (tableId: string, data: UpdateTableInput) => {
     });
 };
 
-export const deleteTable = async (tableId: string) => {
-    const table = await prisma.diningTable.findUnique({
-        where: { id: tableId },
-    });
-
-    if (!table) {
-        throw new Error('Table not found');
-    }
+export const deleteTable = async (tableId: string, hotelId: string) => {
+    await assertTableBelongsToHotel(tableId, hotelId);
 
     return prisma.diningTable.delete({
         where: { id: tableId },

@@ -43,6 +43,11 @@ model Hotel {
     events        Event[]
     organizers    Organizer[]
     currencies    Currency[]
+    diningTables      DiningTable[]
+    menuCategories    MenuCategory[]
+    menuItems         MenuItem[]
+    restaurantOrders  RestaurantOrder[]
+    tableReservations TableReservation[]
 
     @@index([deletedAt])
 }

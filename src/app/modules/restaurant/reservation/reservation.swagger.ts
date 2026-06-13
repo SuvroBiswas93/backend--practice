@@ -4,6 +4,12 @@
  *   description: Dining table reservation management APIs
  *
  * components:
+ *   securitySchemes:
+ *     bearerAuth:
+ *       type: http
+ *       scheme: bearer
+ *       bearerFormat: JWT
+ *
  *   schemas:
  *     ReservationStatus:
  *       type: string
@@ -136,6 +142,8 @@
  *   post:
  *     summary: Create a reservation
  *     tags: [Reservations]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -150,6 +158,8 @@
  *   get:
  *     summary: List all reservations
  *     tags: [Reservations]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Reservations fetched successfully
@@ -160,6 +170,8 @@
  *   get:
  *     summary: Get reservation by id
  *     tags: [Reservations]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -175,6 +187,8 @@
  *   patch:
  *     summary: Update a reservation
  *     tags: [Reservations]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -198,6 +212,8 @@
  *   delete:
  *     summary: Delete a reservation
  *     tags: [Reservations]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

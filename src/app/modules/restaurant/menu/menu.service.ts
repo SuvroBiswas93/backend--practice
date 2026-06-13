@@ -1,31 +1,52 @@
 import { prisma } from '@/lib/prisma';
+import { AppError } from '@utils';
 import { type CreateMenuCategoryInput, type CreateMenuItemInput, type UpdateMenuItemInput, type UpdateMenuCategoryInput } from './menu.interface';
+
+// --- Assertions ---
+
+const assertCategoryBelongsToHotel = async (categoryId: string, hotelId: string) => {
+    const category = await prisma.menuCategory.findFirst({
+        where: { id: categoryId, hotelId },
+        select: { id: true },
+    });
+    if (!category) {
+        throw new AppError(404, 'Menu category not found');
+    }
+    return category;
+};
+
+const assertItemBelongsToHotel = async (itemId: string, hotelId: string) => {
+    const item = await prisma.menuItem.findFirst({
+        where: { id: itemId, hotelId },
+        select: { id: true },
+    });
+    if (!item) {
+        throw new AppError(404, 'Menu item not found');
+    }
+    return item;
+};
 
 // --- Category ---
 
-export const createMenuCategory = async (data: CreateMenuCategoryInput) => {
+export const createMenuCategory = async (hotelId: string, data: CreateMenuCategoryInput) => {
     return prisma.menuCategory.create({
         data: {
+            hotelId,
             name: data.name,
             isActive: data.isActive ?? true,
         },
     });
 };
 
-export const getMenuCategories = async () => {
+export const getMenuCategories = async (hotelId: string) => {
     return prisma.menuCategory.findMany({
+        where: { hotelId },
         orderBy: { name: 'asc' },
     });
 };
 
-export const updateMenuCategory = async (categoryId: string, data: UpdateMenuCategoryInput) => {
-    const category = await prisma.menuCategory.findUnique({
-        where: { id: categoryId },
-    });
-
-    if (!category) {
-        throw new Error('Menu category not found');
-    }
+export const updateMenuCategory = async (categoryId: string, hotelId: string, data: UpdateMenuCategoryInput) => {
+    await assertCategoryBelongsToHotel(categoryId, hotelId);
 
     return prisma.menuCategory.update({
         where: { id: categoryId },
@@ -36,14 +57,8 @@ export const updateMenuCategory = async (categoryId: string, data: UpdateMenuCat
     });
 };
 
-export const deleteMenuCategory = async (categoryId: string) => {
-    const category = await prisma.menuCategory.findUnique({
-        where: { id: categoryId },
-    });
-
-    if (!category) {
-        throw new Error('Menu category not found');
-    }
+export const deleteMenuCategory = async (categoryId: string, hotelId: string) => {
+    await assertCategoryBelongsToHotel(categoryId, hotelId);
 
     return prisma.menuCategory.delete({
         where: { id: categoryId },
@@ -52,8 +67,7 @@ export const deleteMenuCategory = async (categoryId: string) => {
 
 // --- Menu Items ---
 
-export const createMenuItem = async (data: CreateMenuItemInput, file?: { buffer: Buffer; mimetype: string; originalname: string }): Promise<any> => {
-    // Upload image first if provided
+export const createMenuItem = async (hotelId: string, data: CreateMenuItemInput, file?: { buffer: Buffer; mimetype: string; originalname: string }): Promise<any> => {
     let imageUrl: string | null = data.imageUrl ?? null;
 
     if (file) {
@@ -67,7 +81,7 @@ export const createMenuItem = async (data: CreateMenuItemInput, file?: { buffer:
         const client = supabaseAdmin ?? supabase;
 
         const { error } = await client.storage.from(MENU_ITEM_IMAGES_BUCKET).upload(storagePath, file.buffer, { contentType: file.mimetype, upsert: false });
-        if (error) throw new Error(`Upload failed: ${error.message}`);
+        if (error) throw new AppError(500, `Upload failed: ${error.message}`);
 
         const { data: urlData } = supabase.storage.from(MENU_ITEM_IMAGES_BUCKET).getPublicUrl(storagePath);
         imageUrl = urlData.publicUrl;
@@ -75,6 +89,7 @@ export const createMenuItem = async (data: CreateMenuItemInput, file?: { buffer:
 
     return prisma.menuItem.create({
         data: {
+            hotelId,
             categoryId: data.categoryId,
             name: data.name,
             price: data.price,
@@ -84,27 +99,22 @@ export const createMenuItem = async (data: CreateMenuItemInput, file?: { buffer:
     });
 };
 
-export const getMenuItemsByCategory = async (categoryId: string) => {
+export const getMenuItemsByCategory = async (hotelId: string, categoryId: string) => {
     return prisma.menuItem.findMany({
-        where: { categoryId },
+        where: { hotelId, categoryId },
     });
 };
 
-export const getAllMenuItems = async () => {
+export const getAllMenuItems = async (hotelId: string) => {
     return prisma.menuItem.findMany({
+        where: { hotelId },
         include: { category: { select: { id: true, name: true } } },
         orderBy: { name: 'asc' },
     });
 };
 
-export const updateMenuItem = async (itemId: string, data: UpdateMenuItemInput) => {
-    const item = await prisma.menuItem.findUnique({
-        where: { id: itemId },
-    });
-
-    if (!item) {
-        throw new Error('Menu item not found');
-    }
+export const updateMenuItem = async (itemId: string, hotelId: string, data: UpdateMenuItemInput) => {
+    await assertItemBelongsToHotel(itemId, hotelId);
 
     return prisma.menuItem.update({
         where: { id: itemId },
@@ -118,23 +128,16 @@ export const updateMenuItem = async (itemId: string, data: UpdateMenuItemInput) 
     });
 };
 
-export const deleteMenuItem = async (itemId: string) => {
-    const item = await prisma.menuItem.findUnique({
-        where: { id: itemId },
-    });
-
-    if (!item) {
-        throw new Error('Menu item not found');
-    }
+export const deleteMenuItem = async (itemId: string, hotelId: string) => {
+    await assertItemBelongsToHotel(itemId, hotelId);
 
     return prisma.menuItem.delete({
         where: { id: itemId },
     });
 };
 
-export const uploadMenuItemImage = async (itemId: string, fileBuffer: Buffer, mimeType: string, originalName: string): Promise<string> => {
-    const item = await prisma.menuItem.findUnique({ where: { id: itemId } });
-    if (!item) throw new Error('Menu item not found');
+export const uploadMenuItemImage = async (hotelId: string, itemId: string, fileBuffer: Buffer, mimeType: string, originalName: string): Promise<string> => {
+    await assertItemBelongsToHotel(itemId, hotelId);
 
     const { supabase, supabaseAdmin } = await import('@config/supabase.config');
     const { MENU_ITEM_IMAGES_BUCKET } = await import('./menu.constants.js');
@@ -146,7 +149,7 @@ export const uploadMenuItemImage = async (itemId: string, fileBuffer: Buffer, mi
     const client = supabaseAdmin ?? supabase;
 
     const { error } = await client.storage.from(MENU_ITEM_IMAGES_BUCKET).upload(storagePath, fileBuffer, { contentType: mimeType, upsert: true });
-    if (error) throw new Error(`Upload failed: ${error.message}`);
+    if (error) throw new AppError(500, `Upload failed: ${error.message}`);
 
     const { data: urlData } = supabase.storage.from(MENU_ITEM_IMAGES_BUCKET).getPublicUrl(storagePath);
 

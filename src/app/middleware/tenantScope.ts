@@ -82,6 +82,64 @@ async function resolveHotelId(req: Request): Promise<string | null> {
             if (entity) return entity.hotelId;
         }
 
+        // --- Restaurant module (must come before generic /reservations) ---
+        if (path.includes('/restaurants/tables')) {
+            const entity = await prisma.diningTable.findUnique({
+                where: { id },
+                select: { hotelId: true },
+            });
+            if (entity) return entity.hotelId;
+        }
+
+        if (path.includes('/restaurants/categories')) {
+            const entity = await prisma.menuCategory.findUnique({
+                where: { id },
+                select: { hotelId: true },
+            });
+            if (entity) return entity.hotelId;
+        }
+
+        if (path.includes('/restaurants/menu-items')) {
+            const entity = await prisma.menuItem.findUnique({
+                where: { id },
+                select: { hotelId: true },
+            });
+            if (entity) return entity.hotelId;
+        }
+
+        if (path.includes('/restaurants/orders')) {
+            const entity = await prisma.restaurantOrder.findUnique({
+                where: { id },
+                select: { hotelId: true },
+            });
+            if (entity) return entity.hotelId;
+        }
+
+        if (path.includes('/restaurants/reservations')) {
+            const entity = await prisma.tableReservation.findUnique({
+                where: { id },
+                select: { hotelId: true },
+            });
+            if (entity) return entity.hotelId;
+        }
+
+        if (path.includes('/restaurants/billing/invoices')) {
+            const entity = await prisma.restaurantInvoice.findUnique({
+                where: { id },
+                select: { order: { select: { hotelId: true } } },
+            });
+            if (entity?.order) return entity.order.hotelId;
+        }
+
+        if (path.includes('/restaurants/billing/payments')) {
+            const entity = await prisma.restaurantPayment.findUnique({
+                where: { id },
+                select: { invoice: { include: { order: { select: { hotelId: true } } } } },
+            });
+            if (entity?.invoice?.order) return entity.invoice.order.hotelId;
+        }
+
+        // --- Hotel reservations (after restaurant patterns) ---
         if (path.includes('/reservations')) {
             const entity = await prisma.reservation.findUnique({
                 where: { id },

@@ -4,6 +4,12 @@
  *   description: Dining table management APIs
  *
  * components:
+ *   securitySchemes:
+ *     bearerAuth:
+ *       type: http
+ *       scheme: bearer
+ *       bearerFormat: JWT
+ *
  *   schemas:
  *     TableStatus:
  *       type: string
@@ -101,6 +107,8 @@
  *   post:
  *     summary: Create a dining table
  *     tags: [Tables]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -115,6 +123,8 @@
  *   get:
  *     summary: List all dining tables
  *     tags: [Tables]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Tables fetched successfully
@@ -125,6 +135,8 @@
  *   patch:
  *     summary: Update a dining table
  *     tags: [Tables]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -148,6 +160,8 @@
  *   delete:
  *     summary: Delete a dining table
  *     tags: [Tables]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

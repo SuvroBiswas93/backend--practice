@@ -4,6 +4,12 @@
  *   description: Restaurant invoice and payment management APIs
  *
  * components:
+ *   securitySchemes:
+ *     bearerAuth:
+ *       type: http
+ *       scheme: bearer
+ *       bearerFormat: JWT
+ *
  *   schemas:
  *     PaymentMethod:
  *       type: string
@@ -144,6 +150,8 @@
  *   get:
  *     summary: Get all restaurant invoices
  *     tags: [Billing]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: status
@@ -169,6 +177,8 @@
  *   post:
  *     summary: Create an invoice for an order
  *     tags: [Billing]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -187,6 +197,8 @@
  *   get:
  *     summary: Get all invoices for an order
  *     tags: [Billing]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: orderId
@@ -206,6 +218,8 @@
  *   get:
  *     summary: Get an invoice by id
  *     tags: [Billing]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -226,6 +240,8 @@
  *     summary: Record a payment for an invoice
  *     description: Records a payment against an invoice and automatically updates invoice status to PARTIALLY_PAID or PAID based on total payments received.
  *     tags: [Billing]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -245,6 +261,8 @@
  *     summary: Update a payment
  *     description: Corrects a payment record. Updates paymentMethod and/or amount, then recalculates the invoice status automatically.
  *     tags: [Billing]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
