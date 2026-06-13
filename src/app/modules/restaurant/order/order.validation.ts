@@ -1,27 +1,21 @@
 import { z } from 'zod';
 
 export const createOrderSchema = z.object({
-    body: z.object({
-        tableId: z.uuid().nullable().optional(),
-        roomId: z.uuid().nullable().optional(),
-        orderType: z.enum(['DINE_IN', 'TAKEAWAY', 'ROOM_SERVICE', 'DELIVERY']).optional(),
-        items: z
-            .array(
-                z.object({
-                    menuItemId: z.uuid(),
-                    quantity: z.number().int().positive(),
-                }),
-            )
-            .min(1, 'At least one item is required'),
-    }),
+    tableId: z.uuid().nullable().optional(),
+    roomId: z.uuid().nullable().optional(),
+    orderType: z.enum(['DINE_IN', 'TAKEAWAY', 'ROOM_SERVICE', 'DELIVERY']).optional(),
+    items: z
+        .array(
+            z.object({
+                menuItemId: z.uuid(),
+                quantity: z.number().int().positive(),
+            }),
+        )
+        .min(1, 'At least one item is required'),
 });
 
 export const updateOrderStatusSchema = z.object({
-    status: z.enum(['DRAFT', 'PLACED', 'IN_KITCHEN', 'READY', 'SERVED', 'CANCELLED', 'CLOSED']),
-});
-
-export const updateOrderItemStatusSchema = z.object({
-    status: z.enum(['QUEUED', 'COOKING', 'READY', 'SERVED', 'VOIDED']),
+    status: z.enum(['PLACED', 'IN_KITCHEN', 'READY', 'SERVED', 'CANCELLED', 'CLOSED']),
 });
 
 export const orderIdParamsSchema = z.object({

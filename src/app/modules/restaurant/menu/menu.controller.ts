@@ -7,10 +7,12 @@ import {
     createMenuItem,
     getMenuCategories,
     getMenuItemsByCategory,
+    getAllMenuItems,
     updateMenuItem,
     updateMenuCategory,
     deleteMenuCategory,
     deleteMenuItem,
+    uploadMenuItemImage,
 } from './menu.service';
 
 export const createMenuCategoryHandler = async (req: Request, res: Response) => {
@@ -68,7 +70,17 @@ export const deleteMenuCategoryHandler = async (req: Request, res: Response) => 
 
 export const createMenuItemHandler = async (req: Request, res: Response) => {
     try {
-        const item = await createMenuItem(req.body as CreateMenuItemInput);
+        // Fields from multipart/form-data come as strings — coerce types
+        const body = req.body;
+        const data: CreateMenuItemInput = {
+            categoryId: body.categoryId,
+            name: body.name,
+            price: parseFloat(body.price),
+            availability: body.availability ?? undefined,
+            imageUrl: body.imageUrl ?? undefined,
+        };
+
+        const item = await createMenuItem(data, req.file);
 
         return successResponse(res, {
             statusCode: 201,
@@ -83,16 +95,14 @@ export const createMenuItemHandler = async (req: Request, res: Response) => {
 export const getMenuItemsHandler = async (req: Request, res: Response) => {
     try {
         const { categoryId } = req.query;
-        if (!categoryId) {
-            return errorResponse({ res, message: 'categoryId query param is required' });
+
+        if (categoryId) {
+            const items = await getMenuItemsByCategory(categoryId as string);
+            return successResponse(res, { message: 'Menu items fetched successfully', data: items });
         }
 
-        const items = await getMenuItemsByCategory(categoryId as string);
-
-        return successResponse(res, {
-            message: 'Menu items fetched successfully',
-            data: items,
-        });
+        const items = await getAllMenuItems();
+        return successResponse(res, { message: 'Menu items fetched successfully', data: items });
     } catch (error: any) {
         return errorResponse({ res, message: error.message });
     }
@@ -100,7 +110,23 @@ export const getMenuItemsHandler = async (req: Request, res: Response) => {
 
 export const updateMenuItemHandler = async (req: Request, res: Response) => {
     try {
-        const item = await updateMenuItem(req.params.id as string, req.body as UpdateMenuItemInput);
+        const body = req.body;
+
+        // If a new image file was provided, upload it first
+        let imageUrl: string | undefined = body.imageUrl ?? undefined;
+        if (req.file) {
+            imageUrl = await uploadMenuItemImage(req.params.id as string, req.file.buffer, req.file.mimetype, req.file.originalname);
+        }
+
+        const data: UpdateMenuItemInput = {
+            ...(body.categoryId && { categoryId: body.categoryId }),
+            ...(body.name && { name: body.name }),
+            ...(body.price && { price: parseFloat(body.price) }),
+            ...(body.availability && { availability: body.availability }),
+            ...(imageUrl !== undefined && { imageUrl }),
+        };
+
+        const item = await updateMenuItem(req.params.id as string, data);
 
         return successResponse(res, {
             message: 'Menu item updated successfully',

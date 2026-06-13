@@ -4,6 +4,7 @@
  *   description: Hotel facility management APIs
  *
  * components:
+
  *   schemas:
  *     FacilityCreateInput:
  *       type: object
