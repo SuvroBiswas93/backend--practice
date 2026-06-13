@@ -1,5 +1,4 @@
 export interface CreateFacilityInput {
-    hotelId: string;
     name: string;
 }
 
@@ -8,6 +7,5 @@ export interface UpdateFacilityInput {
 }
 
 export interface FacilityListQuery {
-    hotelId?: string;
     search?: string;
 }

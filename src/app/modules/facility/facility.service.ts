@@ -9,22 +9,36 @@ const facilitySelect = {
     name: true,
 } satisfies Prisma.FacilitySelect;
 
-const ensureUniqueName = async (hotelId: string, name: string, excludeId?: string) => {
+const ensureUniqueName = async (hotelId: string | null, name: string, excludeId?: string) => {
+    const where: Prisma.FacilityWhereInput = {
+        name,
+        ...(excludeId && { NOT: { id: excludeId } }),
+    };
+
+    if (hotelId) {
+        where.hotelId = hotelId;
+    }
+
     const existing = await prisma.facility.findFirst({
-        where: {
-            hotelId,
-            name,
-            ...(excludeId && { NOT: { id: excludeId } }),
-        },
+        where,
         select: { id: true },
     });
 
     if (existing) {
-        throw new AppError(409, 'Facility with this name already exists for this hotel');
+        throw new AppError(409, 'Facility with this name already exists' + (hotelId ? ' for this hotel' : ''));
     }
 };
 
-const assertFacilityBelongsToHotel = async (id: string, hotelId: string) => {
+const assertFacilityBelongsToHotel = async (id: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const exists = await prisma.facility.findUnique({
+            where: { id },
+            select: { id: true },
+        });
+        if (!exists) throw new AppError(404, 'Facility not found');
+        return exists;
+    }
+
     const facility = await prisma.facility.findFirst({
         where: { id, hotelId },
         select: facilitySelect,
@@ -51,10 +65,10 @@ export const createFacility = async (hotelId: string, data: CreateFacilityInput)
     });
 };
 
-export const getFacilities = async (hotelId: string, query: FacilityListQuery) => {
+export const getFacilities = async (hotelId: string | null, query: FacilityListQuery) => {
     return prisma.facility.findMany({
         where: {
-            hotelId,
+            ...(hotelId && { hotelId }),
             ...(query.search && { name: { contains: query.search, mode: 'insensitive' } }),
         },
         select: facilitySelect,
@@ -62,11 +76,16 @@ export const getFacilities = async (hotelId: string, query: FacilityListQuery) =
     });
 };
 
-export const getFacilityById = async (id: string, hotelId: string) => {
-    return assertFacilityBelongsToHotel(id, hotelId);
+export const getFacilityById = async (id: string, hotelId: string | null) => {
+    await assertFacilityBelongsToHotel(id, hotelId);
+
+    return prisma.facility.findUnique({
+        where: { id },
+        select: facilitySelect,
+    });
 };
 
-export const updateFacility = async (id: string, hotelId: string, data: UpdateFacilityInput) => {
+export const updateFacility = async (id: string, hotelId: string | null, data: UpdateFacilityInput) => {
     await assertFacilityBelongsToHotel(id, hotelId);
 
     if (data.name) {
@@ -84,7 +103,7 @@ export const updateFacility = async (id: string, hotelId: string, data: UpdateFa
     });
 };
 
-export const deleteFacility = async (id: string, hotelId: string) => {
+export const deleteFacility = async (id: string, hotelId: string | null) => {
     await assertFacilityBelongsToHotel(id, hotelId);
 
     return prisma.facility.delete({
