@@ -1,21 +1,24 @@
-import { Router } from 'express';
-import { validateRequest } from '@/app/middleware';
-import { createReservationSchema, reservationIdParamsSchema } from './booking.validation';
+import { validateRequest } from '@/app/middleware/zodValidation';
+import express, { type Router } from 'express';
 import {
-    createReservationHandler,
-    initReservationPaymentHandler,
-    cancelReservationHandler,
+    cancelRoomBooking,
+    confirmRoomBooking,
+    createRoomBooking,
+    getRoomBookingById,
+    getRoomBookings,
+    updateRoomBookingPaymentStatus,
 } from './booking.controller';
+import { createRoomBookingSchema, roomBookingIdSchema, roomBookingListQuerySchema, updateRoomBookingSchema } from './booking.validation';
 
-const router: Router = Router();
+import { requirePermission } from '@/app/middleware';
 
-// guest: create reservation + hold room
-router.post('/', validateRequest(createReservationSchema), createReservationHandler);
+const router: Router = express.Router();
 
-// guest: get SSLCommerz gateway URL for a pending reservation
-router.post('/:id/init', validateRequest({ params: reservationIdParamsSchema }), initReservationPaymentHandler);
-
-// guest: cancel a pending reservation + release hold
-router.delete('/:id', validateRequest({ params: reservationIdParamsSchema }), cancelReservationHandler);
+router.post('/', requirePermission('room:create'), validateRequest(createRoomBookingSchema), createRoomBooking);
+router.get('/', requirePermission('room:read'), validateRequest({ query: roomBookingListQuerySchema }), getRoomBookings);
+router.get('/:id', requirePermission('room:read'), validateRequest({ params: roomBookingIdSchema }), getRoomBookingById);
+router.patch('/:id/cancel', requirePermission('room:update'), validateRequest({ params: roomBookingIdSchema }), cancelRoomBooking);
+router.patch('/:id/confirm', requirePermission('room:update'), validateRequest({ params: roomBookingIdSchema }), confirmRoomBooking);
+router.patch('/:id', requirePermission('room:update'), validateRequest({ params: roomBookingIdSchema, body: updateRoomBookingSchema }), updateRoomBookingPaymentStatus);
 
 export default router;

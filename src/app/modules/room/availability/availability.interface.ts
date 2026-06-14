@@ -1,35 +1,27 @@
-// mahi — shared types for the room-availability service
-
-// mahi — statuses that count as "unavailable" for a given night
-export const BLOCKING_ROOM_STATUSES = ['BOOKED', 'BLOCKED', 'MAINTENANCE'] as const;
-export type BlockingRoomStatus = (typeof BLOCKING_ROOM_STATUSES)[number];
-
-// mahi — a normalized night range expressed as YYYY-MM-DD strings
-export interface NightRange {
-    checkIn: string;
-    checkOut: string;
-    nights: Date[];
+export enum RoomAvailStatus {
+    AVAILABLE = 'AVAILABLE',
+    BOOKED = 'BOOKED',
+    BLOCKED = 'BLOCKED',
+    MAINTENANCE = 'MAINTENANCE',
 }
 
-// mahi — result for a single room
-export interface RoomAvailabilityResult {
+export interface CreateRoomAvailabilityInput {
     roomId: string;
-    available: boolean;
-    conflictingDates: string[];
+    date: Date;
+    status: RoomAvailStatus;
+    priceOverride?: number | null;
+    reason?: string | null;
 }
 
-// mahi — result for a single room type
-export interface RoomTypeAvailabilityResult {
-    roomTypeId: string;
-    totalRooms: number;
-    availableRoomIds: string[];
-    conflictingRoomIds: string[];
-    available: boolean;
+export interface UpdateRoomAvailabilityInput {
+    roomId?: string;
+    date?: Date;
+    status?: RoomAvailStatus;
+    priceOverride?: number | null;
+    reason?: string | null;
 }
 
-// mahi — result for a whole hotel
-export interface HotelAvailabilityResult {
-    hotelId: string;
-    availableRoomIds: string[];
-    availableRoomTypeIds: string[];
+export interface RoomAvailabilityListQuery {
+    roomId?: string;
+    status?: RoomAvailStatus;
 }

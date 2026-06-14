@@ -1,31 +1,39 @@
-// ─── Guest-facing reservation types ─────────────────────────────────────────
+import { BookingStatus, PaymentStatus } from '@/generated/prisma/enums';
 
-export type GuestInfo = {
-    firstName: string;
-    lastName: string;
-    email: string;
-    phone: string;
-    nationality?: string;
-    passportNumber?: string;
-};
+export { BookingStatus, PaymentStatus };
 
-export type CreateReservationInput = {
-    hotelId: string;
+export interface CreateRoomBookingInput {
+    guestId: string;
     roomId: string;
-    checkIn: string;
-    checkOut: string;
-    guest: GuestInfo;
     guestCount: number;
     specialRequests?: string;
-    pricePerNight: number;
-    currency: string;
-};
+    subtotal: number;
+    totalPrice: number;
+    paymentType: string;
+}
 
-export type ReservationCreatedResponse = {
-    reservationId: string;
-    paymentId: string;
-};
+export interface UpdateRoomBookingInput {
+    paymentStatus?: PaymentStatus;
+    bookingStatus?: BookingStatus;
+    paymentRef?: string | null;
+}
 
-export type InitGatewayResponse = {
-    url: string;
-};
+export interface RoomBookingListQuery {
+    roomId?: string;
+    paymentStatus?: PaymentStatus;
+    bookingStatus?: BookingStatus;
+    page?: number;
+    limit?: number;
+}
+
+export interface PaginationMetadata {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+}
+
+export interface PaginatedRoomBookingResponse {
+    data: any[];
+    metadata: PaginationMetadata;
+}

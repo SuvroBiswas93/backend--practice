@@ -1,175 +1,376 @@
-// ─── Guest reservation flow ─────────────────────────────────────────────────
-// Mounted at /rooms/reserve/* (public). Creates a PENDING reservation,
-// holds the room via RoomAvailability BOOKED rows, and returns a paymentId.
-// The guest then calls POST /payments/init/:paymentId to get the gateway URL.
-// On success, reservationService.confirm() marks the reservation CONFIRMED.
-// On cancel, the held rows + guest data are cleaned up.
+import { prisma } from '@db';
+import { Prisma } from '../../../../generated/prisma/client';
+import { AppError } from '@utils';
+import { BookingStatus, PaymentStatus } from '@/generated/prisma/enums';
+import { type CreateRoomBookingInput, type RoomBookingListQuery, type PaginatedRoomBookingResponse, type UpdateRoomBookingInput } from './booking.interface';
 
-import { prisma } from '@/lib/prisma';
-import { AppError } from '@/app/utils';
-import { StatusCodes } from 'http-status-codes';
-import { generateNightDates } from '@modules/room/availability/availability.service';
-import type { CreateReservationInput, ReservationCreatedResponse, InitGatewayResponse } from './booking.interface';
-import { paymentService } from '@modules/payment/payment.service';
+const serializeRoomBooking = (booking: any) => {
+    return {
+        ...booking,
+        subtotal: booking.subtotal?.toString?.() ?? booking.subtotal,
+        totalPrice: booking.totalPrice?.toString?.() ?? booking.totalPrice,
+    };
+};
 
-// ─── Create reservation + hold room ──────────────────────────────────────────
-
-export async function createReservation(input: CreateReservationInput): Promise<ReservationCreatedResponse> {
-    // verify room exists and belongs to the requested hotel
-    const room = await prisma.room.findUnique({
-        where: { id: input.roomId },
-        include: { roomType: { select: { hotelId: true } } },
-    });
-    if (!room) throw new AppError(StatusCodes.NOT_FOUND, 'Room not found');
-    if (room.roomType.hotelId !== input.hotelId) throw new AppError(StatusCodes.BAD_REQUEST, 'Room does not belong to this hotel');
-
-    const nights = generateNightDates(input.checkIn, input.checkOut);
-
-    // conflict check — any existing BOOKED / BLOCKED / MAINTENANCE row in the range?
-    const conflicts = await prisma.roomAvailability.findMany({
+const assertReservationBelongsToHotel = async (reservationId: string, hotelId: string) => {
+    const reservation = await prisma.reservation.findFirst({
         where: {
-            roomId: input.roomId,
-            date: { in: nights },
-            status: { in: ['BOOKED', 'BLOCKED', 'MAINTENANCE'] },
+            id: reservationId,
+            reservationRooms: {
+                some: {
+                    room: {
+                        roomType: { hotelId },
+                    },
+                },
+            },
+        },
+        select: { id: true },
+    });
+
+    if (!reservation) {
+        throw new AppError(404, 'Booking not found');
+    }
+
+    return reservation;
+};
+
+const ensureGuestExists = async (guestId: string) => {
+    const guest = await prisma.guest.findUnique({
+        where: { id: guestId },
+        select: { id: true },
+    });
+
+    if (!guest) {
+        throw new AppError(404, 'Guest not found');
+    }
+};
+
+const ensureRoomExists = async (roomId: string, hotelId: string) => {
+    const room = await prisma.room.findFirst({
+        where: { id: roomId, roomType: { hotelId } },
+        select: { id: true },
+    });
+
+    if (!room) {
+        throw new AppError(404, 'Room not found');
+    }
+
+    return room;
+};
+
+export const createRoomBooking = async (hotelId: string, data: CreateRoomBookingInput) => {
+    await ensureGuestExists(data.guestId);
+    await ensureRoomExists(data.roomId, hotelId);
+
+    const reservation = await prisma.reservation.create({
+        data: {
+            roomId: data.roomId,
+            guestId: data.guestId,
+            guestCount: data.guestCount,
+            specialRequests: data.specialRequests ?? '',
+            subtotal: data.subtotal,
+            totalPrice: data.totalPrice,
+            paymentType: data.paymentType,
+            status: 'PENDING',
+            discountAmount: 0,
+            couponCodeId: '',
+            cancellationReason: '',
+            paymentId: '',
+            cancelledAt: new Date(0),
+        },
+        include: {
+            reservationRooms: {
+                include: {
+                    room: {
+                        select: {
+                            id: true,
+                            number: true,
+                            floor: true,
+                            roomType: { select: { id: true, name: true, slug: true } },
+                        },
+                    },
+                },
+            },
+            guest: {
+                select: {
+                    id: true,
+                    firstName: true,
+                    lastName: true,
+                    email: true,
+                    phone: true,
+                },
+            },
         },
     });
-    if (conflicts.length) throw new AppError(StatusCodes.CONFLICT, 'Room is not available for the selected dates');
 
-    const totalPrice = input.pricePerNight * nights.length;
+    return serializeRoomBooking(reservation);
+};
 
-    // find-or-create guest by email
-    const existingGuest = await prisma.guest.findFirst({ where: { email: input.guest.email } });
-    const guestId = existingGuest?.id ?? (await prisma.guest.create({ data: { ...input.guest } })).id;
+export const getRoomBookings = async (hotelId: string, query: RoomBookingListQuery): Promise<PaginatedRoomBookingResponse> => {
+    const page = query.page || 1;
+    const limit = query.limit || 10;
+    const skip = (page - 1) * limit;
 
-    // atomic: reservation + reservationRooms + availability hold + payment
-    const result = await prisma.$transaction(async (tx) => {
-        const reservation = await tx.reservation.create({
-            data: {
-                guestId,
-                roomId: input.roomId,
-                guestCount: input.guestCount,
-                specialRequests: input.specialRequests,
-                subtotal: totalPrice,
-                totalPrice,
-                paymentType: 'SSLCOMMERZ',
-                status: 'PENDING',
-                paymentStatus: 'PENDING',
+    const whereClause: Prisma.ReservationWhereInput = {
+        deletedAt: null,
+        reservationRooms: {
+            some: {
+                room: {
+                    roomType: { hotelId },
+                },
             },
-        });
-
-        await tx.reservationRoom.create({
-            data: {
-                reservationId: reservation.id,
-                roomId: input.roomId,
-                pricePerNight: input.pricePerNight,
-                adults: input.guestCount,
-                children: 0,
+        },
+        ...(query.roomId && {
+            reservationRooms: {
+                some: {
+                    roomId: query.roomId,
+                    room: { roomType: { hotelId } },
+                },
             },
-        });
+        }),
+        ...(query.paymentStatus && { paymentType: query.paymentStatus }),
+        ...(query.bookingStatus && { status: query.bookingStatus }),
+    };
 
-        // hold the room — one row per night
-        await tx.roomAvailability.createMany({
-            data: nights.map((date) => ({
-                roomId: input.roomId,
-                date,
-                status: 'BOOKED' as const,
-                reason: `Held for ${reservation.id}`,
-            })),
-        });
-
-        const payment = await tx.payment.create({
-            data: {
-                reservationId: reservation.id,
-                amount: totalPrice,
-                currency: input.currency,
-                status: 'PENDING',
+    const [bookings, total] = await Promise.all([
+        prisma.reservation.findMany({
+            where: whereClause,
+            skip,
+            take: limit,
+            include: {
+                reservationRooms: {
+                    include: {
+                        room: {
+                            select: {
+                                id: true,
+                                number: true,
+                                floor: true,
+                                roomType: { select: { id: true, name: true, slug: true } },
+                            },
+                        },
+                    },
+                },
+                guest: {
+                    select: {
+                        id: true,
+                        firstName: true,
+                        lastName: true,
+                        email: true,
+                        phone: true,
+                    },
+                },
             },
-        });
+            orderBy: { createdAt: 'desc' },
+        }),
+        prisma.reservation.count({ where: whereClause }),
+    ]);
 
-        return { reservationId: reservation.id, paymentId: payment.id };
-    });
+    return {
+        data: bookings.map(serializeRoomBooking),
+        metadata: {
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit),
+        },
+    };
+};
 
-    return result;
-}
+export const getRoomBookingById = async (reservationId: string, hotelId: string) => {
+    await assertReservationBelongsToHotel(reservationId, hotelId);
 
-// ─── Init gateway URL (thin wrapper around existing paymentService.initPayment) ──
-
-export async function initReservationPayment(reservationId: string): Promise<InitGatewayResponse> {
-    const reservation = await prisma.reservation.findFirst({
-        where: { id: reservationId, deletedAt: null },
-        select: { id: true, status: true, payments: { select: { id: true, status: true } } },
-    });
-    if (!reservation) throw new AppError(StatusCodes.NOT_FOUND, 'Reservation not found');
-    if (reservation.status !== 'PENDING') throw new AppError(StatusCodes.BAD_REQUEST, 'Reservation is not pending');
-
-    const pendingPayment = reservation.payments.find((p) => p.status === 'PENDING');
-    if (!pendingPayment) throw new AppError(StatusCodes.NOT_FOUND, 'No pending payment found for this reservation');
-
-    const url = await paymentService.initPayment(pendingPayment.id);
-    return { url };
-}
-
-// ─── Cancel reservation + release hold + delete guest data ────────────────────
-
-export async function cancelReservation(reservationId: string): Promise<void> {
-    const reservation = await prisma.reservation.findFirst({
-        where: { id: reservationId, deletedAt: null },
-        select: { id: true, status: true, guestId: true, payments: { select: { id: true } }, reservationRooms: { select: { roomId: true } } },
-    });
-    if (!reservation) throw new AppError(StatusCodes.NOT_FOUND, 'Reservation not found');
-    if (reservation.status !== 'PENDING') throw new AppError(StatusCodes.CONFLICT, 'Only pending reservations can be cancelled');
-
-    await prisma.$transaction(async (tx) => {
-        // release held RoomAvailability rows for each room in this reservation
-        for (const rr of reservation.reservationRooms) {
-            await tx.roomAvailability.deleteMany({
-                where: { roomId: rr.roomId, reason: { contains: reservationId } },
-            });
-        }
-
-        // delete payment records
-        for (const p of reservation.payments) {
-            await tx.payment.delete({ where: { id: p.id } });
-        }
-
-        // delete reservationRooms
-        await tx.reservationRoom.deleteMany({ where: { reservationId } });
-
-        // soft-delete the reservation
-        await tx.reservation.update({
-            where: { id: reservationId },
-            data: { status: 'CANCELLED', deletedAt: new Date(), cancellationReason: 'Guest cancelled' },
-        });
-
-        // delete guest if no other active reservations remain
-        const otherReservations = await tx.reservation.count({
-            where: { guestId: reservation.guestId, deletedAt: null, id: { not: reservationId } },
-        });
-        if (otherReservations === 0) {
-            await tx.guest.delete({ where: { id: reservation.guestId } });
-        }
-    });
-}
-
-// ─── Confirm reservation (called from reservationService.confirm) ─────────────
-
-export async function confirmReservation(reservationId: string): Promise<void> {
-    const reservation = await prisma.reservation.findFirst({
-        where: { id: reservationId, deletedAt: null },
-        select: { id: true, status: true },
-    });
-    if (!reservation) throw new AppError(StatusCodes.NOT_FOUND, 'Reservation not found');
-    if (reservation.status === 'CONFIRMED') return; // idempotent
-
-    // mark reservation confirmed
-    await prisma.reservation.update({
+    const booking = await prisma.reservation.findUnique({
         where: { id: reservationId },
-        data: { status: 'CONFIRMED', paymentStatus: 'PAID' },
+        include: {
+            reservationRooms: {
+                include: {
+                    room: {
+                        select: {
+                            id: true,
+                            number: true,
+                            floor: true,
+                            roomType: { select: { id: true, name: true, slug: true } },
+                        },
+                    },
+                },
+            },
+            guest: {
+                select: {
+                    id: true,
+                    firstName: true,
+                    lastName: true,
+                    email: true,
+                    phone: true,
+                },
+            },
+            payments: {
+                select: {
+                    id: true,
+                    amount: true,
+                    status: true,
+                },
+            },
+        },
     });
 
-    // update held availability rows — keep status BOOKED, just clean the reason
-    await prisma.roomAvailability.updateMany({
-        where: { reason: { contains: reservationId } },
-        data: { reason: `Reservation ${reservationId}` },
+    if (!booking) {
+        throw new AppError(404, 'Booking not found');
+    }
+
+    return serializeRoomBooking(booking);
+};
+
+export const cancelRoomBooking = async (reservationId: string, hotelId: string) => {
+    await assertReservationBelongsToHotel(reservationId, hotelId);
+
+    const booking = await prisma.reservation.findUnique({
+        where: { id: reservationId },
+        select: {
+            id: true,
+            status: true,
+        },
     });
-}
+
+    if (!booking) {
+        throw new AppError(404, 'Booking not found');
+    }
+
+    if (booking.status === 'CANCELLED') {
+        throw new AppError(400, 'Booking is already cancelled');
+    }
+
+    const updatedBooking = await prisma.reservation.update({
+        where: { id: reservationId },
+        data: {
+            status: 'CANCELLED',
+            cancelledAt: new Date(),
+            deletedAt: new Date(),
+        },
+        include: {
+            reservationRooms: {
+                include: {
+                    room: {
+                        select: {
+                            id: true,
+                            number: true,
+                            floor: true,
+                        },
+                    },
+                },
+            },
+            guest: {
+                select: {
+                    id: true,
+                    firstName: true,
+                    lastName: true,
+                    email: true,
+                },
+            },
+        },
+    });
+
+    return serializeRoomBooking(updatedBooking);
+};
+
+export const confirmRoomBooking = async (reservationId: string, hotelId: string) => {
+    await assertReservationBelongsToHotel(reservationId, hotelId);
+
+    const booking = await prisma.reservation.findUnique({
+        where: { id: reservationId },
+        select: {
+            id: true,
+            status: true,
+        },
+    });
+
+    if (!booking) {
+        throw new AppError(404, 'Booking not found');
+    }
+
+    if (booking.status === 'CONFIRMED') {
+        throw new AppError(400, 'Booking is already confirmed');
+    }
+
+    const updatedBooking = await prisma.reservation.update({
+        where: { id: reservationId },
+        data: {
+            status: 'CONFIRMED',
+        },
+        include: {
+            reservationRooms: {
+                include: {
+                    room: {
+                        select: {
+                            id: true,
+                            number: true,
+                            floor: true,
+                        },
+                    },
+                },
+            },
+            guest: {
+                select: {
+                    id: true,
+                    firstName: true,
+                    lastName: true,
+                    email: true,
+                },
+            },
+        },
+    });
+
+    return serializeRoomBooking(updatedBooking);
+};
+
+export const updateRoomBookingPaymentStatus = async (reservationId: string, hotelId: string, data: UpdateRoomBookingInput) => {
+    await assertReservationBelongsToHotel(reservationId, hotelId);
+
+    const booking = await prisma.reservation.findUnique({
+        where: { id: reservationId },
+    });
+
+    if (!booking) {
+        throw new AppError(404, 'Booking not found');
+    }
+
+    const updateData: Prisma.ReservationUpdateInput = {
+        ...(data.bookingStatus && { status: data.bookingStatus }),
+    };
+
+    const updatedBooking = await prisma.reservation.update({
+        where: { id: reservationId },
+        data: updateData,
+        include: {
+            reservationRooms: {
+                include: {
+                    room: {
+                        select: {
+                            id: true,
+                            number: true,
+                            floor: true,
+                        },
+                    },
+                },
+            },
+            guest: {
+                select: {
+                    id: true,
+                    firstName: true,
+                    lastName: true,
+                    email: true,
+                },
+            },
+        },
+    });
+
+    return serializeRoomBooking(updatedBooking);
+};
+
+export const roomBookingService = {
+    createRoomBooking,
+    getRoomBookings,
+    getRoomBookingById,
+    cancelRoomBooking,
+    confirmRoomBooking,
+    updateRoomBookingPaymentStatus,
+};

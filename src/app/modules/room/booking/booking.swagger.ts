@@ -1,166 +1,229 @@
-/**
- * @swagger
+/** @swagger
  * tags:
- *   - name: Booking
- *     description: Guest-facing room reservation (public, no auth)
- */
-
-// ─── POST /rooms/reserve ────────────────────────────────────────────────────
-
-/**
- * @swagger
- * /rooms/reserve:
+ *   name: Room Bookings
+ *   description: Room booking management APIs
+ *
+ * components:
+ *   schemas:
+ *     RoomBookingCreateInput:
+ *       type: object
+ *       required:
+ *         - guestId
+ *         - roomId
+ *         - guestCount
+ *         - subtotal
+ *         - totalPrice
+ *         - paymentType
+ *       properties:
+ *         guestId:
+ *           type: string
+ *           format: uuid
+ *         roomId:
+ *           type: string
+ *           format: uuid
+ *         guestCount:
+ *           type: integer
+ *           minimum: 1
+ *         specialRequests:
+ *           type: string
+ *         subtotal:
+ *           type: number
+ *         totalPrice:
+ *           type: number
+ *         paymentType:
+ *           type: string
+ *     RoomBookingResponse:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *           format: uuid
+ *         roomId:
+ *           type: string
+ *           format: uuid
+ *         guestId:
+ *           type: string
+ *           format: uuid
+ *         guestCount:
+ *           type: integer
+ *         specialRequests:
+ *           type: string
+ *         subtotal:
+ *           type: string
+ *         totalPrice:
+ *           type: string
+ *         status:
+ *           type: string
+ *         paymentType:
+ *           type: string
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *     RoomBookingUpdateInput:
+ *       type: object
+ *       properties:
+ *         paymentStatus:
+ *           type: string
+ *           enum: [PENDING, PAID, FAILED, REFUNDED, PARTIALLY_PAID]
+ *         bookingStatus:
+ *           type: string
+ *           enum: [PENDING, CONFIRMED, CHECKED_IN, CHECKED_OUT, CANCELLED, NO_SHOW, REFUNDED]
+ *         paymentRef:
+ *           type: string
+ *           nullable: true
+ *     PaginatedRoomBookingResponse:
+ *       type: object
+ *       properties:
+ *         data:
+ *           type: array
+ *           items:
+ *             $ref: '#/components/schemas/RoomBookingResponse'
+ *         metadata:
+ *           type: object
+ *           properties:
+ *             page:
+ *               type: integer
+ *             limit:
+ *               type: integer
+ *             total:
+ *               type: integer
+ *             totalPages:
+ *               type: integer
+ *
+ * /rooms/bookings:
  *   post:
- *     summary: Create a guest reservation and hold the room
- *     description: |
- *       Public endpoint. Creates a guest (or reuses existing by email),
- *       holds the room by inserting RoomAvailability BOOKED rows, and
- *       returns a reservationId + paymentId. The guest then calls
- *       POST /payments/init/:paymentId to get the SSLCommerz gateway URL.
- *     tags: [Booking]
+ *     summary: Create a new room booking
+ *     tags: [Room Bookings]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required: [hotelId, roomId, checkIn, checkOut, guest, guestCount, pricePerNight, currency]
- *             properties:
- *               hotelId:
- *                 type: string
- *                 format: uuid
- *               roomId:
- *                 type: string
- *                 format: uuid
- *               checkIn:
- *                 type: string
- *                 format: date
- *                 example: "2026-07-01"
- *               checkOut:
- *                 type: string
- *                 format: date
- *                 example: "2026-07-05"
- *               guest:
- *                 type: object
- *                 required: [firstName, lastName, email, phone]
- *                 properties:
- *                   firstName:
- *                     type: string
- *                   lastName:
- *                     type: string
- *                   email:
- *                     type: string
- *                     format: email
- *                   phone:
- *                     type: string
- *                   nationality:
- *                     type: string
- *                   passportNumber:
- *                     type: string
- *               guestCount:
- *                 type: integer
- *                 minimum: 1
- *               specialRequests:
- *                 type: string
- *               pricePerNight:
- *                 type: number
- *                 minimum: 0
- *               currency:
- *                 type: string
- *                 example: "BDT"
+ *             $ref: '#/components/schemas/RoomBookingCreateInput'
  *     responses:
  *       201:
- *         description: Reservation created, payment pending
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ReservationCreatedResponse'
+ *         description: Room booking created successfully
  *       400:
- *         description: Validation error or room not in hotel
+ *         description: Invalid input
  *       404:
- *         description: Room not found
- *       409:
- *         description: Room not available (conflict)
- */
-
-// ─── POST /rooms/reserve/:id/init ────────────────────────────────────────────
-
-/**
- * @swagger
- * /rooms/reserve/{id}/init:
- *   post:
- *     summary: Get the SSLCommerz gateway URL for a reservation
- *     description: |
- *       Public endpoint. Returns the payment gateway URL so the guest can
- *       complete payment. The reservation must be in PENDING status.
- *     tags: [Booking]
+ *         description: Guest or room not found
+ *   get:
+ *     summary: List room bookings
+ *     tags: [Room Bookings]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
- *       - in: path
- *         name: id
+ *       - name: roomId
+ *         in: query
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - name: bookingStatus
+ *         in: query
+ *         schema:
+ *           type: string
+ *       - name: page
+ *         in: query
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *       - name: limit
+ *         in: query
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *           maximum: 100
+ *     responses:
+ *       200:
+ *         description: Room bookings retrieved successfully
+ *
+ * /rooms/bookings/{id}:
+ *   get:
+ *     summary: Get room booking by ID
+ *     tags: [Room Bookings]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - name: id
+ *         in: path
  *         required: true
  *         schema:
  *           type: string
  *           format: uuid
  *     responses:
  *       200:
- *         description: Gateway URL generated
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/InitGatewayResponse'
- *       400:
- *         description: Reservation is not pending
+ *         description: Room booking retrieved successfully
  *       404:
- *         description: Reservation not found
- */
-
-// ─── DELETE /rooms/reserve/:id ───────────────────────────────────────────────
-
-/**
- * @swagger
- * /rooms/reserve/{id}:
- *   delete:
- *     summary: Cancel a pending reservation and release the room
- *     description: |
- *       Public endpoint. Releases the held RoomAvailability rows, deletes
- *       the payment record, soft-deletes the reservation, and removes the
- *       guest if they have no other active reservations.
- *     tags: [Booking]
+ *         description: Booking not found
+ *   patch:
+ *     summary: Update room booking payment status
+ *     tags: [Room Bookings]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
- *       - in: path
- *         name: id
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/RoomBookingUpdateInput'
+ *     responses:
+ *       200:
+ *         description: Room booking updated successfully
+ *       404:
+ *         description: Booking not found
+ *
+ * /rooms/bookings/{id}/cancel:
+ *   patch:
+ *     summary: Cancel a room booking
+ *     tags: [Room Bookings]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - name: id
+ *         in: path
  *         required: true
  *         schema:
  *           type: string
  *           format: uuid
  *     responses:
  *       200:
- *         description: Reservation cancelled
+ *         description: Room booking cancelled successfully
+ *       400:
+ *         description: Booking already cancelled
  *       404:
- *         description: Reservation not found
- *       409:
- *         description: Reservation is no longer pending
- */
-
-// ─── Component schemas ──────────────────────────────────────────────────────
-
-/**
- * @swagger
- * components:
- *   schemas:
- *     ReservationCreatedResponse:
- *       type: object
- *       properties:
- *         reservationId:
+ *         description: Booking not found
+ *
+ * /rooms/bookings/{id}/confirm:
+ *   patch:
+ *     summary: Confirm a room booking
+ *     tags: [Room Bookings]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
  *           type: string
  *           format: uuid
- *         paymentId:
- *           type: string
- *           format: uuid
- *     InitGatewayResponse:
- *       type: object
- *       properties:
- *         url:
- *           type: string
- *           description: SSLCommerz gateway URL to redirect the guest
+ *     responses:
+ *       200:
+ *         description: Room booking confirmed successfully
+ *       400:
+ *         description: Booking already confirmed
+ *       404:
+ *         description: Booking not found
  */
+
+export const roomBookingSwagger = {};

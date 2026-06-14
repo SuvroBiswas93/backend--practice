@@ -1,33 +1,66 @@
-// mahi — Express handlers for the room availability module
-// mahi — Two endpoints: admin (status board) and public (guest-facing list).
-
+import { successResponse } from '@/app/utils/successResponse';
+import { AppError } from '@utils';
 import type { Request, Response } from 'express';
-import { asyncHandler, successResponse } from '@/app/utils';
-import * as s from './availability.service';
-import type { RoomStatusQuery, PublicRoomAvailableQuery } from './availability.validation';
+import { roomAvailabilityService } from './availability.service';
+import type { CreateRoomAvailabilityBody, RoomAvailabilityListQueryParams, UpdateRoomAvailabilityBody } from './availability.validation';
+import { asyncHandler } from '@/app/utils/asyncHandler';
 
-// ─── Admin: GET /rooms/status (merged from room-unit/room-status.controller) ────
+export const createRoomAvailability = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-// mahi — admin: GET /rooms/status — every room of a hotel with per-day status
-export const getRoomsWithStatusHandler = asyncHandler(async (req: Request, res: Response) => {
-    const query = req.query as unknown as RoomStatusQuery;
-    const data = await s.getRoomsWithStatus(query.hotelId, query.from, query.to);
+    const availability = await roomAvailabilityService.createRoomAvailability(hotelId, req.body as CreateRoomAvailabilityBody);
+
     return successResponse(res, {
-        statusCode: 200,
-        message: 'Rooms with status fetched successfully',
-        data,
+        statusCode: 201,
+        message: 'Room availability created successfully',
+        data: availability,
     });
 });
 
-// ─── Public: GET /rooms/available (merged from availability/public-availability.controller) ────
+export const getRoomAvailabilities = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-// mahi — public: GET /rooms/room/available — list rooms of an ACTIVE hotel that are free for the range
-export const listPublicAvailableRoomsHandler = asyncHandler(async (req: Request, res: Response) => {
-    const query = req.query as unknown as PublicRoomAvailableQuery;
-    const data = await s.listPublicAvailableRooms(query.hotelId, query.from, query.to);
+    const availabilities = await roomAvailabilityService.getRoomAvailabilities(hotelId, req.query as RoomAvailabilityListQueryParams);
+
     return successResponse(res, {
-        statusCode: 200,
-        message: 'Available rooms fetched successfully',
-        data,
+        message: 'Room availabilities fetched successfully',
+        data: availabilities,
+    });
+});
+
+export const getRoomAvailabilityById = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const availability = await roomAvailabilityService.getRoomAvailabilityById(req.params.id as string, hotelId);
+
+    return successResponse(res, {
+        message: 'Room availability fetched successfully',
+        data: availability,
+    });
+});
+
+export const updateRoomAvailability = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const availability = await roomAvailabilityService.updateRoomAvailability(req.params.id as string, hotelId, req.body as UpdateRoomAvailabilityBody);
+
+    return successResponse(res, {
+        message: 'Room availability updated successfully',
+        data: availability,
+    });
+});
+
+export const deleteRoomAvailability = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    await roomAvailabilityService.deleteRoomAvailability(req.params.id as string, hotelId);
+
+    return successResponse(res, {
+        message: 'Room availability deleted successfully',
     });
 });

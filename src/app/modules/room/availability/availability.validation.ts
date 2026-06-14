@@ -1,41 +1,30 @@
-// mahi — shared Zod schemas for the room availability module
-// mahi — Two query shapes: admin (status board) and public (guest-facing list).
-// mahi — Both require a hotelId + inclusive [from, to] date range.
-
 import { z } from 'zod';
+import { RoomAvailStatus } from './availability.interface';
 
-// mahi — strict YYYY-MM-DD string with a real calendar-date check
-const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
-const dateStringSchema = z
-    .string()
-    .regex(isoDateRegex, 'Date must be in YYYY-MM-DD format')
-    .refine((s) => !Number.isNaN(Date.parse(s)), 'Invalid calendar date');
+const uuidSchema = (name: string) => z.string().trim().uuid(`${name} must be a valid UUID`);
+const dateSchema = z.coerce.date();
 
-// mahi — refinement: `to` must be on or after `from` (inclusive range)
-const inclusiveDateRange = (q: { from: string; to: string }) => Date.parse(q.to) >= Date.parse(q.from);
+export const roomAvailabilityIdSchema = z.object({
+    id: uuidSchema('Room availability id'),
+});
 
-// ─── Admin: GET /rooms/status (merged from room-unit/room-status.validation) ────
+const roomAvailabilityBodySchema = z.object({
+    roomId: uuidSchema('Room id'),
+    date: dateSchema,
+    status: z.enum(RoomAvailStatus),
+    priceOverride: z.number().min(0).nullable().optional(),
+    reason: z.string().trim().max(500).nullable().optional(),
+});
 
-// mahi — query schema for the admin per-day room status board
-export const roomStatusQuerySchema = z
-    .object({
-        hotelId: z.string().uuid('Invalid hotel ID format'),
-        from: dateStringSchema,
-        to: dateStringSchema,
-    })
-    .refine(inclusiveDateRange, { message: '`to` must be on or after `from`', path: ['to'] });
+export const createRoomAvailabilitySchema = roomAvailabilityBodySchema;
 
-export type RoomStatusQuery = z.infer<typeof roomStatusQuerySchema>;
+export const updateRoomAvailabilitySchema = roomAvailabilityBodySchema.partial();
 
-// ─── Public: GET /rooms/available (merged from availability/public-availability.validation) ────
+export const roomAvailabilityListQuerySchema = z.object({
+    roomId: uuidSchema('Room id').optional(),
+    status: z.enum(RoomAvailStatus).optional(),
+});
 
-// mahi — query schema for the unauthenticated public room availability list
-export const publicRoomAvailableQuerySchema = z
-    .object({
-        hotelId: z.string().uuid('Invalid hotel ID format'),
-        from: dateStringSchema,
-        to: dateStringSchema,
-    })
-    .refine(inclusiveDateRange, { message: '`to` must be on or after `from`', path: ['to'] });
-
-export type PublicRoomAvailableQuery = z.infer<typeof publicRoomAvailableQuerySchema>;
+export type CreateRoomAvailabilityBody = z.infer<typeof roomAvailabilityBodySchema>;
+export type UpdateRoomAvailabilityBody = z.infer<typeof updateRoomAvailabilitySchema>;
+export type RoomAvailabilityListQueryParams = z.infer<typeof roomAvailabilityListQuerySchema>;

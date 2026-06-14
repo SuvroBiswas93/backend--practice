@@ -1,25 +1,80 @@
+import { successResponse } from '@/app/utils/successResponse';
+import { AppError } from '@utils';
 import type { Request, Response } from 'express';
-import type { CreateReservationBody } from './booking.validation';
-import * as s from './booking.service';
-import { asyncHandler, successResponse } from '@/app/utils';
+import type { RoomBookingListQuery } from './booking.interface';
+import { roomBookingService } from './booking.service';
+import type { CancelRoomBookingBody, CreateRoomBookingBody, UpdateRoomBookingBody } from './booking.validation';
+import { asyncHandler } from '@/app/utils/asyncHandler';
 
-// ─── POST /rooms/reserve ─────────────────────────────────────────────────────
+export const createRoomBooking = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-export const createReservationHandler = asyncHandler(async (req, res) => {
-    const result = await s.createReservation(req.body as CreateReservationBody);
-    return successResponse(res, { statusCode: 201, message: 'Reservation created. Please proceed to payment.', data: result });
+    const booking = await roomBookingService.createRoomBooking(hotelId, req.body as CreateRoomBookingBody);
+
+    return successResponse(res, {
+        statusCode: 201,
+        message: 'Room booking created successfully',
+        data: booking,
+    });
 });
 
-// ─── POST /rooms/reserve/:id/init ────────────────────────────────────────────
+export const getRoomBookings = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-export const initReservationPaymentHandler = asyncHandler(async (req, res) => {
-    const result = await s.initReservationPayment(req.params.id as string);
-    return successResponse(res, { message: 'Payment gateway URL generated', data: result });
+    const bookings = await roomBookingService.getRoomBookings(hotelId, req.query as RoomBookingListQuery);
+
+    return successResponse(res, {
+        message: 'Room bookings fetched successfully',
+        data: bookings,
+    });
 });
 
-// ─── DELETE /rooms/reserve/:id ───────────────────────────────────────────────
+export const getRoomBookingById = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-export const cancelReservationHandler = asyncHandler(async (req, res) => {
-    await s.cancelReservation(req.params.id as string);
-    return successResponse(res, { message: 'Reservation cancelled and room released' });
+    const booking = await roomBookingService.getRoomBookingById(req.params.id as string, hotelId);
+
+    return successResponse(res, {
+        message: 'Room booking fetched successfully',
+        data: booking,
+    });
+});
+
+export const cancelRoomBooking = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const booking = await roomBookingService.cancelRoomBooking(req.params.id as string, hotelId);
+
+    return successResponse(res, {
+        message: 'Room booking cancelled successfully',
+        data: booking,
+    });
+});
+
+export const confirmRoomBooking = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const booking = await roomBookingService.confirmRoomBooking(req.params.id as string, hotelId);
+
+    return successResponse(res, {
+        message: 'Room booking confirmed successfully',
+        data: booking,
+    });
+});
+
+export const updateRoomBookingPaymentStatus = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+    const booking = await roomBookingService.updateRoomBookingPaymentStatus(req.params.id as string, hotelId, req.body as UpdateRoomBookingBody);
+
+    return successResponse(res, {
+        message: 'Room booking payment status updated successfully',
+        data: booking,
+    });
 });
