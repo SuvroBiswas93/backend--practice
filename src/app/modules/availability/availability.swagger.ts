@@ -7,7 +7,7 @@
 
 /**
  * @swagger
- * /api/v1/hotels/{hotelId}/availability/search:
+ * /hotels/{hotelId}/availability/search:
  *   post:
  *     summary: Search available rooms in a hotel
  *     description: Search all active rooms in a specific hotel that match requested guest capacity, rooms count, and date range. Calculates dynamic pricing and active promotional discounts.
@@ -131,7 +131,7 @@
 
 /**
  * @swagger
- * /api/v1/hotels/{hotelId}/availability/calendar:
+ * /hotels/{hotelId}/availability/calendar:
  *   get:
  *     summary: Get dashboard occupancy calendar for hotel staff
  *     description: Returns a daily occupancy grid representing booked, blocked, and available rooms for hotel managers and admin staff.
@@ -181,7 +181,7 @@
 
 /**
  * @swagger
- * /api/v1/hotels/{hotelId}/availability/{roomId}/daily:
+ * /hotels/{hotelId}/availability/{roomId}/daily:
  *   get:
  *     summary: Get per-day availability status for a single room
  *     description: Fetch status (available, blocked, booked) and custom prices day-by-day. Typically used for frontend date pickers.
@@ -220,7 +220,7 @@
 
 /**
  * @swagger
- * /api/v1/hotels/{hotelId}/availability/{roomId}/check:
+ * /hotels/{hotelId}/availability/{roomId}/check:
  *   get:
  *     summary: Check boolean availability for specific dates
  *     description: Quick date check. Returns availability status along with an array of blocked dates and booked dates. Used in checkout.
@@ -279,7 +279,7 @@
 
 /**
  * @swagger
- * /api/v1/hotels/{hotelId}/availability/block:
+ * /hotels/{hotelId}/availability/block:
  *   post:
  *     summary: Block specific dates for a room (Staff Only)
  *     description: Manually block dates to mark a room unavailable due to maintenance, stop-sell, or other staff reasons.
@@ -330,7 +330,7 @@
 
 /**
  * @swagger
- * /api/v1/hotels/{hotelId}/availability/unblock:
+ * /hotels/{hotelId}/availability/unblock:
  *   post:
  *     summary: Unblock previously blocked dates (Staff Only)
  *     description: Free manually blocked dates, setting them available again for guest booking.
@@ -372,7 +372,7 @@
 
 /**
  * @swagger
- * /api/v1/hotels/{hotelId}/availability/price:
+ * /hotels/{hotelId}/availability/price:
  *   patch:
  *     summary: Set a dynamic price override for a specific date (Staff Only)
  *     description: Apply dynamic price logic on peak events, weekends, or specific dates by overriding a room's base price.
