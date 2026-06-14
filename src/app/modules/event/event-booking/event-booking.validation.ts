@@ -31,17 +31,16 @@ export const eventBookingListQuerySchema = z.object({
     hotelId: z.string().trim().uuid('Hotel id must be a valid UUID').optional(),
     paymentStatus: z.nativeEnum(PaymentStatus).optional(),
     bookingStatus: z.nativeEnum(BookingStatus).optional(),
-    page: z
-        .string()
-        .transform((val) => parseInt(val, 10))
-        .refine((val) => val >= 1, 'Page must be greater than 0')
-        .optional()
+    page: z.coerce
+        .number()
+        .int()
+        .gte(1, 'Page must be greater than 0')
         .default(1),
-    limit: z
-        .string()
-        .transform((val) => parseInt(val, 10))
-        .refine((val) => val > 0 && val <= 100, 'Limit must be between 1 and 100')
-        .optional()
+    limit: z.coerce
+        .number()
+        .int()
+        .gte(1, 'Limit must be greater than 0')
+        .lte(100, 'Limit must be between 1 and 100')
         .default(10),
 });
 

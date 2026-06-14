@@ -20,9 +20,8 @@ export const createEventStatus = asyncHandler(async (req: Request, res: Response
 
 export const getEventStatuses = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const eventStatuses = await eventStatusService.getEventStatuses(hotelId, req.query as EventStatusListQueryParams);
+    const eventStatuses = await eventStatusService.getEventStatuses(hotelId ?? null, req.query as EventStatusListQueryParams);
 
     return successResponse(res, {
         message: 'Event statuses fetched successfully',
@@ -32,9 +31,12 @@ export const getEventStatuses = asyncHandler(async (req: Request, res: Response)
 
 export const getEventStatusById = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const eventStatus = await eventStatusService.getEventStatusById(req.params.id as string, hotelId);
+    const eventStatus = await eventStatusService.getEventStatusById(req.params.id as string, hotelId ?? null);
+
+    if (!eventStatus) {
+        throw new AppError(404, 'Event status not found');
+    }
 
     return successResponse(res, {
         message: 'Event status fetched successfully',
@@ -56,9 +58,8 @@ export const updateEventStatus = asyncHandler(async (req: Request, res: Response
 
 export const deleteEventStatus = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    await eventStatusService.deleteEventStatus(req.params.id as string, hotelId);
+    await eventStatusService.deleteEventStatus(req.params.id as string, hotelId ?? null);
 
     return successResponse(res, {
         message: 'Event status deleted successfully',

@@ -17,7 +17,21 @@ const ensureUniqueName = async (hotelId: string, name: string, excludeId?: strin
     }
 };
 
-const assertTypeBelongsToHotel = async (id: string, hotelId: string) => {
+const assertTypeBelongsToHotel = async (id: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const exists = await prisma.eventType.findUnique({
+            where: { id },
+            select: {
+                id: true,
+                hotelId: true,
+                name: true,
+                createdAt: true,
+            },
+        });
+        if (!exists) throw new AppError(404, 'Event type not found');
+        return exists;
+    }
+
     const eventType = await prisma.eventType.findFirst({
         where: { id, hotelId },
         select: {
@@ -52,10 +66,10 @@ export const createEventType = async (hotelId: string, data: CreateEventTypeInpu
     });
 };
 
-export const getEventTypes = async (hotelId: string, query: EventTypeListQuery) => {
+export const getEventTypes = async (hotelId: string | null, query: EventTypeListQuery) => {
     return prisma.eventType.findMany({
         where: {
-            hotelId,
+            ...(hotelId && { hotelId }),
             ...(query.search && { name: { contains: query.search, mode: 'insensitive' } }),
         },
         select: {
@@ -68,7 +82,7 @@ export const getEventTypes = async (hotelId: string, query: EventTypeListQuery) 
     });
 };
 
-export const getEventTypeById = async (id: string, hotelId: string) => {
+export const getEventTypeById = async (id: string, hotelId: string | null) => {
     return assertTypeBelongsToHotel(id, hotelId);
 };
 
@@ -95,7 +109,7 @@ export const updateEventType = async (id: string, hotelId: string, data: UpdateE
     return eventType;
 };
 
-export const deleteEventType = async (id: string, hotelId: string) => {
+export const deleteEventType = async (id: string, hotelId: string | null) => {
     await assertTypeBelongsToHotel(id, hotelId);
 
     return prisma.eventType.delete({

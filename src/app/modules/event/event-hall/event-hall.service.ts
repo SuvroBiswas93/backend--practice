@@ -45,7 +45,16 @@ const ensureCapacityCanShrink = async (hallId: string, capacity: number) => {
     }
 };
 
-const assertHallBelongsToHotel = async (hallId: string, hotelId: string) => {
+const assertHallBelongsToHotel = async (hallId: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const exists = await prisma.eventHall.findUnique({
+            where: { id: hallId },
+            select: { id: true },
+        });
+        if (!exists) throw new AppError(404, 'Event hall not found');
+        return exists;
+    }
+
     const hall = await prisma.eventHall.findFirst({
         where: { id: hallId, hotelId },
         select: { id: true },
@@ -73,10 +82,10 @@ export const createEventHall = async (hotelId: string, data: CreateEventHallInpu
     return prisma.eventHall.create({ data: createData });
 };
 
-export const getEventHalls = async (hotelId: string, query: EventHallListQuery) => {
+export const getEventHalls = async (hotelId: string | null, query: EventHallListQuery) => {
     return prisma.eventHall.findMany({
         where: {
-            hotelId,
+            ...(hotelId && { hotelId }),
             ...(query.availabilityStatus && { availabilityStatus: query.availabilityStatus as any }),
             ...(query.supportedEventType && { supportedEventTypes: { has: query.supportedEventType as any } }),
         },
@@ -88,11 +97,11 @@ export const getEventHalls = async (hotelId: string, query: EventHallListQuery) 
     });
 };
 
-export const getEventHallBySlug = async (slug: string, hotelId: string) => {
+export const getEventHallBySlug = async (slug: string, hotelId: string | null) => {
     return prisma.eventHall.findFirst({
         where: {
             slug,
-            hotelId,
+            ...(hotelId && { hotelId }),
         },
         include: {
             hotel: true,
@@ -101,7 +110,7 @@ export const getEventHallBySlug = async (slug: string, hotelId: string) => {
     });
 };
 
-export const getEventHallById = async (hallId: string, hotelId: string) => {
+export const getEventHallById = async (hallId: string, hotelId: string | null) => {
     await assertHallBelongsToHotel(hallId, hotelId);
 
     return prisma.eventHall.findUnique({
@@ -144,13 +153,13 @@ export const updateEventHall = async (hallId: string, hotelId: string, data: Upd
     });
 };
 
-export const deleteEventHall = async (hallId: string, hotelId: string) => {
+export const deleteEventHall = async (hallId: string, hotelId: string | null) => {
     await assertHallBelongsToHotel(hallId, hotelId);
 
     const activeEvent = await prisma.event.findFirst({
         where: {
             hallId,
-            hotelId,
+            ...(hotelId && { hotelId }),
             status: { name: { in: activeConflictStatuses } },
         },
         select: { id: true },
@@ -165,7 +174,7 @@ export const deleteEventHall = async (hallId: string, hotelId: string) => {
     });
 };
 
-export const getEventHallAvailability = async (hallId: string, hotelId: string, query: EventHallAvailabilityQuery) => {
+export const getEventHallAvailability = async (hallId: string, hotelId: string | null, query: EventHallAvailabilityQuery) => {
     await assertHallBelongsToHotel(hallId, hotelId);
 
     const hall = await prisma.eventHall.findUnique({
@@ -179,7 +188,7 @@ export const getEventHallAvailability = async (hallId: string, hotelId: string, 
     const conflictingEvents = await prisma.event.findMany({
         where: {
             hallId,
-            hotelId,
+            ...(hotelId && { hotelId }),
             status: { name: { in: activeConflictStatuses } },
             startDate: { lt: query.endDate },
             endDate: { gt: query.startDate },

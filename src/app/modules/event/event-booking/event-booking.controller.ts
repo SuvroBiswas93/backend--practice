@@ -21,9 +21,8 @@ export const createEventBooking = asyncHandler(async (req: Request, res: Respons
 
 export const getEventBookings = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const bookings = await eventBookingService.getEventBookings(hotelId, req.query as EventBookingListQuery);
+    const bookings = await eventBookingService.getEventBookings(hotelId ?? null, req.query as EventBookingListQuery);
 
     return successResponse(res, {
         message: 'Event bookings fetched successfully',
@@ -33,7 +32,6 @@ export const getEventBookings = asyncHandler(async (req: Request, res: Response)
 
 export const getUserEventBookings = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const userId = req.user?.id;
 
@@ -44,7 +42,7 @@ export const getUserEventBookings = asyncHandler(async (req: Request, res: Respo
     const page = req.query.page ? parseInt(req.query.page as string) : 1;
     const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
 
-    const bookings = await eventBookingService.getUserEventBookings(userId, hotelId, page, limit);
+    const bookings = await eventBookingService.getUserEventBookings(userId, hotelId ?? null, page, limit);
 
     return successResponse(res, {
         message: 'User event bookings fetched successfully',
@@ -54,9 +52,12 @@ export const getUserEventBookings = asyncHandler(async (req: Request, res: Respo
 
 export const getEventBookingById = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const booking = await eventBookingService.getEventBookingById(req.params.id as string, hotelId);
+    const booking = await eventBookingService.getEventBookingById(req.params.id as string, hotelId ?? null);
+
+    if (!booking) {
+        throw new AppError(404, 'Booking not found');
+    }
 
     return successResponse(res, {
         message: 'Event booking fetched successfully',

@@ -20,9 +20,8 @@ export const createEventHallAvailability = asyncHandler(async (req: Request, res
 
 export const getEventHallAvailabilities = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const availabilities = await eventHallAvailabilityService.getEventHallAvailabilities(hotelId, req.query as EventHallAvailabilityListQueryParams);
+    const availabilities = await eventHallAvailabilityService.getEventHallAvailabilities(hotelId ?? null, req.query as EventHallAvailabilityListQueryParams);
 
     return successResponse(res, {
         message: 'Event hall availabilities fetched successfully',
@@ -32,9 +31,12 @@ export const getEventHallAvailabilities = asyncHandler(async (req: Request, res:
 
 export const getEventHallAvailabilityById = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const availability = await eventHallAvailabilityService.getEventHallAvailabilityById(req.params.id as string, hotelId);
+    const availability = await eventHallAvailabilityService.getEventHallAvailabilityById(req.params.id as string, hotelId ?? null);
+
+    if (!availability) {
+        throw new AppError(404, 'Event hall availability not found');
+    }
 
     return successResponse(res, {
         message: 'Event hall availability fetched successfully',
@@ -56,9 +58,8 @@ export const updateEventHallAvailability = asyncHandler(async (req: Request, res
 
 export const deleteEventHallAvailability = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    await eventHallAvailabilityService.deleteEventHallAvailability(req.params.id as string, hotelId);
+    await eventHallAvailabilityService.deleteEventHallAvailability(req.params.id as string, hotelId ?? null);
 
     return successResponse(res, {
         message: 'Event hall availability deleted successfully',

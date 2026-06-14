@@ -20,9 +20,8 @@ export const createEventHallPricing = asyncHandler(async (req: Request, res: Res
 
 export const getEventHallPricings = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const pricings = await eventHallPricingService.getEventHallPricings(hotelId, req.query as EventHallPricingListQueryParams);
+    const pricings = await eventHallPricingService.getEventHallPricings(hotelId ?? null, req.query as EventHallPricingListQueryParams);
 
     return successResponse(res, {
         message: 'Event hall pricings fetched successfully',
@@ -32,9 +31,12 @@ export const getEventHallPricings = asyncHandler(async (req: Request, res: Respo
 
 export const getEventHallPricingById = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const pricing = await eventHallPricingService.getEventHallPricingById(req.params.id as string, hotelId);
+    const pricing = await eventHallPricingService.getEventHallPricingById(req.params.id as string, hotelId ?? null);
+
+    if (!pricing) {
+        throw new AppError(404, 'Event hall pricing not found');
+    }
 
     return successResponse(res, {
         message: 'Event hall pricing fetched successfully',
@@ -56,9 +58,8 @@ export const updateEventHallPricing = asyncHandler(async (req: Request, res: Res
 
 export const deleteEventHallPricing = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    await eventHallPricingService.deleteEventHallPricing(req.params.id as string, hotelId);
+    await eventHallPricingService.deleteEventHallPricing(req.params.id as string, hotelId ?? null);
 
     return successResponse(res, {
         message: 'Event hall pricing deleted successfully',

@@ -20,9 +20,8 @@ export const createEventHallEventType = asyncHandler(async (req: Request, res: R
 
 export const getEventHallEventTypes = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const associations = await eventHallEventTypeService.getEventHallEventTypes(hotelId, req.query as EventHallEventTypeListQueryParams);
+    const associations = await eventHallEventTypeService.getEventHallEventTypes(hotelId ?? null, req.query as EventHallEventTypeListQueryParams);
 
     return successResponse(res, {
         message: 'Event hall event types fetched successfully',
@@ -32,9 +31,12 @@ export const getEventHallEventTypes = asyncHandler(async (req: Request, res: Res
 
 export const getEventHallEventType = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const association = await eventHallEventTypeService.getEventHallEventType(req.params.hallId as string, req.params.typeId as string, hotelId);
+    const association = await eventHallEventTypeService.getEventHallEventType(req.params.hallId as string, req.params.typeId as string, hotelId ?? null);
+
+    if (!association) {
+        throw new AppError(404, 'Event hall event type association not found');
+    }
 
     return successResponse(res, {
         message: 'Event hall event type fetched successfully',
@@ -44,9 +46,8 @@ export const getEventHallEventType = asyncHandler(async (req: Request, res: Resp
 
 export const deleteEventHallEventType = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    await eventHallEventTypeService.deleteEventHallEventType(req.params.hallId as string, req.params.typeId as string, hotelId);
+    await eventHallEventTypeService.deleteEventHallEventType(req.params.hallId as string, req.params.typeId as string, hotelId ?? null);
 
     return successResponse(res, {
         message: 'Event hall event type deleted successfully',

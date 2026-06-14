@@ -21,9 +21,8 @@ export const createEvent = asyncHandler(async (req: Request, res: Response) => {
 
 export const getEvents = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const events = await eventService.getEvents(hotelId, req.query as EventListQuery);
+    const events = await eventService.getEvents(hotelId ?? null, req.query as EventListQuery);
 
     return successResponse(res, {
         message: 'Events fetched successfully',
@@ -33,9 +32,8 @@ export const getEvents = asyncHandler(async (req: Request, res: Response) => {
 
 export const getLiveEvents = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const events = await eventService.getLiveEvents(hotelId);
+    const events = await eventService.getLiveEvents(hotelId ?? null);
 
     return successResponse(res, {
         message: 'Live events fetched successfully',
@@ -45,9 +43,8 @@ export const getLiveEvents = asyncHandler(async (req: Request, res: Response) =>
 
 export const getEventBySlug = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const event = await eventService.getEventBySlug(req.params.slug as string, hotelId);
+    const event = await eventService.getEventBySlug(req.params.slug as string, hotelId ?? null);
 
     if (!event) {
         throw new AppError(404, 'Event not found');
@@ -73,9 +70,8 @@ export const updateEvent = asyncHandler(async (req: Request, res: Response) => {
 
 export const deleteEvent = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    await eventService.deleteEvent(req.params.id as string, hotelId);
+    await eventService.deleteEvent(req.params.id as string, hotelId ?? null);
 
     return successResponse(res, {
         message: 'Event deleted successfully',

@@ -18,7 +18,16 @@ const includeRelations = {
     },
 };
 
-const assertHallBelongsToHotel = async (hallId: string, hotelId: string) => {
+const assertHallBelongsToHotel = async (hallId: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const exists = await prisma.eventHall.findUnique({
+            where: { id: hallId },
+            select: { id: true },
+        });
+        if (!exists) throw new AppError(404, 'Event hall not found');
+        return exists;
+    }
+
     const hall = await prisma.eventHall.findFirst({
         where: { id: hallId, hotelId },
         select: { id: true },
@@ -44,13 +53,17 @@ const assertEventTypeBelongsToHotel = async (typeId: string, hotelId: string) =>
     return eventType;
 };
 
-const assertAssociationBelongsToHotel = async (hallId: string, typeId: string, hotelId: string) => {
+const assertAssociationBelongsToHotel = async (hallId: string, typeId: string, hotelId: string | null) => {
     const association = await prisma.eventHallEventType.findUnique({
         where: { hallId_typeId: { hallId, typeId } },
         include: { hall: { select: { hotelId: true } } },
     });
 
-    if (!association || association.hall.hotelId !== hotelId) {
+    if (!association) {
+        throw new AppError(404, 'Event hall event type association not found');
+    }
+
+    if (hotelId && association.hall.hotelId !== hotelId) {
         throw new AppError(404, 'Event hall event type association not found');
     }
 
@@ -82,10 +95,10 @@ export const createEventHallEventType = async (hotelId: string, data: CreateEven
     });
 };
 
-export const getEventHallEventTypes = async (hotelId: string, query: EventHallEventTypeListQuery) => {
+export const getEventHallEventTypes = async (hotelId: string | null, query: EventHallEventTypeListQuery) => {
     return prisma.eventHallEventType.findMany({
         where: {
-            hall: { hotelId },
+            ...(hotelId && { hall: { hotelId } }),
             ...(query.hallId && { hallId: query.hallId }),
             ...(query.typeId && { typeId: query.typeId }),
         },
@@ -94,22 +107,16 @@ export const getEventHallEventTypes = async (hotelId: string, query: EventHallEv
     });
 };
 
-export const getEventHallEventType = async (hallId: string, typeId: string, hotelId: string) => {
+export const getEventHallEventType = async (hallId: string, typeId: string, hotelId: string | null) => {
     await assertAssociationBelongsToHotel(hallId, typeId, hotelId);
 
-    const association = await prisma.eventHallEventType.findUnique({
+    return prisma.eventHallEventType.findUnique({
         where: { hallId_typeId: { hallId, typeId } },
         include: includeRelations,
     });
-
-    if (!association) {
-        throw new AppError(404, 'Event hall event type association not found');
-    }
-
-    return association;
 };
 
-export const deleteEventHallEventType = async (hallId: string, typeId: string, hotelId: string) => {
+export const deleteEventHallEventType = async (hallId: string, typeId: string, hotelId: string | null) => {
     await assertAssociationBelongsToHotel(hallId, typeId, hotelId);
 
     return prisma.eventHallEventType.delete({

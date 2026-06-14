@@ -20,9 +20,8 @@ export const createEventHallImage = asyncHandler(async (req: Request, res: Respo
 
 export const getEventHallImages = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const images = await eventHallImageService.getEventHallImages(hotelId, req.query as EventHallImageListQueryParams);
+    const images = await eventHallImageService.getEventHallImages(hotelId ?? null, req.query as EventHallImageListQueryParams);
 
     return successResponse(res, {
         message: 'Event hall images fetched successfully',
@@ -32,9 +31,12 @@ export const getEventHallImages = asyncHandler(async (req: Request, res: Respons
 
 export const getEventHallImageById = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const image = await eventHallImageService.getEventHallImageById(req.params.id as string, hotelId);
+    const image = await eventHallImageService.getEventHallImageById(req.params.id as string, hotelId ?? null);
+
+    if (!image) {
+        throw new AppError(404, 'Event hall image not found');
+    }
 
     return successResponse(res, {
         message: 'Event hall image fetched successfully',
@@ -56,9 +58,8 @@ export const updateEventHallImage = asyncHandler(async (req: Request, res: Respo
 
 export const deleteEventHallImage = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    await eventHallImageService.deleteEventHallImage(req.params.id as string, hotelId);
+    await eventHallImageService.deleteEventHallImage(req.params.id as string, hotelId ?? null);
 
     return successResponse(res, {
         message: 'Event hall image deleted successfully',

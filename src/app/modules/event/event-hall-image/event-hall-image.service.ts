@@ -12,7 +12,16 @@ const hallInclude = {
     },
 };
 
-const assertHallBelongsToHotel = async (hallId: string, hotelId: string) => {
+const assertHallBelongsToHotel = async (hallId: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const exists = await prisma.eventHall.findUnique({
+            where: { id: hallId },
+            select: { id: true },
+        });
+        if (!exists) throw new AppError(404, 'Event hall not found');
+        return exists;
+    }
+
     const hall = await prisma.eventHall.findFirst({
         where: { id: hallId, hotelId },
         select: { id: true },
@@ -25,13 +34,17 @@ const assertHallBelongsToHotel = async (hallId: string, hotelId: string) => {
     return hall;
 };
 
-const assertImageBelongsToHotel = async (imageId: string, hotelId: string) => {
+const assertImageBelongsToHotel = async (imageId: string, hotelId: string | null) => {
     const image = await prisma.eventHallImage.findUnique({
         where: { id: imageId },
         include: { hall: { select: { hotelId: true } } },
     });
 
-    if (!image || image.hall.hotelId !== hotelId) {
+    if (!image) {
+        throw new AppError(404, 'Event hall image not found');
+    }
+
+    if (hotelId && image.hall.hotelId !== hotelId) {
         throw new AppError(404, 'Event hall image not found');
     }
 
@@ -50,10 +63,10 @@ export const createEventHallImage = async (hotelId: string, data: CreateEventHal
     });
 };
 
-export const getEventHallImages = async (hotelId: string, query: EventHallImageListQuery) => {
+export const getEventHallImages = async (hotelId: string | null, query: EventHallImageListQuery) => {
     return prisma.eventHallImage.findMany({
         where: {
-            hall: { hotelId },
+            ...(hotelId && { hall: { hotelId } }),
             ...(query.hallId && { hallId: query.hallId }),
         },
         include: hallInclude,
@@ -61,7 +74,7 @@ export const getEventHallImages = async (hotelId: string, query: EventHallImageL
     });
 };
 
-export const getEventHallImageById = async (imageId: string, hotelId: string) => {
+export const getEventHallImageById = async (imageId: string, hotelId: string | null) => {
     const image = await assertImageBelongsToHotel(imageId, hotelId);
 
     return {
@@ -87,7 +100,7 @@ export const updateEventHallImage = async (imageId: string, hotelId: string, dat
     });
 };
 
-export const deleteEventHallImage = async (imageId: string, hotelId: string) => {
+export const deleteEventHallImage = async (imageId: string, hotelId: string | null) => {
     await assertImageBelongsToHotel(imageId, hotelId);
 
     return prisma.eventHallImage.delete({

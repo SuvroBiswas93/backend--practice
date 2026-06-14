@@ -12,7 +12,16 @@ const galleryInclude = {
     },
 };
 
-const assertEventBelongsToHotel = async (eventId: string, hotelId: string) => {
+const assertEventBelongsToHotel = async (eventId: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const exists = await prisma.event.findUnique({
+            where: { id: eventId },
+            select: { id: true },
+        });
+        if (!exists) throw new AppError(404, 'Event not found');
+        return exists;
+    }
+
     const event = await prisma.event.findFirst({
         where: { id: eventId, hotelId },
         select: { id: true },
@@ -25,13 +34,17 @@ const assertEventBelongsToHotel = async (eventId: string, hotelId: string) => {
     return event;
 };
 
-const assertGalleryBelongsToHotel = async (galleryId: string, hotelId: string) => {
+const assertGalleryBelongsToHotel = async (galleryId: string, hotelId: string | null) => {
     const gallery = await prisma.eventGallery.findUnique({
         where: { id: galleryId },
         include: { event: { select: { hotelId: true } } },
     });
 
-    if (!gallery || gallery.event.hotelId !== hotelId) {
+    if (!gallery) {
+        throw new AppError(404, 'Gallery not found');
+    }
+
+    if (hotelId && gallery.event.hotelId !== hotelId) {
         throw new AppError(404, 'Gallery not found');
     }
 
@@ -50,10 +63,10 @@ export const createGallery = async (hotelId: string, data: CreateEventGalleryInp
     });
 };
 
-export const getGalleries = async (hotelId: string, query: EventGalleryListQuery) => {
+export const getGalleries = async (hotelId: string | null, query: EventGalleryListQuery) => {
     return prisma.eventGallery.findMany({
         where: {
-            event: { hotelId },
+            ...(hotelId && { event: { hotelId } }),
             ...(query.eventId && { eventId: query.eventId }),
         },
         include: galleryInclude,
@@ -61,7 +74,7 @@ export const getGalleries = async (hotelId: string, query: EventGalleryListQuery
     });
 };
 
-export const getGalleryById = async (galleryId: string, hotelId: string) => {
+export const getGalleryById = async (galleryId: string, hotelId: string | null) => {
     await assertGalleryBelongsToHotel(galleryId, hotelId);
 
     const gallery = await prisma.eventGallery.findUnique({
@@ -93,7 +106,7 @@ export const updateGallery = async (galleryId: string, hotelId: string, data: Up
     });
 };
 
-export const deleteGallery = async (galleryId: string, hotelId: string) => {
+export const deleteGallery = async (galleryId: string, hotelId: string | null) => {
     await assertGalleryBelongsToHotel(galleryId, hotelId);
 
     return prisma.eventGallery.delete({

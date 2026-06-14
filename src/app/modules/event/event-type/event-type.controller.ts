@@ -20,9 +20,8 @@ export const createEventType = asyncHandler(async (req: Request, res: Response) 
 
 export const getEventTypes = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const eventTypes = await eventTypeService.getEventTypes(hotelId, req.query as EventTypeListQueryParams);
+    const eventTypes = await eventTypeService.getEventTypes(hotelId ?? null, req.query as EventTypeListQueryParams);
 
     return successResponse(res, {
         message: 'Event types fetched successfully',
@@ -32,9 +31,12 @@ export const getEventTypes = asyncHandler(async (req: Request, res: Response) =>
 
 export const getEventTypeById = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const eventType = await eventTypeService.getEventTypeById(req.params.id as string, hotelId);
+    const eventType = await eventTypeService.getEventTypeById(req.params.id as string, hotelId ?? null);
+
+    if (!eventType) {
+        throw new AppError(404, 'Event type not found');
+    }
 
     return successResponse(res, {
         message: 'Event type fetched successfully',
@@ -56,9 +58,8 @@ export const updateEventType = asyncHandler(async (req: Request, res: Response) 
 
 export const deleteEventType = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    await eventTypeService.deleteEventType(req.params.id as string, hotelId);
+    await eventTypeService.deleteEventType(req.params.id as string, hotelId ?? null);
 
     return successResponse(res, {
         message: 'Event type deleted successfully',

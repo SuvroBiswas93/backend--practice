@@ -20,9 +20,8 @@ export const createGallery = asyncHandler(async (req: Request, res: Response) =>
 
 export const getGalleries = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const galleries = await galleryService.getGalleries(hotelId, req.query as GalleryListQueryParams);
+    const galleries = await galleryService.getGalleries(hotelId ?? null, req.query as GalleryListQueryParams);
 
     return successResponse(res, {
         message: 'Event gallery items fetched successfully',
@@ -32,9 +31,12 @@ export const getGalleries = asyncHandler(async (req: Request, res: Response) => 
 
 export const getGalleryById = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const gallery = await galleryService.getGalleryById(req.params.id as string, hotelId);
+    const gallery = await galleryService.getGalleryById(req.params.id as string, hotelId ?? null);
+
+    if (!gallery) {
+        throw new AppError(404, 'Gallery not found');
+    }
 
     return successResponse(res, {
         message: 'Event gallery item fetched successfully',
@@ -56,9 +58,8 @@ export const updateGallery = asyncHandler(async (req: Request, res: Response) =>
 
 export const deleteGallery = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const deleted = await galleryService.deleteGallery(req.params.id as string, hotelId);
+    const deleted = await galleryService.deleteGallery(req.params.id as string, hotelId ?? null);
 
     return successResponse(res, {
         message: 'Event gallery item deleted successfully',
