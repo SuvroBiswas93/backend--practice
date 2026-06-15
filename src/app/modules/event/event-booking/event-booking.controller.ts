@@ -67,9 +67,8 @@ export const getEventBookingById = asyncHandler(async (req: Request, res: Respon
 
 export const cancelEventBooking = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const booking = await eventBookingService.cancelEventBooking(req.params.id as string, hotelId);
+    const booking = await eventBookingService.cancelEventBooking(req.params.id as string, hotelId ?? null);
 
     return successResponse(res, {
         message: 'Event booking cancelled successfully',
@@ -79,10 +78,9 @@ export const cancelEventBooking = asyncHandler(async (req: Request, res: Respons
 
 export const confirmEventBooking = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     const paymentRef = (req.body as CancelEventBookingBody).reason;
-    const booking = await eventBookingService.confirmEventBooking(req.params.id as string, hotelId, paymentRef);
+    const booking = await eventBookingService.confirmEventBooking(req.params.id as string, hotelId ?? null, paymentRef);
 
     return successResponse(res, {
         message: 'Event booking confirmed successfully',
@@ -92,9 +90,8 @@ export const confirmEventBooking = asyncHandler(async (req: Request, res: Respon
 
 export const updateEventBookingPaymentStatus = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const booking = await eventBookingService.updateEventBookingPaymentStatus(req.params.id as string, hotelId, req.body as UpdateEventBookingBody);
+    const booking = await eventBookingService.updateEventBookingPaymentStatus(req.params.id as string, hotelId ?? null, req.body as UpdateEventBookingBody);
 
     return successResponse(res, {
         message: 'Event booking payment status updated successfully',

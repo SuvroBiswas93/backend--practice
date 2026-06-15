@@ -46,9 +46,8 @@ export const getEventTypeById = asyncHandler(async (req: Request, res: Response)
 
 export const updateEventType = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const eventType = await eventTypeService.updateEventType(req.params.id as string, hotelId, req.body as UpdateEventTypeBody);
+    const eventType = await eventTypeService.updateEventType(req.params.id as string, hotelId ?? null, req.body as UpdateEventTypeBody);
 
     return successResponse(res, {
         message: 'Event type updated successfully',

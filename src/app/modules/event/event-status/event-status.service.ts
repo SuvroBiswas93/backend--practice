@@ -2,10 +2,10 @@ import { prisma } from '@db';
 import { AppError } from '@utils';
 import type { CreateEventStatusInput, EventStatusListQuery, UpdateEventStatusInput } from './event-status.interface';
 
-const ensureUniqueName = async (hotelId: string, name: string, excludeId?: string) => {
+const ensureUniqueName = async (hotelId: string | null, name: string, excludeId?: string) => {
     const existing = await prisma.eventStatus.findFirst({
         where: {
-            hotelId,
+            ...(hotelId && { hotelId }),
             name,
             ...(excludeId && { NOT: { id: excludeId } }),
         },
@@ -13,7 +13,7 @@ const ensureUniqueName = async (hotelId: string, name: string, excludeId?: strin
     });
 
     if (existing) {
-        throw new AppError(409, 'Event status with this name already exists for this hotel');
+        throw new AppError(409, 'Event status with this name already exists' + (hotelId ? ' for this hotel' : ''));
     }
 };
 
@@ -82,7 +82,7 @@ export const getEventStatusById = async (id: string, hotelId: string | null) => 
     return assertStatusBelongsToHotel(id, hotelId);
 };
 
-export const updateEventStatus = async (id: string, hotelId: string, data: UpdateEventStatusInput) => {
+export const updateEventStatus = async (id: string, hotelId: string | null, data: UpdateEventStatusInput) => {
     let eventStatus = await assertStatusBelongsToHotel(id, hotelId);
 
     if (data.name) {

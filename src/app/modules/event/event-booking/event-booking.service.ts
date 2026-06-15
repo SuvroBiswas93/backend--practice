@@ -265,7 +265,7 @@ export const getEventBookingById = async (bookingId: string, hotelId: string | n
     return serializeEventBooking(booking);
 };
 
-export const cancelEventBooking = async (bookingId: string, hotelId: string) => {
+export const cancelEventBooking = async (bookingId: string, hotelId: string | null) => {
     await assertBookingBelongsToHotel(bookingId, hotelId);
 
     const booking = await prisma.eventBooking.findUnique({
@@ -305,7 +305,7 @@ export const cancelEventBooking = async (bookingId: string, hotelId: string) => 
     return serializeEventBooking(updatedBooking);
 };
 
-export const confirmEventBooking = async (bookingId: string, hotelId: string, paymentRef?: string) => {
+export const confirmEventBooking = async (bookingId: string, hotelId: string | null, paymentRef?: string) => {
     await assertBookingBelongsToHotel(bookingId, hotelId);
 
     const booking = await prisma.eventBooking.findUnique({
@@ -345,7 +345,7 @@ export const confirmEventBooking = async (bookingId: string, hotelId: string, pa
     return serializeEventBooking(updatedBooking);
 };
 
-export const updateEventBookingPaymentStatus = async (bookingId: string, hotelId: string, data: UpdateEventBookingInput) => {
+export const updateEventBookingPaymentStatus = async (bookingId: string, hotelId: string | null, data: UpdateEventBookingInput) => {
     await assertBookingBelongsToHotel(bookingId, hotelId);
 
     const booking = await prisma.eventBooking.findUnique({

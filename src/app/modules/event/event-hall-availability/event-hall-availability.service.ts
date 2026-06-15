@@ -86,7 +86,7 @@ export const getEventHallAvailabilityById = async (availabilityId: string, hotel
     };
 };
 
-export const updateEventHallAvailability = async (availabilityId: string, hotelId: string, data: UpdateEventHallAvailabilityInput) => {
+export const updateEventHallAvailability = async (availabilityId: string, hotelId: string | null, data: UpdateEventHallAvailabilityInput) => {
     await assertAvailabilityBelongsToHotel(availabilityId, hotelId);
 
     if (data.hallId) {

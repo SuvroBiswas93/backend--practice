@@ -86,7 +86,7 @@ export const getEventHallPricingById = async (pricingId: string, hotelId: string
     };
 };
 
-export const updateEventHallPricing = async (pricingId: string, hotelId: string, data: UpdateEventHallPricingInput) => {
+export const updateEventHallPricing = async (pricingId: string, hotelId: string | null, data: UpdateEventHallPricingInput) => {
     await assertPricingBelongsToHotel(pricingId, hotelId);
 
     if (data.hallId) {

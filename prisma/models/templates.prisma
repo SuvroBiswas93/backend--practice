@@ -1,29 +1,28 @@
 model Templates {
-    id              String          @id @default(uuid())
+    id              String         @id @default(uuid())
     templateName    String
     templateVersion String
     storagePath     String
-    status          TemplateStatus  @default(ACTIVE)
-    isDelted        Boolean         @default(false)
+    status          TemplateStatus @default(ACTIVE)
+    isDeleted       Boolean        @default(false)
     deletedAt       DateTime?
-    createdAt       DateTime        @default(now())
-    updatedAt       DateTime        @updatedAt
-
+    createdAt       DateTime       @default(now())
+    updatedAt       DateTime       @updatedAt
 
     // relation
-    config          TemplateConfig?
+    config TemplateConfig?
 }
 
 model TemplateConfig {
-    id             String    @id @default(uuid())
+    id String @id @default(uuid())
 
     // fk
-    templateId     String    @unique // Enforces 1:1 relationship
-    template       Templates @relation(fields: [templateId], references: [id], onDelete: Cascade)
+    templateId String    @unique // Enforces 1:1 relationship
+    template   Templates @relation(fields: [templateId], references: [id], onDelete: Cascade)
 
-    type       TemplateType    @default(DEFAULT)
+    type TemplateType @default(DEFAULT)
 
     // Metadata
-    createdAt      DateTime  @default(now())
-    updatedAt      DateTime  @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 }

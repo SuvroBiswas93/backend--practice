@@ -83,7 +83,7 @@ export const getEventHallImageById = async (imageId: string, hotelId: string | n
     };
 };
 
-export const updateEventHallImage = async (imageId: string, hotelId: string, data: UpdateEventHallImageInput) => {
+export const updateEventHallImage = async (imageId: string, hotelId: string | null, data: UpdateEventHallImageInput) => {
     await assertImageBelongsToHotel(imageId, hotelId);
 
     if (data.hallId) {

@@ -89,7 +89,7 @@ export const getGalleryById = async (galleryId: string, hotelId: string | null) 
     return gallery;
 };
 
-export const updateGallery = async (galleryId: string, hotelId: string, data: UpdateEventGalleryInput) => {
+export const updateGallery = async (galleryId: string, hotelId: string | null, data: UpdateEventGalleryInput) => {
     await assertGalleryBelongsToHotel(galleryId, hotelId);
 
     if (data.eventId) {

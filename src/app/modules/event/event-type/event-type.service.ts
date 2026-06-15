@@ -2,10 +2,10 @@ import { prisma } from '@db';
 import type { CreateEventTypeInput, EventTypeListQuery, UpdateEventTypeInput } from './event-type.interface';
 import { AppError } from '@utils';
 
-const ensureUniqueName = async (hotelId: string, name: string, excludeId?: string) => {
+const ensureUniqueName = async (hotelId: string | null, name: string, excludeId?: string) => {
     const existing = await prisma.eventType.findFirst({
         where: {
-            hotelId,
+            ...(hotelId && { hotelId }),
             name,
             ...(excludeId && { NOT: { id: excludeId } }),
         },
@@ -13,7 +13,7 @@ const ensureUniqueName = async (hotelId: string, name: string, excludeId?: strin
     });
 
     if (existing) {
-        throw new AppError(409, 'Event type with this name already exists for this hotel');
+        throw new AppError(409, 'Event type with this name already exists' + (hotelId ? ' for this hotel' : ''));
     }
 };
 
@@ -86,7 +86,7 @@ export const getEventTypeById = async (id: string, hotelId: string | null) => {
     return assertTypeBelongsToHotel(id, hotelId);
 };
 
-export const updateEventType = async (id: string, hotelId: string, data: UpdateEventTypeInput) => {
+export const updateEventType = async (id: string, hotelId: string | null, data: UpdateEventTypeInput) => {
     let eventType = await assertTypeBelongsToHotel(id, hotelId);
 
     if (data.name) {

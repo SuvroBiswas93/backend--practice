@@ -19,7 +19,22 @@ const createSlug = (name: string): string => {
         .replace(/^-+|-+$/g, '');
 };
 
-const ensureSlugIsAvailable = async (hotelId: string, slug: string, excludeHallId?: string) => {
+const ensureSlugIsAvailable = async (hotelId: string | null, slug: string, excludeHallId?: string) => {
+    if (!hotelId) {
+        const existingHall = await prisma.eventHall.findFirst({
+            where: {
+                slug,
+                ...(excludeHallId && { id: { not: excludeHallId } }),
+            },
+            select: { id: true },
+        });
+
+        if (existingHall) {
+            throw new AppError(409, 'Event hall with this name already exists');
+        }
+        return;
+    }
+
     const existingHall = await prisma.eventHall.findUnique({
         where: { hotelId_slug: { hotelId, slug } },
         select: { id: true },
@@ -122,7 +137,7 @@ export const getEventHallById = async (hallId: string, hotelId: string | null) =
     });
 };
 
-export const updateEventHall = async (hallId: string, hotelId: string, data: UpdateEventHallInput) => {
+export const updateEventHall = async (hallId: string, hotelId: string | null, data: UpdateEventHallInput) => {
     await assertHallBelongsToHotel(hallId, hotelId);
 
     const currentHall = await prisma.eventHall.findUnique({

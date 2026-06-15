@@ -58,9 +58,8 @@ export const getEventBySlug = asyncHandler(async (req: Request, res: Response) =
 
 export const updateEvent = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const event = await eventService.updateEvent(req.params.id as string, hotelId, req.body as UpdateEventBody);
+    const event = await eventService.updateEvent(req.params.id as string, hotelId ?? null, req.body as UpdateEventBody);
 
     return successResponse(res, {
         message: 'Event updated successfully',

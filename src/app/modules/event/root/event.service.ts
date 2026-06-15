@@ -23,7 +23,7 @@ const createSlugBase = (title: string): string => {
     return slug || 'event';
 };
 
-const createUniqueSlug = async (title: string, hotelId: string, excludeEventId?: string): Promise<string> => {
+const createUniqueSlug = async (title: string, hotelId: string | null, excludeEventId?: string): Promise<string> => {
     const baseSlug = createSlugBase(title);
     let slug = baseSlug;
     let suffix = 1;
@@ -31,7 +31,7 @@ const createUniqueSlug = async (title: string, hotelId: string, excludeEventId?:
     while (
         await prisma.event.findFirst({
             where: {
-                hotelId,
+                ...(hotelId && { hotelId }),
                 slug,
                 ...(excludeEventId && { id: { not: excludeEventId } }),
             },
@@ -309,7 +309,7 @@ export const getEventBySlug = async (slug: string, hotelId: string | null) => {
     return event ? serializeEvent(event) : null;
 };
 
-export const updateEvent = async (eventId: string, hotelId: string, data: UpdateEventInput) => {
+export const updateEvent = async (eventId: string, hotelId: string | null, data: UpdateEventInput) => {
     await assertEventBelongsToHotel(eventId, hotelId);
 
     const currentEvent = await prisma.event.findUnique({

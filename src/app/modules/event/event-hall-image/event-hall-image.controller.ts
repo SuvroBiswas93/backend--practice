@@ -46,9 +46,8 @@ export const getEventHallImageById = asyncHandler(async (req: Request, res: Resp
 
 export const updateEventHallImage = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const image = await eventHallImageService.updateEventHallImage(req.params.id as string, hotelId, req.body as UpdateEventHallImageBody);
+    const image = await eventHallImageService.updateEventHallImage(req.params.id as string, hotelId ?? null, req.body as UpdateEventHallImageBody);
 
     return successResponse(res, {
         message: 'Event hall image updated successfully',

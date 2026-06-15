@@ -46,9 +46,8 @@ export const getGalleryById = asyncHandler(async (req: Request, res: Response) =
 
 export const updateGallery = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const gallery = await galleryService.updateGallery(req.params.id as string, hotelId, req.body as UpdateGalleryBody);
+    const gallery = await galleryService.updateGallery(req.params.id as string, hotelId ?? null, req.body as UpdateGalleryBody);
 
     return successResponse(res, {
         message: 'Event gallery item updated successfully',
