@@ -9,7 +9,18 @@ const generateInvoiceNumber = (): string => {
     return `INV-${datePart}-${randomPart}`;
 };
 
-const assertOrderBelongsToHotel = async (orderId: string, hotelId: string) => {
+const assertOrderBelongsToHotel = async (orderId: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const order = await prisma.restaurantOrder.findUnique({
+            where: { id: orderId },
+            select: { id: true },
+        });
+        if (!order) {
+            throw new AppError(404, 'Order not found');
+        }
+        return order;
+    }
+
     const order = await prisma.restaurantOrder.findFirst({
         where: { id: orderId, hotelId },
         select: { id: true },
@@ -20,23 +31,29 @@ const assertOrderBelongsToHotel = async (orderId: string, hotelId: string) => {
     return order;
 };
 
-const assertInvoiceBelongsToHotel = async (invoiceId: string, hotelId: string) => {
+const assertInvoiceBelongsToHotel = async (invoiceId: string, hotelId: string | null) => {
     const invoice = await prisma.restaurantInvoice.findUnique({
         where: { id: invoiceId },
         select: { order: { select: { hotelId: true } } },
     });
-    if (!invoice || invoice.order.hotelId !== hotelId) {
+    if (!invoice) {
+        throw new AppError(404, 'Invoice not found');
+    }
+    if (hotelId && invoice.order.hotelId !== hotelId) {
         throw new AppError(404, 'Invoice not found');
     }
     return invoice;
 };
 
-const assertPaymentBelongsToHotel = async (paymentId: string, hotelId: string) => {
+const assertPaymentBelongsToHotel = async (paymentId: string, hotelId: string | null) => {
     const payment = await prisma.restaurantPayment.findUnique({
         where: { id: paymentId },
         select: { invoice: { include: { order: { select: { hotelId: true } } } } },
     });
-    if (!payment || payment.invoice.order.hotelId !== hotelId) {
+    if (!payment) {
+        throw new AppError(404, 'Payment not found');
+    }
+    if (hotelId && payment.invoice.order.hotelId !== hotelId) {
         throw new AppError(404, 'Payment not found');
     }
     return payment;
@@ -79,9 +96,9 @@ export const createInvoice = async (hotelId: string, data: CreateInvoiceInput) =
     });
 };
 
-export const getInvoices = async (hotelId: string, filters: { status?: string; date?: string }) => {
+export const getInvoices = async (hotelId: string | null, filters: { status?: string; date?: string }) => {
     const where: any = {
-        order: { hotelId },
+        ...(hotelId && { order: { hotelId } }),
     };
 
     if (filters.status) {
@@ -103,7 +120,7 @@ export const getInvoices = async (hotelId: string, filters: { status?: string; d
     });
 };
 
-export const getInvoicesByOrder = async (hotelId: string, orderId: string) => {
+export const getInvoicesByOrder = async (hotelId: string | null, orderId: string) => {
     await assertOrderBelongsToHotel(orderId, hotelId);
 
     return prisma.restaurantInvoice.findMany({
@@ -112,7 +129,7 @@ export const getInvoicesByOrder = async (hotelId: string, orderId: string) => {
     });
 };
 
-export const getInvoiceById = async (invoiceId: string, hotelId: string) => {
+export const getInvoiceById = async (invoiceId: string, hotelId: string | null) => {
     await assertInvoiceBelongsToHotel(invoiceId, hotelId);
 
     return prisma.restaurantInvoice.findUnique({

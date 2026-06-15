@@ -30,8 +30,7 @@ export const createMenuCategoryHandler = asyncHandler(async (req: Request, res: 
 });
 
 export const getMenuCategoriesHandler = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+    const hotelId = req.contextHotelId ?? null;
 
     const categories = await getMenuCategories(hotelId);
 
@@ -88,8 +87,7 @@ export const createMenuItemHandler = asyncHandler(async (req: Request, res: Resp
 });
 
 export const getMenuItemsHandler = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+    const hotelId = req.contextHotelId ?? null;
 
     const { categoryId } = req.query;
 

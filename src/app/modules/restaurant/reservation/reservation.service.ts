@@ -2,7 +2,18 @@ import { prisma } from '@/lib/prisma';
 import { AppError } from '@utils';
 import type { CreateReservationInput, UpdateReservationInput } from './reservation.interface';
 
-const assertReservationBelongsToHotel = async (reservationId: string, hotelId: string) => {
+const assertReservationBelongsToHotel = async (reservationId: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const reservation = await prisma.tableReservation.findUnique({
+            where: { id: reservationId },
+            select: { id: true },
+        });
+        if (!reservation) {
+            throw new AppError(404, 'Reservation not found');
+        }
+        return reservation;
+    }
+
     const reservation = await prisma.tableReservation.findFirst({
         where: { id: reservationId, hotelId },
         select: { id: true },
@@ -27,9 +38,11 @@ export const createReservation = async (hotelId: string, data: CreateReservation
     });
 };
 
-export const getReservations = async (hotelId: string) => {
+export const getReservations = async (hotelId: string | null) => {
     return prisma.tableReservation.findMany({
-        where: { hotelId },
+        where: {
+            ...(hotelId && { hotelId }),
+        },
         include: {
             table: { select: { id: true, tableNumber: true, capacity: true } },
         },
@@ -37,7 +50,7 @@ export const getReservations = async (hotelId: string) => {
     });
 };
 
-export const getReservationById = async (reservationId: string, hotelId: string) => {
+export const getReservationById = async (reservationId: string, hotelId: string | null) => {
     await assertReservationBelongsToHotel(reservationId, hotelId);
 
     return prisma.tableReservation.findUnique({

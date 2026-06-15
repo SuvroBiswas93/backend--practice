@@ -24,8 +24,7 @@ export const createOrderHandler = asyncHandler(async (req: Request, res: Respons
 });
 
 export const getOrdersHandler = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+    const hotelId = req.contextHotelId ?? null;
 
     const orders = await getOrders(hotelId);
 
@@ -36,8 +35,7 @@ export const getOrdersHandler = asyncHandler(async (req: Request, res: Response)
 });
 
 export const getOrderByIdHandler = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+    const hotelId = req.contextHotelId ?? null;
 
     const order = await getOrderById(req.params.id as string, hotelId);
 

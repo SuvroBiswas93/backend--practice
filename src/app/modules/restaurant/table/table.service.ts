@@ -24,9 +24,11 @@ export const createTable = async (hotelId: string, data: CreateTableInput) => {
     });
 };
 
-export const getTables = async (hotelId: string) => {
+export const getTables = async (hotelId: string | null) => {
     return prisma.diningTable.findMany({
-        where: { hotelId },
+        where: {
+            ...(hotelId && { hotelId }),
+        },
         orderBy: { tableNumber: 'asc' },
     });
 };

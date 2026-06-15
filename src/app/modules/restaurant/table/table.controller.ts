@@ -19,8 +19,7 @@ export const createTableHandler = asyncHandler(async (req: Request, res: Respons
 });
 
 export const getTablesHandler = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+    const hotelId = req.contextHotelId ?? null;
 
     const tables = await getTables(hotelId);
 

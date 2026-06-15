@@ -23,8 +23,7 @@ export const createInvoiceHandler = asyncHandler(async (req: Request, res: Respo
 });
 
 export const getInvoicesHandler = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+    const hotelId = req.contextHotelId ?? null;
 
     const { status, date } = req.query;
     const invoices = await getInvoices(hotelId, {
@@ -39,8 +38,7 @@ export const getInvoicesHandler = asyncHandler(async (req: Request, res: Respons
 });
 
 export const getInvoicesByOrderHandler = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+    const hotelId = req.contextHotelId ?? null;
 
     const invoices = await getInvoicesByOrder(hotelId, req.params.orderId as string);
 
@@ -51,8 +49,7 @@ export const getInvoicesByOrderHandler = asyncHandler(async (req: Request, res: 
 });
 
 export const getInvoiceByIdHandler = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+    const hotelId = req.contextHotelId ?? null;
 
     const invoice = await getInvoiceById(req.params.id as string, hotelId);
 

@@ -38,9 +38,11 @@ export const createMenuCategory = async (hotelId: string, data: CreateMenuCatego
     });
 };
 
-export const getMenuCategories = async (hotelId: string) => {
+export const getMenuCategories = async (hotelId: string | null) => {
     return prisma.menuCategory.findMany({
-        where: { hotelId },
+        where: {
+            ...(hotelId && { hotelId }),
+        },
         orderBy: { name: 'asc' },
     });
 };
@@ -99,15 +101,20 @@ export const createMenuItem = async (hotelId: string, data: CreateMenuItemInput,
     });
 };
 
-export const getMenuItemsByCategory = async (hotelId: string, categoryId: string) => {
+export const getMenuItemsByCategory = async (hotelId: string | null, categoryId: string) => {
     return prisma.menuItem.findMany({
-        where: { hotelId, categoryId },
+        where: {
+            ...(hotelId && { hotelId }),
+            categoryId,
+        },
     });
 };
 
-export const getAllMenuItems = async (hotelId: string) => {
+export const getAllMenuItems = async (hotelId: string | null) => {
     return prisma.menuItem.findMany({
-        where: { hotelId },
+        where: {
+            ...(hotelId && { hotelId }),
+        },
         include: { category: { select: { id: true, name: true } } },
         orderBy: { name: 'asc' },
     });

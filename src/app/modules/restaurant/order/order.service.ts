@@ -9,7 +9,18 @@ const generateOrderNumber = (): string => {
     return `ORD-${datePart}-${randomPart}`;
 };
 
-const assertOrderBelongsToHotel = async (orderId: string, hotelId: string) => {
+const assertOrderBelongsToHotel = async (orderId: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const order = await prisma.restaurantOrder.findUnique({
+            where: { id: orderId },
+            select: { id: true },
+        });
+        if (!order) {
+            throw new AppError(404, 'Order not found');
+        }
+        return order;
+    }
+
     const order = await prisma.restaurantOrder.findFirst({
         where: { id: orderId, hotelId },
         select: { id: true },
@@ -56,9 +67,11 @@ export const createOrder = async (hotelId: string, createdByUserId: string, data
     });
 };
 
-export const getOrders = async (hotelId: string) => {
+export const getOrders = async (hotelId: string | null) => {
     return prisma.restaurantOrder.findMany({
-        where: { hotelId },
+        where: {
+            ...(hotelId && { hotelId }),
+        },
         include: {
             orderItems: true,
             table: { select: { id: true, tableNumber: true } },
@@ -67,7 +80,7 @@ export const getOrders = async (hotelId: string) => {
     });
 };
 
-export const getOrderById = async (orderId: string, hotelId: string) => {
+export const getOrderById = async (orderId: string, hotelId: string | null) => {
     await assertOrderBelongsToHotel(orderId, hotelId);
 
     return prisma.restaurantOrder.findUnique({
