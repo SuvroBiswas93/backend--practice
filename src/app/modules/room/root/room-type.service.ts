@@ -85,10 +85,10 @@ export const createRoomType = async (hotelId: string, data: CreateRoomTypeInput)
     return mapRoomType(roomType);
 };
 
-export const getRoomTypes = async (hotelId: string, query: RoomTypeListQuery): Promise<RoomTypeListItem[]> => {
+export const getRoomTypes = async (hotelId: string | null, query: RoomTypeListQuery): Promise<RoomTypeListItem[]> => {
     const roomTypes = await prisma.roomType.findMany({
         where: {
-            hotelId,
+            ...(hotelId && { hotelId }),
             ...(query.search && { name: { contains: query.search, mode: 'insensitive' } }),
         },
         orderBy: { name: 'asc' },
@@ -110,9 +110,9 @@ export const getRoomTypes = async (hotelId: string, query: RoomTypeListQuery): P
     }));
 };
 
-export const getRoomTypeById = async (roomTypeId: string, hotelId: string) => {
+export const getRoomTypeById = async (roomTypeId: string, hotelId: string | null) => {
     const roomType = await prisma.roomType.findFirst({
-        where: { id: roomTypeId, hotelId },
+        where: { id: roomTypeId, ...(hotelId && { hotelId }) },
         include: {
             amenities: { include: { amenity: true } },
             rooms: { include: { images: true }, orderBy: { floor: 'asc' } },

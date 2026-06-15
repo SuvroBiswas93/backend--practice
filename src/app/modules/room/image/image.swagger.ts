@@ -54,6 +54,29 @@
  */
 
 /** @swagger
+ * /rooms/images:
+ *   get:
+ *     summary: Get all room images for a hotel
+ *     description: |
+ *       - **Hotel Owner**: Returns all room images for their assigned hotel.
+ *       - **Super Admin**: Returns all room images across all hotels.
+ *     tags: [Room Images]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: All room images fetched successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/RoomImageListSuccessResponse'
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden - Insufficient permissions
+ */
+
+/** @swagger
  * /rooms/images/{id}:
  *   get:
  *     summary: Get all images for a room

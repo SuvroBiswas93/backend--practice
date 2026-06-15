@@ -4,7 +4,16 @@ import type { Prisma } from '../../../../generated/prisma/client';
 import type { CreateRoomInput, RoomListQuery, UpdateRoomInput } from './room-unit.interface';
 import { mapRoom, assertRoom, ACTIVE_STATUSES } from '../room.helpers';
 
-const assertRoomBelongsToHotel = async (roomId: string, hotelId: string) => {
+const assertRoomBelongsToHotel = async (roomId: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const room = await prisma.room.findUnique({
+            where: { id: roomId },
+            select: { id: true },
+        });
+        if (!room) throw new AppError(404, 'Room not found');
+        return room;
+    }
+
     const room = await prisma.room.findFirst({
         where: { id: roomId, roomType: { hotelId } },
         select: { id: true },
@@ -60,7 +69,7 @@ export const createRoom = async (hotelId: string, data: CreateRoomInput) => {
     return mapRoom(room);
 };
 
-export const getRoomsByType = async (hotelId: string, roomTypeId: string) => {
+export const getRoomsByType = async (hotelId: string | null, roomTypeId: string) => {
     await assertRoomTypeExists(roomTypeId);
 
     const rooms = await prisma.room.findMany({
@@ -71,10 +80,10 @@ export const getRoomsByType = async (hotelId: string, roomTypeId: string) => {
     return rooms.map(mapRoom);
 };
 
-export const getRooms = async (hotelId: string, query: RoomListQuery) => {
+export const getRooms = async (hotelId: string | null, query: RoomListQuery) => {
     const rooms = await prisma.room.findMany({
         where: {
-            roomType: { hotelId },
+            ...(hotelId && { roomType: { hotelId } }),
             ...(query.roomTypeId && { roomTypeId: query.roomTypeId }),
             ...(query.floor !== undefined && { floor: query.floor }),
         },
@@ -84,7 +93,7 @@ export const getRooms = async (hotelId: string, query: RoomListQuery) => {
     return rooms.map(mapRoom);
 };
 
-export const getRoomById = async (roomId: string, hotelId: string) => {
+export const getRoomById = async (roomId: string, hotelId: string | null) => {
     await assertRoomBelongsToHotel(roomId, hotelId);
 
     const room = await prisma.room.findUnique({

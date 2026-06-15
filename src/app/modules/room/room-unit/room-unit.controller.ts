@@ -21,9 +21,8 @@ export const createRoom = asyncHandler(async (req: Request, res: Response) => {
 
 export const getRoomsByType = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const rooms = await roomUnitService.getRoomsByType(hotelId, req.params.id as string);
+    const rooms = await roomUnitService.getRoomsByType(hotelId ?? null, req.params.id as string);
 
     return successResponse(res, {
         message: 'Rooms fetched successfully',
@@ -33,9 +32,8 @@ export const getRoomsByType = asyncHandler(async (req: Request, res: Response) =
 
 export const getRooms = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const rooms = await roomUnitService.getRooms(hotelId, req.query as RoomUnitListQueryParams);
+    const rooms = await roomUnitService.getRooms(hotelId ?? null, req.query as RoomUnitListQueryParams);
 
     return successResponse(res, {
         message: 'Rooms fetched successfully',
@@ -45,9 +43,8 @@ export const getRooms = asyncHandler(async (req: Request, res: Response) => {
 
 export const getRoomById = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const room = await roomUnitService.getRoomById(req.params.id as string, hotelId);
+    const room = await roomUnitService.getRoomById(req.params.id as string, hotelId ?? null);
 
     if (!room) {
         throw new AppError(404, 'Room not found');

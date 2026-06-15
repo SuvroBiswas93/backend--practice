@@ -5,9 +5,6 @@ import { amenityService } from './amenity.service';
 import { asyncHandler } from '@/app/utils/asyncHandler';
 
 export const listAmenities = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
-
     const amenities = await amenityService.listAmenities(req.query.search as string | undefined);
 
     return successResponse(res, {

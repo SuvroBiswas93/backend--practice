@@ -13,7 +13,16 @@ const roomInclude = {
     },
 };
 
-const assertRoomBelongsToHotel = async (roomId: string, hotelId: string) => {
+const assertRoomBelongsToHotel = async (roomId: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const room = await prisma.room.findUnique({
+            where: { id: roomId },
+            select: { id: true },
+        });
+        if (!room) throw new AppError(404, 'Room not found');
+        return room;
+    }
+
     const room = await prisma.room.findFirst({
         where: { id: roomId, roomType: { hotelId } },
         select: { id: true },
@@ -26,13 +35,17 @@ const assertRoomBelongsToHotel = async (roomId: string, hotelId: string) => {
     return room;
 };
 
-const assertAvailabilityBelongsToHotel = async (availabilityId: string, hotelId: string) => {
+const assertAvailabilityBelongsToHotel = async (availabilityId: string, hotelId: string | null) => {
     const availability = await prisma.roomAvailability.findUnique({
         where: { id: availabilityId },
         include: { room: { select: { roomType: { select: { hotelId: true } } } } },
     });
 
-    if (!availability || availability.room.roomType.hotelId !== hotelId) {
+    if (!availability) {
+        throw new AppError(404, 'Room availability not found');
+    }
+
+    if (hotelId && availability.room.roomType.hotelId !== hotelId) {
         throw new AppError(404, 'Room availability not found');
     }
 
@@ -54,10 +67,10 @@ export const createRoomAvailability = async (hotelId: string, data: CreateRoomAv
     });
 };
 
-export const getRoomAvailabilities = async (hotelId: string, query: RoomAvailabilityListQuery) => {
+export const getRoomAvailabilities = async (hotelId: string | null, query: RoomAvailabilityListQuery) => {
     return prisma.roomAvailability.findMany({
         where: {
-            room: { roomType: { hotelId } },
+            ...(hotelId && { room: { roomType: { hotelId } } }),
             ...(query.roomId && { roomId: query.roomId }),
             ...(query.status && { status: query.status }),
         },
@@ -66,7 +79,7 @@ export const getRoomAvailabilities = async (hotelId: string, query: RoomAvailabi
     });
 };
 
-export const getRoomAvailabilityById = async (availabilityId: string, hotelId: string) => {
+export const getRoomAvailabilityById = async (availabilityId: string, hotelId: string | null) => {
     const availability = await assertAvailabilityBelongsToHotel(availabilityId, hotelId);
 
     return {

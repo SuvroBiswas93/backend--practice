@@ -21,9 +21,8 @@ export const uploadRoomImage = asyncHandler(async (req: Request, res: Response) 
 
 export const getRoomImages = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const images = await imageService.getRoomImages(hotelId, req.params.id as string);
+    const images = await imageService.getRoomImages(hotelId ?? null, req.params.id as string);
 
     return successResponse(res, {
         message: 'Room images fetched successfully',
@@ -39,5 +38,16 @@ export const deleteRoomImage = asyncHandler(async (req: Request, res: Response) 
 
     return successResponse(res, {
         message: 'Image deleted successfully',
+    });
+});
+
+export const getAllHotelImages = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+
+    const images = await imageService.getAllHotelImages(hotelId ?? null);
+
+    return successResponse(res, {
+        message: 'All room images fetched successfully',
+        data: images,
     });
 });

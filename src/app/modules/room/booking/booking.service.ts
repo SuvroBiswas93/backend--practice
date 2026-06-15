@@ -12,7 +12,16 @@ const serializeRoomBooking = (booking: any) => {
     };
 };
 
-const assertReservationBelongsToHotel = async (reservationId: string, hotelId: string) => {
+const assertReservationBelongsToHotel = async (reservationId: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const reservation = await prisma.reservation.findUnique({
+            where: { id: reservationId },
+            select: { id: true },
+        });
+        if (!reservation) throw new AppError(404, 'Booking not found');
+        return reservation;
+    }
+
     const reservation = await prisma.reservation.findFirst({
         where: {
             id: reservationId,
@@ -45,7 +54,16 @@ const ensureGuestExists = async (guestId: string) => {
     }
 };
 
-const ensureRoomExists = async (roomId: string, hotelId: string) => {
+const ensureRoomExists = async (roomId: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const room = await prisma.room.findUnique({
+            where: { id: roomId },
+            select: { id: true },
+        });
+        if (!room) throw new AppError(404, 'Room not found');
+        return room;
+    }
+
     const room = await prisma.room.findFirst({
         where: { id: roomId, roomType: { hotelId } },
         select: { id: true },
@@ -106,25 +124,27 @@ export const createRoomBooking = async (hotelId: string, data: CreateRoomBooking
     return serializeRoomBooking(reservation);
 };
 
-export const getRoomBookings = async (hotelId: string, query: RoomBookingListQuery): Promise<PaginatedRoomBookingResponse> => {
+export const getRoomBookings = async (hotelId: string | null, query: RoomBookingListQuery): Promise<PaginatedRoomBookingResponse> => {
     const page = Number(query.page) || 1;
     const limit = Number(query.limit) || 10;
     const skip = (page - 1) * limit;
 
     const whereClause: Prisma.ReservationWhereInput = {
         deletedAt: null,
-        reservationRooms: {
-            some: {
-                room: {
-                    roomType: { hotelId },
+        ...(hotelId && {
+            reservationRooms: {
+                some: {
+                    room: {
+                        roomType: { hotelId },
+                    },
                 },
             },
-        },
+        }),
         ...(query.roomId && {
             reservationRooms: {
                 some: {
                     roomId: query.roomId,
-                    room: { roomType: { hotelId } },
+                    ...(hotelId && { room: { roomType: { hotelId } } }),
                 },
             },
         }),
@@ -176,7 +196,7 @@ export const getRoomBookings = async (hotelId: string, query: RoomBookingListQue
     };
 };
 
-export const getRoomBookingById = async (reservationId: string, hotelId: string) => {
+export const getRoomBookingById = async (reservationId: string, hotelId: string | null) => {
     await assertReservationBelongsToHotel(reservationId, hotelId);
 
     const booking = await prisma.reservation.findUnique({

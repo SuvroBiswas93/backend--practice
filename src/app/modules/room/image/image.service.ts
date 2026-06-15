@@ -41,7 +41,7 @@ export const uploadRoomImage = async (hotelId: string, roomId: string, fileBuffe
     return { id: image.id, url: image.url, roomId: image.roomId! };
 };
 
-export const getRoomImages = async (hotelId: string, roomId: string): Promise<RoomImage[]> => {
+export const getRoomImages = async (hotelId: string | null, roomId: string): Promise<RoomImage[]> => {
     await assertRoom(hotelId, roomId);
 
     const images = await prisma.image.findMany({
@@ -51,7 +51,7 @@ export const getRoomImages = async (hotelId: string, roomId: string): Promise<Ro
     return images.map((img) => ({ id: img.id, url: img.url, roomId: img.roomId! }));
 };
 
-export const deleteRoomImage = async (hotelId: string, roomId: string, imageId: string): Promise<void> => {
+export const deleteRoomImage = async (hotelId: string | null, roomId: string, imageId: string): Promise<void> => {
     await assertRoom(hotelId, roomId);
     await assertImageBelongsToRoom(imageId, roomId);
 
@@ -60,8 +60,44 @@ export const deleteRoomImage = async (hotelId: string, roomId: string, imageId: 
     });
 };
 
+export const getAllHotelImages = async (hotelId: string | null): Promise<RoomImage[]> => {
+    const images = await prisma.image.findMany({
+        where: {
+            ...(hotelId && {
+                room: {
+                    roomType: { hotelId },
+                },
+            }),
+        },
+        include: {
+            room: {
+                select: {
+                    id: true,
+                    number: true,
+                    floor: true,
+                    roomType: {
+                        select: {
+                            id: true,
+                            name: true,
+                            slug: true,
+                        },
+                    },
+                },
+            },
+        },
+        orderBy: { id: 'desc' },
+    });
+
+    return images.map((img) => ({
+        id: img.id,
+        url: img.url,
+        roomId: img.roomId!,
+    }));
+};
+
 export const imageService = {
     uploadRoomImage,
     getRoomImages,
     deleteRoomImage,
+    getAllHotelImages,
 };

@@ -20,9 +20,8 @@ export const createRoomAvailability = asyncHandler(async (req: Request, res: Res
 
 export const getRoomAvailabilities = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const availabilities = await roomAvailabilityService.getRoomAvailabilities(hotelId, req.query as RoomAvailabilityListQueryParams);
+    const availabilities = await roomAvailabilityService.getRoomAvailabilities(hotelId ?? null, req.query as RoomAvailabilityListQueryParams);
 
     return successResponse(res, {
         message: 'Room availabilities fetched successfully',
@@ -32,9 +31,8 @@ export const getRoomAvailabilities = asyncHandler(async (req: Request, res: Resp
 
 export const getRoomAvailabilityById = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const availability = await roomAvailabilityService.getRoomAvailabilityById(req.params.id as string, hotelId);
+    const availability = await roomAvailabilityService.getRoomAvailabilityById(req.params.id as string, hotelId ?? null);
 
     return successResponse(res, {
         message: 'Room availability fetched successfully',
