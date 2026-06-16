@@ -22,6 +22,14 @@ async function resolveHotelId(req: Request): Promise<string | null> {
             if (entity) return entity.hotelId;
         }
 
+        if (path.includes('/availabilities')) {
+            const entity = await prisma.roomAvailability.findUnique({
+                where: { id },
+                select: { room: { select: { roomType: { select: { hotelId: true } } } } },
+            });
+            if (entity?.room?.roomType) return entity.room.roomType.hotelId;
+        }
+
         if (path.includes('/rooms') || path.includes('/room/')) {
             const entity = await prisma.room.findUnique({
                 where: { id },
@@ -260,7 +268,16 @@ export const enforceHotelScope = asyncHandler(async (req: Request, _res: Respons
 
     // 1. Bypass and attach context for SUPER_ADMIN
     if (user.role?.name === 'SUPER_ADMIN') {
-        const hotelId = await resolveHotelId(req);
+        let hotelId = await resolveHotelId(req);
+
+        if (!hotelId) {
+            const assignment = await prisma.roleAssignment.findFirst({
+                where: { userId: user.id },
+                select: { hotelId: true },
+            });
+            hotelId = assignment?.hotelId || null;
+        }
+
         if (hotelId) {
             req.contextHotelId = hotelId;
         }

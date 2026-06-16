@@ -8,7 +8,8 @@ export const roomAvailabilityIdSchema = z.object({
     id: uuidSchema('Room availability id'),
 });
 
-const roomAvailabilityBodySchema = z.object({
+const createRoomAvailabilityBodySchema = z.object({
+    hotelId: uuidSchema('Hotel id').optional(),
     roomId: uuidSchema('Room id'),
     date: dateSchema,
     status: z.enum(RoomAvailStatus),
@@ -16,15 +17,23 @@ const roomAvailabilityBodySchema = z.object({
     reason: z.string().trim().max(500).nullable().optional(),
 });
 
-export const createRoomAvailabilitySchema = roomAvailabilityBodySchema;
+const updateRoomAvailabilityBodySchema = z.object({
+    roomId: uuidSchema('Room id').optional(),
+    date: dateSchema.optional(),
+    status: z.enum(RoomAvailStatus).optional(),
+    priceOverride: z.number().min(0).nullable().optional(),
+    reason: z.string().trim().max(500).nullable().optional(),
+});
 
-export const updateRoomAvailabilitySchema = roomAvailabilityBodySchema.partial();
+export const createRoomAvailabilitySchema = createRoomAvailabilityBodySchema;
+
+export const updateRoomAvailabilitySchema = updateRoomAvailabilityBodySchema;
 
 export const roomAvailabilityListQuerySchema = z.object({
     roomId: uuidSchema('Room id').optional(),
     status: z.enum(RoomAvailStatus).optional(),
 });
 
-export type CreateRoomAvailabilityBody = z.infer<typeof roomAvailabilityBodySchema>;
-export type UpdateRoomAvailabilityBody = z.infer<typeof updateRoomAvailabilitySchema>;
+export type CreateRoomAvailabilityBody = z.infer<typeof createRoomAvailabilityBodySchema>;
+export type UpdateRoomAvailabilityBody = z.infer<typeof updateRoomAvailabilityBodySchema>;
 export type RoomAvailabilityListQueryParams = z.infer<typeof roomAvailabilityListQuerySchema>;
