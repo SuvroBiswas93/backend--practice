@@ -103,7 +103,7 @@ export const getRoomById = async (roomId: string, hotelId: string | null) => {
     return room ? mapRoom(room) : null;
 };
 
-export const updateRoom = async (roomId: string, hotelId: string, data: UpdateRoomInput) => {
+export const updateRoom = async (roomId: string, hotelId: string | null, data: UpdateRoomInput) => {
     await assertRoomBelongsToHotel(roomId, hotelId);
 
     const currentRoom = await prisma.room.findUnique({
@@ -131,7 +131,7 @@ export const updateRoom = async (roomId: string, hotelId: string, data: UpdateRo
     return mapRoom(room);
 };
 
-export const deleteRoom = async (roomId: string, hotelId: string) => {
+export const deleteRoom = async (roomId: string, hotelId: string | null) => {
     await assertRoomBelongsToHotel(roomId, hotelId);
 
     const existing = await prisma.room.findFirst({

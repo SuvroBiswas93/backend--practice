@@ -58,9 +58,8 @@ export const getRoomById = asyncHandler(async (req: Request, res: Response) => {
 
 export const updateRoom = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const room = await roomUnitService.updateRoom(req.params.id as string, hotelId, req.body as UpdateRoomUnitBody);
+    const room = await roomUnitService.updateRoom(req.params.id as string, hotelId ?? null, req.body as UpdateRoomUnitBody);
 
     return successResponse(res, {
         message: 'Room updated successfully',
@@ -70,9 +69,8 @@ export const updateRoom = asyncHandler(async (req: Request, res: Response) => {
 
 export const deleteRoom = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    await roomUnitService.deleteRoom(req.params.id as string, hotelId);
+    await roomUnitService.deleteRoom(req.params.id as string, hotelId ?? null);
 
     return successResponse(res, {
         message: 'Room deleted successfully',
