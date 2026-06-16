@@ -12,7 +12,7 @@ const createSlugBase = (name: string): string => {
         .replace(/^-+|-+$/g, '');
 };
 
-const createUniqueSlug = async (name: string, hotelId: string, excludeRoomTypeId?: string): Promise<string> => {
+const createUniqueSlug = async (name: string, hotelId: string | null, excludeRoomTypeId?: string): Promise<string> => {
     const baseSlug = createSlugBase(name);
     let slug = baseSlug;
     let suffix = 1;
@@ -20,7 +20,7 @@ const createUniqueSlug = async (name: string, hotelId: string, excludeRoomTypeId
     while (
         await prisma.roomType.findFirst({
             where: {
-                hotelId,
+                ...(hotelId && { hotelId }),
                 slug,
                 ...(excludeRoomTypeId && { id: { not: excludeRoomTypeId } }),
             },
@@ -34,11 +34,11 @@ const createUniqueSlug = async (name: string, hotelId: string, excludeRoomTypeId
     return slug;
 };
 
-const ensureUniqueName = async (hotelId: string, name: string, excludeId?: string) => {
+const ensureUniqueName = async (hotelId: string | null, name: string, excludeId?: string) => {
     const slug = createSlugBase(name);
     const existing = await prisma.roomType.findFirst({
         where: {
-            hotelId,
+            ...(hotelId && { hotelId }),
             slug,
             ...(excludeId && { id: { not: excludeId } }),
         },
@@ -46,11 +46,20 @@ const ensureUniqueName = async (hotelId: string, name: string, excludeId?: strin
     });
 
     if (existing) {
-        throw new AppError(409, 'Room type with this name already exists for this hotel');
+        throw new AppError(409, 'Room type with this name already exists' + (hotelId ? ' for this hotel' : ''));
     }
 };
 
-const assertRoomTypeBelongsToHotel = async (id: string, hotelId: string) => {
+const assertRoomTypeBelongsToHotel = async (id: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const exists = await prisma.roomType.findUnique({
+            where: { id },
+            select: { id: true },
+        });
+        if (!exists) throw new AppError(404, 'Room type not found');
+        return exists;
+    }
+
     const roomType = await prisma.roomType.findFirst({
         where: { id, hotelId },
         select: { id: true },
@@ -123,7 +132,7 @@ export const getRoomTypeById = async (roomTypeId: string, hotelId: string | null
     return roomType ? mapRoomType(roomType) : null;
 };
 
-export const updateRoomType = async (roomTypeId: string, hotelId: string, data: UpdateRoomTypeInput) => {
+export const updateRoomType = async (roomTypeId: string, hotelId: string | null, data: UpdateRoomTypeInput) => {
     await assertRoomTypeBelongsToHotel(roomTypeId, hotelId);
 
     const currentRoomType = await prisma.roomType.findUnique({
@@ -158,11 +167,14 @@ export const updateRoomType = async (roomTypeId: string, hotelId: string, data: 
     return mapRoomType(roomType);
 };
 
-export const deleteRoomType = async (roomTypeId: string, hotelId: string) => {
+export const deleteRoomType = async (roomTypeId: string, hotelId: string | null) => {
     await assertRoomTypeBelongsToHotel(roomTypeId, hotelId);
 
     const existing = await prisma.roomType.findFirst({
-        where: { id: roomTypeId, hotelId },
+        where: {
+            id: roomTypeId,
+            ...(hotelId && { hotelId }),
+        },
         include: {
             rooms: {
                 include: {
