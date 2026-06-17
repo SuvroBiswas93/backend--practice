@@ -10,3 +10,7 @@ export interface UploadRoomImageInput {
     mimeType: string;
     originalName: string;
 }
+
+export interface UpdateRoomImageInput {
+    roomId?: string;
+}

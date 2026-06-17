@@ -2,15 +2,15 @@ import { successResponse } from '@/app/utils/successResponse';
 import { AppError } from '@utils';
 import type { Request, Response } from 'express';
 import { imageService } from './image.service';
+import type { UpdateImageBody } from './image.validation';
 import { asyncHandler } from '@/app/utils/asyncHandler';
 
 export const uploadRoomImage = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
     if (!req.file) throw new AppError(400, 'Image file is required');
 
-    const image = await imageService.uploadRoomImage(hotelId, req.params.id as string, req.file.buffer, req.file.mimetype, req.file.originalname);
+    const image = await imageService.uploadRoomImage(hotelId ?? null, req.params.id as string, req.file.buffer, req.file.mimetype, req.file.originalname);
 
     return successResponse(res, {
         statusCode: 201,
@@ -32,12 +32,27 @@ export const getRoomImages = asyncHandler(async (req: Request, res: Response) =>
 
 export const deleteRoomImage = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    await imageService.deleteRoomImage(hotelId, req.params.id as string, req.params.imageId as string);
+    await imageService.deleteRoomImage(hotelId ?? null, req.params.id as string, req.params.imageId as string);
 
     return successResponse(res, {
         message: 'Image deleted successfully',
+    });
+});
+
+export const updateRoomImage = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId;
+
+    const image = await imageService.updateRoomImage(
+        hotelId ?? null,
+        req.params.id as string,
+        req.params.imageId as string,
+        req.body as UpdateImageBody,
+    );
+
+    return successResponse(res, {
+        message: 'Image updated successfully',
+        data: image,
     });
 });
 

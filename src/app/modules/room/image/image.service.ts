@@ -4,7 +4,7 @@ import { supabase, supabaseAdmin } from '@config';
 import { ROOM_IMAGES_BUCKET } from '../room.constants';
 import { assertRoom } from '../room.helpers';
 import path from 'node:path';
-import type { RoomImage } from './image.interface';
+import type { RoomImage, UpdateRoomImageInput } from './image.interface';
 
 const assertImageBelongsToRoom = async (imageId: string, roomId: string) => {
     const image = await prisma.image.findFirst({
@@ -19,7 +19,7 @@ const assertImageBelongsToRoom = async (imageId: string, roomId: string) => {
     return image;
 };
 
-export const uploadRoomImage = async (hotelId: string, roomId: string, fileBuffer: Buffer, mimeType: string, originalName: string): Promise<RoomImage> => {
+export const uploadRoomImage = async (hotelId: string | null, roomId: string, fileBuffer: Buffer, mimeType: string, originalName: string): Promise<RoomImage> => {
     await assertRoom(hotelId, roomId);
 
     const ext = path.extname(originalName);
@@ -95,9 +95,28 @@ export const getAllHotelImages = async (hotelId: string | null): Promise<RoomIma
     }));
 };
 
+export const updateRoomImage = async (hotelId: string | null, roomId: string, imageId: string, data: UpdateRoomImageInput): Promise<RoomImage> => {
+    await assertRoom(hotelId, roomId);
+    await assertImageBelongsToRoom(imageId, roomId);
+
+    const updateData: Record<string, string> = {};
+    if (data.roomId) {
+        await assertRoom(hotelId, data.roomId);
+        updateData.roomId = data.roomId;
+    }
+
+    const image = await prisma.image.update({
+        where: { id: imageId },
+        data: updateData,
+    });
+
+    return { id: image.id, url: image.url, roomId: image.roomId! };
+};
+
 export const imageService = {
     uploadRoomImage,
     getRoomImages,
     deleteRoomImage,
     getAllHotelImages,
+    updateRoomImage,
 };

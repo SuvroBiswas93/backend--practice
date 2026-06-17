@@ -37,6 +37,13 @@
  *           type: array
  *           items:
  *             $ref: '#/components/schemas/RoomImage'
+ *     RoomImageUpdateInput:
+ *       type: object
+ *       properties:
+ *         roomId:
+ *           type: string
+ *           format: uuid
+ *           description: New room ID to move the image to
  *     RoomImageDeleteSuccessResponse:
  *       type: object
  *       properties:
@@ -129,6 +136,39 @@
 
 /** @swagger
  * /rooms/images/{id}/{imageId}:
+ *   patch:
+ *     summary: Update a room image
+ *     tags: [Room Images]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Room ID
+ *       - in: path
+ *         name: imageId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Image ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/RoomImageUpdateInput'
+ *     responses:
+ *       200:
+ *         description: Image updated successfully
+ *       400:
+ *         description: Invalid input or validation error
+ *       404:
+ *         description: Image not found
  *   delete:
  *     summary: Delete a room image
  *     tags: [Room Images]

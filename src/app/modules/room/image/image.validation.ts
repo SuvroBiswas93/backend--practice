@@ -10,3 +10,9 @@ export const imageIdSchema = z.object({
 export const roomIdSchema = z.object({
     id: uuidSchema('Room id'),
 });
+
+export const updateImageSchema = z.object({
+    roomId: uuidSchema('Room id').optional(),
+});
+
+export type UpdateImageBody = z.infer<typeof updateImageSchema>;
