@@ -54,9 +54,8 @@ export const updateRoomAvailability = asyncHandler(async (req: Request, res: Res
 
 export const deleteRoomAvailability = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    await roomAvailabilityService.deleteRoomAvailability(req.params.id as string, hotelId);
+    await roomAvailabilityService.deleteRoomAvailability(req.params.id as string, hotelId ?? null);
 
     return successResponse(res, {
         message: 'Room availability deleted successfully',

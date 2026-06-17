@@ -108,7 +108,7 @@ export const updateRoomAvailability = async (availabilityId: string, hotelId: st
     });
 };
 
-export const deleteRoomAvailability = async (availabilityId: string, hotelId: string) => {
+export const deleteRoomAvailability = async (availabilityId: string, hotelId: string | null) => {
     await assertAvailabilityBelongsToHotel(availabilityId, hotelId);
 
     return prisma.roomAvailability.delete({
