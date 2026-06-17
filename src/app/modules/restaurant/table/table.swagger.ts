@@ -41,9 +41,14 @@
  *     CreateTableInput:
  *       type: object
  *       required:
+ *         - hotelId
  *         - tableNumber
  *         - capacity
  *       properties:
+ *         hotelId:
+ *           type: string
+ *           format: uuid
+ *           description: Hotel UUID the table belongs to
  *         tableNumber:
  *           type: string
  *           minLength: 1
@@ -55,6 +60,10 @@
  *     UpdateTableInput:
  *       type: object
  *       properties:
+ *         hotelId:
+ *           type: string
+ *           format: uuid
+ *           description: Hotel UUID the table belongs to
  *         tableNumber:
  *           type: string
  *           minLength: 1

@@ -1,8 +1,19 @@
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@db';
 import { AppError } from '@utils';
-import { type CreateTableInput, type UpdateTableInput } from './table.interface';
+import type { CreateTableInput, UpdateTableInput } from './table.interface';
 
-const assertTableBelongsToHotel = async (tableId: string, hotelId: string) => {
+const assertTableBelongsToHotel = async (tableId: string, hotelId: string | null) => {
+    if (!hotelId) {
+        const table = await prisma.diningTable.findUnique({
+            where: { id: tableId },
+            select: { id: true },
+        });
+        if (!table) {
+            throw new AppError(404, 'Table not found');
+        }
+        return table;
+    }
+
     const table = await prisma.diningTable.findFirst({
         where: { id: tableId, hotelId },
         select: { id: true },
@@ -46,7 +57,7 @@ export const updateTable = async (tableId: string, hotelId: string, data: Update
     });
 };
 
-export const deleteTable = async (tableId: string, hotelId: string) => {
+export const deleteTable = async (tableId: string, hotelId: string | null) => {
     await assertTableBelongsToHotel(tableId, hotelId);
 
     return prisma.diningTable.delete({

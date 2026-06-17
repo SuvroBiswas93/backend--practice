@@ -42,13 +42,11 @@ export const updateTableHandler = asyncHandler(async (req: Request, res: Respons
 });
 
 export const deleteTableHandler = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+    const hotelId = req.contextHotelId ?? null;
 
-    const table = await deleteTable(req.params.id as string, hotelId);
+    await deleteTable(req.params.id as string, hotelId);
 
     return successResponse(res, {
         message: 'Table deleted successfully',
-        data: table,
     });
 });

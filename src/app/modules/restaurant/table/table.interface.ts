@@ -15,11 +15,13 @@ export interface DiningTable {
 }
 
 export interface CreateTableInput {
+    hotelId?: string;
     tableNumber: string;
     capacity: number;
 }
 
 export interface UpdateTableInput {
+    hotelId?: string;
     tableNumber?: string;
     capacity?: number;
     status?: TableStatus;
