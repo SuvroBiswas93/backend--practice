@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
+const uuidSchema = (name: string) => z.string().trim().uuid(`${name} must be a valid UUID`);
+
 export const createReservationSchema = z.object({
+    hotelId: uuidSchema('Hotel id').optional(),
     tableId: z.uuid().nullable().optional(),
     customerName: z.string().min(2),
     phone: z.string().min(5),

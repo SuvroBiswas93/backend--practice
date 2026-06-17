@@ -259,6 +259,17 @@ async function resolveHotelId(req: Request): Promise<string | null> {
         if (firstRoom?.roomType) return firstRoom.roomType.hotelId;
     }
 
+    const tableId = req.params?.tableId || req.body?.tableId || req.query?.tableId;
+    if (tableId && typeof tableId === 'string') {
+        if (path.includes('/restaurants/tables') || path.includes('/restaurants/reservations')) {
+            const entity = await prisma.diningTable.findUnique({
+                where: { id: tableId },
+                select: { hotelId: true },
+            });
+            if (entity) return entity.hotelId;
+        }
+    }
+
     return null;
 }
 

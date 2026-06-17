@@ -61,7 +61,7 @@ export const getReservationById = async (reservationId: string, hotelId: string 
     });
 };
 
-export const updateReservation = async (reservationId: string, hotelId: string, data: UpdateReservationInput) => {
+export const updateReservation = async (reservationId: string, hotelId: string | null, data: UpdateReservationInput) => {
     await assertReservationBelongsToHotel(reservationId, hotelId);
 
     return prisma.tableReservation.update({
@@ -77,7 +77,7 @@ export const updateReservation = async (reservationId: string, hotelId: string, 
     });
 };
 
-export const deleteReservation = async (reservationId: string, hotelId: string) => {
+export const deleteReservation = async (reservationId: string, hotelId: string | null) => {
     await assertReservationBelongsToHotel(reservationId, hotelId);
 
     return prisma.tableReservation.delete({

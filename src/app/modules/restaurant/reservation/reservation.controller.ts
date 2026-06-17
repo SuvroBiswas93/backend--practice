@@ -42,9 +42,8 @@ export const getReservationByIdHandler = asyncHandler(async (req: Request, res: 
 
 export const updateReservationHandler = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const reservation = await updateReservation(req.params.id as string, hotelId, req.body as UpdateReservationInput);
+    const reservation = await updateReservation(req.params.id as string, hotelId ?? null, req.body as UpdateReservationInput);
 
     return successResponse(res, {
         message: 'Reservation updated successfully',
@@ -54,9 +53,8 @@ export const updateReservationHandler = asyncHandler(async (req: Request, res: R
 
 export const deleteReservationHandler = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-    const reservation = await deleteReservation(req.params.id as string, hotelId);
+    const reservation = await deleteReservation(req.params.id as string, hotelId ?? null);
 
     return successResponse(res, {
         message: 'Reservation deleted successfully',
