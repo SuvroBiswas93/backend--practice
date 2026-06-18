@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import tableRouter from './table/table.routes.js';
-import menuRouter from './menu/menu.routes.js';
+import menuCategoryRouter from './menu-category/menu-category.routes.js';
+import menuItemRouter from './menu-item/menu-item.routes.js';
 import orderRouter from './order/order.routes.js';
 import reservationRouter from './reservation/reservation.routes.js';
 import billingRouter from './billing/billing.routes.js';
@@ -12,7 +13,8 @@ const router: Router = Router();
 router.use(enforceHotelScope);
 
 router.use('/tables', tableRouter);
-router.use('/', menuRouter);
+router.use('/', menuCategoryRouter);
+router.use('/', menuItemRouter);
 router.use('/orders', orderRouter);
 router.use('/reservations', reservationRouter);
 router.use('/billing', billingRouter);

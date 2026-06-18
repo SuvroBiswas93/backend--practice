@@ -1,19 +1,5 @@
 import { z } from 'zod';
-import { MenuItemAvailability } from './menu.interface.js';
-
-export const createMenuCategorySchema = z.object({
-    name: z.string().min(2),
-    isActive: z.boolean().optional(),
-});
-
-export const updateMenuCategorySchema = z.object({
-    name: z.string().min(2).optional(),
-    isActive: z.boolean().optional(),
-});
-
-export const categoryIdParamsSchema = z.object({
-    id: z.uuid(),
-});
+import { MenuItemAvailability } from './menu-item.interface.js';
 
 export const createMenuItemSchema = z.object({
     categoryId: z.uuid(),
@@ -21,14 +7,16 @@ export const createMenuItemSchema = z.object({
     price: z.coerce.number().positive(),
     imageUrl: z.string().url().optional().nullable(),
     availability: z.nativeEnum(MenuItemAvailability).optional(),
+    hotelId: z.string().uuid().optional(),
 });
 
 export const updateMenuItemSchema = z.object({
     categoryId: z.uuid().optional(),
     name: z.string().min(2).optional(),
-    price: z.number().positive().optional(),
+    price: z.coerce.number().positive().optional(),
     imageUrl: z.string().url().optional().nullable(),
     availability: z.nativeEnum(MenuItemAvailability).optional(),
+    hotelId: z.string().uuid().optional(),
 });
 
 export const itemIdParamsSchema = z.object({

@@ -4,12 +4,6 @@ export enum MenuItemAvailability {
     SEASONAL = 'SEASONAL',
 }
 
-export interface MenuCategory {
-    id: string;
-    name: string;
-    isActive: boolean;
-}
-
 export interface MenuItem {
     id: string;
     categoryId: string;
@@ -19,11 +13,6 @@ export interface MenuItem {
     availability: MenuItemAvailability;
     createdAt: string;
     updatedAt: string;
-}
-
-export interface CreateMenuCategoryInput {
-    name: string;
-    isActive?: boolean;
 }
 
 export interface CreateMenuItemInput {
@@ -40,9 +29,4 @@ export interface UpdateMenuItemInput {
     price?: number;
     imageUrl?: string | null;
     availability?: MenuItemAvailability;
-}
-
-export interface UpdateMenuCategoryInput {
-    name?: string;
-    isActive?: boolean;
 }

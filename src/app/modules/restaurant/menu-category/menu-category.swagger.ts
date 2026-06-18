@@ -40,6 +40,7 @@
  *       type: object
  *       required:
  *         - name
+ *         - hotelId
  *       properties:
  *         name:
  *           type: string
@@ -48,6 +49,10 @@
  *         isActive:
  *           type: boolean
  *           example: true
+ *         hotelId:
+ *           type: string
+ *           format: uuid
+ *           example: 11111111-1111-4111-8111-111111111111
  *     UpdateMenuCategoryInput:
  *       type: object
  *       properties:
@@ -112,6 +117,10 @@
  *         application/json:
  *           schema:
  *             $ref: '#/components/schemas/CreateMenuCategoryInput'
+ *           example:
+ *             name: Starters
+ *             isActive: true
+ *             hotelId: 11111111-1111-4111-8111-111111111111
  *     responses:
  *       201:
  *         description: Menu category created successfully

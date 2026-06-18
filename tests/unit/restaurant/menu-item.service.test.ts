@@ -1,12 +1,4 @@
 const mockPrisma = {
-    menuCategory: {
-        create: jest.fn(),
-        findMany: jest.fn(),
-        findUnique: jest.fn(),
-        findFirst: jest.fn(),
-        update: jest.fn(),
-        delete: jest.fn(),
-    },
     menuItem: {
         create: jest.fn(),
         findMany: jest.fn(),
@@ -17,7 +9,7 @@ const mockPrisma = {
     },
 };
 
-jest.mock('@/lib/prisma', () => ({
+jest.mock('@db', () => ({
     prisma: mockPrisma,
 }));
 
@@ -32,27 +24,17 @@ jest.mock('@utils', () => ({
 }));
 
 const {
-    createMenuCategory,
-    getMenuCategories,
-    updateMenuCategory,
-    deleteMenuCategory,
     createMenuItem,
     getMenuItemsByCategory,
     getAllMenuItems,
     updateMenuItem,
     deleteMenuItem,
-} = require('../../../src/app/modules/restaurant/menu/menu.service');
+} = require('../../../src/app/modules/restaurant/menu-item/menu-item.service');
 
-describe('Menu Service', () => {
+describe('MenuItem Service', () => {
     const hotelId = 'hotel-001';
     const categoryId = '11111111-1111-4111-8111-111111111111';
     const itemId = '22222222-2222-4222-8222-222222222222';
-    const mockCategory = {
-        id: categoryId,
-        hotelId,
-        name: 'Appetizers',
-        isActive: true,
-    };
     const mockItem = {
         id: itemId,
         hotelId,
@@ -69,101 +51,6 @@ describe('Menu Service', () => {
         jest.clearAllMocks();
     });
 
-    // --- Category Tests ---
-    describe('createMenuCategory', () => {
-        it('creates a category with hotelId and default isActive true', async () => {
-            mockPrisma.menuCategory.create.mockResolvedValue(mockCategory);
-
-            const result = await createMenuCategory(hotelId, { name: 'Appetizers' });
-
-            expect(mockPrisma.menuCategory.create).toHaveBeenCalledWith({
-                data: { hotelId, name: 'Appetizers', isActive: true },
-            });
-            expect(result.name).toBe('Appetizers');
-        });
-
-        it('creates a category with explicit isActive', async () => {
-            mockPrisma.menuCategory.create.mockResolvedValue({ ...mockCategory, isActive: false });
-
-            const result = await createMenuCategory(hotelId, { name: 'Drinks', isActive: false });
-
-            expect(result.isActive).toBe(false);
-        });
-    });
-
-    describe('getMenuCategories', () => {
-        it('returns categories filtered by hotelId ordered by name asc', async () => {
-            mockPrisma.menuCategory.findMany.mockResolvedValue([mockCategory]);
-
-            const result = await getMenuCategories(hotelId);
-
-            expect(mockPrisma.menuCategory.findMany).toHaveBeenCalledWith({
-                where: { hotelId },
-                orderBy: { name: 'asc' },
-            });
-            expect(result).toHaveLength(1);
-        });
-
-        it('returns empty array when no categories exist', async () => {
-            mockPrisma.menuCategory.findMany.mockResolvedValue([]);
-
-            const result = await getMenuCategories(hotelId);
-
-            expect(result).toHaveLength(0);
-        });
-    });
-
-    describe('updateMenuCategory', () => {
-        it('updates category fields after hotel check', async () => {
-            mockPrisma.menuCategory.findFirst.mockResolvedValue({ id: categoryId });
-            mockPrisma.menuCategory.update.mockResolvedValue({ ...mockCategory, name: 'Starters' });
-
-            const result = await updateMenuCategory(categoryId, hotelId, { name: 'Starters' });
-
-            expect(mockPrisma.menuCategory.findFirst).toHaveBeenCalledWith({
-                where: { id: categoryId, hotelId },
-                select: { id: true },
-            });
-            expect(result.name).toBe('Starters');
-        });
-
-        it('updates isActive field', async () => {
-            mockPrisma.menuCategory.findFirst.mockResolvedValue({ id: categoryId });
-            mockPrisma.menuCategory.update.mockResolvedValue({ ...mockCategory, isActive: false });
-
-            const result = await updateMenuCategory(categoryId, hotelId, { isActive: false });
-
-            expect(result.isActive).toBe(false);
-        });
-
-        it('throws when category not found for hotel', async () => {
-            mockPrisma.menuCategory.findFirst.mockResolvedValue(null);
-
-            await expect(updateMenuCategory('nonexistent', hotelId, { name: 'X' })).rejects.toThrow('Menu category not found');
-            expect(mockPrisma.menuCategory.update).not.toHaveBeenCalled();
-        });
-    });
-
-    describe('deleteMenuCategory', () => {
-        it('deletes an existing category after hotel check', async () => {
-            mockPrisma.menuCategory.findFirst.mockResolvedValue({ id: categoryId });
-            mockPrisma.menuCategory.delete.mockResolvedValue(mockCategory);
-
-            const result = await deleteMenuCategory(categoryId, hotelId);
-
-            expect(mockPrisma.menuCategory.delete).toHaveBeenCalledWith({ where: { id: categoryId } });
-            expect(result.id).toBe(categoryId);
-        });
-
-        it('throws when category not found for hotel', async () => {
-            mockPrisma.menuCategory.findFirst.mockResolvedValue(null);
-
-            await expect(deleteMenuCategory('nonexistent', hotelId)).rejects.toThrow('Menu category not found');
-            expect(mockPrisma.menuCategory.delete).not.toHaveBeenCalled();
-        });
-    });
-
-    // --- Menu Item Tests ---
     describe('createMenuItem', () => {
         it('creates a menu item with hotelId without file', async () => {
             mockPrisma.menuItem.create.mockResolvedValue(mockItem);
