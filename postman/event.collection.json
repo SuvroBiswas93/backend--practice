@@ -1,0 +1,812 @@
+{
+    "info": {
+        "name": "Event Module",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+        { "key": "accessToken", "value": "" },
+        { "key": "hotelId", "value": "" },
+        { "key": "eventId", "value": "" },
+        { "key": "eventSlug", "value": "" },
+        { "key": "bookingId", "value": "" },
+        { "key": "hallId", "value": "" },
+        { "key": "hallSlug", "value": "" },
+        { "key": "availabilityId", "value": "" },
+        { "key": "hallImageId", "value": "" },
+        { "key": "pricingId", "value": "" },
+        { "key": "typeId", "value": "" },
+        { "key": "facilityId", "value": "" },
+        { "key": "statusId", "value": "" },
+        { "key": "galleryId", "value": "" }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+    },
+    "item": [
+        {
+            "name": "1. Auth",
+            "item": [
+                {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.tokens && res.data.tokens.accessToken) {",
+                                    "    pm.collectionVariables.set('accessToken', res.data.tokens.accessToken);",
+                                    "    console.log('Token saved');",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "POST",
+                        "url": "{{baseUrl}}/auth/login",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"superadmin@email.com\",\n  \"password\": \"pass@word\"\n}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "2. Event Types",
+            "item": [
+                {
+                    "name": "Create Event Type",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('typeId', res.data.id);",
+                                    "    console.log('typeId saved:', res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/events/types",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"hotelId\": \"{{hotelId}}\",\n  \"name\": \"Wedding\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Event Types",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/types"
+                    }
+                },
+                {
+                    "name": "Get Event Type by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/types/{{typeId}}"
+                    }
+                },
+                {
+                    "name": "Update Event Type",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/events/types/{{typeId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Corporate Event\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Event Type",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/events/types/{{typeId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "3. Event Status",
+            "item": [
+                {
+                    "name": "Create Event Status",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('statusId', res.data.id);",
+                                    "    console.log('statusId saved:', res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/events/status",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"hotelId\": \"{{hotelId}}\",\n  \"name\": \"Upcoming\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Event Statuses",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/status"
+                    }
+                },
+                {
+                    "name": "Get Event Status by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/status/{{statusId}}"
+                    }
+                },
+                {
+                    "name": "Update Event Status",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/events/status/{{statusId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Ongoing\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Event Status",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/events/status/{{statusId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "4. Event Halls",
+            "item": [
+                {
+                    "name": "Create Event Hall",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('hallId', res.data.id);",
+                                    "    console.log('hallId saved:', res.data.id);",
+                                    "}",
+                                    "if (res.data && res.data.slug) {",
+                                    "    pm.collectionVariables.set('hallSlug', res.data.slug);",
+                                    "    console.log('hallSlug saved:', res.data.slug);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/events/halls",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"hotelId\": \"{{hotelId}}\",\n  \"name\": \"Grand Ballroom\",\n  \"location\": \"1st Floor, Main Building\",\n  \"capacity\": 200\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Event Halls",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/halls"
+                    }
+                },
+                {
+                    "name": "Get Event Hall by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/halls/{{hallId}}"
+                    }
+                },
+                {
+                    "name": "Get Event Hall by Slug",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/halls/{{hallSlug}}"
+                    }
+                },
+                {
+                    "name": "Check Hall Availability",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/events/halls/{{hallId}}/availability?startDate=2026-07-01T00:00:00.000Z&endDate=2026-07-02T00:00:00.000Z",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["events", "halls", "{{hallId}}", "availability"],
+                            "query": [
+                                { "key": "startDate", "value": "2026-07-01T00:00:00.000Z" },
+                                { "key": "endDate", "value": "2026-07-02T00:00:00.000Z" }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Update Event Hall",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/events/halls/{{hallId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Grand Ballroom\",\n  \"capacity\": 250\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Event Hall",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/events/halls/{{hallId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "5. Event Hall Images",
+            "item": [
+                {
+                    "name": "Create Hall Image",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('hallImageId', res.data.id);",
+                                    "    console.log('hallImageId saved:', res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/events/hall-images",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"hallId\": \"{{hallId}}\",\n  \"imageUrl\": \"https://example.com/images/ballroom.jpg\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Hall Images",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/hall-images"
+                    }
+                },
+                {
+                    "name": "Get Hall Image by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/hall-images/{{hallImageId}}"
+                    }
+                },
+                {
+                    "name": "Update Hall Image",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/events/hall-images/{{hallImageId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"imageUrl\": \"https://example.com/images/ballroom-updated.jpg\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Hall Image",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/events/hall-images/{{hallImageId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "6. Event Hall Pricings",
+            "item": [
+                {
+                    "name": "Create Hall Pricing",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('pricingId', res.data.id);",
+                                    "    console.log('pricingId saved:', res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/events/hall-pricings",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"hallId\": \"{{hallId}}\",\n  \"name\": \"Standard Rate\",\n  \"priceType\": \"PER_HOUR\",\n  \"amount\": 5000\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Hall Pricings",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/hall-pricings"
+                    }
+                },
+                {
+                    "name": "Get Hall Pricing by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/hall-pricings/{{pricingId}}"
+                    }
+                },
+                {
+                    "name": "Update Hall Pricing",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/events/hall-pricings/{{pricingId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"amount\": 6000\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Hall Pricing",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/events/hall-pricings/{{pricingId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "7. Event Hall Availabilities",
+            "item": [
+                {
+                    "name": "Create Hall Availability",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('availabilityId', res.data.id);",
+                                    "    console.log('availabilityId saved:', res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/events/hall-availabilities",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"hallId\": \"{{hallId}}\",\n  \"startDate\": \"2026-07-01T00:00:00.000Z\",\n  \"endDate\": \"2026-07-05T00:00:00.000Z\",\n  \"status\": \"AVAILABLE\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Hall Availabilities",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/hall-availabilities"
+                    }
+                },
+                {
+                    "name": "Get Hall Availability by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/hall-availabilities/{{availabilityId}}"
+                    }
+                },
+                {
+                    "name": "Update Hall Availability",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/events/hall-availabilities/{{availabilityId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"MAINTENANCE\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Hall Availability",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/events/hall-availabilities/{{availabilityId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "8. Event Hall Facilites (M2M)",
+            "item": [
+                {
+                    "name": "Link Hall to Facility",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.facilityId) {",
+                                    "    pm.collectionVariables.set('facilityId', res.data.facilityId);",
+                                    "    console.log('facilityId saved:', res.data.facilityId);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/events/hall-facilities",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"hallId\": \"{{hallId}}\",\n  \"facilityId\": \"{{facilityId}}\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Hall-Facility Links",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/hall-facilities"
+                    }
+                },
+                {
+                    "name": "Get Hall-Facility by IDs",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/hall-facilities/{{hallId}}/{{facilityId}}"
+                    }
+                },
+                {
+                    "name": "Unlink Hall from Facility",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/events/hall-facilities/{{hallId}}/{{facilityId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "9. Event Hall-Event Types (M2M)",
+            "item": [
+                {
+                    "name": "Link Hall to Event Type",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/events/hall-event-types",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"hallId\": \"{{hallId}}\",\n  \"typeId\": \"{{typeId}}\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Hall-Event Type Links",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/hall-event-types"
+                    }
+                },
+                {
+                    "name": "Get Hall-Event Type by IDs",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/hall-event-types/{{hallId}}/{{typeId}}"
+                    }
+                },
+                {
+                    "name": "Unlink Hall from Event Type",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/events/hall-event-types/{{hallId}}/{{typeId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "10. Events",
+            "item": [
+                {
+                    "name": "Create Event",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('eventId', res.data.id);",
+                                    "    console.log('eventId saved:', res.data.id);",
+                                    "}",
+                                    "if (res.data && res.data.slug) {",
+                                    "    pm.collectionVariables.set('eventSlug', res.data.slug);",
+                                    "    console.log('eventSlug saved:', res.data.slug);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/events",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"hotelId\": \"{{hotelId}}\",\n  \"hallId\": \"{{hallId}}\",\n  \"title\": \"Summer Wedding Gala\",\n  \"typeId\": \"{{typeId}}\",\n  \"statusId\": \"{{statusId}}\",\n  \"description\": \"A grand summer wedding celebration\",\n  \"startDate\": \"2026-08-15T10:00:00.000Z\",\n  \"endDate\": \"2026-08-15T22:00:00.000Z\",\n  \"capacity\": 150,\n  \"ticketPrice\": 2500,\n  \"thumbnail\": \"https://example.com/images/wedding-thumb.jpg\",\n  \"gallery\": [\n    \"https://example.com/images/gallery-1.jpg\",\n    \"https://example.com/images/gallery-2.jpg\"\n  ]\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Events",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events"
+                    }
+                },
+                {
+                    "name": "Get Live Events",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/live"
+                    }
+                },
+                {
+                    "name": "Get Event by Slug",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/{{eventSlug}}"
+                    }
+                },
+                {
+                    "name": "Update Event",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/events/{{eventId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"title\": \"Summer Wedding Gala - Updated\",\n  \"capacity\": 180\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Approve Event",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/events/{{eventId}}/approve"
+                    }
+                },
+                {
+                    "name": "Publish Event",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/events/{{eventId}}/publish"
+                    }
+                },
+                {
+                    "name": "Archive Event",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/events/{{eventId}}/archive"
+                    }
+                },
+                {
+                    "name": "Delete Event",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/events/{{eventId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "11. Event Gallery",
+            "item": [
+                {
+                    "name": "Create Gallery Item",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('galleryId', res.data.id);",
+                                    "    console.log('galleryId saved:', res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/events/gallery",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"eventId\": \"{{eventId}}\",\n  \"imageUrl\": \"https://example.com/images/event-gallery.jpg\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Gallery Items",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/gallery"
+                    }
+                },
+                {
+                    "name": "Get Gallery Item by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/gallery/{{galleryId}}"
+                    }
+                },
+                {
+                    "name": "Update Gallery Item",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/events/gallery/{{galleryId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"imageUrl\": \"https://example.com/images/event-gallery-updated.jpg\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Gallery Item",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/events/gallery/{{galleryId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "12. Event Bookings",
+            "item": [
+                {
+                    "name": "Create Booking",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('bookingId', res.data.id);",
+                                    "    console.log('bookingId saved:', res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/events/bookings",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"userId\": \"<user-uuid>\",\n  \"eventId\": \"{{eventId}}\",\n  \"seats\": 2\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get My Bookings",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/bookings/me"
+                    }
+                },
+                {
+                    "name": "Get All Bookings",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/events/bookings?page=1&limit=10",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["events", "bookings"],
+                            "query": [
+                                { "key": "page", "value": "1" },
+                                { "key": "limit", "value": "10" }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Booking by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/events/bookings/{{bookingId}}"
+                    }
+                },
+                {
+                    "name": "Confirm Booking",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/events/bookings/{{bookingId}}/confirm"
+                    }
+                },
+                {
+                    "name": "Cancel Booking",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/events/bookings/{{bookingId}}/cancel",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"reason\": \"Change of plans\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Update Booking Payment Status",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/events/bookings/{{bookingId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"paymentStatus\": \"PAID\",\n  \"paymentRef\": \"TXN-123456\"\n}"
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

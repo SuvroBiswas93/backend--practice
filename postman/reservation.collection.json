@@ -1,0 +1,282 @@
+{
+    "info": {
+        "name": "Reservation Module",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+        { "key": "accessToken", "value": "" },
+        { "key": "hotelId", "value": "" },
+        { "key": "reservationId", "value": "" },
+        { "key": "currencyId", "value": "" },
+        { "key": "serviceId", "value": "" }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+    },
+    "item": [
+        {
+            "name": "1. Auth",
+            "item": [
+                {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.tokens && res.data.tokens.accessToken) {",
+                                    "    pm.collectionVariables.set('accessToken', res.data.tokens.accessToken);",
+                                    "    console.log('Token saved');",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "POST",
+                        "url": "{{baseUrl}}/auth/login",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"superadmin@email.com\",\n  \"password\": \"pass@word\"\n}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "2. Currencies",
+            "item": [
+                {
+                    "name": "Create Currency",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('currencyId', res.data.id);",
+                                    "    console.log('currencyId saved:', res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/reservations/currencies",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"hotelId\": \"{{hotelId}}\",\n  \"currencyType\": \"US Dollar\",\n  \"currency\": \"USD\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Currencies",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/reservations/currencies?page=1&limit=10",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["reservations", "currencies"],
+                            "query": [
+                                { "key": "page", "value": "1" },
+                                { "key": "limit", "value": "10" }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Search Currencies",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/reservations/currencies?search=USD&page=1&limit=10",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["reservations", "currencies"],
+                            "query": [
+                                { "key": "search", "value": "USD" },
+                                { "key": "page", "value": "1" },
+                                { "key": "limit", "value": "10" }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Currency by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/reservations/currencies/{{currencyId}}"
+                    }
+                },
+                {
+                    "name": "Update Currency",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/reservations/currencies/{{currencyId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"currencyType\": \"Euro\",\n  \"currency\": \"EUR\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Currency",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/reservations/currencies/{{currencyId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "3. Reservation Services",
+            "item": [
+                {
+                    "name": "Create Reservation Service",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('serviceId', res.data.id);",
+                                    "    console.log('serviceId saved:', res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/reservations/services",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"reservationId\": \"{{reservationId}}\",\n  \"serviceName\": \"Airport Pickup\",\n  \"quantity\": 1,\n  \"unitPrice\": 5000,\n  \"totalPrice\": 5000\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Reservation Services",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/reservations/services?page=1&limit=10",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["reservations", "services"],
+                            "query": [
+                                { "key": "page", "value": "1" },
+                                { "key": "limit", "value": "10" }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Reservation Service by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/reservations/services/{{serviceId}}"
+                    }
+                },
+                {
+                    "name": "Update Reservation Service",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/reservations/services/{{serviceId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"quantity\": 2,\n  \"totalPrice\": 10000\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Reservation Service",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/reservations/services/{{serviceId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "4. Reservations",
+            "item": [
+                {
+                    "name": "Get All Reservations",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/reservations?page=1&limit=10",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["reservations"],
+                            "query": [
+                                { "key": "page", "value": "1" },
+                                { "key": "limit", "value": "10" }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Reservation by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/reservations/{{reservationId}}"
+                    }
+                },
+                {
+                    "name": "Update Reservation",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/reservations/{{reservationId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"guestCount\": 3,\n  \"specialRequests\": \"Extra pillows please\",\n  \"guest\": {\n    \"firstName\": \"John\",\n    \"lastName\": \"Doe\"\n  },\n  \"reservationRooms\": [\n    {\n      \"id\": \"{{reservationId}}\",\n      \"adults\": 2,\n      \"children\": 1\n    }\n  ],\n  \"services\": [\n    {\n      \"id\": \"{{serviceId}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Update Reservation Status",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/reservations/{{reservationId}}/status",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"CONFIRMED\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Cancel Reservation",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/reservations/{{reservationId}}/status",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"CANCELLED\",\n  \"cancellationReason\": \"Guest requested cancellation\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Reservation",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/reservations/{{reservationId}}"
+                    }
+                }
+            ]
+        }
+    ]
+}

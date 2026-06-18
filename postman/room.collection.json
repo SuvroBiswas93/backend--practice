@@ -1,0 +1,444 @@
+{
+    "info": {
+        "name": "Room Module",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+        { "key": "accessToken", "value": "" },
+        { "key": "hotelId", "value": "" },
+        { "key": "roomTypeId", "value": "" },
+        { "key": "roomUnitId", "value": "" },
+        { "key": "roomBookingId", "value": "" },
+        { "key": "availId", "value": "" },
+        { "key": "imageId", "value": "" },
+        { "key": "amenityId", "value": "" }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+    },
+    "item": [
+        {
+            "name": "1. Auth",
+            "item": [
+                {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.tokens && res.data.tokens.accessToken) {",
+                                    "    pm.collectionVariables.set('accessToken', res.data.tokens.accessToken);",
+                                    "    console.log('Token saved');",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "POST",
+                        "url": "{{baseUrl}}/auth/login",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"superadmin@email.com\",\n  \"password\": \"pass@word\"\n}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "2. Room Types",
+            "item": [
+                {
+                    "name": "Create Room Type",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('roomTypeId', res.data.id);",
+                                    "    console.log('roomTypeId saved:', res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/rooms",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"hotelId\": \"{{hotelId}}\",\n  \"name\": \"Deluxe Suite\",\n  \"sizeSqf\": 600,\n  \"pax\": 3\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Room Types",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/rooms"
+                    }
+                },
+                {
+                    "name": "Search Room Types",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/rooms?search=Deluxe",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["rooms"],
+                            "query": [
+                                { "key": "search", "value": "Deluxe" }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Room Type by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/rooms/{{roomTypeId}}"
+                    }
+                },
+                {
+                    "name": "Update Room Type",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/rooms/{{roomTypeId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Premium Deluxe Suite\",\n  \"pax\": 4\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Room Type",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/rooms/{{roomTypeId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "3. Room Units",
+            "item": [
+                {
+                    "name": "Create Room Unit",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('roomUnitId', res.data.id);",
+                                    "    console.log('roomUnitId saved:', res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/rooms/room-units",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"roomTypeId\": \"{{roomTypeId}}\",\n  \"number\": \"101\",\n  \"floor\": 1\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Room Units",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/rooms/room-units"
+                    }
+                },
+                {
+                    "name": "Get Room Units by Type",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/rooms/room-units/by-type/{{roomTypeId}}"
+                    }
+                },
+                {
+                    "name": "Get Room Unit by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/rooms/room-units/{{roomUnitId}}"
+                    }
+                },
+                {
+                    "name": "Update Room Unit",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/rooms/room-units/{{roomUnitId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"number\": \"101A\",\n  \"floor\": 2\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Room Unit",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/rooms/room-units/{{roomUnitId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "4. Amenities (M2M)",
+            "item": [
+                {
+                    "name": "Get All Amenities",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/rooms/amenities"
+                    }
+                },
+                {
+                    "name": "Add Amenity to Room Type",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/rooms/amenities/{{roomTypeId}}/amenities/{{amenityId}}"
+                    }
+                },
+                {
+                    "name": "Remove Amenity from Room Type",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/rooms/amenities/{{roomTypeId}}/amenities/{{amenityId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "5. Availabilities",
+            "item": [
+                {
+                    "name": "Create Availability",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('availId', res.data.id);",
+                                    "    console.log('availId saved:', res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/rooms/availabilities",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"roomId\": \"{{roomUnitId}}\",\n  \"date\": \"2026-07-15T00:00:00.000Z\",\n  \"status\": \"AVAILABLE\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Availabilities",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/rooms/availabilities"
+                    }
+                },
+                {
+                    "name": "Get Availability by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/rooms/availabilities/{{availId}}"
+                    }
+                },
+                {
+                    "name": "Update Availability",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/rooms/availabilities/{{availId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"MAINTENANCE\",\n  \"reason\": \"Under renovation\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Availability",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/rooms/availabilities/{{availId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "6. Bookings",
+            "item": [
+                {
+                    "name": "Create Booking",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('roomBookingId', res.data.id);",
+                                    "    console.log('roomBookingId saved:', res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/rooms/bookings",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"guestId\": \"<guest-uuid>\",\n  \"roomId\": \"{{roomUnitId}}\",\n  \"guestCount\": 2,\n  \"subtotal\": 500000,\n  \"totalPrice\": 500000,\n  \"paymentType\": \"CASH\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Bookings",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/rooms/bookings?page=1&limit=10",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["rooms", "bookings"],
+                            "query": [
+                                { "key": "page", "value": "1" },
+                                { "key": "limit", "value": "10" }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Booking by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/rooms/bookings/{{roomBookingId}}"
+                    }
+                },
+                {
+                    "name": "Confirm Booking",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/rooms/bookings/{{roomBookingId}}/confirm"
+                    }
+                },
+                {
+                    "name": "Cancel Booking",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/rooms/bookings/{{roomBookingId}}/cancel",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"reason\": \"Guest changed plans\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Update Booking Payment Status",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/rooms/bookings/{{roomBookingId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"paymentStatus\": \"PAID\",\n  \"paymentRef\": \"PAY-ABC-123\"\n}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "7. Room Images",
+            "item": [
+                {
+                    "name": "Get All Hotel Images",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/rooms/images"
+                    }
+                },
+                {
+                    "name": "Get Images by Room",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/rooms/images/{{roomUnitId}}"
+                    }
+                },
+                {
+                    "name": "Upload Room Image",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('imageId', res.data.id);",
+                                    "    console.log('imageId saved:', res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/rooms/images/{{roomUnitId}}",
+                        "header": [],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                { "key": "image", "type": "file", "description": "Room image — jpeg, png, webp, avif, max 10MB" }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Update Room Image",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/rooms/images/{{roomUnitId}}/{{imageId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"roomId\": \"{{roomUnitId}}\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Room Image",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/rooms/images/{{roomUnitId}}/{{imageId}}"
+                    }
+                }
+            ]
+        }
+    ]
+}

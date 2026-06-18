@@ -1,0 +1,170 @@
+{
+    "info": {
+        "name": "Hotel Module",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+        { "key": "accessToken", "value": "" },
+        { "key": "hotelId", "value": "" },
+        { "key": "hotelSlug", "value": "" }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+    },
+    "item": [
+        {
+            "name": "1. Auth",
+            "item": [
+                {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.tokens && res.data.tokens.accessToken) {",
+                                    "    pm.collectionVariables.set('accessToken', res.data.tokens.accessToken);",
+                                    "    console.log('Token saved');",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "POST",
+                        "url": "{{baseUrl}}/auth/login",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"superadmin@email.com\",\n  \"password\": \"pass@word\"\n}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "2. Hotels",
+            "item": [
+                {
+                    "name": "Create Hotel",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('hotelId', res.data.id);",
+                                    "    console.log('hotelId saved:', res.data.id);",
+                                    "}",
+                                    "if (res.data && res.data.slug) {",
+                                    "    pm.collectionVariables.set('hotelSlug', res.data.slug);",
+                                    "    console.log('hotelSlug saved:', res.data.slug);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/hotels",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Grand Palace Hotel\",\n  \"description\": \"A luxurious 5-star hotel in the heart of the city\",\n  \"address\": {\n    \"street\": \"123 Main Street\",\n    \"city\": \"Singapore\",\n    \"state\": \"Singapore\",\n    \"postalCode\": \"048581\",\n    \"country\": \"Singapore\"\n  },\n  \"phone\": \"+65 6789 1234\",\n  \"email\": \"info@grandpalace.com\",\n  \"locationLat\": 1.2834,\n  \"locationLng\": 103.8451,\n  \"logoUrl\": \"https://example.com/logo.png\",\n  \"faviconUrl\": \"https://example.com/favicon.ico\",\n  \"socialLinks\": {\n    \"facebook\": \"https://facebook.com/grandpalace\",\n    \"instagram\": \"https://instagram.com/grandpalace\"\n  },\n  \"theme\": {\n    \"primaryColor\": \"#1a237e\",\n    \"secondaryColor\": \"#ffd600\",\n    \"fontFamily\": \"Playfair Display\"\n  }\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get All Hotels",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/hotels?page=1&limit=10",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["hotels"],
+                            "query": [
+                                { "key": "page", "value": "1", "description": "Page number" },
+                                { "key": "limit", "value": "10", "description": "Items per page (max 100)" }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Search Hotels",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/hotels?search=Grand&page=1&limit=10",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["hotels"],
+                            "query": [
+                                { "key": "search", "value": "Grand", "description": "Search by hotel name" },
+                                { "key": "page", "value": "1" },
+                                { "key": "limit", "value": "10" }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Hotel by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/hotels/details/{{hotelId}}"
+                    }
+                },
+                {
+                    "name": "Get Hotel by Slug",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/hotels/{{hotelSlug}}"
+                    }
+                },
+                {
+                    "name": "Update Hotel",
+                    "request": {
+                        "method": "PATCH",
+                        "url": "{{baseUrl}}/hotels/{{hotelId}}",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Grand Palace Hotel - Renovated\",\n  \"description\": \"A newly renovated luxurious 5-star hotel\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Publish Hotel",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/hotels/{{hotelId}}/publish"
+                    }
+                },
+                {
+                    "name": "Unpublish Hotel",
+                    "request": {
+                        "method": "POST",
+                        "url": "{{baseUrl}}/hotels/{{hotelId}}/unpublish"
+                    }
+                },
+                {
+                    "name": "Soft Delete Hotel",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/hotels/{{hotelId}}"
+                    }
+                },
+                {
+                    "name": "Hard Delete Hotel",
+                    "request": {
+                        "method": "DELETE",
+                        "url": "{{baseUrl}}/hotels/{{hotelId}}/hard"
+                    }
+                }
+            ]
+        }
+    ]
+}
