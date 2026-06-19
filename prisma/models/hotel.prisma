@@ -43,6 +43,7 @@ model Hotel {
     events        Event[]
     organizers    Organizer[]
     currencies    Currency[]
+    guests            Guest[]
     diningTables      DiningTable[]
     menuCategories    MenuCategory[]
     menuItems         MenuItem[]

@@ -178,6 +178,14 @@ async function resolveHotelId(req: Request): Promise<string | null> {
             if (entity) return entity.hotelId;
         }
 
+        if (path.includes('/guests')) {
+            const entity = await prisma.guest.findUnique({
+                where: { id },
+                select: { hotelId: true },
+            });
+            if (entity) return entity.hotelId;
+        }
+
         if (path.includes('/roles')) {
             const entity = await prisma.role.findUnique({
                 where: { id },

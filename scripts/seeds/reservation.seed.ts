@@ -25,16 +25,21 @@ export const seedReservations = async (hotels: any[]) => {
         return;
     }
 
-    const guestConfigs = Array.from({ length: 3 }, () => ({
-        firstName: faker.person.firstName(),
-        lastName: faker.person.lastName(),
-        email: faker.internet.email(),
-        phone: faker.phone.number(),
-        nationality: faker.location.countryCode('alpha-2'),
-        passportNumber: faker.string.alphanumeric(9).toUpperCase(),
-    }));
-
-    const guests = await Promise.all(guestConfigs.map((config) => prisma.guest.create({ data: config })));
+    const guests: any[] = [];
+    for (let hi = 0; hi < hotels.length; hi++) {
+        const hotel = hotels[hi]!;
+        const configs = Array.from({ length: 2 }, () => ({
+            firstName: faker.person.firstName(),
+            lastName: faker.person.lastName(),
+            email: faker.internet.email(),
+            phone: faker.phone.number(),
+            nationality: faker.location.countryCode('alpha-2'),
+            passportNumber: faker.string.alphanumeric(9).toUpperCase(),
+            hotelId: hotel.id,
+        }));
+        const created = await Promise.all(configs.map((config) => prisma.guest.create({ data: config })));
+        guests.push(...created);
+    }
 
     // Create coupon codes for each hotel
     const allCouponCodes: any[] = [];

@@ -10,10 +10,14 @@ model Guest {
     phone          String
     nationality    String?
     passportNumber String?
+    hotelId        String
 
     // Relations
+    hotel        Hotel        @relation(fields: [hotelId], references: [id])
     reservations Reservation[]
 
+    @@unique([hotelId, email])
+    @@index([hotelId])
     @@index([email])
     @@map("guests")
 }
