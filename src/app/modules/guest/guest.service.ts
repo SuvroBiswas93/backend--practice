@@ -128,6 +128,14 @@ export const updateGuest = async (id: string, hotelId: string | null, data: Upda
 export const deleteGuest = async (id: string, hotelId: string | null) => {
     await assertGuestBelongsToHotel(id, hotelId);
 
+    const reservationCount = await prisma.reservation.count({
+        where: { guestId: id },
+    });
+
+    if (reservationCount > 0) {
+        throw new AppError(409, `Cannot delete guest with ${reservationCount} existing reservation(s). Remove or reassign the reservations first.`);
+    }
+
     return prisma.guest.delete({
         where: { id },
     });
