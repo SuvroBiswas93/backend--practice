@@ -43,12 +43,13 @@ export const deleteRoomImage = asyncHandler(async (req: Request, res: Response) 
 export const updateRoomImage = asyncHandler(async (req: Request, res: Response) => {
     const hotelId = req.contextHotelId;
 
-    const image = await imageService.updateRoomImage(
-        hotelId ?? null,
-        req.params.id as string,
-        req.params.imageId as string,
-        req.body as UpdateImageBody,
-    );
+    if (!req.file) throw new AppError(400, 'Image file is required');
+
+    const image = await imageService.updateRoomImage(hotelId ?? null, req.params.id as string, req.params.imageId as string, req.body as UpdateImageBody, {
+        buffer: req.file.buffer,
+        mimetype: req.file.mimetype,
+        originalname: req.file.originalname,
+    });
 
     return successResponse(res, {
         message: 'Image updated successfully',

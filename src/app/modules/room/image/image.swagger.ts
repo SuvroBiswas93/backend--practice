@@ -159,9 +159,16 @@
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
- *             $ref: '#/components/schemas/RoomImageUpdateInput'
+ *             type: object
+ *             required:
+ *               - image
+ *             properties:
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *                 description: Image file (jpeg, png, webp, avif)
  *     responses:
  *       200:
  *         description: Image updated successfully

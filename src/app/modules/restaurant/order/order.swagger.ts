@@ -192,7 +192,7 @@
  *         description: Invalid order data or menu item not found
  *   get:
  *     summary: List all orders
- *     tags: [Orders]
+ *     tags: [Restaurant Orders]
  *     security:
  *       - bearerAuth: []
  *     responses:

@@ -95,14 +95,36 @@ export const getAllHotelImages = async (hotelId: string | null): Promise<RoomIma
     }));
 };
 
-export const updateRoomImage = async (hotelId: string | null, roomId: string, imageId: string, data: UpdateRoomImageInput): Promise<RoomImage> => {
+export const updateRoomImage = async (
+    hotelId: string | null,
+    roomId: string,
+    imageId: string,
+    data: UpdateRoomImageInput,
+    file?: { buffer: Buffer; mimetype: string; originalname: string },
+): Promise<RoomImage> => {
     await assertRoom(hotelId, roomId);
     await assertImageBelongsToRoom(imageId, roomId);
 
-    const updateData: Record<string, string> = {};
+    const updateData: Record<string, any> = {};
     if (data.roomId) {
         await assertRoom(hotelId, data.roomId);
         updateData.roomId = data.roomId;
+    }
+
+    if (file) {
+        const ext = path.extname(file.originalname);
+        const targetRoomId = data.roomId || roomId;
+        const storagePath = `rooms/${targetRoomId}/${crypto.randomUUID()}${ext}`;
+        const client = supabaseAdmin ?? supabase;
+
+        const { error } = await client.storage.from(ROOM_IMAGES_BUCKET).upload(storagePath, file.buffer, { contentType: file.mimetype, upsert: false });
+
+        if (error) {
+            throw new AppError(500, `Supabase upload failed: ${error.message}`);
+        }
+
+        const { data: urlData } = supabase.storage.from(ROOM_IMAGES_BUCKET).getPublicUrl(storagePath);
+        updateData.url = urlData.publicUrl;
     }
 
     const image = await prisma.image.update({

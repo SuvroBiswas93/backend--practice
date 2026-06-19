@@ -11,7 +11,13 @@ const router: Router = express.Router();
 router.get('/', requirePermission('room:read'), getAllHotelImages);
 router.get('/:id', requirePermission('room:read'), validateRequest({ params: roomIdSchema }), getRoomImages);
 router.post('/:id', requirePermission('room:create'), validateRequest({ params: roomIdSchema }), uploadRoomImage.single('image'), uploadRoomImageHandler);
-router.patch('/:id/:imageId', requirePermission('room:update'), validateRequest({ params: imageIdSchema, body: updateImageSchema }), updateRoomImage);
+router.patch(
+    '/:id/:imageId',
+    requirePermission('room:update'),
+    uploadRoomImage.single('image'),
+    validateRequest({ params: imageIdSchema, body: updateImageSchema }),
+    updateRoomImage,
+);
 router.delete('/:id/:imageId', requirePermission('room:delete'), validateRequest({ params: imageIdSchema }), deleteRoomImage);
 
 export default router;
