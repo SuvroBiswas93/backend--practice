@@ -52,6 +52,46 @@ const options: swaggerJsdoc.Options = {
                 description: 'Room routes',
             },
             {
+                name: 'Room Images',
+                description: 'Room routes',
+            },
+            {
+                name: 'Room Bookings',
+                description: 'Room routes',
+            },
+            {
+                name: 'Room Availabilities',
+                description: 'Room routes',
+            },
+            {
+                name: 'Room Amenities',
+                description: 'Room routes',
+            },
+            {
+                name: 'Restaurant Billing',
+                description: 'Restaurant routes',
+            },
+            {
+                name: 'Restaurant Menu Categories',
+                description: 'Restaurant routes',
+            },
+            {
+                name: 'Restaurant Menu Items',
+                description: 'Restaurant routes',
+            },
+            {
+                name: 'Restaurant Orders',
+                description: 'Restaurant routes',
+            },
+            {
+                name: 'Restaurant Reservations',
+                description: 'Restaurant routes',
+            },
+            {
+                name: 'Restaurant Tables',
+                description: 'Restaurant routes',
+            },
+            {
                 name: 'Availability',
                 description: 'Availability routes',
             },

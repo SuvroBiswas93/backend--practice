@@ -1,6 +1,6 @@
 /** @swagger
  * tags:
- *   name: Orders
+ *   name: Restaurant Orders
  *   description: Restaurant order placement and tracking APIs
  *
  * components:
@@ -176,7 +176,7 @@
  * /restaurants/orders:
  *   post:
  *     summary: Create an order
- *     tags: [Orders]
+ *     tags: [Restaurant Orders]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -204,7 +204,7 @@
  * /restaurants/orders/{id}:
  *   get:
  *     summary: Get an order by id
- *     tags: [Orders]
+ *     tags: [Restaurant Orders]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -225,7 +225,7 @@
  * /restaurants/orders/{id}/status:
  *   patch:
  *     summary: Update order status
- *     tags: [Orders]
+ *     tags: [Restaurant Orders]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -252,7 +252,7 @@
  * /restaurants/orders/items/{id}/status:
  *   patch:
  *     summary: Update order item status
- *     tags: [Orders]
+ *     tags: [Restaurant Orders]
  *     security:
  *       - bearerAuth: []
  *     parameters:

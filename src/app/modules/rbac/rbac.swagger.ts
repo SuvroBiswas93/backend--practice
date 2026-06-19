@@ -78,7 +78,7 @@
  *                 data: { type: array, items: { $ref: '#/components/schemas/Role' } }
  *   post:
  *     tags: [RBAC]
- *     summary: Create a new role
+ *     summary: Create a new role (super admin only)
  *     security: [{ bearerAuth: [] }]
  *     requestBody:
  *       required: true
@@ -88,6 +88,8 @@
  *     responses:
  *       201:
  *         description: Role created successfully
+ *       403:
+ *         description: Forbidden - super admin access required
  *
  * /roles/{id}:
  *   get:
@@ -104,7 +106,8 @@
  *         description: Role fetched successfully
  *   patch:
  *     tags: [RBAC]
- *     summary: Update a role
+ *     summary: Update a role (super admin or hotel admin)
+ *     description: Super admin can update any role. Hotel admin can only update roles within their own hotel (add/remove permissions).
  *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - in: path
@@ -118,9 +121,11 @@
  *     responses:
  *       200:
  *         description: Role updated successfully
+ *       403:
+ *         description: Forbidden - cannot update roles outside your hotel scope
  *   delete:
  *     tags: [RBAC]
- *     summary: Delete a role
+ *     summary: Delete a role (super admin only)
  *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - in: path
@@ -130,6 +135,8 @@
  *     responses:
  *       200:
  *         description: Role deleted successfully
+ *       403:
+ *         description: Forbidden - super admin access required
  *
  * /roles/permissions:
  *   get:
@@ -180,7 +187,7 @@
  *         description: Assignments fetched successfully
  *   post:
  *     tags: [RBAC]
- *     summary: Assign a role to a user
+ *     summary: Assign a role to a user (super admin only)
  *     security: [{ bearerAuth: [] }]
  *     requestBody:
  *       required: true
@@ -190,11 +197,13 @@
  *     responses:
  *       201:
  *         description: Assignment created successfully
+ *       403:
+ *         description: Forbidden - super admin access required
  *
  * /roles/assignments/{id}:
  *   delete:
  *     tags: [RBAC]
- *     summary: Remove a role assignment
+ *     summary: Remove a role assignment (super admin only)
  *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - in: path
@@ -204,5 +213,7 @@
  *     responses:
  *       200:
  *         description: Assignment deleted successfully
+ *       403:
+ *         description: Forbidden - super admin access required
  */
 export {};

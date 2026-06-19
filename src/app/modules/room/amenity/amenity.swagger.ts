@@ -1,6 +1,6 @@
 /** @swagger
  * tags:
- *   name: Amenities
+ *   name: Room Amenities
  *   description: Amenity management APIs for room types
  *
  * components:
@@ -69,7 +69,7 @@
  * /rooms/amenities:
  *   get:
  *     summary: List all amenities
- *     tags: [Amenities]
+ *     tags: [Room Amenities]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -87,7 +87,7 @@
  * /rooms/{id}/amenities/{amenityId}:
  *   post:
  *     summary: Add an amenity to a room type
- *     tags: [Amenities]
+ *     tags: [Room Amenities]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -112,7 +112,7 @@
  *         description: Room type or amenity not found
  *   delete:
  *     summary: Remove an amenity from a room type
- *     tags: [Amenities]
+ *     tags: [Room Amenities]
  *     security:
  *       - bearerAuth: []
  *     parameters:

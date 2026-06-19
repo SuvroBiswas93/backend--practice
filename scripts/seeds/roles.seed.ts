@@ -13,6 +13,7 @@ const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
         'staff:read',
         'staff:shift:manage',
         'role:read',
+        'role:update',
         'permission:read',
         ...HOTEL_PERMISSIONS.EVENT,
         ...HOTEL_PERMISSIONS.FACILITY,

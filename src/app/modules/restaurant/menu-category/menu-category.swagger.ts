@@ -1,6 +1,6 @@
 /** @swagger
  * tags:
- *   name: Menu Categories
+ *   name: Restaurant Menu Categories
  *   description: Restaurant menu category management APIs
  *
  * components:
@@ -108,7 +108,7 @@
  * /restaurants/categories:
  *   post:
  *     summary: Create a menu category
- *     tags: [Menu Categories]
+ *     tags: [Restaurant Menu Categories]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -128,7 +128,7 @@
  *         description: Invalid input or category with this name already exists
  *   get:
  *     summary: List menu categories
- *     tags: [Menu Categories]
+ *     tags: [Restaurant Menu Categories]
  *     security:
  *       - bearerAuth: []
  *     responses:
@@ -140,7 +140,7 @@
  * /restaurants/categories/{id}:
  *   patch:
  *     summary: Update a menu category
- *     tags: [Menu Categories]
+ *     tags: [Restaurant Menu Categories]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -165,7 +165,7 @@
  *         description: Menu category not found
  *   delete:
  *     summary: Delete a menu category
- *     tags: [Menu Categories]
+ *     tags: [Restaurant Menu Categories]
  *     security:
  *       - bearerAuth: []
  *     parameters:

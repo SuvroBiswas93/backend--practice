@@ -1,6 +1,6 @@
 /** @swagger
  * tags:
- *   name: Reservations
+ *   name: Restaurant Reservations
  *   description: Dining table reservation management APIs
  *
  * components:
@@ -141,7 +141,7 @@
  * /restaurants/reservations:
  *   post:
  *     summary: Create a reservation
- *     tags: [Reservations]
+ *     tags: [Restaurant Reservations]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -157,7 +157,7 @@
  *         description: Invalid reservation data
  *   get:
  *     summary: List all reservations
- *     tags: [Reservations]
+ *     tags: [Restaurant Reservations]
  *     security:
  *       - bearerAuth: []
  *     responses:
@@ -169,7 +169,7 @@
  * /restaurants/reservations/{id}:
  *   get:
  *     summary: Get reservation by id
- *     tags: [Reservations]
+ *     tags: [Restaurant Reservations]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -186,7 +186,7 @@
  *         description: Reservation not found
  *   patch:
  *     summary: Update a reservation
- *     tags: [Reservations]
+ *     tags: [Restaurant Reservations]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -211,7 +211,7 @@
  *         description: Reservation not found
  *   delete:
  *     summary: Delete a reservation
- *     tags: [Reservations]
+ *     tags: [Restaurant Reservations]
  *     security:
  *       - bearerAuth: []
  *     parameters:

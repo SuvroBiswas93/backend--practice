@@ -1,6 +1,6 @@
 /** @swagger
  * tags:
- *   name: Tables
+ *   name: Restaurant Tables
  *   description: Dining table management APIs
  *
  * components:
@@ -115,7 +115,7 @@
  * /restaurants/tables:
  *   post:
  *     summary: Create a dining table
- *     tags: [Tables]
+ *     tags: [Restaurant Tables]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -131,7 +131,7 @@
  *         description: Invalid table data
  *   get:
  *     summary: List all dining tables
- *     tags: [Tables]
+ *     tags: [Restaurant Tables]
  *     security:
  *       - bearerAuth: []
  *     responses:
@@ -143,7 +143,7 @@
  * /restaurants/tables/{id}:
  *   patch:
  *     summary: Update a dining table
- *     tags: [Tables]
+ *     tags: [Restaurant Tables]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -168,7 +168,7 @@
  *         description: Table not found
  *   delete:
  *     summary: Delete a dining table
- *     tags: [Tables]
+ *     tags: [Restaurant Tables]
  *     security:
  *       - bearerAuth: []
  *     parameters:

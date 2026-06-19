@@ -1,6 +1,6 @@
 /** @swagger
  * tags:
- *   name: Menu Items
+ *   name: Restaurant Menu Items
  *   description: Restaurant menu item management APIs
  *
  * components:
@@ -126,7 +126,7 @@
  *   post:
  *     summary: Create a menu item
  *     description: Accepts multipart/form-data. Include an image file to upload it to storage automatically.
- *     tags: [Menu Items]
+ *     tags: [Restaurant Menu Items]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -162,7 +162,7 @@
  *         description: Invalid menu item data or category not found
  *   get:
  *     summary: Get all menu items or filter by category
- *     tags: [Menu Items]
+ *     tags: [Restaurant Menu Items]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -183,7 +183,7 @@
  *   patch:
  *     summary: Update a menu item
  *     description: Accepts multipart/form-data. Include an image file to replace the existing image.
- *     tags: [Menu Items]
+ *     tags: [Restaurant Menu Items]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -224,7 +224,7 @@
  *         description: Menu item not found
  *   delete:
  *     summary: Delete a menu item
- *     tags: [Menu Items]
+ *     tags: [Restaurant Menu Items]
  *     security:
  *       - bearerAuth: []
  *     parameters:
