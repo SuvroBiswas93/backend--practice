@@ -2,8 +2,8 @@ import { asyncHandler } from '@/app/utils/asyncHandler';
 import { successResponse } from '@/app/utils/successResponse';
 import { AppError } from '@utils';
 import type { Request, Response } from 'express';
-import type { CreateOrderInput, UpdateOrderStatusInput } from './order.interface';
-import { createOrder, getOrderById, getOrders, updateOrderStatus } from './order.service';
+import type { CreateOrderInput, UpdateOrderStatusInput, UpdateOrderItemStatusInput } from './order.interface';
+import { createOrder, deleteOrder, getOrderById, getOrders, updateOrderItemStatus, updateOrderStatus } from './order.service';
 
 const getUserId = (req: Request): string => {
     return (req as any).user?.id || 'mock-user-123';
@@ -45,9 +45,29 @@ export const getOrderByIdHandler = asyncHandler(async (req: Request, res: Respon
     });
 });
 
+export const updateOrderItemStatusHandler = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId ?? null;
+
+    const item = await updateOrderItemStatus(req.params.itemId as string, hotelId, req.body as UpdateOrderItemStatusInput);
+
+    return successResponse(res, {
+        message: 'Order item status updated successfully',
+        data: item,
+    });
+});
+
+export const deleteOrderHandler = asyncHandler(async (req: Request, res: Response) => {
+    const hotelId = req.contextHotelId ?? null;
+
+    await deleteOrder(req.params.id as string, hotelId);
+
+    return successResponse(res, {
+        message: 'Order deleted successfully',
+    });
+});
+
 export const updateOrderStatusHandler = asyncHandler(async (req: Request, res: Response) => {
-    const hotelId = req.contextHotelId;
-    if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+    const hotelId = req.contextHotelId ?? null;
 
     const order = await updateOrderStatus(req.params.id as string, hotelId, req.body as UpdateOrderStatusInput);
 

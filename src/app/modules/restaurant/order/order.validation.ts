@@ -22,5 +22,13 @@ export const orderIdParamsSchema = z.object({
     id: z.uuid(),
 });
 
+export const orderItemIdParamsSchema = z.object({
+    itemId: z.uuid(),
+});
+
+export const updateOrderItemStatusSchema = z.object({
+    status: z.enum(['QUEUED', 'COOKING', 'READY', 'SERVED', 'VOIDED']),
+});
+
 export type CreateOrderBody = z.infer<typeof createOrderSchema>;
 export type UpdateOrderStatusBody = z.infer<typeof updateOrderStatusSchema>;

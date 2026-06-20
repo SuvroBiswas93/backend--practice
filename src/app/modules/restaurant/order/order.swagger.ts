@@ -275,4 +275,25 @@
  *         description: Invalid status value or order item not found
  */
 
+/** @swagger
+ * /restaurants/orders/{id}:
+ *   delete:
+ *     summary: Delete an order
+ *     tags: [Restaurant Orders]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Order deleted successfully
+ *       404:
+ *         description: Order not found
+ */
+
 export const orderSwagger = {};

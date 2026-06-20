@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { AppError } from '@utils';
-import type { CreateOrderInput, UpdateOrderStatusInput } from './order.interface';
+import type { CreateOrderInput, UpdateOrderStatusInput, UpdateOrderItemStatusInput } from './order.interface';
 
 const generateOrderNumber = (): string => {
     const now = new Date();
@@ -93,7 +93,36 @@ export const getOrderById = async (orderId: string, hotelId: string | null) => {
     });
 };
 
-export const updateOrderStatus = async (orderId: string, hotelId: string, data: UpdateOrderStatusInput) => {
+export const updateOrderItemStatus = async (itemId: string, hotelId: string | null, data: UpdateOrderItemStatusInput) => {
+    if (hotelId) {
+        const item = await prisma.restaurantOrderItem.findFirst({
+            where: { id: itemId, order: { hotelId } },
+            select: { id: true },
+        });
+        if (!item) throw new AppError(404, 'Order item not found');
+    } else {
+        const item = await prisma.restaurantOrderItem.findUnique({
+            where: { id: itemId },
+            select: { id: true },
+        });
+        if (!item) throw new AppError(404, 'Order item not found');
+    }
+
+    return prisma.restaurantOrderItem.update({
+        where: { id: itemId },
+        data: { status: data.status as any },
+    });
+};
+
+export const deleteOrder = async (orderId: string, hotelId: string | null) => {
+    await assertOrderBelongsToHotel(orderId, hotelId);
+
+    return prisma.restaurantOrder.delete({
+        where: { id: orderId },
+    });
+};
+
+export const updateOrderStatus = async (orderId: string, hotelId: string | null, data: UpdateOrderStatusInput) => {
     await assertOrderBelongsToHotel(orderId, hotelId);
 
     return prisma.restaurantOrder.update({
