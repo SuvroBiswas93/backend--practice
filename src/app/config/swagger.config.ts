@@ -99,6 +99,10 @@ const options: swaggerJsdoc.Options = {
                 name: 'Facilities',
                 description: 'Facility management routes',
             },
+            {
+                name: 'Payments',
+                description: 'Payment routes',
+            },
         ],
     },
     apis: [

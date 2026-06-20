@@ -1,31 +1,26 @@
+import { AppError, asyncHandler, successResponse } from '@utils';
 import { env } from '@config';
 import type { Request, Response } from 'express';
 import { paymentService } from './payment.service.js';
 
 class PaymentController {
-    public createPayment = async (req: Request, res: Response): Promise<void> => {
-        try {
-            const { paymentId } = req.params;
-            const gatewayUrl = await paymentService.initPayment(paymentId as string);
+    public createPayment = asyncHandler(async (req: Request, res: Response) => {
+        const paymentId = req.params.paymentId as string;
+        const hotelId = req.contextHotelId;
+        if (!hotelId) throw new AppError(400, 'Hotel ID is required');
 
-            res.status(200).json({
-                success: true,
-                url: gatewayUrl,
-            });
-        } catch (error: any) {
-            res.status(500).json({
-                success: false,
-                message: error.message || 'Failed to initialize payment',
-            });
-        }
-    };
+        const gatewayUrl = await paymentService.initPayment(paymentId, hotelId);
+        return successResponse(res, {
+            message: 'Payment initialized successfully',
+            data: { url: gatewayUrl },
+        });
+    });
 
     public paymentSuccess = async (req: Request, res: Response): Promise<void> => {
         try {
             const isValid = await paymentService.validatePayment(req.body);
 
             if (isValid) {
-                // Redirect to frontend success page
                 res.redirect(`${env.FRONTEND_URL}/payment/success`);
             } else {
                 res.redirect(`${env.FRONTEND_URL}/payment/fail`);
@@ -35,11 +30,11 @@ class PaymentController {
         }
     };
 
-    public paymentFail = async (req: Request, res: Response): Promise<void> => {
+    public paymentFail = async (_req: Request, res: Response): Promise<void> => {
         res.redirect(`${env.FRONTEND_URL}/payment/fail`);
     };
 
-    public paymentCancel = async (req: Request, res: Response): Promise<void> => {
+    public paymentCancel = async (_req: Request, res: Response): Promise<void> => {
         res.redirect(`${env.FRONTEND_URL}/payment/cancel`);
     };
 
@@ -55,6 +50,33 @@ class PaymentController {
             res.status(500).json({ message: 'Failed to process IPN' });
         }
     };
+
+    public verifyPayment = asyncHandler(async (req: Request, res: Response) => {
+        const transactionId = req.params.transactionId as string;
+        const hotelId = req.contextHotelId;
+        if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+
+        const result = await paymentService.verifyPayment(transactionId, hotelId);
+        return successResponse(res, {
+            message: 'Payment verified successfully',
+            data: result,
+        });
+    });
+
+    public refundPayment = asyncHandler(async (req: Request, res: Response) => {
+        const paymentId = req.params.paymentId as string;
+        const userId = req.user?.id;
+        const hotelId = req.contextHotelId;
+        if (!hotelId) throw new AppError(400, 'Hotel ID is required');
+        if (!userId) throw new AppError(401, 'Authentication required');
+
+        const { refundAmount, refundRemarks } = req.body as { refundAmount: number; refundRemarks?: string };
+        const result = await paymentService.refundPayment(paymentId, refundAmount, hotelId, userId, refundRemarks);
+        return successResponse(res, {
+            message: 'Refund processed successfully',
+            data: result,
+        });
+    });
 }
 
 export const paymentController = new PaymentController();

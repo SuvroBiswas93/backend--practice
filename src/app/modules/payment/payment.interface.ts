@@ -17,3 +17,24 @@ export interface PaymentIPNPayload {
     store_amount: string;
     error: string;
 }
+
+export interface VerifyPaymentResponse {
+    transactionId: string;
+    paymentStatus: string;
+    gatewayStatus: string | null;
+    amount: number;
+    currency: string;
+    method: string | null;
+    reservationId: string | null;
+}
+
+export interface RefundPaymentInput {
+    refundAmount: number;
+    refundRemarks?: string;
+}
+
+export interface RefundPaymentResponse {
+    status: string;
+    refundRefId: string | null;
+    errorReason: string | null;
+}

@@ -9,6 +9,10 @@ export const PUBLIC_ROUTES = [
     '/auth/google',
     '/auth/google/callback',
     '/api-docs',
+    '/payments/success',
+    '/payments/fail',
+    '/payments/cancel',
+    '/payments/ipn',
 ] as const;
 
 export type PublicRoute = (typeof PUBLIC_ROUTES)[number];
