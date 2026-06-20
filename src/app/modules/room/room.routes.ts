@@ -12,7 +12,7 @@ const router: Router = express.Router();
 
 router.use(enforceHotelScope);
 
-router.use('/amenities', amenityRouter);
+router.use('/', amenityRouter);
 router.use('/availabilities', availabilityRouter);
 router.use('/bookings', bookingRouter);
 router.use('/room-units', roomUnitRouter);

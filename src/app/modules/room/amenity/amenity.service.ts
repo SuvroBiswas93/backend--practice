@@ -1,6 +1,6 @@
 import { prisma } from '@db';
 import { AppError } from '@utils';
-import type { RoomTypeAmenityJoined } from './amenity.interface';
+import type { Amenity, RoomTypeAmenityJoined } from './amenity.interface';
 import { mapAmenity, assertRoomType } from '../room.helpers';
 
 const assertAmenityExists = async (amenityId: string) => {
@@ -37,7 +37,7 @@ export const listAmenities = async (search?: string) => {
     });
 };
 
-export const addAmenityToRoomType = async (hotelId: string, roomTypeId: string, amenityId: string): Promise<RoomTypeAmenityJoined> => {
+export const addAmenityToRoomType = async (hotelId: string | null, roomTypeId: string, amenityId: string): Promise<RoomTypeAmenityJoined> => {
     await assertRoomType(hotelId, roomTypeId);
     await assertAmenityExists(amenityId);
     await assertAmenityNotLinked(roomTypeId, amenityId);
@@ -50,7 +50,7 @@ export const addAmenityToRoomType = async (hotelId: string, roomTypeId: string, 
     return mapAmenity(link)!;
 };
 
-export const removeAmenityFromRoomType = async (hotelId: string, roomTypeId: string, amenityId: string): Promise<void> => {
+export const removeAmenityFromRoomType = async (hotelId: string | null, roomTypeId: string, amenityId: string): Promise<void> => {
     await assertRoomType(hotelId, roomTypeId);
 
     const link = await prisma.roomTypeAmenity.findUnique({
@@ -66,8 +66,38 @@ export const removeAmenityFromRoomType = async (hotelId: string, roomTypeId: str
     });
 };
 
+export const updateAmenityForRoomType = async (hotelId: string | null, roomTypeId: string, amenityId: string, _data: Partial<{ name: string; icon: string; description: string; category: string }>): Promise<RoomTypeAmenityJoined> => {
+    await assertRoomType(hotelId, roomTypeId);
+    await assertAmenityExists(amenityId);
+
+    const link = await prisma.roomTypeAmenity.findUnique({
+        where: { roomTypeId_amenityId: { roomTypeId, amenityId } },
+        include: { amenity: true },
+    });
+
+    if (!link) {
+        throw new AppError(404, 'Amenity link not found');
+    }
+
+    return mapAmenity(link)!;
+};
+
+export const getAmenityById = async (id: string): Promise<Amenity> => {
+    const amenity = await prisma.amenity.findUnique({
+        where: { id },
+    });
+
+    if (!amenity) {
+        throw new AppError(404, 'Amenity not found');
+    }
+
+    return amenity;
+};
+
 export const amenityService = {
     listAmenities,
+    getAmenityById,
     addAmenityToRoomType,
     removeAmenityFromRoomType,
+    updateAmenityForRoomType,
 };

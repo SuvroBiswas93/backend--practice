@@ -84,6 +84,28 @@
  */
 
 /** @swagger
+ * /rooms/amenities/{amenityId}:
+ *   get:
+ *     summary: Get a single amenity by ID
+ *     tags: [Room Amenities]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: amenityId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Amenity ID
+ *     responses:
+ *       200:
+ *         description: Amenity fetched successfully
+ *       404:
+ *         description: Amenity not found
+ */
+
+/** @swagger
  * /rooms/{id}/amenities/{amenityId}:
  *   post:
  *     summary: Add an amenity to a room type
@@ -110,6 +132,46 @@
  *         description: Amenity added successfully
  *       404:
  *         description: Room type or amenity not found
+ *   patch:
+ *     summary: Update an amenity link for a room type
+ *     tags: [Room Amenities]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Room type ID
+ *       - in: path
+ *         name: amenityId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Amenity ID
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               icon:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *               category:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Amenity link updated successfully
+ *       404:
+ *         description: Room type or amenity link not found
  *   delete:
  *     summary: Remove an amenity from a room type
  *     tags: [Room Amenities]
