@@ -64,3 +64,4 @@ AGENTS.md
 
 src/generated/
 prisma/migrations/
+.vercel

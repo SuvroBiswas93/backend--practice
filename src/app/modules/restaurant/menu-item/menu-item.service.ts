@@ -39,7 +39,7 @@ export const createMenuItem = async (hotelId: string | null, data: CreateMenuIte
     let imageUrl: string | null = data.imageUrl ?? null;
 
     if (file) {
-        const { supabase, supabaseAdmin } = await import('@config/supabase.config');
+        const { supabase, supabaseAdmin } = await import('@config');
         const { MENU_ITEM_IMAGES_BUCKET } = await import('./menu-item.constants.js');
         const path = await import('node:path');
 
@@ -112,7 +112,7 @@ export const deleteMenuItem = async (itemId: string, hotelId: string | null) => 
 export const uploadMenuItemImage = async (hotelId: string, itemId: string, fileBuffer: Buffer, mimeType: string, originalName: string): Promise<string> => {
     await assertItemBelongsToHotel(itemId, hotelId);
 
-    const { supabase, supabaseAdmin } = await import('@config/supabase.config');
+    const { supabase, supabaseAdmin } = await import('@config');
     const { MENU_ITEM_IMAGES_BUCKET } = await import('./menu-item.constants.js');
     const path = await import('node:path');
 
